@@ -30,7 +30,7 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "probes" / "out" / "thead_dense_p0_probe.json"
 ITEMS = ["linear", "layer_norm", "native_layer_norm", "matmul", "softmax",
          "_softmax", "gelu", "gelu_backward", "efficient_attention",
-         "sparse_mm"]
+         "efficient_attention_boundaries", "sparse_mm"]
 
 
 def maxerr(a, b):
@@ -310,6 +310,164 @@ def probe_sparse_mm(dev, dt_name="fp32", private=False):
     return out
 
 
+def probe_efficient_attention_boundaries(dev):
+    """#56 边界取证（评审目标: 目标模型若依赖 packed/mask/dropout 需按边界
+    另行取证——本 item 即该批次的即跑工具, 独立于 efficient_attention 主项,
+    不复写其已入库证据 JSON）。
+
+    契约（torch 2.10/2.11 native_functions.yaml, 与上游 v2.11.0 一致）:
+      _efficient_attention_forward(Tensor query, Tensor key, Tensor value,
+          Tensor? bias, Tensor? cu_seqlens_q, Tensor? cu_seqlens_k,
+          int max_seqlen_q, int max_seqlen_k, float dropout_p,
+          int custom_mask_type, bool compute_log_sumexp=False,
+          *, float? scale=None, Tensor? seqlen_k=None,
+          SymInt[]? window_size=None) -> (Tensor output, Tensor logsumexp,
+          Tensor philox_seed, Tensor philox_offset, Tensor max_seqlen_batch_q,
+          Tensor max_seqlen_batch_k)
+    布局: 低层 BSHD（与主 item 同款 transpose 口径）; bias 仅 (B,H,S,S)
+    在已验证契约内。custom_mask_type: 1=causal, 2=bottom-right。
+    """
+    out = {"note": "boundary evidence item — run on PPU hardware; separate "
+                   "from 'efficient_attention' evidence batch"}
+    try:
+        op = torch.ops.aten._efficient_attention_forward
+        out["schema"] = str(op.default._schema)
+        out["op_exists"] = True
+    except Exception as e:
+        out["op_exists"] = False
+        out["error"] = repr(e)[:300]
+        return out
+    B, H, S, D = 2, 4, 64, 32
+    seed = 20261126
+
+    def call(q_bhsd, k_bhsd, v_bhsd, bias=None, cu_q=None, cu_k=None,
+             max_q=None, max_k=None, dropout_p=0.0, custom_mask_type=0,
+             compute_log_sumexp=True, scale=None, window_size=None):
+        q_bshd = q_bhsd.transpose(1, 2).contiguous()
+        k_bshd = k_bhsd.transpose(1, 2).contiguous()
+        v_bshd = v_bhsd.transpose(1, 2).contiguous()
+        result = torch.ops.aten._efficient_attention_forward(
+            q_bshd, k_bshd, v_bshd, bias, cu_q, cu_k,
+            max_q if max_q is not None else q_bhsd.shape[-2],
+            max_k if max_k is not None else k_bhsd.shape[-2],
+            dropout_p, custom_mask_type, compute_log_sumexp,
+            scale=scale, window_size=window_size)
+        o_bhsd = result[0].transpose(1, 2).contiguous()
+        return o_bhsd, result[1], result
+
+    def sdpa_ref(q_bhsd, k_bhsd, v_bhsd, **kw):
+        r = torch.nn.functional.scaled_dot_product_attention(
+            q_bhsd.cpu().float(), k_bhsd.cpu().float(), v_bhsd.cpu().float(),
+            **kw)
+        return r.to(dev)
+
+    def entry(fn):
+        try:
+            return fn()
+        except Exception as e:
+            return {"ok": False, "rejected": True, "error": repr(e)[:250]}
+
+    # 1) packed 变长（cu_seqlens）: 3 段 [63, 31, 30]，逐段对照 fp32 sdpa
+    def packed():
+        lens = [63, 31, 30]
+        total = sum(lens)
+        torch.manual_seed(seed + 1)
+        q_p = torch.randn(1, H, total, D, dtype=torch.float16, device=dev)
+        k_p = torch.randn(1, H, total, D, dtype=torch.float16, device=dev)
+        v_p = torch.randn(1, H, total, D, dtype=torch.float16, device=dev)
+        cu = torch.tensor([0] + list(torch.tensor(lens).cumsum(0)),
+                          dtype=torch.int32, device=dev)
+        o, lse, raw = call(q_p, k_p, v_p, cu_q=cu, cu_k=cu,
+                           max_q=max(lens), max_k=max(lens))
+        err, lse_err = 0.0, 0.0
+        start = 0
+        for n in lens:
+            qs = q_p[:, :, start:start + n]
+            ks = k_p[:, :, start:start + n]
+            vs = v_p[:, :, start:start + n]
+            ref = sdpa_ref(qs, ks, vs)
+            err = max(err, maxerr(o[:, :, start:start + n], ref))
+            start += n
+        return {"ok": True, "seq_lens": lens, "out_shape": list(o.shape),
+                "err_vs_per_seq_sdpa": err,
+                "lse_shape": list(lse.shape),
+                "max_seqlen": [int(raw[4]), int(raw[5])],
+                "max_seqlen_expected": max(lens)}
+    out["packed_cu_seqlens"] = entry(packed)
+
+    # 2/3) custom_mask_type: 1=causal / 2=bottom-right（方阵下与 causal 同向）
+    for tag, cmt in [("custom_mask_causal_1", 1),
+                     ("custom_mask_bottom_right_2", 2)]:
+        def masked(cmt=cmt):
+            torch.manual_seed(seed + 2)
+            q_m = torch.randn(B, H, S, D, dtype=torch.float16, device=dev)
+            k_m = torch.randn(B, H, S, D, dtype=torch.float16, device=dev)
+            v_m = torch.randn(B, H, S, D, dtype=torch.float16, device=dev)
+            o, lse, raw = call(q_m, k_m, v_m, custom_mask_type=cmt)
+            ref = sdpa_ref(q_m, k_m, v_m, is_causal=True)
+            return {"ok": True, "err_vs_sdpa_causal": maxerr(o, ref),
+                    "max_seqlen": [int(raw[4]), int(raw[5])]}
+        out[tag] = entry(masked)
+
+    # 4) dropout: 只验证契约（philox seed/offset 0-d int64、LSE 不受
+    #    dropout 缩放影响、两次调用输出随 RNG 推进不同），不追输出位级
+    def dropout():
+        torch.manual_seed(seed + 3)
+        q_d = torch.randn(B, H, S, D, dtype=torch.float16, device=dev)
+        k_d = torch.randn(B, H, S, D, dtype=torch.float16, device=dev)
+        v_d = torch.randn(B, H, S, D, dtype=torch.float16, device=dev)
+        o1, lse1, raw1 = call(q_d, k_d, v_d, dropout_p=0.1)
+        o2, lse2, raw2 = call(q_d, k_d, v_d, dropout_p=0.1)
+        ref_o = sdpa_ref(q_d, k_d, v_d)
+        lse_no_drop = call(q_d, k_d, v_d, dropout_p=0.0)[1]
+        return {"ok": True, "n_returns": len(raw1),
+                "philox_seed_dtype": str(raw1[2].dtype),
+                "philox_offset_dtype": str(raw1[3].dtype),
+                "philox_shapes": [list(raw1[2].shape), list(raw1[3].shape)],
+                "philox_nonzero": bool(raw1[2].item() != 0
+                                       or raw1[3].item() != 0),
+                "output_finite": bool(torch.isfinite(o1.float()).all()),
+                "output_changes_across_calls": bool(
+                    not torch.equal(o1, o2)),
+                "lse_err_vs_no_dropout": maxerr(lse1, lse_no_drop),
+                "output_err_vs_sdpa_nodrop": maxerr(o1, ref_o)}
+    out["dropout_p01"] = entry(dropout)
+
+    # 5) window_size: schema 可用性探测（语义不追位级, 如被拒绝记录原话）
+    def window():
+        torch.manual_seed(seed + 4)
+        q_w = torch.randn(B, H, S, D, dtype=torch.float16, device=dev)
+        k_w = torch.randn(B, H, S, D, dtype=torch.float16, device=dev)
+        v_w = torch.randn(B, H, S, D, dtype=torch.float16, device=dev)
+        o, lse, raw = call(q_w, k_w, v_w, window_size=[S // 2, S // 2])
+        ref = sdpa_ref(q_w, k_w, v_w)
+        return {"ok": True, "err_vs_sdpa_default": maxerr(o, ref),
+                "note": "window semantics not bit-compared; availability "
+                        "probe only"}
+    out["window_size"] = entry(window)
+
+    # 6) (B,H,S,S) bias × causal 组合（两能力同时启用的消费形态）
+    def bias_causal():
+        torch.manual_seed(seed + 5)
+        q_c = torch.randn(B, H, S, D, dtype=torch.float16, device=dev)
+        k_c = torch.randn(B, H, S, D, dtype=torch.float16, device=dev)
+        v_c = torch.randn(B, H, S, D, dtype=torch.float16, device=dev)
+        bias = (torch.randn(B, H, S, S, dtype=torch.float16, device=dev)
+                * 0.1)
+        o, lse, raw = call(q_c, k_c, v_c, bias=bias, custom_mask_type=1)
+        scale_v = D ** -0.5
+        scores = torch.einsum("bhid,bhjd->bhij",
+                              q_c.cpu().double(), k_c.cpu().double())
+        scores = scores * scale_v + bias.cpu().double()
+        mask = torch.triu(torch.ones(S, S, dtype=torch.bool), 1)
+        scores = scores.masked_fill(mask, float("-inf"))
+        ref = torch.softmax(scores, dim=-1).to(v_c.dtype).cpu() @ \
+            v_c.cpu()
+        return {"ok": True, "err_vs_fp64_masked_ref": maxerr(o, ref.to(dev))}
+    out["bias_bh_causal"] = entry(bias_causal)
+    return out
+
+
 PROBES = {
     "linear": lambda dev: probe_linear(dev),
     "layer_norm": lambda dev: probe_layer_norm(dev),
@@ -320,12 +478,14 @@ PROBES = {
     "gelu": lambda dev: probe_gelu(dev),
     "gelu_backward": lambda dev: probe_gelu_backward(dev),
     "efficient_attention": lambda dev: probe_efficient_attention(dev),
+    "efficient_attention_boundaries": lambda dev:
+        probe_efficient_attention_boundaries(dev),
     "sparse_mm": lambda dev: {k: probe_sparse_mm(dev, k)
                               for k in ("fp32", "fp16", "bf16")},
 }
 
 
-def run_items(device, items):
+def run_items(device, items, out_path=None):
     dev = torch.device(device)
     results = {"device": device,
                "device_name": torch.cuda.get_device_name(dev),
@@ -335,17 +495,22 @@ def run_items(device, items):
             results["items"][item] = PROBES[item](dev)
         except Exception as e:
             results["items"][item] = {"error": repr(e)[:400]}
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(results, indent=2, ensure_ascii=False))
+    target = Path(out_path) if out_path else OUT
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(json.dumps(results, indent=2, ensure_ascii=False))
     print(json.dumps(results, indent=2, ensure_ascii=False))
 
 
-def run_isolated(device, items):
+def run_isolated(device, items, out_path=None):
     """每项独立子进程——栈级 C++ abort 只损失该项（隔离取证）。"""
     results = {"device": device, "items": {}}
     for item in items:
         cmd = [sys.executable, str(Path(__file__).resolve()),
                "--device", device, "--item", item]
+        if out_path:
+            # 子进程落盘到本批次 --out（默认路径是已入库批次的证据位,
+            # 不能被子进程单项结果覆盖——2026-11-28 实证覆盖事故）。
+            cmd += ["--out", str(out_path)]
         try:
             proc = subprocess.run(cmd, capture_output=True, text=True,
                                   timeout=120, cwd=str(ROOT))
@@ -358,8 +523,9 @@ def run_isolated(device, items):
                     "stderr_tail": tail}
         except subprocess.TimeoutExpired:
             results["items"][item] = {"crashed": True, "timeout": 120}
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(results, indent=2, ensure_ascii=False))
+    target = Path(out_path) if out_path else OUT
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(json.dumps(results, indent=2, ensure_ascii=False))
     print(json.dumps(results, indent=2, ensure_ascii=False))
 
 
@@ -370,12 +536,16 @@ def main():
     ap.add_argument("--item", choices=ITEMS, default=None)
     ap.add_argument("--isolated", action="store_true",
                     help="每项独立子进程（默认: 同进程顺序执行）")
+    ap.add_argument("--out", default=None,
+                    help="输出 JSON 路径（默认 probes/out/"
+                         "thead_dense_p0_probe.json; 批次分离用, 避免"
+                         "覆盖既有批次证据）")
     args = ap.parse_args()
     items = [args.item] if args.item else ITEMS
     if args.isolated and args.item is None:
-        run_isolated(args.device, items)
+        run_isolated(args.device, items, args.out)
     else:
-        run_items(args.device, items)
+        run_items(args.device, items, args.out)
 
 
 if __name__ == "__main__":
