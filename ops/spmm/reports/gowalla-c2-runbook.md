@@ -1,0 +1,84 @@
+# Gowalla 训练链路 C2 runbook（issue #57 验收段）
+
+- 状态: **待训练环境**（本 runbook 即接环境后的执行清单; 2026-11-28 整理）
+- 交付实现: `ops/spmm` index_add 组合实现（fp32 累加）, 注册 `aten::_sparse_mm`
+- 已完成: 实现范围 1-2（调用点映射 + CSR×dense 路径 + 三层测试 + C1）;
+  本文覆盖其余项——真实训练双跑、峰值显存、原始训练日志
+
+## 0. 前置事项（接环境前必须闭环）
+
+| # | 事项 | 依据 |
+|---|---|---|
+| 1 | **台账 CSR boxing 找回**: 台账标注平头哥"我方已开发"CSR boxing 并做过训练测试, 代码提交与报告链接**待补**（issue #57 原文）。找回后与 `ops/spmm` 做同图同种子对照, 按 issue「优先接入已有 CSR boxing, 保留现路径作对照」裁定默认路径 | issue #57 交付与验收段 |
+| 2 | 训练栈就位: Torch-FL（CSR 注册侧）+ FlagScale 训练链路——**当前 thead-ppu-c2 容器不含**（`import torch_fl / flagscale` 均缺席, 2026-11-28 核实） | 本机核实 |
+| 3 | Gowalla 数据集与图配置（节点数/特征宽度/稀疏度）+ 训练脚本版本锚定（commit/数据版本入证据） | issue 验收段 |
+
+## 1. 调用点映射（实现范围 1, 已完成并断言）
+
+| 入口 | 行为 | 验证 |
+|---|---|---|
+| `torch.sparse.mm` | 默认入口绑定 **`aten::_sparse_mm`** → 注入注册该原语 | op 层拦截断言 |
+| `torch.spmm` | **`torch.mm` 的别名**（→ `aten::mm`）——稠密行为保留, **不注册** | op 层 `dense_mm_untouched` 断言 |
+| Torch-FL CSR 面 | 注册于 `SparseCsrPrivateUse1`（`SparseCsrflagos`）key: 结构查询 + `empty.memory_format`/`clone`/`copy_` 等结构操作 + **`addmm.out`（compressed-sparse 操作数）** | 上游源码 `csrc/aten/sparse_csr_ops.cc`（flagos-ai/Torch-FL @892432b） |
+| Torch-FL SpMM 计算路径 | `addmm.out` → DeviceBoxingGuard（操作数重标 CUDA）→ `at::native::addmm_out_sparse_compressed_cuda` → **cuSPARSE SpMM**——与探针观测的原生缺口**同源**（`cusparseSpMM_bufferSize: function is not implemented` + 冷进程 C++ abort） | probes §三 + C2 栈重采（下） |
+| 训练链路 `index_add` 回退 | 与本交付的 index_add 组合实现同构（COO gather + fp32 累加） | `ops/spmm/PLATFORM.md` |
+
+**原生缺口在目标镜像复现**（2026-11-28, thead-ppu-c2 锁定栈 torch
+2.11.0）: 隔离探针 `sparse_mm` 项 C++ abort
+（`terminate called after throwing an instance of 'char const*'`,
+returncode -6）——原始 JSON
+`probes/out/thead_dense_p0_probe_full_c2stack_2026-11-28.json`
+（PR #61 分支, `stderr_tail` 入库）。**原生路径在 C2 栈同样不可作生产**。
+
+## 2. C2 栈补充验证（2026-11-28, 已完成）
+
+交付路径在 C2 锁定栈（torch 2.11.0, 与 dev 栈 2.10.0 不同大版本）三层复跑:
+
+```bash
+cd ops/spmm && CUDA_VISIBLE_DEVICES=6 SPMM_TEST_DEVICE=cuda:0 \
+  python3 example.py thead-ppu
+# => kernel/op/framework 3/3 PASS; baseline_calls=0, injected_calls=10,
+#    spmm_calls=10; out_diff 2.2e-8, 传播 diff 5.8e-10,
+#    grad_diff [1.5e-11, 2.2e-11]（2 层 GCN 特征传播 consumer, fp32 4k 节点）
+```
+
+## 3. 训练双跑步骤（接环境后执行）
+
+```bash
+# ① 环境锁定: 训练镜像的 torch/FlagScale/Torch-FL 版本写入
+#    configs/env/（新 profile 或 thead-ppu-c2 追加 notes）, check_env 复核
+python3 scripts/check_env.py --device thead-ppu-c2
+
+# ② baseline 双跑（不注入）: 原训练链路（CSR boxing 或 index_add 回退）
+# ③ injected 双跑: A1 注入 aten::_sparse_mm + 计数
+#    计数口径与七算子 C2 相同（pid 分片 + run_id 防串算）:
+#    FLAGOS_C2_COUNT_DIR / A1__SPMM 侧计数文件 → 逐训练 step 断言 SpMM 命中
+# ④ 固定: 同图 / 同特征宽度 / 同种子 / 同训练超参, 双跑各一次完整收敛
+# ⑤ 采集（每跑落盘, 目录 ops/spmm/reports/gowalla_c2_<date>/）:
+#    - SpMM 命中计数（逐 step, hit_times 归因窗口）
+#    - loss 曲线 / 收敛指标（双跑对照）
+#    - 训练步耗时（同步口径, docs/performance-regression.md）
+#    - 峰值显存 torch.cuda.max_memory_allocated()（baseline vs injected;
+#      index_add 路径的 nnz × 特征宽度临时张量对照——PR 评审第 3 点）
+#    - 原始训练日志（stdout/stderr 全量, 不裁剪）
+# ⑥ 原生冷启动失败对照: 接入后路径 + 原生路径（可运行时）同图对照,
+#    原生失败时附隔离进程 returncode 与 stderr（--isolated 口径）
+```
+
+## 4. 判卷与断言（预先声明, 依据 docs/acceptance.md）
+
+- 数值: 注入路径 vs 回退路径/参考 **5e-2 rel GEMM 档**（乘加放大形态,
+  fp64 独立参考——PR 评审已确认口径）。
+- 消费: injected 每 epoch SpMM 命中 > 0 且逐 step 断言; baseline 命中 = 0。
+- 一致性: 双跑 loss 曲线逐 step 对照（训练随机性来自数据顺序/RNG——种子
+  固定后应逐位一致; 厂商后端非确定性时按 docs/testing.md 断言策略记录容差）。
+- 证据等级: 训练链路双跑属 **C2**（真实消费方）; 本 C2 栈三层复跑
+  （§2）为 C1 口径补充, 不替代训练 C2。
+
+## 5. 边界与回退
+
+- 默认注入路径 = index_add 组合实现（原生不稳定 + fp16 缺口 + 进程级
+  abort, dev/C2 双栈实证）; **原生 cusparse 修复后可回切**（性能分册
+  如实记录: 原生 fp32 暖进程更快但不可靠）。
+- CSR boxing 找回后若可用: 同图同种子对照裁决, 更快者作默认, 另一路径
+  保留为对照（issue「保留现路径作对照」）。

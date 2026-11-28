@@ -24,8 +24,17 @@
 
 - 当前: **C1**（framework 层 mini consumer 基线/注入双跑, 恒等/梯度对拍;
   mini consumer 只能支撑 C1——docs/testing.md 证据等级表）。
-- C2（真实 vLLM EngineCore 双跑）: 归 thead-ppu-c2 栈（flagrelease_ppu_vllm024_gems_540,
-  flag_gems 5.4.0 + 插件 0.3.0rc2.post3 + vllm 0.24.0）执行, 待排期;
+- **C2 补充验证（2026-11-28, thead-ppu-c2 锁定栈 torch 2.11.0）**: 三层
+  全绿复跑（kernel/op/framework 3/3 PASS; baseline_calls=0 /
+  injected_calls=10; out_diff 2.2e-8, grad_diff ~1e-11, 2 层 GCN
+  consumer）——交付路径在目标镜像大版本（2.10→2.11）下行为一致。
+  C2 栈上原生 CSR SpMM 缺口同步复现（隔离探针 C++ abort rc=-6, 原始
+  JSON 见 PR #61 分支 probes/out/thead_dense_p0_probe_full_c2stack_
+  2026-11-28.json）。
+- **C2（Gowalla 真实训练双跑）**: 待训练环境。执行清单见
+  [gowalla-c2-runbook.md](reports/gowalla-c2-runbook.md)（调用点映射/
+  环境/双跑步骤/判卷口径/采集清单; Torch-FL + FlagScale 训练栈不在
+  当前容器——2026-11-28 核实 `torch_fl`/`flagscale` 均缺席）;
   按验收标准 C2 合并门禁清单执行, 完成前不写「C2 成立」。
 
 ## 遗留与边界
