@@ -21,7 +21,7 @@ import os
 import torch
 
 CALL_COUNT = {"_softmax": 0}
-_COUNT_BASE = os.environ.get("A1__SOFTMAX_COUNT_FILE")
+_COUNT_BASE = os.environ.get("A1_SOFTMAX_PRIVATE_COUNT_FILE")
 COUNT_FILE = f"{_COUNT_BASE}.{os.getpid()}" if _COUNT_BASE else None
 
 _LIB = None
@@ -113,6 +113,19 @@ def _softmax_aten(self, dim, half_to_float=False):
     return _softmax_ppu(self, dim, half_to_float)
 
 
+def _softmax_direct_aten(self, dim, half_to_float, out):
+    """CUDA **基键**直调 impl——``_softmax.out`` 重载形态（C2 注入专用;
+    绑定与回环规避口径见 kernel._softmax_ppu_direct_out docstring;
+    autocast 覆盖边界与 linear 基键口径同——仅用于 C2 注入子进程,
+    生产注册仍 AutogradCUDA）。"""
+    _bump()
+    try:
+        from .kernel.thead_ppu import _softmax_ppu_direct_out
+    except ImportError:
+        from kernel.thead_ppu import _softmax_ppu_direct_out
+    return _softmax_ppu_direct_out(self, dim, half_to_float, out)
+
+
 def register_a1(dispatch_key: str = "AutogradCUDA",
                 counter: dict | None = None,
                 platform=None) -> torch.library.Library:
@@ -122,13 +135,22 @@ def register_a1(dispatch_key: str = "AutogradCUDA",
     if not _probe_ok(backend):
         raise RuntimeError(
             f"register_a1 backend={backend!r} 需要可用的 PPU 设备（thead-ppu）")
-    fn = _softmax_aten
+    # 基键 CUDA → 直调 impl（C2 注入口径; 其余键 → 生产 impl）
+    base_fn = _softmax_direct_aten if dispatch_key == "CUDA" \
+        else _softmax_aten
+    fn = base_fn
     if counter is not None:
         def fn(*args, **kwargs):
             counter["n"] = counter.get("n", 0) + 1
-            return _softmax_aten(*args, **kwargs)
+            return base_fn(*args, **kwargs)
     _LIB = torch.library.Library("aten", "IMPL")
-    _LIB.impl("_softmax", fn, dispatch_key)
+    # ⚠️ 基键（C2 注入）只绑 ``_softmax.out`` 重载（native_layer_norm.out
+    # 同款口径）: ``.default`` 无法经 Library.impl 单独绑定, 裸名绑定又
+    # 会连 ``.default`` 一并拦截致回环——故 ``.default`` 保持原生消费,
+    # 成对计数经 ops.softmax 直调显式走 ``.out``。生产（AutogradCUDA）
+    # 保持历史裸名绑定不变。
+    overload = "_softmax.out" if dispatch_key == "CUDA" else "_softmax"
+    _LIB.impl(overload, fn, dispatch_key)
     return _LIB
 
 

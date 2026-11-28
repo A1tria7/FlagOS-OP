@@ -12,3 +12,13 @@
 | 非有限值 | `gelu(+inf, none)`: 官方 CPU=NaN（golden 锚）vs 设备 erf 公式=+Inf——不定式两种合法 IEEE 解释, INFO case 不硬判（gen_golden 注） |
 | FlagFix #5867 | 修复对象=ascend 后端 CANN pow 查表（geglu/gelu_and_mul/gelu.py）; **平台边界=昇腾**; PPU 不消费 CANN libdevice, 不可复现; 迁移的是写法规约（fp32 显式常量/无 int 指数）; 真武验收按本算子三层+黄金独立完成 |
 | 性能 | `1.08–1.10×` 仅限 8192×8192 半精度（复跑 fp16=1.082×, 历史 JSON bf16=1.098×）; 小形状/4096×4096/fp32 走 native |
+
+---
+
+## C2 基键直调口径（2026-11-28, thead-ppu-c2 锁定栈实证）
+
+- 本算子生产 impl 即自研 Triton kernel（无 aten::gelu redispatch）→
+  基键 CUDA 注册**无回环**, 无需独立直调 impl（其余六个委托型算子的
+  基键直调差异见各自 kernel.<op>_ppu_direct / PLATFORM.md）。
+- C2 引擎双跑 token 逐位一致（tiny-GPT-2 前向 38 次命中, gelu MLP
+  自然消费）; 生产注册仍 AutogradCUDA。

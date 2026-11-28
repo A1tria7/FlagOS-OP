@@ -122,6 +122,11 @@ def register_a1(dispatch_key: str = "AutogradCUDA",
     dispatch_key: 默认 AutogradCUDA（thead-ppu 算子本地键, sdpa §3c 先例）。
     counter: 可选 dict, 命中计数写入 counter["n"]（op 层拦截验证）。
     platform: 显式平台名（多平台时优先于 dispatch_key 推断）。
+
+    基键 CUDA 口径（C2 注入）: 本算子生产 impl 即自研 Triton kernel
+    （无 aten::gelu redispatch）→ 基键注册**无回环**（thead-ppu-c2
+    真机逐位一致实证 2026-11-28 卡10）, 无需独立直调 impl; 其余六个
+    委托型算子的基键直调差异见各自 kernel.<op>_ppu_direct。
     """
     global _LIB
     backend = _backend_for(dispatch_key, platform)

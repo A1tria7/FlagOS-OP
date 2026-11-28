@@ -22,11 +22,14 @@
 
 ## 证据等级
 
-- 当前: **C1**（framework 层 mini consumer 基线/注入双跑, 恒等/梯度对拍;
-  mini consumer 只能支撑 C1——docs/testing.md 证据等级表）。
-- C2（真实 vLLM EngineCore 双跑）: 归 thead-ppu-c2 栈（flagrelease_ppu_vllm024_gems_540,
-  flag_gems 5.4.0 + 插件 0.3.0rc2.post3 + vllm 0.24.0）执行, 待排期;
-  按验收标准 C2 合并门禁清单执行, 完成前不写「C2 成立」。
+- 当前: **C2**（真实 vLLM EngineCore 双跑 2026-11-28, thead-ppu-c2
+  锁定栈 flagrelease_ppu_vllm024_gems_540:1012, check_env OK; A1 基键
+  CUDA 直调注入——inference_mode 下 AutogradCUDA 零命中
+  （known-issues #19.3）, 基键直调机制见 kernel/*_ppu_direct 与
+  PLATFORM.md）。
+- C2 证据: `reports/e2e_vllm_c2_thead-ppu-c2.json`（双 consumer:
+  tiny-Llama + tiny-GPT-2; 注入前后 token 逐位一致; 引擎前向命中
+  tiny-Llama 4 + tiny-GPT-2 4（softmax 直调显式 .out 成对计数）; 采集脚本 `scripts/dense_c2_collect.py`）。
 
 ## 遗留与边界
 

@@ -66,6 +66,22 @@ def _load_isolated(root: Path, op: str):
                 importlib.import_module(sub)
             except Exception:
                 pass
+        # 预导入 kernel 包下全部子模块（thead-ppu 七算子的 kernel 是
+        # kernel.thead_ppu, 不在上面的固定清单里——而 register_a1 返回后
+        # opd 已从 sys.path 移除, 首次调用时的裸名 ``from kernel.thead_ppu
+        # import ...`` 会 ModuleNotFoundError（C2 注入实证 2026-11-28）。
+        # 通用枚举, 新平台 kernel 子模块无需改此清单。
+        try:
+            import pkgutil
+            kernel_pkg = sys.modules.get("kernel")
+            if kernel_pkg is not None and hasattr(kernel_pkg, "__path__"):
+                for m in pkgutil.iter_modules(kernel_pkg.__path__):
+                    try:
+                        importlib.import_module(f"kernel.{m.name}")
+                    except Exception:
+                        pass
+        except Exception:
+            pass
         saved = {n: sys.modules[n] for n in list(sys.modules)
                  if n == "kernel" or n.startswith("kernel.")}
     except Exception:

@@ -132,6 +132,18 @@ def _matmul_backward(g, a, b, need_a, need_b):
     return da, db
 
 
+def matmul_direct_aten(self, other):
+    """CUDA **基键**直调 impl（C2 注入专用; 与生产 impl 的区别见
+    kernel.matmul_ppu_direct docstring; autocast 覆盖边界与 linear
+    基键口径同——仅用于 C2 注入子进程, 生产注册仍 AutogradCUDA）。"""
+    _bump()
+    try:
+        from .kernel.thead_ppu import matmul_ppu_direct
+    except ImportError:
+        from kernel.thead_ppu import matmul_ppu_direct
+    return matmul_ppu_direct(self, other)
+
+
 def matmul_aten(self, other):
     """aten::matmul(Tensor self, Tensor other) -> Tensor"""
     _bump()
@@ -155,11 +167,13 @@ def register_a1(dispatch_key: str = "AutogradCUDA",
     if not _probe_ok(backend):
         raise RuntimeError(
             f"register_a1 backend={backend!r} 需要可用的 PPU 设备（thead-ppu）")
-    fn = matmul_aten
+    # 基键 CUDA → 直调 impl（C2 注入口径; 其余键 → 生产 impl）
+    base_fn = matmul_direct_aten if dispatch_key == "CUDA" else matmul_aten
+    fn = base_fn
     if counter is not None:
         def fn(*args, **kwargs):
             counter["n"] = counter.get("n", 0) + 1
-            return matmul_aten(*args, **kwargs)
+            return base_fn(*args, **kwargs)
     _LIB = torch.library.Library("aten", "IMPL")
     _LIB.impl("matmul", fn, dispatch_key)
     return _LIB

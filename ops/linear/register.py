@@ -118,6 +118,45 @@ def linear_aten(input, weight, bias=None):
     return linear_ppu(input, weight, bias)
 
 
+def linear_direct_aten(input, weight, bias=None):
+    """CUDA **基键**直调 impl（C2 注入专用, 与生产 AutogradCUDA impl 的
+    区别见 kernel.linear_ppu_direct docstring——基键注册后同名 redispatch
+    会重入自身, 必须走原生分解直调）。
+
+    边界（thead-ppu-c2 实证登记）: 基键注册会覆盖该栈挂在 CUDA 键上的
+    autocast 粘合（autocast_mode.cpp 同键覆盖告警）→ autograd 断链——
+    故基键口径仅用于 C2 注入子进程（推理消费）, 生产注册仍 AutogradCUDA
+    （embedding C2 同款双口径, A1_DISPATCH_KEY=CUDA 先例）。
+
+    A1_LINEAR_SELFCHECK=1: 逐调用双算（直调 vs CompositeImplicitAutograd
+    原生组合 redispatch——linear 原生无独立 CUDA kernel, 组合即原生）,
+    max|diff| 落 JSONL（C2 数值自检取证）。
+    """
+    _bump()
+    try:
+        from .kernel.thead_ppu import linear_ppu_direct
+    except ImportError:
+        from kernel.thead_ppu import linear_ppu_direct
+    got = linear_ppu_direct(input, weight, bias)
+    if os.environ.get("A1_LINEAR_SELFCHECK") == "1":
+        try:
+            keyset = torch._C.DispatchKeySet(
+                torch._C.DispatchKey.CompositeExplicitAutograd)
+            ref = torch.ops.aten.linear.default.redispatch(
+                keyset, input, weight, bias)
+            diff = float((got.float() - ref.float()).abs().max())
+            rec = {"shape": list(input.shape), "wshape": list(weight.shape),
+                   "dtype": str(input.dtype), "bias": bias is not None,
+                   "contig": input.is_contiguous(), "max_abs_diff": diff}
+            path = os.environ.get("A1_LINEAR_SELFCHECK_FILE")
+            if path:
+                with open(f"{path}.{os.getpid()}", "a") as f:
+                    f.write(json.dumps(rec) + "\n")
+        except Exception as e:
+            pass
+    return got
+
+
 def _linear_backward(grad_out, input, weight, needs_input_grad, has_bias):
     """linear 导数组合（1D 输入/1D weight 均保持原语义）。"""
     matrix_weight = weight.reshape(1, -1) if weight.dim() == 1 else weight
@@ -152,11 +191,13 @@ def register_a1(dispatch_key: str = "AutogradCUDA",
         raise RuntimeError(
             f"register_a1 backend={backend!r}, dispatch_key={dispatch_key!r} "
             f"需要可用的 PPU 设备（thead-ppu）")
-    fn = linear_aten
+    # 基键 CUDA → 直调 impl（C2 注入口径; 其余键 → 生产 impl）
+    base_fn = linear_direct_aten if dispatch_key == "CUDA" else linear_aten
+    fn = base_fn
     if counter is not None:
         def fn(*args, **kwargs):
             counter["n"] = counter.get("n", 0) + 1
-            return linear_aten(*args, **kwargs)
+            return base_fn(*args, **kwargs)
     _LIB = torch.library.Library("aten", "IMPL")
     _LIB.impl("linear", fn, dispatch_key)
     return _LIB

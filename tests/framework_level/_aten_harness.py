@@ -107,15 +107,29 @@ def _run(model: str, out_json: str, *, inject: bool, count_dir: str,
 
 
 def _agg_counts(count_dir: str) -> dict:
-    agg: dict[str, int] = {}
+    """聚合计数文件为 {算子: 命中数}。
+
+    两类文件来源（同一命中可能双写——模块级 ``op.pid`` 与 C2 counter
+    ``op_hits.pid.json``）: 同算子两类并存时**以 C2 counter 为准**
+    （带 run_id/阶段 hit_times, 是 harness 的权威口径; 相加会重复计数
+    —— 2026-11-28 实证: ``_softmax_hits_*.json`` 曾因 .json 后缀未剥
+    而整文件名入库, 且与模块级文件双计）。
+    """
+    counter: dict[str, int] = {}
+    module: dict[str, int] = {}
     for p in glob.glob(str(Path(count_dir) / "*")):
         op = os.path.basename(p)
+        if op.endswith(".json"):
+            op = op[:-len(".json")]
         stem, dot, tail = op.rpartition(".")
         if dot and tail.isdigit():      # 计数文件带 pid 后缀 → 还原算子名
             op = stem
         match = re.match(r"(.+)_hits_\d+$", op)
         if match:
             op = match.group(1)
+            target = counter
+        else:
+            target = module
         try:
             data = json.load(open(p))
             if isinstance(data, dict) and "hits" in data:
@@ -127,21 +141,31 @@ def _agg_counts(count_dir: str) -> dict:
                     if isinstance(item, (int, float))
                     and not isinstance(item, bool)
                 )
-            agg[op] = agg.get(op, 0) + value
+            target[op] = target.get(op, 0) + value
         except (OSError, ValueError):
             continue
+    # counter 文件优先, 其未覆盖的算子回退模块级文件
+    agg = dict(module)
+    agg.update(counter)
     return agg
 
 
 def run_real_vllm(profile) -> dict:
     model = ensure_model()
     dispatch_key = os.environ.get("A1_DISPATCH_KEY", profile.dispatch_key)
+    probe_ops = os.environ.get("A1_ENGINE_PROBE_OPS", "")
     with tempfile.TemporaryDirectory() as d:
         out_base = os.path.join(d, "base.json")
         out_inj = os.path.join(d, "inj.json")
         count_dir = os.path.join(d, "counts")
         os.makedirs(count_dir, exist_ok=True)
         extra_env = {}
+        if probe_ops:
+            # 引擎内定向消费探针: baseline/injected 同输入双跑, 输出由
+            # 本函数逐位对照（覆盖引擎前向不自然消费的算子, 如 matmul）。
+            extra_env["A1_ENGINE_PROBE_OPS"] = probe_ops
+            extra_env["A1_PROBE_DEVICE"] = os.environ.get(
+                "A1_PROBE_DEVICE", "cuda:0")
         if profile.name.startswith("p800"):
             # P800 上 sdpa_math 走 vendor O/LSE + exact-P 实现（与 op 层交付一致）
             extra_env["A1_SDPA_MATH_IMPL"] = "p800"
@@ -162,7 +186,23 @@ def run_real_vllm(profile) -> dict:
         sdpa = _agg_sdpa_evidence(count_dir, inj)
 
     match = base["output_token_ids"] == inj["output_token_ids"]
-    total = sum(counts.values())
+    probe = None
+    if probe_ops:
+        probe_base = base.get("probe") or {}
+        probe_inj = inj.get("probe") or {}
+        probe = {
+            "ops": [x.strip() for x in probe_ops.split(",") if x.strip()],
+            "bitwise_match": {
+                k: (isinstance(probe_base.get(k), list)
+                    and probe_base.get(k) == probe_inj.get(k))
+                for k in probe_base
+            },
+            "baseline": probe_base,
+            "injected": probe_inj,
+        }
+        probe["all_match"] = all(probe["bitwise_match"].values())
+    total = sum(v for k, v in counts.items() if "." not in k
+                and not k.count("_hits_"))
     return {
         "ok": bool(match and total > 0),
         "engine": "vllm",
@@ -171,6 +211,7 @@ def run_real_vllm(profile) -> dict:
         "output_match": match,
         "counts": counts,
         "total_calls": total,
+        "probe": probe,
         "sdpa": sdpa,
         "latency_s": {"base": base.get("latency_s"),
                       "inj": inj.get("latency_s")},

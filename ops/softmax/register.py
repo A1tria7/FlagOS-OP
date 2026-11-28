@@ -116,6 +116,18 @@ def softmax_aten(self, dim, dtype=None):
     return softmax_ppu(self, dim, dtype)
 
 
+def softmax_direct_aten(self, dim, dtype=None):
+    """CUDA **基键**直调 impl（C2 注入专用; 与生产 impl 的区别见
+    kernel.softmax_ppu_direct docstring; autocast 覆盖边界与 linear
+    基键口径同——仅用于 C2 注入子进程, 生产注册仍 AutogradCUDA）。"""
+    _bump()
+    try:
+        from .kernel.thead_ppu import softmax_ppu_direct
+    except ImportError:
+        from kernel.thead_ppu import softmax_ppu_direct
+    return softmax_ppu_direct(self, dim, dtype)
+
+
 def register_a1(dispatch_key: str = "AutogradCUDA",
                 counter: dict | None = None,
                 platform=None) -> torch.library.Library:
@@ -126,11 +138,14 @@ def register_a1(dispatch_key: str = "AutogradCUDA",
     if not _probe_ok(backend):
         raise RuntimeError(
             f"register_a1 backend={backend!r} 需要可用的 PPU 设备（thead-ppu）")
-    fn = softmax_aten
+    # 基键 CUDA → 直调 impl（C2 注入口径; 其余键 → 生产 impl）
+    base_fn = softmax_direct_aten if dispatch_key == "CUDA" \
+        else softmax_aten
+    fn = base_fn
     if counter is not None:
         def fn(*args, **kwargs):
             counter["n"] = counter.get("n", 0) + 1
-            return softmax_aten(*args, **kwargs)
+            return base_fn(*args, **kwargs)
     _LIB = torch.library.Library("aten", "IMPL")
     # ⚠️ aten::softmax 无 default 重载（本栈重载集 int/Dimname/int_out,
     # 真机实测）——必须按重载名绑定 "softmax.int"（F.softmax 的实际路由

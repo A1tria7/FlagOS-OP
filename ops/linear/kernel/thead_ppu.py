@@ -85,3 +85,51 @@ def linear_ppu(input: torch.Tensor, weight: torch.Tensor,
     _validate(input, weight, bias)
     keyset = torch._C.DispatchKeySet(torch._C.DispatchKey.CUDA)
     return torch.ops.aten.linear.default.redispatch(keyset, input, weight, bias)
+
+
+def linear_ppu_direct(input: torch.Tensor, weight: torch.Tensor,
+                      bias: torch.Tensor | None = None) -> torch.Tensor:
+    """CUDA **基键**直调（C2 注入口径, PR #59 遗留任务: inference_mode
+    下 AutogradCUDA 零命中 → 真实 vLLM C2 需要基键注册; 而基键注册后
+    ``linear_ppu`` 的同名 CUDA redispatch 会重入自身（RecursionError
+    实证, thead-ppu-c2 栈 2026-11-28 复现）→ 本函数绕开 aten::linear,
+    按 ATen LinearAlgebra 复刻原生分解（thead-ppu-c2 torch 2.11.0
+    真机逐位一致实证, 卡10）:
+
+    - 常规形态（input 末维 == weight.size(1)）: reshape 2D + ``addmm``
+      （有 bias）/ ``mm``（无 bias）→ reshape 回——与原生逐位一致;
+    - weight 1D: 原生即矩阵乘向量（``mv``/``dot``; 带 bias 原生报
+      "mat2 must be a matrix", 本函数同口径报错）;
+    - input 0 维: 与原生同报错（"both arguments to linear need to be
+      at least 1D"）;
+    - 末维不匹配: 原生走 ``matmul(input, weight.t())``（+bias）——同
+      进程若亦注册 ops.matmul（C2 全量注册即如此）, 该组合自然路由到
+      matmul 基键直调（族行为, 计数同落入 matmul）。
+    """
+    _validate(input, weight, bias)
+    return _linear_route(input, weight, bias)
+
+
+def _linear_route(input: torch.Tensor, weight: torch.Tensor,
+                  bias: torch.Tensor | None = None) -> torch.Tensor:
+    """linear 的内核分解（纯函数, 无设备校验——CPU 单测逐位对拍
+    torch.nn.functional.linear; 形态语义 thead-ppu-c2 真机实证）。"""
+    if input.dim() == 0 or weight.dim() == 0:
+        raise RuntimeError(
+            "both arguments to linear need to be at least 1D, but they are "
+            f"{input.dim()}D and {weight.dim()}D")
+    if weight.dim() == 1:
+        if bias is not None:
+            raise RuntimeError("mat2 must be a matrix, got 1-D tensor")
+        if input.dim() == 1:
+            return torch.dot(input, weight)
+        return torch.mv(input, weight)
+    if input.shape[-1] == weight.shape[1]:
+        input_2d = input.reshape(-1, input.shape[-1])
+        out_2d = torch.addmm(bias, input_2d, weight.t()) \
+            if bias is not None else torch.mm(input_2d, weight.t())
+        return out_2d.reshape(input.shape[:-1] + (weight.shape[0],))
+    out = torch.matmul(input, weight.t())
+    if bias is not None:
+        out = torch.add(bias, out)
+    return out

@@ -137,6 +137,21 @@ def native_layer_norm_aten(input, normalized_shape, weight, bias, eps):
     return native_layer_norm_ppu(input, normalized_shape, weight, bias, eps)
 
 
+def native_layer_norm_direct_aten(input, normalized_shape, weight, bias,
+                                  eps, out0, out1, out2):
+    """CUDA **基键**直调 impl——``native_layer_norm.out`` 重载形态
+    （C2 注入专用; 绑定与回环规避口径见 kernel.
+    native_layer_norm_ppu_direct_out docstring; autocast 覆盖边界与
+    linear 基键口径同——仅用于 C2 注入子进程, 生产注册仍 AutogradCUDA）。"""
+    _bump()
+    try:
+        from .kernel.thead_ppu import native_layer_norm_ppu_direct_out
+    except ImportError:
+        from kernel.thead_ppu import native_layer_norm_ppu_direct_out
+    return native_layer_norm_ppu_direct_out(input, normalized_shape, weight,
+                                            bias, eps, out0, out1, out2)
+
+
 def _forward_stats(input, normalized_shape, eps):
     """no-grad 统计量重算（mean/rstd 返回语义; 复用 backend 委托）。"""
     with torch.no_grad():
@@ -159,13 +174,23 @@ def register_a1(dispatch_key: str = "AutogradCUDA",
     if not _probe_ok(backend):
         raise RuntimeError(
             f"register_a1 backend={backend!r} 需要可用的 PPU 设备（thead-ppu）")
-    fn = native_layer_norm_aten
+    # 基键 CUDA → 直调 impl（C2 注入口径; 其余键 → 生产 impl）
+    base_fn = native_layer_norm_direct_aten if dispatch_key == "CUDA" \
+        else native_layer_norm_aten
+    fn = base_fn
     if counter is not None:
         def fn(*args, **kwargs):
             counter["n"] = counter.get("n", 0) + 1
-            return native_layer_norm_aten(*args, **kwargs)
+            return base_fn(*args, **kwargs)
     _LIB = torch.library.Library("aten", "IMPL")
-    _LIB.impl("native_layer_norm", fn, dispatch_key)
+    # ⚠️ 基键（C2 注入）只绑 ``native_layer_norm.out`` 重载（softmax.int
+    # 同款重载名绑定口径）: 裸名绑定会连 ``.default`` 一并拦截 → 直调
+    # 内部无法再达原生（RecursionError 实证）; ``.default`` 无法经
+    # Library.impl 单独绑定（"default is not a legal overload name"）。
+    # 生产（AutogradCUDA）保持历史裸名绑定不变。
+    overload = "native_layer_norm.out" if dispatch_key == "CUDA" \
+        else "native_layer_norm"
+    _LIB.impl(overload, fn, dispatch_key)
     return _LIB
 
 

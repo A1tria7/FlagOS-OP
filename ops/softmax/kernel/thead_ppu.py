@@ -103,6 +103,31 @@ def softmax_ppu(self: torch.Tensor, dim: int = -1,
     return out.to(dtype)
 
 
+def softmax_ppu_direct(self: torch.Tensor, dim: int = -1,
+                       dtype=None) -> torch.Tensor:
+    """CUDA **基键**直调（C2 注入口径——基键注册后同名 redispatch 重入
+    自身, 必须绕开 aten::softmax）。按原生 SoftMax.cpp 组合复刻: fp16
+    输入 + dtype=fp32（CUDA 兼容栈）走 h2f; 其余 dtype 情形**先转再算**
+    （CPU/PPU 真机逐位一致实证 2026-11-28; 「先算再转」与原生分化
+    max|diff|≈1.3e-4, 不可用）。原生 softmax 即 _softmax 包装（成对委托,
+    逐位一致实证）; 本实现显式走 ``_softmax.out``——同进程若亦注册
+    ops._softmax（C2 全量注册即如此）, 该调用落入其 ``.out`` 基键直调
+    （族行为: engine → aten::softmax（注入）→ _softmax.out（注入）→
+    厂商 kernel, 双 ATen 入口同链路消费, 命中分别计数）。"""
+    _validate(self)
+    if dtype is not None and dtype != self.dtype:
+        if dtype is torch.float32 and self.dtype is torch.float16:
+            src, h2f = self, True    # 原生 CUDA 组合的 h2f 分支
+        else:
+            src, h2f = self.to(dtype), False
+    else:
+        src, h2f = self, False
+    out_dtype = torch.float32 if h2f else src.dtype
+    out = torch.empty(src.shape, dtype=out_dtype, device=src.device)
+    torch.ops.aten._softmax.out(src, dim, h2f, out=out)
+    return out
+
+
 def _softmax_ppu(self: torch.Tensor, dim: int = -1,
                  half_to_float: bool = False) -> torch.Tensor:
     """PPU 原生 _softmax 委托（h2f 仅 Half, 平台边界见 softmax/PLATFORM）。"""
