@@ -27,9 +27,15 @@
   CUDA 直调注入——inference_mode 下 AutogradCUDA 零命中
   （known-issues #19.3）, 基键直调机制见 kernel/*_ppu_direct 与
   PLATFORM.md）。
-- C2 证据: `reports/e2e_vllm_c2_thead-ppu-c2.json`（双 consumer:
-  tiny-Llama + tiny-GPT-2; 注入前后 token 逐位一致; 引擎前向命中
-  引擎内定向探针 1（A1_ENGINE_PROBE_OPS, 基线/注入逐位对照; vLLM 引擎前向无 aten::matmul 自然消费点——注意力经后端路由, 线性层走 aten::linear）; 采集脚本 `scripts/dense_c2_collect.py`）。
+- C2 证据（**C2-routing-boundary**, 评审 2026-11-30 第 2 点单列）:
+  `reports/e2e_vllm_c2_thead-ppu-c2.json`（双 consumer token 逐位一致;
+  生成/探针窗口分开归因——探针命中单列不计生成窗口; 引擎内定向消费
+  探针（A1_ENGINE_PROBE_OPS, 真实激活形态, 基线/注入逐位对照; vLLM
+  引擎前向无 aten::matmul 自然消费点——注意力经后端路由, 线性层走
+  aten::linear）; catalog 本 profile 级别登记 C2-routing-boundary）。
+  完整 C2 待模型前向实际消费 aten::matmul 的用例（手工 attention
+  consumer, 附 worker 命中与输出对照）。采集脚本
+  `scripts/dense_c2_collect.py`。
 
 ## 遗留与边界
 

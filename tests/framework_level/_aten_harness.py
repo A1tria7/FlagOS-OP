@@ -184,6 +184,21 @@ def run_real_vllm(profile) -> dict:
                     dispatch_key=dispatch_key, extra_env=extra_env)
         counts = _agg_counts(count_dir)
         sdpa = _agg_sdpa_evidence(count_dir, inj)
+        # 原始命中记录（按 PID 拆分, 含 hit_times——评审 2026-11-30:
+        # 生成/探针窗口分开归因; 原始记录随证据归档）
+        hit_records = []
+        for p in sorted(glob.glob(str(Path(count_dir) / "*_hits_*.json"))):
+            try:
+                rec = json.loads(Path(p).read_text())
+                hit_records.append({
+                    "op": rec.get("op"),
+                    "pid": rec.get("pid"),
+                    "ppid": rec.get("ppid"),
+                    "hits": rec.get("hits"),
+                    "hit_times": rec.get("hit_times"),
+                })
+            except (OSError, ValueError):
+                continue
 
     match = base["output_token_ids"] == inj["output_token_ids"]
     probe = None
@@ -212,6 +227,13 @@ def run_real_vllm(profile) -> dict:
         "counts": counts,
         "total_calls": total,
         "probe": probe,
+        # 双跑原始 token（评审 2026-11-30: 原始 token 随证据归档）
+        "tokens": {"baseline": base.get("output_token_ids"),
+                   "injected": inj.get("output_token_ids")},
+        # 生成窗口 + runner pid + 按 PID 拆分的原始命中记录
+        "generate_window": inj.get("generate_window"),
+        "runner_pid": inj.get("runner_pid"),
+        "hit_records": hit_records,
         "sdpa": sdpa,
         "latency_s": {"base": base.get("latency_s"),
                       "inj": inj.get("latency_s")},

@@ -652,7 +652,10 @@ operators:
     key_result: 8 形态×3 dtype 5e-2 rel 内；132 TFLOPS；分形态反向 grad diff=0。
     evidence: C2
     evidence_basis: "C1 口径: 三层测试 + mini consumer 双跑（thead-ppu dev 栈,
-      2026-11-25/26）。C2 口径: 真实 vLLM EngineCore 双跑 2026-11-28
+      2026-11-25/26）。C2-routing-boundary 口径: 真实 vLLM EngineCore
+      双跑 2026-11-28/30（引擎内定向探针; 生成/探针窗口分开归因,
+      引擎前向无 aten::matmul 自然消费点——评审 2026-11-30 第 2 点）;
+      原 C2 文案: 真实 vLLM EngineCore 双跑 2026-11-28
       （thead-ppu-c2 锁定栈, A1 基键 CUDA 直调注入——inference_mode 下
       AutogradCUDA 零命中（known-issues #19.3）, 基键直调机制见各 kernel
       <op>_ppu_direct docstring 与 ops/<op>/PLATFORM.md）; tiny-Llama +
@@ -669,11 +672,15 @@ operators:
             level: C1
             basis: kernel/op/framework 三层测试全绿 + framework_level mini consumer 基线/注入双跑（真机 PPU-ZW810E 卡6, 2026-11-25/26, 探针 probes/thead_dense_p0_probe.json）
           - profile: thead-ppu-c2
-            level: C2
-            basis: 真实 vLLM EngineCore 双跑 2026-11-28（thead-ppu-c2 锁定栈
-              flagrelease_ppu_vllm024_gems_540:1012, A1 基键 CUDA 直调注入;
-              tiny-Llama + tiny-GPT-2 双 consumer）, 注入前后 token 逐位一致,
-              引擎前向命中 引擎内定向探针 1（基线/注入逐位对照; 引擎前向无自然消费点）
+            level: C2-routing-boundary
+            basis: 真实 vLLM EngineCore 双跑 2026-11-28/30（thead-ppu-c2 锁定栈,
+              A1 基键 CUDA 直调注入; tiny-Llama + tiny-GPT-2 双 consumer）,
+              注入前后 token 逐位一致。**C2-routing-boundary 口径**：引擎前向
+              不自然消费 aten::matmul（注意力经 vendor 后端路由, 线性层走
+              aten::linear）→ 证据为引擎内定向消费探针（真实激活形态,
+              baseline/injected 逐位对照, 生成/探针窗口分开归因）; 完整 C2
+              待模型前向实际消费 aten::matmul 的用例（手工 attention
+              consumer, 附 worker 命中与输出对照）
             consumer: vllm-enginecore
             status: PASS
             report: ops/matmul/reports/e2e_vllm_c2_thead-ppu-c2.json

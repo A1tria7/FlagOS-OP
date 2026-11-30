@@ -138,6 +138,59 @@ def test_linear_route_error_parities_cpu():
         _linear_route(xm, w2, None)
 
 
+def test_linear_route_nd_input_vector_weight_cpu():
+    """评审 2026-11-30 回归: 多维输入 × 向量权重（(2,3,4)@(4,)）——
+    mv 只接受矩阵, ND 输入必须经 matmul 折叠 mv。"""
+    torch.manual_seed(7)
+    x = torch.randn(2, 3, 4)
+    w = torch.randn(4)
+    got = _linear_route(x, w, None)
+    ref = torch.nn.functional.linear(x, w, None)
+    _bitwise("linear ND@1D", got, ref)
+    # 4D 形态同口径
+    x4 = torch.randn(2, 3, 5, 4)
+    got4 = _linear_route(x4, w, None)
+    _bitwise("linear 4D@1D", got4, torch.nn.functional.linear(x4, w, None))
+
+
+def test_linear_route_zero_feature_dim_cpu():
+    """评审 2026-11-30 回归: 零特征维 (2,0)@(3,0)——显式折叠行数
+    （reshape(-1, 0) 的 -1 推断在空张量上有歧义）; 空积 + bias = bias
+    广播。"""
+    torch.manual_seed(8)
+    x = torch.randn(2, 0)
+    w = torch.randn(3, 0)
+    b = torch.randn(3)
+    got_b = _linear_route(x, w, b)
+    ref_b = torch.nn.functional.linear(x, w, b)
+    _bitwise("linear K=0 bias", got_b, ref_b)
+    got = _linear_route(x, w, None)
+    ref = torch.nn.functional.linear(x, w, None)
+    _bitwise("linear K=0 nobias", got, ref)
+    # 3D 空输入形态
+    x3 = torch.randn(2, 5, 0)
+    got3 = _linear_route(x3, w, b)
+    _bitwise("linear K=0 3D", got3, torch.nn.functional.linear(x3, w, b))
+
+
+def test_matmul_route_fold_transpose_grad_cpu():
+    """评审 2026-11-30 回归: 双侧需梯度 (3,4)@(2,4,5)——折叠分支的
+    转置输出走 mT 语义（末两维; .t() 只接受 ≤2D）。"""
+    a = torch.randn(3, 4, requires_grad=True)
+    b = torch.randn(2, 4, 5, requires_grad=True)
+    got = _matmul_route(a, b)
+    ref = torch.matmul(a, b)
+    _bitwise("matmul fold-grad 3D-out", got, ref)
+    got.sum().backward()
+    assert a.grad is not None and b.grad is not None
+    # 与原生梯度逐位（原生走同一折叠路径）
+    a2 = a.detach().clone().requires_grad_(True)
+    b2 = b.detach().clone().requires_grad_(True)
+    torch.matmul(a2, b2).sum().backward()
+    _bitwise("matmul fold-grad dA vs native", a.grad, a2.grad)
+    _bitwise("matmul fold-grad dB vs native", b.grad, b2.grad)
+
+
 # ── 成对委托/out 重载的语义锚点（CPU 同构验证, PPU 侧真机另证） ────────
 def test_layer_norm_pair_delegation_cpu():
     """layer_norm ≡ native_layer_norm[0]（成对委托的逐位依据）。"""

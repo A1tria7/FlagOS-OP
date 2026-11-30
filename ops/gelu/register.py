@@ -134,6 +134,14 @@ def register_a1(dispatch_key: str = "AutogradCUDA",
         raise RuntimeError(
             f"register_a1 backend={backend!r}, dispatch_key={dispatch_key!r} "
             f"需要可用的 PPU 设备（thead-ppu）")
+    # 基键（C2 注入）标记: kernel 层路由关闭（回退的 CUDA redispatch 会
+    # 重入自身——评审 2026-11-30 第 4 点; 见 kernel/triton_level.py 头注）
+    if dispatch_key == "CUDA":
+        try:
+            from .kernel import triton_level as _tl
+        except ImportError:
+            from kernel import triton_level as _tl
+        _tl._BASE_KEY_REGISTERED = True
     fn = gelu_aten
     if counter is not None:
         def fn(*args, **kwargs):

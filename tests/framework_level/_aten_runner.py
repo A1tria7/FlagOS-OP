@@ -40,15 +40,24 @@ def main() -> None:
     llm = LLM(model=args.model, enforce_eager=True, max_model_len=128,
               tensor_parallel_size=1, gpu_memory_utilization=0.2,
               trust_remote_code=True, disable_log_stats=True)
+    import time as _time
+    gen_start = _time.time()
     t0 = time.perf_counter()
     outs = llm.generate(
         ["the future of AI is", "hello world"],
         SamplingParams(max_tokens=16, temperature=0.0, detokenize=False),
     )
+    gen_end = _time.time()
     latency = time.perf_counter() - t0
     result = {
         "output_token_ids": [list(o.outputs[0].token_ids) for o in outs],
         "latency_s": round(latency, 4),
+        # runner 主进程 pid: harness 用它把计数记录分成 runner 探针 vs
+        # EngineCore worker 引擎消费（评审 2026-11-30 第 2 点）
+        "runner_pid": os.getpid(),
+        # 生成窗口（epoch 秒, 主机时钟）: 供 harness 把 hit_times 归因到
+        # 生成/探针窗口（评审 2026-11-30 第 2 点——生成与探针命中分开记录）
+        "generate_window": [gen_start, gen_end],
     }
     # sdpa_math 框架级梯度证据（仅注入运行；A1 已由 sitecustomize 注册）
     if (os.environ.get("FLAGOS_A1_ATEN_INJECT") == "1"

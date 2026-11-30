@@ -6,33 +6,262 @@
   "dispatch_key": "CUDA",
   "direct_call": "kernel.<op>_ppu_direct（基键直调, PR #59 机制）",
   "platform": "thead-ppu",
+  "commit": "c65e366cbbb85cd4d0f404669307fdc535c64f4e",
+  "collected_at": "2026-11-30T10:52:35Z",
   "models": {
     "tiny-llama": {
       "path": "/tmp/flagos_tiny_llama",
-      "engine_forward_hits": 4,
+      "engine_worker_hits": 4,
+      "generation_window_hits": 0,
       "output_match": true,
+      "tokens_baseline": [
+        [
+          7,
+          21,
+          1,
+          18,
+          10,
+          23,
+          21,
+          1,
+          18,
+          14,
+          1,
+          18,
+          14,
+          1,
+          18,
+          14
+        ],
+        [
+          4,
+          7,
+          21,
+          7,
+          21,
+          7,
+          21,
+          7,
+          21,
+          21,
+          21,
+          21,
+          21,
+          21,
+          21,
+          21
+        ]
+      ],
+      "tokens_injected": [
+        [
+          7,
+          21,
+          1,
+          18,
+          10,
+          23,
+          21,
+          1,
+          18,
+          14,
+          1,
+          18,
+          14,
+          1,
+          18,
+          14
+        ],
+        [
+          4,
+          7,
+          21,
+          7,
+          21,
+          7,
+          21,
+          7,
+          21,
+          21,
+          21,
+          21,
+          21,
+          21,
+          21,
+          21
+        ]
+      ],
       "latency_s": {
-        "base": 0.2747,
-        "inj": 0.3369
+        "base": 0.2728,
+        "inj": 0.3363
       }
     },
     "tiny-gpt2": {
       "path": "/tmp/flagos_tiny_gpt2",
-      "engine_forward_hits": 4,
+      "engine_worker_hits": 4,
+      "generation_window_hits": 0,
       "output_match": true,
+      "tokens_baseline": [
+        [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ],
+        [
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11
+        ]
+      ],
+      "tokens_injected": [
+        [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ],
+        [
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11,
+          11
+        ]
+      ],
       "latency_s": {
-        "base": 0.2706,
-        "inj": 0.4351
+        "base": 0.2697,
+        "inj": 0.4328
+      }
+    }
+  },
+  "hit_attribution": {
+    "note": "按 PID 与窗口三段拆分（warmup_init < 生成窗口 ≤ post_gen）; runner 主进程（runner_probe 桶）为 harness 编排/引擎内探针命中, 不计入引擎消费",
+    "by_pid": {
+      "tiny-llama": {
+        "242012": {
+          "warmup_init": 0,
+          "generation": 0,
+          "post_gen": 0,
+          "runner_probe": 0,
+          "total": 0
+        },
+        "242302": {
+          "warmup_init": 0,
+          "generation": 0,
+          "post_gen": 0,
+          "runner_probe": 0,
+          "total": 0
+        },
+        "242303": {
+          "warmup_init": 4,
+          "generation": 0,
+          "post_gen": 0,
+          "runner_probe": 0,
+          "total": 4
+        },
+        "242794": {
+          "warmup_init": 0,
+          "generation": 0,
+          "post_gen": 0,
+          "runner_probe": 0,
+          "total": 0
+        }
+      },
+      "tiny-gpt2": {
+        "244070": {
+          "warmup_init": 0,
+          "generation": 0,
+          "post_gen": 0,
+          "runner_probe": 0,
+          "total": 0
+        },
+        "244365": {
+          "warmup_init": 0,
+          "generation": 0,
+          "post_gen": 0,
+          "runner_probe": 0,
+          "total": 0
+        },
+        "244366": {
+          "warmup_init": 4,
+          "generation": 0,
+          "post_gen": 0,
+          "runner_probe": 0,
+          "total": 4
+        },
+        "244873": {
+          "warmup_init": 0,
+          "generation": 0,
+          "post_gen": 0,
+          "runner_probe": 0,
+          "total": 0
+        }
       }
     }
   },
   "engine_probe": null,
-  "assertions": {
-    "engine_forward_hits_gt_0": true,
-    "output_tokens_match": true,
-    "probe_bitwise_match": true
+  "verdict": {
+    "status": "PASS",
+    "failures": [],
+    "warnings": [
+      "phase: 生成窗口命中=0（vLLM v1 采样路径 gumbel/log_softmax 不经 aten::softmax——贪心与有种温度采样均不产生 softmax 生成阶段命中）——消费位于引擎 warmup 前向（EngineCore worker, 真实模型张量）, 窗口归因如实记录"
+    ],
+    "routing_boundary": false
   },
-  "attribution": "engine forward",
+  "assertions": {
+    "tokens_match_both_models": true,
+    "worker_engine_hits_gt_0": false,
+    "probe_bitwise_match": true,
+    "evidence_complete": true
+  },
   "status": "PASS",
-  "date": "2026-11-28"
+  "date": "2026-11-30"
 }

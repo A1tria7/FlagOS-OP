@@ -53,7 +53,11 @@ def main() -> int:
     ref_mod = _load("gelu_reference", "reference.py")
     if args.impl == "triton":
         impl_mod = _load("gelu_triton", "kernel/triton_level.py")
-        fwd, bwd = impl_mod.gelu_triton, impl_mod.gelu_backward_triton
+        # 内核级判卷用 _triton_gelu（无路由的 Triton 计算本体）: 重放/
+        # 黄金验证的是 kernel 数值; 路由（大形状半精度才进 Triton）由
+        # 注册入口与引擎级证据覆盖
+        fwd = impl_mod._triton_gelu
+        bwd = impl_mod.gelu_backward_triton
     elif args.impl == "native":
         impl_mod = _load("gelu_ppu", "kernel/thead_ppu.py")
         fwd, bwd = impl_mod.gelu_ppu, impl_mod.gelu_backward_ppu
@@ -71,20 +75,79 @@ def main() -> int:
             FLAGFIX_NEGATIVE_TAIL_X, dtype=torch.float32
         ).reshape(2, 4).to(dev)
         replay_grad = torch.ones_like(replay_x)
+
+        def _check_pair(tag, x_in, got, expected64, grad_in=None):
+            """逐项误差保留 + 判定。
+
+            判据（评审 2026-11-30 第 4 点——能检出负尾被置零）:
+            - 原值区（|x|≥6.07）: fp32 erf 公式在 |x|≳6 饱和, 官方 fp32
+              语义亦为 ±0（实测: 官方 CPU 8/8 全 ±0, fp64 参考
+              -3.7e-9 ~ -2.3e-17）→ 置零与官方不可区分, 以**官方 fp32
+              语义对拍**（紧公差）+ **饱和项披露**（附 fp64 量级）;
+            - 可表示区变体（x/8, 同符号结构, gelu ≈ -0.1 量级）: fp64
+              相对误差 < 1e-5 且**输出非全零**——此区置零可检出。
+            """
+            got64 = got.double()
+            exp64 = expected64.double()
+            denom = exp64.abs().clamp_min(1e-300)
+            rel_err = ((got64 - exp64).abs() / denom).max().item()
+            abs_err = (got64 - exp64).abs().max().item()
+            all_zero = bool((got64 == 0).all())
+            return rel_err, abs_err, all_zero
+
+        official = torch.nn.functional.gelu  # 官方 fp32 语义（黄金权威侧）
         for mode in ("none", "tanh"):
-            reference_forward = ref_mod.gelu_reference(replay_x.cpu(), mode)
+            reference_forward = ref_mod.gelu_reference(
+                replay_x.cpu().double(), mode)
             reference_backward = ref_mod.gelu_backward_reference(
-                replay_grad.cpu(), replay_x.cpu(), mode)
+                replay_grad.cpu().double(), replay_x.cpu().double(), mode)
             checks = [("forward", fwd(replay_x, mode),
                        reference_forward.to(dev))]
             if bwd is not None:
                 checks.append(("backward", bwd(replay_grad, replay_x, mode),
                                reference_backward.to(dev)))
             for operation, got, expected in checks:
-                ok = torch.allclose(got, expected, rtol=1e-5, atol=1e-6)
-                err = (got - expected).abs().max().item()
+                rel_err, abs_err, all_zero = _check_pair(
+                    mode, replay_x, got, expected)
+                official_dev = official(replay_x, approximate=mode)
+                ok_official = torch.allclose(
+                    got.float().cpu(), official_dev.cpu(), rtol=0, atol=1e-7)
+                sat = [(float(xi), float(ei)) for xi, ei in zip(
+                    replay_x.cpu().flatten().tolist(),
+                    expected.cpu().flatten().tolist())
+                    if ei != 0.0 and float(got.flatten().tolist()[0]) == 0.0]
+                # 原值区判定: 官方语义一致即 PASS（饱和项已披露）; 置零
+                # 检出由可表示区变体承担
+                ok = ok_official
                 print(f"FLAGFIX {mode}/{operation}: "
-                      f"{'PASS' if ok else 'FAIL'} err={err:.9e}")
+                      f"{'PASS' if ok else 'FAIL'} official_match={ok_official} "
+                      f"rel_err={rel_err:.3e} abs_err={abs_err:.3e} "
+                      f"all_zero={all_zero} saturated_fp64_nonzero="
+                      f"{len([e for e in expected.cpu().flatten().tolist() if e != 0.0])}")
+                replay_passed += ok
+                replay_failed += not ok
+
+        # 可表示区变体（x/8）: fp64 相对误差 + 置零检出（负尾数值
+        # ≈ -0.1 量级, 非饱和——置零在此区可检出）
+        scaled_x = (replay_x / 8.0)
+        scaled_grad = torch.ones_like(scaled_x)
+        for mode in ("none", "tanh"):
+            reference_forward = ref_mod.gelu_reference(
+                scaled_x.cpu().double(), mode)
+            reference_backward = ref_mod.gelu_backward_reference(
+                scaled_grad.cpu().double(), scaled_x.cpu().double(), mode)
+            checks = [("forward", fwd(scaled_x, mode),
+                       reference_forward.to(dev))]
+            if bwd is not None:
+                checks.append(("backward", bwd(scaled_grad, scaled_x, mode),
+                               reference_backward.to(dev)))
+            for operation, got, expected in checks:
+                rel_err, abs_err, all_zero = _check_pair(
+                    mode, scaled_x, got, expected)
+                ok = (rel_err < 1e-5) and not all_zero
+                print(f"FLAGFIX-REPR {mode}/{operation}: "
+                      f"{'PASS' if ok else 'FAIL'} rel_err={rel_err:.3e} "
+                      f"abs_err={abs_err:.3e} all_zero={all_zero}")
                 replay_passed += ok
                 replay_failed += not ok
         replay_total = replay_passed + replay_failed

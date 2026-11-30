@@ -17,8 +17,17 @@
 #
 # 适用范围（边界见 PLATFORM.md）:
 #   - dtype: fp32 / fp16 / bf16（其余走原生回退）
-#   - layout: contiguous（非连续走原生回退，不静默拷贝改变语义）
-#   - 0 维 / 空张量: 直接回退原生（无元素可写）
+#   - 路由（实测默认路由, 评审 2026-11-30 第 4 点落实）: 仅连续 + 半精度
+#     + numel ≥ 8192²（实测 Triton 获胜边界, reports/performance.md——
+#     4096² 全 dtype 慢于 native 0.458–0.906×, 1×5000/128×5120 约 0.147×）
+#     进入 Triton; 其余形状走原生（生产口径）。阈值待补测后可调。
+#   - 非连续输入: ``contiguous()`` 后进 Triton（逐元素值不变 → 输出与
+#     原生逐位一致; 原先"非连续走原生回退"在基键注入下会同键重入
+#     （RecursionError, 评审 CPU 等价注册复现）——已移除该回退路径）
+#   - 0 维 / 空张量: empty_like 直返（无元素可写, 无需回退）
+#   - 基键（C2 注入）注册下: 支持的 dtype 全量走 Triton（路由关闭——
+#     回退的 CUDA redispatch 会重入自身）; 不支持的 dtype/形状显式报错
+#     防回环（基键口径仅用于 C2 注入子进程, 见 PLATFORM.md）
 from __future__ import annotations
 
 import torch
@@ -28,6 +37,14 @@ import triton.language as tl
 _FALLBACK_KEYSET = torch._C.DispatchKeySet(torch._C.DispatchKey.CUDA)
 _SUPPORTED = (torch.float32, torch.float16, torch.bfloat16)
 _INT32_MAX = 2**31 - 1
+# 实测默认路由阈值: 8192×8192 = 67,108,864 元素（performance.md 实测,
+# 半精度 1.088–1.102× 获胜; 4096²=16.7M 慢于 native; 中间未测, 保守走
+# native, 补测后可调）
+_ROUTE_NUMEL_MIN = 8192 * 8192
+_ROUTE_DTYPES = (torch.float16, torch.bfloat16)
+
+# 基键（CUDA）注册标记: register.py 基键注册时置 True（防回环护栏）
+_BASE_KEY_REGISTERED = False
 
 
 def _device_ctx(dev):
@@ -45,7 +62,17 @@ def _fallback(self: torch.Tensor, approximate: str) -> torch.Tensor:
     redispatch 键口径（PLATFORM.md, 真机实证 2026-11-25）: 用后端键
     CUDA 直下厂商 kernel——CompositeExplicitAutograd 落到 ATen 组合
     分解, 半精度下与厂商 kernel 数值分化（bf16 LN 差 0.031 同源实证）。
+
+    基键（C2 注入）护栏: 基键注册时 CUDA redispatch 会重入自身 →
+    该函数在基键口径下**不可达**（gelu_triton/gelu_backward_triton 对
+    基键注册的调用直接走 Triton 或显式报错, 见模块头注）——本函数
+    保留双层保险断言。
     """
+    if _BASE_KEY_REGISTERED:
+        raise RuntimeError(
+            "gelu 基键（C2 注入）口径下不可走 CUDA redispatch 回退"
+            "（会重入自身）; 支持 dtype 应走 Triton, 其余形状/dtype 属"
+            "基键口径边界（显式报错防回环）")
     return torch.ops.aten.gelu.default.redispatch(
         _FALLBACK_KEYSET, self, approximate=approximate
     )
@@ -124,21 +151,39 @@ def _launch(kernel, n, *args):
 
 
 def gelu_triton(self: torch.Tensor, approximate: str = "none") -> torch.Tensor:
-    """Triton-backed ``aten::gelu``（PPU 自研路径, 否则原生回退）。"""
+    """Triton-backed ``aten::gelu``（实测默认路由: 大形状半精度连续走
+    Triton, 其余生产口径走原生; 基键注入口径全量 Triton——见模块头注）。
+
+    非连续输入: ``contiguous()`` 后进 Triton（逐元素值不变 → 输出与
+    原生逐位一致; 移除"非连续走回退"——基键注入下会同键重入）。
+    """
     if not isinstance(self, torch.Tensor):
         raise TypeError("gelu() expects a Tensor as self")
     if approximate not in ("none", "tanh"):
         raise ValueError(f"approximate must be 'none' or 'tanh', got {approximate!r}")
 
-    if (
-        self.layout != torch.strided
-        or self.dtype not in _SUPPORTED
-        or not self.is_contiguous()
-        or self.numel() > _INT32_MAX
-        or self.numel() == 0
-    ):
+    if self.numel() == 0:
+        # 空张量: 无元素可写, 直接同形空输出（无需回退）
+        return torch.empty_like(self)
+    if self.layout != torch.strided or self.dtype not in _SUPPORTED \
+            or self.numel() > _INT32_MAX:
+        # 不支持的布局/dtype/规模: 原生回退（生产口径; 基键下被
+        # _fallback 护栏拦截为显式错误）
         return _fallback(self, approximate)
 
+    self = self if self.is_contiguous() else self.contiguous()
+    # 基键（C2 注入）注册: 路由关闭（回退会重入自身）, 支持的 dtype
+    # 全量走 Triton（输出与原生逐位一致, C2 双跑实证）
+    if _BASE_KEY_REGISTERED:
+        return _triton_gelu(self, approximate)
+    # 实测默认路由（评审 2026-11-30 第 4 点落实 performance.md 建议）:
+    # 仅实测获胜形态（连续 + 半精度 + numel ≥ 8192²）走 Triton
+    if self.dtype in _ROUTE_DTYPES and self.numel() >= _ROUTE_NUMEL_MIN:
+        return _triton_gelu(self, approximate)
+    return _fallback(self, approximate)
+
+
+def _triton_gelu(self: torch.Tensor, approximate: str) -> torch.Tensor:
     out = torch.empty_like(self)
     n = self.numel()
     fwd = _gelu_fwd_none if approximate == "none" else _gelu_fwd_tanh
@@ -150,22 +195,27 @@ def gelu_triton(self: torch.Tensor, approximate: str = "none") -> torch.Tensor:
 def gelu_backward_triton(
     grad_output: torch.Tensor, self: torch.Tensor, approximate: str = "none"
 ) -> torch.Tensor:
-    """Triton-backed ``aten::gelu_backward``（与 forward 同边界）。"""
+    """Triton-backed ``aten::gelu_backward``（与 forward 同口径: 非连续
+    contiguous 化, 基键注入口径路由关闭防回环）。"""
     if approximate not in ("none", "tanh"):
         raise ValueError(f"approximate must be 'none' or 'tanh', got {approximate!r}")
-    if (
-        self.layout != torch.strided
-        or self.dtype not in _SUPPORTED
-        or not self.is_contiguous()
-        or not grad_output.is_contiguous()
-        or self.dtype != grad_output.dtype
-        or self.shape != grad_output.shape
-        or self.numel() > _INT32_MAX
-        or self.numel() == 0
-    ):
+    if self.numel() == 0:
+        # 空张量: 无元素可写, 直接同形空输出（无需回退）
+        return torch.empty_like(self)
+    if self.layout != torch.strided or self.dtype not in _SUPPORTED \
+            or self.numel() > _INT32_MAX \
+            or self.dtype != grad_output.dtype \
+            or self.shape != grad_output.shape:
+        if _BASE_KEY_REGISTERED:
+            raise RuntimeError(
+                "gelu_backward 基键（C2 注入）口径下不支持该输入形态"
+                "（回退会重入自身, 显式报错防回环; 见 PLATFORM.md 边界）")
         return torch.ops.aten.gelu_backward.default.redispatch(
             _FALLBACK_KEYSET, grad_output, self, approximate=approximate
         )
+    if not grad_output.is_contiguous():
+        grad_output = grad_output.contiguous()
+    self = self if self.is_contiguous() else self.contiguous()
 
     dx = torch.empty_like(self)
     n = self.numel()

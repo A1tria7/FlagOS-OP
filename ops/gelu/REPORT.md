@@ -29,7 +29,22 @@
   PLATFORM.md）。
 - C2 证据: `reports/e2e_vllm_c2_thead-ppu-c2.json`（双 consumer:
   tiny-Llama + tiny-GPT-2; 注入前后 token 逐位一致; 引擎前向命中
-  tiny-GPT-2 38; 采集脚本 `scripts/dense_c2_collect.py`）。
+  tiny-GPT-2 38; 采集脚本 `scripts/dense_c2_collect.py`——含双跑原始
+  token、按 PID/窗口三段归因、模型与提交版本归档）。
+- **实测默认路由落地（评审 2026-11-30 第 4 点）**: 仅连续 + 半精度 +
+  numel ≥ 8192²（实测获胜边界）进 Triton; 其余形状生产口径走原生
+  （kernel/triton_level.py `_ROUTE_NUMEL_MIN`）。非连续输入
+  `contiguous()` 后进 Triton（逐元素值不变 → 与原生逐位一致; 移除
+  "非连续走回退"——基键注入下会同键重入, 评审 CPU 等价注册复现）。
+  基键（C2 注入）注册下路由关闭, 支持的 dtype 全量走 Triton
+  （回退的 CUDA redispatch 会重入自身）; 不支持的 dtype 显式报错。
+  backward 同口径（无回退触发时 Triton; 触发时生产回退/基键报错）。
+- **FlagFix 负尾判据升级（评审 2026-11-30 第 4 点）**: 双区判据——
+  原值区（|x|≥6.07, fp32 erf 公式饱和, 官方 fp32 语义同为 ±0）按官方
+  语义对拍 + 饱和项披露（附 fp64 量级）; **可表示区变体（x/8）**用
+  fp64 相对误差 < 1e-5 + 全零检出（此区置零可检出——突变自检:
+  全零替代 rel_err=1.0 → FAIL）。8/8 PASS（2026-11-30 cuda:10）:
+  原值区 4/4 official_match=True; 可表示区 rel_err ≤ 4.4e-6。
 
 ## 遗留与边界
 

@@ -144,7 +144,10 @@ def _matmul_route(tensor1: torch.Tensor,
         t1_folded = t1.reshape(folded_dim1, t1.shape[-1])
         if t2_is_matrix:
             output = t1_folded.mm(t2).view(output_shape)
-            return output.t().contiguous() if transpose else output
+            # 原生 mT 语义（末两维转置, 3D 输出安全——.t() 只接受 ≤2D,
+            # 评审 2026-11-30 回归 (3,4)@(2,4,5) 双侧梯度折叠向实证）
+            return output.transpose(-1, -2).contiguous() if transpose \
+                else output
         return t1_folded.mv(t2).view(output_shape)
     n = tensor1.shape[-2] if d1 > 1 else 1
     m1 = tensor1.shape[-1]
