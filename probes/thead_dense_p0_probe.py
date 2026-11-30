@@ -321,9 +321,10 @@ def probe_efficient_attention_boundaries(dev):
           int max_seqlen_q, int max_seqlen_k, float dropout_p,
           int custom_mask_type, bool compute_log_sumexp=False,
           *, float? scale=None, Tensor? seqlen_k=None,
-          SymInt[]? window_size=None) -> (Tensor output, Tensor logsumexp,
-          Tensor philox_seed, Tensor philox_offset, Tensor max_seqlen_batch_q,
-          Tensor max_seqlen_batch_k)
+          float? scale=None, Tensor? seqlen_k=None, int? window_size=None) -> (
+              Tensor output, Tensor logsumexp, Tensor philox_seed,
+              Tensor philox_offset, Tensor max_seqlen_batch_q,
+              Tensor max_seqlen_batch_k)
     布局: 低层 BSHD（与主 item 同款 transpose 口径）; bias 仅 (B,H,S,S)
     在已验证契约内。custom_mask_type: 1=causal, 2=bottom-right。
     """
@@ -433,17 +434,61 @@ def probe_efficient_attention_boundaries(dev):
                 "output_err_vs_sdpa_nodrop": maxerr(o1, ref_o)}
     out["dropout_p01"] = entry(dropout)
 
-    # 5) window_size: schema 可用性探测（语义不追位级, 如被拒绝记录原话）
+    # 5) window_size: schema 为 `int?`（评审 2026-11-30: 此前传列表
+    #    [32,32] 被参数类型检查拒绝, 异常来自类型而非能力）。传入整数后
+    #    可用性 + 语义发现: 与三种候选窗口掩码的 fp64 参考对照, 并以
+    #    no-window 输出对照检出"参数被接受但被忽略"（静默 no-op）。
     def window():
         torch.manual_seed(seed + 4)
         q_w = torch.randn(B, H, S, D, dtype=torch.float16, device=dev)
         k_w = torch.randn(B, H, S, D, dtype=torch.float16, device=dev)
         v_w = torch.randn(B, H, S, D, dtype=torch.float16, device=dev)
-        o, lse, raw = call(q_w, k_w, v_w, window_size=[S // 2, S // 2])
-        ref = sdpa_ref(q_w, k_w, v_w)
-        return {"ok": True, "err_vs_sdpa_default": maxerr(o, ref),
-                "note": "window semantics not bit-compared; availability "
-                        "probe only"}
+
+        def call_w(window_size):
+            q_s = q_w.transpose(1, 2).contiguous()
+            k_s = k_w.transpose(1, 2).contiguous()
+            v_s = v_w.transpose(1, 2).contiguous()
+            r = torch.ops.aten._efficient_attention_forward(
+                q_s, k_s, v_s, None, None, None, S, S, 0.0, 0, True,
+                scale=None, window_size=window_size)
+            return r[0].transpose(1, 2).contiguous()
+
+        scale_v = D ** -0.5
+        scores = torch.einsum("bhid,bhjd->bhij",
+                              q_w.cpu().double(), k_w.cpu().double()) * scale_v
+        vv = v_w.cpu()
+        idx = torch.arange(S)
+        masks = {
+            "causal": (idx[None, :] > idx[:, None]),
+            "band_causal_w8": (idx[None, :] > idx[:, None]) |
+                              (idx[None, :] < idx[:, None] - 7),
+            "band_sym_w8": (idx[None, :] > idx[:, None] + 7) |
+                           (idx[None, :] < idx[:, None] - 7),
+        }
+        entry = {}
+        base = call_w(None).cpu()
+        for w in (8, 32):
+            got = call_w(int(w)).cpu()
+            refs = {}
+            for kind, mask in masks.items():
+                w_used = w if kind.startswith("band") else S
+                m = mask
+                if kind == "band_sym_w8" and w == 32:
+                    m = (idx[None, :] > idx[:, None] + (w - 1)) | \
+                        (idx[None, :] < idx[:, None] - (w - 1))
+                s2 = scores.masked_fill(m.view(1, 1, S, S), float("-inf"))
+                ref = torch.softmax(s2, dim=-1).to(torch.float16).cpu() @ vv
+                refs[f"{kind}(w={w_used})"] = (
+                    got.double() - ref.double()).abs().max().item()
+            entry[f"window_{w}"] = {
+                "accepted": True,
+                "output_identical_to_no_window": bool(torch.equal(got, base)),
+                "err_vs_refs": refs,
+            }
+        entry["note"] = ("int window_size 被接受; 若 output 与 no-window 逐位"
+                         "相同且候选窗口参考误差 O(1) 量级 → 参数被静默忽略, "
+                         "窗口注意力未实现（如目标模型依赖需包装扩展）")
+        return entry
     out["window_size"] = entry(window)
 
     # 6) (B,H,S,S) bias × causal 组合（两能力同时启用的消费形态）
