@@ -1,0 +1,53 @@
+{
+  "op": "_softmax",
+  "device": "cuda:1",
+  "device_name": "GPU",
+  "method": "warmup20+iters100+synchronize",
+  "rows": [
+    {
+      "case": [
+        8,
+        32,
+        2048,
+        2048
+      ],
+      "dtype": "float16",
+      "native_impl_ms": 10.9571,
+      "native_impl_GBps": 391.98,
+      "native_direct_ms": 10.9567,
+      "native_direct_GBps": 391.99,
+      "reference_ms": 28.1059,
+      "reference_GBps": 152.81
+    },
+    {
+      "case": [
+        8,
+        32,
+        2048,
+        2048
+      ],
+      "dtype": "bfloat16",
+      "native_impl_ms": 14.0863,
+      "native_impl_GBps": 304.9,
+      "native_direct_ms": 14.088,
+      "native_direct_GBps": 304.87,
+      "reference_ms": 28.756,
+      "reference_GBps": 149.36
+    },
+    {
+      "case": [
+        8,
+        32,
+        2048,
+        2048
+      ],
+      "dtype": "float32",
+      "native_impl_ms": 9.9551,
+      "native_impl_GBps": 862.87,
+      "native_direct_ms": 9.9549,
+      "native_direct_GBps": 862.88,
+      "reference_ms": 21.5521,
+      "reference_GBps": 398.57
+    }
+  ]
+}

@@ -47,3 +47,14 @@
 - 证据: [probes/ascend910_dense_p0_report.md](../../probes/ascend910_dense_p0_report.md)
   · `probes/out/ascend910_dense_p0_probe.json` · `probes/out/ascend910_dense_c2.json`
   · `reports/perf_native_layer_norm_ascend910.json`；C2-routing-boundary：引擎生成窗口 0（公开入口被 A1 拦截走组合）；引擎内直调探针可调通。
+## 2. p800-kunlunxin（issue #64, 本轮）
+
+> 同 layer_norm 环境; 取证 §2.1/§2.4。
+
+| 绑定项 | 结论 |
+|---|---|
+| 注册 key | `AutogradCUDA`（grad/no_grad/直调命中; inference_mode 零命中 #19.3） |
+| redispatch 键 | 后端键 CUDA → XMLIR 厂商 kernel（本算子注册不占 CUDA 键, 与直调逐位一致） |
+| 三返回值契约 | mean/rstd **keepdim 形状、恒 fp32**（与 CPU ATen 同、与 CUDA ATen 展平 (N,) 不同; FlagGems 为 (M,)+输入 dtype——三方互异, 本后端保持原生契约） |
+| 原生精度 | 同 layer_norm（三向梯度真机对拍通过） |
+| 数值边界 | 同 layer_norm（`LN_P800_STABLE=1` opt-in 稳定路径） |

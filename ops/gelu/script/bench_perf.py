@@ -55,6 +55,8 @@ def _sync(dev):
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--device", default="cuda:6")
+    ap.add_argument("--profile", default=None,
+                    help="thead-ppu / ascend910 / p800-kunlunxin（缺省自动探测）")
     ap.add_argument("--json-out", default=None)
     args = ap.parse_args()
     dev = torch.device(args.device)
@@ -65,14 +67,28 @@ def main() -> int:
         torch_mod = triton_mod
     else:
         torch.cuda.set_device(dev)
-        triton_mod = _load("gelu_triton", "kernel/triton_level.py")
-        ppu_mod = _load("gelu_ppu", "kernel/thead_ppu.py")
+        from _profile import load_profile
+        from kernel import platform as pf
+        profile_name = load_profile(args.profile).name
+        if profile_name == "p800-kunlunxin":
+            # p800: triton 行 = facade 双实现路由入口（GELU_P800_IMPL 可切）,
+            # native 行 = 厂商 aten gelu（kernel._fallback 同路径, 经原生
+            # redispatch 取证, probes/p800_dense_sparse_report.md §2.5）
+            backend = pf.get_backend(profile_name)
+            from kernel.p800_kunlunxin import _fallback as _p800_native
+            triton_fn = lambda xx: backend.gelu(xx, "tanh")  # noqa: E731
+            native_fn = lambda xx: _p800_native(xx, "tanh")  # noqa: E731
+        else:
+            triton_mod = _load("gelu_triton", "kernel/triton_level.py")
+            ppu_mod = _load("gelu_ppu", "kernel/thead_ppu.py")
+            triton_fn = lambda xx: triton_mod.gelu_triton(xx, "tanh")  # noqa: E731
+            native_fn = lambda xx: ppu_mod.gelu_ppu(xx, "tanh")  # noqa: E731
         torch_mod = _load("gelu_torch", "kernel/torch_level.py")
     ref_mod = _load("gelu_reference", "reference.py")
 
     impls = {
-        "triton": lambda x: triton_mod.gelu_triton(x, "tanh"),
-        "native": lambda x: ppu_mod.gelu_ppu(x, "tanh"),
+        "triton": lambda x: triton_fn(x),
+        "native": lambda x: native_fn(x),
         "torch": lambda x: torch_mod.gelu_torch(x, "tanh"),
         "reference": lambda x: ref_mod.gelu_reference(x, "tanh"),
     }

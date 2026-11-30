@@ -35,3 +35,22 @@
 | C2 | C2-routing-boundary：warmup 命中 3、生成 0；引擎内定向探针 rel ~1e-5 |
 
 环境/命令/原始 JSON: [probes/ascend910_dense_p0_report.md](../../../probes/ascend910_dense_p0_report.md)。
+## 平台 2: p800-kunlunxin-gems5（issue #64, 2026-11-30, 真机物理 XPU2）
+
+> 环境: `flagos-p800-gems5-vllm0202-dev`（check_env 9/9）; profile
+> `p800-kunlunxin-gems5`, `cuda:1` = 物理 XPU2。前置取证:
+> probes/p800_dense_sparse_probe.py（PR for issue #65 分支）。
+
+| 层级 | 断言要点 | 结果 |
+|---|---|---|
+| kernel | 多 shape×三 dtype + dtype=fp32 转换 + 边界 + 哨兵 | ✅ max_err 0.0 |
+| op | softmax.int 重载注册/拦截 + inference_mode 边界 | ✅ 拦截 12 次 |
+| framework | mini-attention softmax consumer 双跑 | ✅ out diff 0.0; grad diff 1.2e-7; 注入 6 次 |
+
+### 黄金校验（profile p800-kunlunxin-gems5）
+
+```
+[softmax:native@cuda:1] 24 / 24 PASS, worst=4.768e-07
+```
+
+一键三层存档: [example_p800-kunlunxin.log](example_p800-kunlunxin.log)；性能: [perf_softmax_p800-kunlunxin.json](perf_softmax_p800-kunlunxin.json)。

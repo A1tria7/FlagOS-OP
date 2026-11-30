@@ -54,3 +54,15 @@
 - 证据: [probes/ascend910_dense_p0_report.md](../../probes/ascend910_dense_p0_report.md)
   · `probes/out/ascend910_dense_p0_probe.json` · `probes/out/ascend910_dense_c2.json`
   · `reports/perf_gelu_ascend910.json`；C2：tiny GPT-2 生成命中 34；SmolLM2 用 SiLU 未消费。
+## 2. p800-kunlunxin（issue #64, 本轮）
+
+> 同上环境; 取证 §2.1/§2.4/§2.5。
+
+| 绑定项 | 结论 |
+|---|---|
+| 注册 key | `AutogradCUDA`（自带反向） |
+| 路由（实测划定） | **默认 native 委托**（厂商 aten gelu tanh 2.54ms; 自研 Triton 9.58ms = 3.8× 慢, xpu3 无 unroll 优化）; `GELU_P800_IMPL=triton` 为显式 opt-in |
+| 原生精度 | fp16 ≤2.7e-4 / bf16 ≤4.0e-3 / fp32 ≤1.2e-7; 边界样本（-0.0 符号、次正规输出清零、±1e30 bwd NaN）如实记录 |
+| FlagFix 迁移 | 写法规约（x*x、fp32 常量、稳定 tanh）已入 `kernel/p800_kunlunxin.py`（GELU_P800_IMPL=triton 路径）; pow 问题的适用范围是 FlagGems 实现, 厂商 aten 二进制不受影响; FlagFix 负尾重放 4/4 PASS |
+| 安装版 FlagGems | `gelu(tanh)` 在 \|x\|≳12.93 处 **NaN**（三 dtype; 阈值实测, 机理推断）; none 路径正确但 pow 慢 → 不路由 |
+| 非连续/越界 | 非连续、非三 dtype、numel 超 int32 → 原生回退 |

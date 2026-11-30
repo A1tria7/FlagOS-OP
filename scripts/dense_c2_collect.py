@@ -1,5 +1,23 @@
 #!/usr/bin/env python3
-"""thead-ppu 七算子 C2 证据采集（真实 vLLM EngineCore 双跑 × 双 consumer）。
+"""稠密组 C2 证据采集（真实 vLLM EngineCore 双跑 × 双 consumer, 平台可派生）。
+
+平台与范围从环境派生（审阅 2026-12-03 第 2 点: 模块说明与实际行为一致,
+不再硬编码 thead-ppu-c2——见「平台环境示例」）:
+  - C2_FLAGOS_DEVICE: 设备 profile（缺省 thead-ppu-c2）
+  - C2_A1_PLATFORM:   注入平台（缺省按 profile 派生: thead\*→thead-ppu;
+                       p800/kunlunxin→p800-kunlunxin）
+  - 算子范围: thead = 七算子（含 matmul 引擎探针, #35）; P800 = #64 六入口
+    （matmul 归 #35, 不注册不探针）; GELU 路由启动前确定（P800 显式
+    GELU_P800_IMPL=triton）并写入报告 payload（gelu_impl 字段）。
+
+平台环境示例:
+  # thead-ppu（缺省, 七算子）:
+  CUDA_VISIBLE_DEVICES=10 python3 scripts/dense_c2_collect.py --device cuda:10
+  # P800（六入口, 单卡口径）:
+  C2_FLAGOS_DEVICE=p800-kunlunxin-gems5 C2_A1_PLATFORM=p800-kunlunxin \
+  C2_A1_PROBE_DEVICE=cuda:0 GELU_P800_IMPL=triton USE_FLAGGEMS=0 \
+  CUDA_VISIBLE_DEVICES=2 python3 scripts/dense_c2_collect.py --device cuda:2
+
 
 issue #55 C2 要求: linear、两个 LayerNorm 路径、两个 Softmax 路径和
 gelu 都要分别证明真实消费。consumer 组合:
@@ -25,7 +43,8 @@ gelu 都要分别证明真实消费。consumer 组合:
 用法:
   CUDA_VISIBLE_DEVICES=10 python3 scripts/dense_c2_collect.py \
       [--device cuda:10] [--out-root ops]
-产出: ops/<op>/reports/e2e_vllm_c2_thead-ppu-c2.json（每算子一份,
+产出: ops/<op>/reports/e2e_vllm_c2_<profile>.json（每算子一份——
+文件名从实际 profile 派生: thead-ppu-c2 / p800-kunlunxin-gems5 …,
 含双跑原始 token、按 PID/窗口拆分的命中记录、模型与提交版本）
 """
 from __future__ import annotations
@@ -62,7 +81,9 @@ def decide_op(*, tokens_match_llama: bool, tokens_match_gpt2: bool,
               probe_bitwise_match: bool = True,
               probe_window_hits: int = 0,
               required_engine_consumer: bool = True,
-              generation_phase_note: str = "") -> dict:
+              generation_phase_note: str = "",
+              baseline_counts_llama: dict | None = None,
+              baseline_counts_gpt2: dict | None = None) -> dict:
     """单算子 C2 判定（纯函数——评审要求: 判定必须能检出错误）。
 
     必需引擎消费算子（issue 六项）: 两模型 token 逐位一致 + EngineCore
@@ -102,6 +123,15 @@ def decide_op(*, tokens_match_llama: bool, tokens_match_gpt2: bool,
         if not probe_bitwise_match and probe_window_hits + \
                 worker_engine_hits > 0:
             failures.append("probe: 探针 baseline/injected 非逐位一致")
+    # 基线污染判定（审阅 2026-12-10 第 1 点: 基线命中 > 0 = 注入泄漏,
+    # 任一模型命中即该算子判 FAIL, 并点名模型与计数）
+    for model, counts in (("tiny-llama", baseline_counts_llama),
+                          ("tiny-gpt2", baseline_counts_gpt2)):
+        if counts and any(isinstance(v, (int, float)) and v > 0
+                           for v in counts.values()):
+            failures.append(
+                f"baseline: {model} 基线实测命中 {counts} > 0"
+                "（注入泄漏进基线——零注入口径被破坏）")
     return {
         "status": "PASS" if not failures else "FAIL",
         "failures": failures,
@@ -112,17 +142,48 @@ def decide_op(*, tokens_match_llama: bool, tokens_match_gpt2: bool,
 
 def load_profile():
     from common.device import load_profile
-    return load_profile("thead-ppu-c2")
+    # 平台可经 C2_FLAGOS_DEVICE 覆盖（缺省 thead-ppu-c2; P800 复用同一
+    # 采集器: C2_FLAGOS_DEVICE=p800-kunlunxin-gems5 C2_A1_PLATFORM=p800-kunlunxin）
+    return load_profile(os.environ.get("C2_FLAGOS_DEVICE", "thead-ppu-c2"))
 
 
-def run_model(profile, model_path: str, device: str) -> dict:
+def _c2_platform(c2_profile: str) -> str:
+    """profile 名 → 注入平台名（审阅 2026-12-03 第 1 点: 只传 profile 时
+    执行层平台不得默认 thead-ppu——须与报告一致）。"""
+    if c2_profile.startswith("thead"):
+        return "thead-ppu"
+    if c2_profile.startswith("p800") or "kunlunxin" in c2_profile:
+        return "p800-kunlunxin"
+    return "thead-ppu"
+
+
+def run_model(profile, model_path: str, device: str,
+              c2_profile: str = "thead-ppu-c2",
+              platform: str | None = None) -> dict:
+    # platform 由 main 的单次解析传入（与报告同源）; 兼容旧调用自行派生
+    platform = platform or _c2_platform(c2_profile)
+    # 算子范围与报告一致（审阅 2026-12-03 第 1 点: 此前执行层固定七项
+    # 注册而报告只写六项; P800 限定 #64 六入口, matmul 归 #35）
+    ops_scope = [o for o in OPS if o in ISSUE_C2_OPS] \
+        if platform == "p800-kunlunxin" else OPS
     os.environ["FLAGOS_MODEL_PATH"] = model_path
-    os.environ["FLAGOS_DEVICE"] = "thead-ppu-c2"
-    os.environ["FLAGOS_A1_OPS"] = ",".join(OPS)
+    os.environ["FLAGOS_DEVICE"] = c2_profile
+    os.environ["FLAGOS_A1_OPS"] = ",".join(ops_scope)
     os.environ["A1_DISPATCH_KEY"] = "CUDA"
-    os.environ["A1_PLATFORM"] = "thead-ppu"
-    os.environ["A1_ENGINE_PROBE_OPS"] = "matmul"
-    os.environ["A1_PROBE_DEVICE"] = device
+    os.environ["A1_PLATFORM"] = platform
+    if platform == "thead-ppu":
+        # matmul 引擎内定向探针为 thead/#35 范围; P800 不启用
+        os.environ["A1_ENGINE_PROBE_OPS"] = "matmul"
+        os.environ["A1_PROBE_DEVICE"] = os.environ.get(
+            # 单可见部署（CVD=<物理号>）下 torch 序号只有 cuda:0——探针设备
+            # 可覆盖以匹配可见集（缺省保持 thead 语义: cuda:<物理号>）
+            "C2_A1_PROBE_DEVICE", device)
+    else:
+        os.environ.pop("A1_ENGINE_PROBE_OPS", None)
+        # GELU 路由在启动前确定并写入报告（审阅 2026-12-03 第 1 点:
+        # CUDA 基键 + 默认 native 会在调用时触发防重入错误——P800 采集
+        # 显式启用 Triton（144/144 全绿路径））
+        os.environ["GELU_P800_IMPL"] = "triton"
     # 计数逐次落盘（默认 0.25s 节流 + atexit 全量; EngineCore 退出时序
     # 下节流窗口内的命中会丢——实测 _softmax 级联 4 命中闪现丢失,
     # 2026-11-28; 采样级联命中数仅个位数, 逐次落盘开销可忽略）。
@@ -192,6 +253,21 @@ def main() -> int:
     args = ap.parse_args()
 
     os.environ.setdefault("CUDA_VISIBLE_DEVICES", args.device.split(":")[-1])
+    # 平台派生（审阅 2026-12-03 第 2 点）: profile/平台/输出文件名/算子
+    # 范围均从实际 profile 派生, 不再硬编码 thead-ppu-c2——避免 P800
+    # 采集覆盖仓库现有平头哥报告, 且 P800 范围限定为 #64 的六个入口
+    #（matmul 由 #35 跟踪, 不在本批）。
+    c2_profile = os.environ.get("C2_FLAGOS_DEVICE", "thead-ppu-c2")
+    # 单次平台解析（审阅 2026-12-05 第 2 点: main 与 run_model 复用同一次
+    # 解析——此前两处 fallback 不一致, 仅设 profile 时报告(thead)与
+    # 执行(p800)分叉）
+    c2_platform = os.environ.get("C2_A1_PLATFORM") or _c2_platform(c2_profile)
+    if c2_platform == "thead-ppu":
+        ops_scope = OPS                      # 七算子（含 matmul 探针, #35）
+        direct_suffix = "_ppu_direct"
+    else:
+        ops_scope = [o for o in OPS if o in ISSUE_C2_OPS]   # #64 六入口
+        direct_suffix = "_p800_direct"
     profile = load_profile()
     if not Path(args.gpt2, "config.json").is_file():
         subprocess.run([sys.executable,
@@ -199,11 +275,13 @@ def main() -> int:
                        check=True)
 
     print("[1/2] tiny-Llama 双跑 ...", flush=True)
-    llama = run_model(profile, args.llama, args.device)
+    llama = run_model(profile, args.llama, args.device,
+                      c2_profile=c2_profile, platform=c2_platform)
     print(f"  counts={llama['counts']} match={llama['output_match']}",
           flush=True)
     print("[2/2] tiny-GPT-2 双跑 ...", flush=True)
-    gpt2 = run_model(profile, args.gpt2, args.device)
+    gpt2 = run_model(profile, args.gpt2, args.device,
+                     c2_profile=c2_profile, platform=c2_platform)
     print(f"  counts={gpt2['counts']} match={gpt2['output_match']}",
           flush=True)
 
@@ -226,7 +304,7 @@ def main() -> int:
     today = date_today()
     written, failed_ops = [], []
     evidence_ok = evidence_complete(llama) and evidence_complete(gpt2)
-    for op in OPS:
+    for op in ops_scope:
         boundary = op in ROUTING_BOUNDARY_OPS
         split_op = {"tiny-llama": llama_split.get(op) or {},
                     "tiny-gpt2": gpt2_split.get(op) or {}}
@@ -255,15 +333,24 @@ def main() -> int:
             probe_window_hits=probe_hits,
             required_engine_consumer=not boundary,
             generation_phase_note=gen_note,
+            # 基线实测计数传入最终验收（审阅 2026-12-10 第 1 点:
+            # 基线命中 > 0 → 判 FAIL 并点名模型与计数）
+            baseline_counts_llama=llama.get("baseline_counts"),
+            baseline_counts_gpt2=gpt2.get("baseline_counts"),
         )
         payload = {
             "op": op,
-            "profile": "thead-ppu-c2",
+            "profile": c2_profile,
             "consumer_type": "vllm-enginecore",
             "tier": "C2" if not boundary else "C2-routing-boundary",
             "dispatch_key": "CUDA",
-            "direct_call": "kernel.<op>_ppu_direct（基键直调, PR #59 机制）",
-            "platform": "thead-ppu",
+            "direct_call": f"kernel.<op>{direct_suffix}（基键直调, "
+                           f"平台 {c2_platform}）",
+            "platform": c2_platform,
+            # GELU 路由在启动前确定（审阅 2026-12-03 第 1 点）: P800
+            # 基键采集显式 Triton（144/144 全绿路径）, 写入报告供复审
+            **({"gelu_impl": os.environ.get("GELU_P800_IMPL", "native")}
+               if c2_platform == "p800-kunlunxin" else {}),
             "commit": commit,
             "collected_at": datetime.now(timezone.utc).strftime(
                 "%Y-%m-%dT%H:%M:%SZ"),
@@ -273,6 +360,9 @@ def main() -> int:
                     "engine_worker_hits": eng_llama,
                     "generation_window_hits": gen_llama,
                     "output_match": llama["output_match"],
+                    "baseline_counts": llama.get("baseline_counts") or {},
+                    "baseline_zero_injection": llama.get(
+                        "baseline_zero_injection", True),
                     "tokens_baseline": llama["tokens"]["baseline"],
                     "tokens_injected": llama["tokens"]["injected"],
                     "latency_s": llama.get("latency_s"),
@@ -282,6 +372,9 @@ def main() -> int:
                     "engine_worker_hits": eng_gpt2,
                     "generation_window_hits": gen_gpt2,
                     "output_match": gpt2["output_match"],
+                    "baseline_counts": gpt2.get("baseline_counts") or {},
+                    "baseline_zero_injection": gpt2.get(
+                        "baseline_zero_injection", True),
                     "tokens_baseline": gpt2["tokens"]["baseline"],
                     "tokens_injected": gpt2["tokens"]["injected"],
                     "latency_s": gpt2.get("latency_s"),
@@ -318,10 +411,13 @@ def main() -> int:
                 "附 worker 命中与输出对照后升级。")
         out_dir = Path(args.out_root) / op / "reports"
         out_dir.mkdir(parents=True, exist_ok=True)
-        out_path = out_dir / "e2e_vllm_c2_thead-ppu-c2.json"
+        out_path = out_dir / f"e2e_vllm_c2_{c2_profile}.json"
         out_path.write_text(json.dumps(payload, indent=2, ensure_ascii=False)
                             + "\n")
-        written.append(str(out_path.relative_to(ROOT)))
+        try:    # out-root 可在仓库外（回归/临时目录用法, 审阅 2026-12-03）
+            written.append(str(out_path.relative_to(ROOT)))
+        except ValueError:
+            written.append(str(out_path))
         if verdict["status"] != "PASS":
             failed_ops.append(op)
         print(f"{op}: engine_hits(llama/gpt2)={eng_llama}/{eng_gpt2} "
