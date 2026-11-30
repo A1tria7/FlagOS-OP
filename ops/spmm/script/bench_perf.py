@@ -3,7 +3,7 @@
 
 口径: warmup 20 + iters<=100（#10）· synchronize · 三方对照
 （index_add 组合 / 原生[预期缺证: cusparse 缺口, 见 probe 报告] / fp64 参考）。
-用法: python3 script/bench_perf.py --device cuda:6 --json-out reports/perf_spmm_thead-ppu.json
+用法: python3 script/bench_perf.py --profile p800-kunlunxin --json-out reports/perf_spmm_p800-kunlunxin.json
 """
 from __future__ import annotations
 
@@ -43,13 +43,23 @@ def _bench(fn, warmup=20, iters=100):
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--device", default="cuda:6")
+    ap.add_argument("--profile", default=None,
+                    help="thead-ppu / p800-kunlunxin（缺省自动探测）")
+    ap.add_argument("--device", default=None)
     ap.add_argument("--json-out", default=None)
     args = ap.parse_args()
-    dev = torch.device(args.device)
+
+    import sys as _sys
+
+    _sys.path.insert(0, str(HERE))
+    _sys.path.insert(0, str(HERE.parent.parent))
+    from _profile import load_profile
+    from kernel import platform as pf
+    profile = load_profile(args.profile)
+    backend = pf.get_backend(profile.name)
+    dev = torch.device(args.device or profile.torch_device)
     torch.cuda.set_device(dev)
 
-    ppu_mod = _load("ppu_mod", "kernel/thead_ppu.py")
     ref_mod = _load("ref_mod", "reference.py")
 
     rows = []
@@ -60,7 +70,7 @@ def main() -> int:
         nnz = int(a.values().shape[0])
         flops = 2 * nnz * n
         impls = {
-            "index_add": lambda: ppu_mod.spmm_ppu(a, b),
+            "index_add": lambda: pf.spmm(backend, a, b),
             "native": lambda: torch.sparse.mm(a, b),
             "reference_fp64": lambda: ref_mod.spmm_reference(a, b),
         }

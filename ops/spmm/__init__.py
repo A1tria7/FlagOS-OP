@@ -19,7 +19,9 @@ def __getattr__(name: str):
         return _pkg_import("reference").spmm_reference
     if name == "spmm_ppu":
         return _pkg_import("kernel.thead_ppu").spmm_ppu
+    if name == "backend":
+        return _pkg_import("kernel.platform")
     raise AttributeError(f"ops.spmm has no attribute {name!r}")
 
 
-__all__ = ["register_a1", "reference", "spmm_ppu"]
+__all__ = ["register_a1", "reference", "spmm_ppu", "backend"]

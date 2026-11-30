@@ -1,0 +1,47 @@
+{
+  "op": "spmm",
+  "device": "cuda:1",
+  "device_name": "GPU",
+  "method": "warmup20+iters100+synchronize",
+  "rows": [
+    {
+      "M": 8192,
+      "K": 64,
+      "N": 64,
+      "density": 0.01,
+      "nnz": 5177,
+      "index_add_ms": 0.397,
+      "index_add_GFLOPS": 1.67,
+      "native_ms": null,
+      "native_error": "RuntimeError('CUDA error: initialization error when calling `cusparseCreate(handle)`')",
+      "reference_fp64_ms": 0.4076,
+      "reference_fp64_GFLOPS": 1.63
+    },
+    {
+      "M": 16384,
+      "K": 64,
+      "N": 512,
+      "density": 0.005,
+      "nnz": 5135,
+      "index_add_ms": 0.4667,
+      "index_add_GFLOPS": 11.27,
+      "native_ms": null,
+      "native_error": "RuntimeError('CUDA error: initialization error when calling `cusparseCreate(handle)`')",
+      "reference_fp64_ms": 0.4828,
+      "reference_fp64_GFLOPS": 10.89
+    },
+    {
+      "M": 4096,
+      "K": 128,
+      "N": 64,
+      "density": 0.02,
+      "nnz": 10455,
+      "index_add_ms": 0.529,
+      "index_add_GFLOPS": 2.53,
+      "native_ms": null,
+      "native_error": "RuntimeError('CUDA error: initialization error when calling `cusparseCreate(handle)`')",
+      "reference_fp64_ms": 0.5465,
+      "reference_fp64_GFLOPS": 2.45
+    }
+  ]
+}

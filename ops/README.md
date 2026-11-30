@@ -37,7 +37,7 @@ grep -rl my_op . | xargs sed -i 's/my_op/<你的算子名>/g'
 |---|---|---:|---|
 | 华为昇腾（`ascend`） | 部分交付 | 3 | `ascend910` · `ascend910-c2-vllm` |
 | 寒武纪（`cambricon`） | 部分交付 | 15 | `cambricon` · `mlu590` |
-| 昆仑芯（`kunlunxin`） | 部分交付 | 16 | `p800-kunlunxin` · `p800-kunlunxin-gems5` |
+| 昆仑芯（`kunlunxin`） | 部分交付 | 17 | `p800-kunlunxin` · `p800-kunlunxin-gems5` |
 | 平头哥（`thead`） | 部分交付 | 11 | `thead-ppu` · `thead-ppu-c2` |
 | 燧原 GCU（`enflame`） | 规划中 | 0 | 计划覆盖：GCU300 / GCU400 / GCU410 |
 | 壁仞（`biren`） | 规划中 | 0 | 待首个交付算子确定 |
@@ -119,7 +119,7 @@ grep -rl my_op . | xargs sed -i 's/my_op/<你的算子名>/g'
 
 | 算子 | 作用 | 交付路线 | 证据 | 关键结论 |
 |---|---|---|---|---|
-| [spmm](spmm/) | CSR SpMM（aten::_sparse_mm; torch.sparse.mm 入口; issue | A1 · index_add 组合 | C1（thead-ppu） | 原生 cusparse 缺口实锤（冷进程失败/fp16 缺口/C++ abort）→ index_add 组合自建；fp64 独立判卷 7.6e-3；GCN 消费 8 次。 |
+| [spmm](spmm/) | CSR SpMM（aten::_sparse_mm; torch.sparse.mm 入口; issue | A1 · index_add 组合 | C1（thead-ppu · p800-kunlunxin-gems5） | 两平台原生均不可用（thead cusparse 缺口+abort; p800 cusparseCreate 全 dtype 失败）→ index_add 组合自建（p800 加累加分块）； fp64 独立判卷 3.9e-3；GCN 消费 10 次（p800）。 |
 
 ## 平台注册契约
 

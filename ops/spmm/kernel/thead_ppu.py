@@ -166,3 +166,8 @@ def spmm_backward_ppu(csr: torch.Tensor, dense: torch.Tensor,
 
 def crow_indices_dtype(csr: torch.Tensor) -> torch.dtype:
     return csr.crow_indices().dtype
+
+
+# 多平台 facade 的中性别名（kernel/platform.py 路由; p800_kunlunxin 同款）
+spmm = spmm_ppu
+spmm_backward = spmm_backward_ppu

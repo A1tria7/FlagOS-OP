@@ -25,3 +25,14 @@ CSR 非零值 `1`，上游 fp16 梯度 `[2,2]`，dense 值 `[60000,-60000]`：
 ## 边界记录
 
 - 非有限值 parity 以官方 CPU ATen 为锚（+inf 行为的平台分化见 PLATFORM.md）。
+
+## p800-kunlunxin-gems5（2026-11-30, 真机物理 XPU2）
+
+```
+spmm: native @ cuda:1 24 / 24 PASS, worst=3.906e-03
+```
+
+（CPU 权威黄金 24 例; worst 3.906e-3 出自 bf16 档, 5e-2 rel 判卷内。）
+
+反向溢出回归（fp16 `2*60000 + 2*(-60000)`）: fp32 域归约, `d_vals=0`、
+无 NaN。累加分块（每块 ≤ 4096×16）与不分块 diff=0（fp32 累加域, 等价）。
