@@ -55,6 +55,29 @@ def _device_is_ppu(device: torch.device) -> bool:
         return False
 
 
+def check_mm_inputs(self: torch.Tensor, dense: torch.Tensor) -> str:
+    """布局与 dtype 一致性检查（平台无关, CPU 可测——评审 2026-11-30
+    第 1 点）。
+
+    返回: ``"csr"``（CSR 输入, 交 PPU 组合实现）或 ``"non_csr"``（COO
+    等非 CSR 布局——**走原生路径**, 注册前可运行的调用不因注册而破坏;
+    评审 CPU 等价注册复现: COO × dense 曾报 "expects a CSR sparse
+    tensor"）。
+
+    CSR 输入的 dtype 一致性: 显式比较两侧（此前仅各自查白名单, fp32 CSR
+    配 fp16 dense 被静默接受——评审实证）; 不一致 raise ValueError
+    （与原生 `torch.sparse.mm` 混 dtype 报错口径一致）。
+    """
+    layout = getattr(self, "layout", None)
+    if layout is not torch.sparse_csr:
+        return "non_csr"
+    if self.dtype != dense.dtype:
+        raise ValueError(
+            f"spmm expects self and dense to have the same dtype, got "
+            f"{self.dtype} and {dense.dtype}")
+    return "csr"
+
+
 def _validate(csr: torch.Tensor, dense: torch.Tensor) -> None:
     if not _has_ppu_stack():
         raise RuntimeError(

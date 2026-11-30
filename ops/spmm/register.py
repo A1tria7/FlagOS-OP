@@ -99,9 +99,33 @@ class _SparseMmFn(torch.autograd.Function):
         return dA, (dB if ctx.needs_input_grad[1] else None)
 
 
+def _native_fallback_keyset(t: torch.Tensor):
+    """非 CSR 输入的原生回退键集（按输入设备取后端键）。
+
+    生产注册在 AutogradCUDA——后端键 redispatch 直达原生 kernel, 无回环
+    （评审 2026-11-30 第 1 点: 非 CSR 输入必须继续走原生路径, 注册前
+    可运行的 COO × dense 不因注册而破坏）。"""
+    backend = {"cuda": "CUDA", "cpu": "CPU"}.get(
+        t.device.type, "CUDA")
+    return torch._C.DispatchKeySet(getattr(torch._C.DispatchKey, backend))
+
+
 def _sparse_mm_aten(self, dense):
-    """aten::_sparse_mm(Tensor self, Tensor dense) -> Tensor"""
+    """aten::_sparse_mm(Tensor self, Tensor dense) -> Tensor
+
+    注册范围收窄（评审 2026-11-30 第 1 点）: 仅 CSR 输入进入本交付实现;
+    非 CSR（COO 等）走原生路径（注册前可运行的调用不因注册而破坏）。
+    CSR 混 dtype 显式报错（不再静默接受 fp32 CSR + fp16 dense）。
+    """
     _bump()
+    if getattr(self, "layout", None) is not torch.sparse_csr:
+        keyset = _native_fallback_keyset(self)
+        return torch.ops.aten._sparse_mm.default.redispatch(
+            keyset, self, dense)
+    if self.dtype != dense.dtype:
+        raise ValueError(
+            f"spmm expects self and dense to have the same dtype, got "
+            f"{self.dtype} and {dense.dtype}")
     if torch.is_grad_enabled() and isinstance(self, torch.Tensor) \
             and (dense.requires_grad or self.values().requires_grad):
         return _SparseMmFn.apply(self, dense)
