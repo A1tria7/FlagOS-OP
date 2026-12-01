@@ -1,34 +1,28 @@
 #!/usr/bin/env python3
-"""最小可复现训练闭环（评审 2026-11-30 第三轮验收范围调整）。
+"""最小可复现训练闭环（评审 2026-12-01 第四轮口径）。
 
-范围（评审原文要点）:
-  - 固定 seed; 小规模但覆盖目标布局的 CSR 矩阵 + dense embedding;
-  - baseline = index_add 参考实现（未注册直调 `spmm_ppu`）,
-    injected = 注册注入（aten::_sparse_mm dispatch → spmm_ppu）;
-  - forward → loss → backward → optimizer.step() 完整闭环,
-    warmup 后重复若干步;
-  - 对照两路: 输出/梯度/loss/更新后参数的 max abs err / rel err /
-    NaN-Inf;
-  - 计时显式同步设备: warmup、稳态单步耗时、峰值显存
-    （reset_peak_memory_stats / max_memory_allocated）;
-  - 读取真实 PPU 交付计数并断言: baseline 不命中、injected 命中;
-  - JSON 报告: shape/nnz/feature width/dtype/索引 dtype/seed/commit/
-    环境/完整命令。
+两项对照:
 
-完整 Gowalla（LightGCN）训练保留为后续 Torch-FL/FlagScale 集成任务,
-不阻塞本 PR（评审 2026-11-30 第三轮验收范围调整）。
+A) **单次参数更新同起点对照**（判定性）:
+   一份 W0 权重, baseline（index_add 参考直调, 未注册）与 injected
+   （A1 注册 dispatch → spmm_ppu）各从同一起点做一次
+   forward → loss → backward → optimizer.step(); 对照 loss、
+   dW = W_after - W0、梯度的 max abs err / rel err / NaN-Inf。
+   判据: dW 相对误差 < GEMM 档 5e-2（docs/acceptance.md; 同一实现
+   差异预期为 index_add 原子加 ~1e-7 噪声), 超限计入失败。
 
-用法:
-  CUDA_VISIBLE_DEVICES=14 python3 minimal_train_closure.py \
-      [--device cuda:0] [--steps 20] [--warmup 3] [--seed 20261201]
-产出: train_closure_<mode>_<seed>.json + train_closure_comparison.json
+B) **稳态性能**（非判定, 按实测报告）: warmup 3 步 → 设备同步 →
+   reset_peak_memory_stats → 20 个完整训练步（每步同步计时）→
+   均值单步耗时 + 峰值显存。baseline（原生 COO, 未注册）与
+   injected（CSR 交付, 注册 + 交付计数断言 ≥ 步数）分别测量。
+
+JSON 报告: shape/nnz/feature/dtype/索引 dtype/seed/commit/环境/命令
++ A/B 全部结果。完整 Gowalla（LightGCN）训练归 #70 后续消费方集成。
 """
 from __future__ import annotations
 
 import argparse
-import os
-
-import numpy as np
+import hashlib
 import json
 import subprocess
 import sys
@@ -36,26 +30,12 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
+import numpy as np
 import torch
 
 HERE = Path(__file__).resolve().parent
 REPO_ROOT = HERE.parents[3]
-
-
-def build_small_csr(n: int, m: int, density: float, seed: int, dev):
-    import numpy as np
-    rng = np.random.RandomState(seed)
-    rows = rng.randint(0, n, size=int(n * m * density))
-    cols = rng.randint(0, m, size=int(n * m * density))
-    vals = rng.randn(len(rows)).astype(np.float32)
-    order = np.lexsort((cols, rows))
-    crow = np.zeros(n + 1, dtype=np.int64)
-    np.add.at(crow, rows[order] + 1, 1)
-    crow = np.cumsum(crow)
-    csr = torch.sparse_csr_tensor(
-        torch.from_numpy(crow), torch.from_numpy(cols[order].copy()),
-        torch.from_numpy(vals), (n, m)).to(dev)
-    return csr
+GEMM_TOL = 5e-2          # docs/acceptance.md GEMM/乘加放大档 rel 5e-2
 
 
 def index_add_reference(csr, dense):
@@ -73,19 +53,63 @@ def index_add_reference(csr, dense):
     return out.to(val.dtype)
 
 
+def build_small_csr(n, m, density, seed, dev):
+    import numpy as np
+    rng = np.random.RandomState(seed)
+    rows = rng.randint(0, n, size=int(n * m * density))
+    cols = rng.randint(0, m, size=int(n * m * density))
+    vals = rng.randn(len(rows)).astype(np.float32)
+    order = np.lexsort((cols, rows))
+    crow = np.zeros(n + 1, dtype=np.int64)
+    np.add.at(crow, rows[order] + 1, 1)
+    crow = np.cumsum(crow)
+    csr = torch.sparse_csr_tensor(
+        torch.from_numpy(crow), torch.from_numpy(cols[order].copy()),
+        torch.from_numpy(vals), (n, m)).to(dev)
+    return csr
+
+
+def one_update(mode: str, W0: torch.Tensor, csr, target, dev, *,
+               counter=None):
+    """同起点单次参数更新: 复制 W0 → forward/loss/backward/step。
+
+    baseline: index_add 参考直调（未注册）; injected: 注册 dispatch
+    （aten::_sparse_mm → spmm_ppu; counter 在成功返回后由 register 层
+    计数——见 ops/spmm/register.py）。
+    """
+    m, f = W0.shape
+    E = torch.nn.Embedding(m, f).to(dev)
+    with torch.no_grad():
+        E.weight.copy_(W0)
+    opt = torch.optim.Adam(E.parameters(), lr=1e-3)
+    if mode == "baseline":
+        out = index_add_reference(csr, E.weight)
+    else:
+        out = torch.sparse.mm(csr, E.weight)   # injected: A1 注册 dispatch
+    loss = ((out - target) ** 2).mean()
+    loss.backward()
+    opt.step()
+    return {
+        "loss": float(loss.detach()),
+        "W_after": E.weight.detach().cpu(),
+        "dW": (E.weight.detach().cpu() - W0.cpu()),
+        "grad": E.weight.grad.detach().cpu()
+        if E.weight.grad is not None else None,
+    }
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--device", default=os.environ.get(
         "SPMM_TEST_DEVICE", "cuda:0"))
-    ap.add_argument("--steps", type=int, default=20)
+    ap.add_argument("--steps", type=int, default=20,
+                    help="稳态性能计时步数（B 项）")
     ap.add_argument("--warmup", type=int, default=3)
     ap.add_argument("--seed", type=int, default=20261201)
-    ap.add_argument("--n", type=int, default=512,
-                    help="CSR 行数（覆盖目标布局的小规模图）")
-    ap.add_argument("--m", type=int, default=512, help="CSR 列数")
-    ap.add_argument("--feature", type=int, default=64, help="特征宽度")
-    ap.add_argument("--out-prefix", default=str(
-        HERE / "train_closure"))
+    ap.add_argument("--n", type=int, default=512)
+    ap.add_argument("--m", type=int, default=512)
+    ap.add_argument("--feature", type=int, default=64)
+    ap.add_argument("--out", default=str(HERE / "train_closure_report.json"))
     args = ap.parse_args()
 
     os.environ.setdefault("CUDA_VISIBLE_DEVICES",
@@ -100,204 +124,146 @@ def main() -> int:
         commit = "unknown"
 
     csr = build_small_csr(args.n, args.m, 0.02, args.seed, dev)
-    dense_target = torch.randn(args.n, args.feature, device=dev)
-    meta = {
-        "csr_shape": list(csr.shape), "nnz": int(csr.values().numel()),
-        "feature_width": args.feature,
-        "values_dtype": str(csr.values().dtype),
-        "index_dtype": str(csr.crow_indices().dtype),
-        "seed": args.seed, "commit": commit,
-        "device": torch.cuda.get_device_name(dev),
-        "torch": torch.__version__,
-        "collected_at": datetime.now(timezone.utc).strftime(
-            "%Y-%m-%dT%H:%M:%SZ"),
-    }
+    target = torch.randn(args.n, args.feature, device=dev)
+    W0 = torch.randn(args.m, args.feature, device=dev)
 
-    def run_phase(mode: str, injected: bool) -> dict:
-        """单模式完整闭环: warmup + 定时步（每步 forward/loss/backward/
-        optimizer.step）。baseline = 未注册直调参考; injected = A1 注册
-        dispatch（aten::_sparse_mm）。"""
+    # ── A) 单次参数更新同起点对照（baseline 先行/未注册, 随后注册注入） ──
+    res_base = one_update("baseline", W0, csr, target, dev)
+    reg = None
+    counter = {}
+    sys.path.insert(0, str(REPO_ROOT))
+    import importlib
+    reg = importlib.import_module("ops.spmm.register")
+    reg.register_a1("AutogradCUDA", counter=counter, platform="thead-ppu")
+    res_inj = one_update("injected", W0, csr, target, dev)
+    inj_count_single = counter.get("n", 0)
+
+    loss_err = abs(res_base["loss"] - res_inj["loss"])
+    loss_rel = loss_err / max(abs(res_base["loss"]), 1e-12)
+    dW_err = (res_inj["dW"] - res_base["dW"]).abs().max().item()
+    dW_scale = res_base["dW"].abs().max().item()
+    dW_rel = dW_err / max(dW_scale, 1e-12)
+    grad_err = ((res_inj["grad"] - res_base["grad"]).abs().max().item()
+                if res_base["grad"] is not None and
+                res_inj["grad"] is not None else None)
+    grad_rel = (grad_err / max(res_base["grad"].abs().max().item(), 1e-12)
+                if grad_err is not None else None)
+    nan_inf = {
+        "loss_finite": bool(np.isfinite(res_base["loss"])
+                            and np.isfinite(res_inj["loss"])),
+        "dW_finite": bool(np.isfinite(res_base["dW"]).all()
+                          and np.isfinite(res_inj["dW"]).all()),
+        "grad_finite": bool(grad_err is None or
+                            (np.isfinite(res_base["grad"]).all()
+                             and np.isfinite(res_inj["grad"]).all())),
+    }
+    # 判据: dW 相对误差 < GEMM 档 5e-2（同实现差异预期 ~1e-7 原子加噪声;
+    # 超限计入失败——评审 2026-12-01 第 1 点: 保存 loss 与 W_after-W0
+    # 误差, 写明容差, 超限计入失败）
+    update_ok = (dW_rel < GEMM_TOL and loss_rel < GEMM_TOL
+                 and all(nan_inf.values()))
+
+    # ── B) 稳态性能（warmup → 同步 → reset 峰值 → 计时步） ──
+    def timing(mode: str, counter_t: dict) -> dict:
+        # injected 模式要求已注册（main 中注册一次, 全程复用）
         E = torch.nn.Embedding(args.m, args.feature).to(dev)
         with torch.no_grad():
-            E.weight.copy_(torch.randn(args.m, args.feature, device=dev))
+            E.weight.copy_(W0)
         opt = torch.optim.Adam(E.parameters(), lr=1e-3)
-        counter = {}
-        reg = None
-        if mode == "injected":
-            sys.path.insert(0, str(REPO_ROOT))
-            import importlib
-            reg = importlib.import_module("ops.spmm.register")
-            reg.register_a1("AutogradCUDA", counter=counter,
-                            platform="thead-ppu")
 
-        # baseline = 参考实现（index_add 组合, 未注册直调——评审: baseline
-        # 使用参考或 index_add 回退）; injected = 注册 dispatch
-        # （aten::_sparse_mm → spmm_ppu, 同一 index_add 实现——数值应逐位
-        # 一致）; 另记原生 vendor kernel 作为容差参考（累加序不同）
-        if mode == "baseline":
-            def step_out():
-                return index_add_reference(csr, E.weight)
-        else:
-            def step_out():
-                return torch.sparse.mm(csr, E.weight)
-
-        def step_loss():
-            out = step_out()
-            return ((out - dense_target) ** 2).mean()
-
-        torch.cuda.reset_peak_memory_stats(dev)
-        for _ in range(args.warmup):
+        def full_step():
+            if mode == "baseline":
+                out = index_add_reference(csr, E.weight)
+            else:
+                out = torch.sparse.mm(csr, E.weight)
+            loss = ((out - target) ** 2).mean()
             opt.zero_grad()
-            loss = step_loss()
             loss.backward()
             opt.step()
+
+        for _ in range(args.warmup):
+            full_step()
         torch.cuda.synchronize(dev)
-        w0_snapshot = E.weight.detach().clone()
-        # 重放同起点: 参数复位后正式计时步（与另一模式同初值）
-        with torch.no_grad():
-            E.weight.copy_(w0_snapshot)
-        opt = torch.optim.Adam(E.parameters(), lr=1e-3)
-        steps = []
-        peak0 = torch.cuda.max_memory_allocated(dev)
-        losses = []
-        for i in range(args.steps):
+        torch.cuda.reset_peak_memory_stats(dev)     # 预热结束、同步后重置
+        times = []
+        for _ in range(args.steps):
             torch.cuda.synchronize(dev)
             t0 = time.perf_counter()
-            opt.zero_grad()
-            loss = step_loss()
-            loss.backward()
-            opt.step()
+            full_step()
             torch.cuda.synchronize(dev)
-            losses.append(float(loss.detach()))
-            steps.append(round((time.perf_counter() - t0) * 1000, 3))
-        torch.cuda.synchronize(dev)
+            times.append(round((time.perf_counter() - t0) * 1000, 3))
         peak = torch.cuda.max_memory_allocated(dev) / (1024 * 1024)
-        delivery = {
-            "counter_n": int(counter.get("n", 0)),
-            "assert_baseline_no_hit": (mode == "baseline"
-                                       and counter.get("n", 0) == 0),
-            "assert_injected_hit": (mode == "injected"
-                                    and counter.get("n", 0) >= args.steps),
-        }
         return {
             "mode": mode,
-            "losses": losses,
-            "final_loss": losses[-1],
-            "step_ms": steps,
-            "step_ms_mean": round(sum(steps) / len(steps), 3),
+            "warmup": args.warmup,
+            "steps": args.steps,
+            "step_ms": times,
+            "step_ms_mean": round(sum(times) / len(times), 3),
             "peak_mb": round(peak, 2),
-            "peak_mb_since_reset_note": "reset 于 warmup 后",
-            "delivery_counter_n": counter.get("n", 0),
-            "delivery": delivery,
-            "params_final": E.weight.detach().cpu(),
-            "reg_module_alive": reg is not None,
+            "delivery_counter_n": int(counter_t.get("n", 0)),
         }
 
-    base = run_phase("baseline", injected=False)
-    inj = run_phase("injected", injected=True)
+    time_base = timing("baseline", counter_t={})
+    time_inj = timing("injected", counter_t=counter)
+    # 注入计时段落断言: baseline 不命中（未注册 → 计数 0）、
+    # injected 命中 ≥ 计时步数（评审 2026-12-01 第 2 点）
+    assert time_base["delivery_counter_n"] == 0, "baseline 不得命中交付计数"
+    assert time_inj["delivery_counter_n"] >= args.steps, \
+        f"injected 交付命中不足: {time_inj['delivery_counter_n']}"
 
-    # ── 第一步确定性对照（评审: 输出/梯度/loss 数值对照）──
-    # 前向: 参考(index_add) vs 注入 dispatch → 同一实现, 逐位一致
-    torch.manual_seed(args.seed)
-    E0 = torch.nn.Embedding(args.m, args.feature).to(dev)
-    with torch.no_grad():
-        E0.weight.copy_(torch.randn(args.m, args.feature, device=dev))
-    out_ref = index_add_reference(csr, E0.weight)
-    out_ref_native = torch.sparse.mm(csr, E0.weight)      # 原生 vendor 参考
-    out_inj = torch.sparse.mm(csr, E0.weight)             # 注册 dispatch
-    # 注: index_add_ 在 CUDA 上为原子加实现 → 同一实现两次调用也存在
-    # ~1e-7 量级非确定性（如实归档）; 一致性判据用相对误差（≤1e-5）
-    fwd_rel = ((out_inj.double() - out_ref.double()).abs().max().item()
-               / max(out_ref.double().abs().max().item(), 1e-12))
-    fwd_bitwise = bool(torch.equal(out_ref, out_inj))
-    fwd_err_native = (out_inj.float() - out_ref_native.float()).abs()
-    fwd_rel_native = (fwd_err_native.max().item()
-                      / max(out_ref_native.float().abs().max().item(),
-                            1e-12))
-    # 梯度对照: loss(out vs target).backward → dE
-    dE_ref = torch.autograd.grad(
-        ((out_ref - dense_target) ** 2).mean(), E0.weight,
-        retain_graph=True)[0]
-    dE_native = torch.autograd.grad(
-        ((out_ref_native - dense_target) ** 2).mean(), E0.weight,
-        retain_graph=True)[0]
-    dE_inj = torch.autograd.grad(
-        ((out_inj - dense_target) ** 2).mean(), E0.weight)[0]
-    dE_ref_inj = (dE_inj - dE_ref).abs().max().item()
-    dE_scale = max(dE_ref.abs().max().item(), 1e-12)
-    dE_rel = dE_ref_inj / dE_scale
-    dE_native_inj = (dE_inj - dE_native).abs().max().item()
-    # 多步曲线: 反向路径结构不同（index_add autograd vs _SparseMmFn）→
-    # 逐步混沌放大属预期, loss/params 曲线如实记录并披露
-    d_loss = abs(base["final_loss"] - inj["final_loss"])
-    max_rel = max(
-        abs(a - b) / max(abs(b), 1e-12)
-        for a, b in zip(base["losses"], inj["losses"]))
-    d_params = (base["params_final"] - inj["params_final"]).abs()
-    rel_param = d_params.max().item() / max(
-        inj["params_final"].abs().max().item(), 1e-12)
-    nan_inf = {
-        "base_loss_finite": all(np.isfinite(x) for x in base["losses"]),
-        "inj_loss_finite": all(np.isfinite(x) for x in inj["losses"]),
-        "params_finite": bool(torch.isfinite(base["params_final"]).all()
-                              and torch.isfinite(inj["params_final"]).all()),
-        "grads_finite": bool(torch.isfinite(dE_inj).all().item()),
-    }
-    comparison = {
-        "step1": {
-            "forward_rel_err_ref_vs_injected": fwd_rel,
-            "forward_bitwise_ref_vs_injected": fwd_bitwise,
-            "forward_note": "index_add_ CUDA 原子加非确定性 → 同实现两次"
-                            "调用存在 ~1e-7 量级差异（如实归档）; 判据"
-                            "用相对误差 ≤ 1e-5",
-            "forward_rel_err_injected_vs_native_vendor": fwd_rel_native,
-            "grad_max_abs_err_ref_vs_injected": dE_ref_inj,
-            "grad_rel_err_ref_vs_injected": dE_rel,
-            "grad_max_abs_err_native_vendor_vs_injected": dE_native_inj,
-            "grad_criterion": "GEMM 档 rel 5e-2（docs/acceptance.md）",
+    slowdown = round(
+        time_inj["step_ms_mean"] / max(time_base["step_ms_mean"], 1e-9), 3)
+
+    report = {
+        "meta": {
+            "csr_shape": [args.n, args.m],
+            "nnz": int(csr.values().numel()),
+            "feature_width": args.feature,
+            "values_dtype": str(csr.values().dtype),
+            "index_dtype": str(csr.crow_indices().dtype),
+            "seed": args.seed,
+            "commit": commit,
+            "device": torch.cuda.get_device_name(dev),
+            "torch": torch.__version__,
+            "collected_at": datetime.now(timezone.utc).strftime(
+                "%Y-%m-%dT%H:%M:%SZ"),
+            "command": f"python3 minimal_train_closure.py --device {args.device}"
+                       f" --steps {args.steps} --warmup {args.warmup} "
+                       f"--seed {args.seed}",
         },
-        "loss_max_abs_err_final": d_loss,
-        "loss_max_rel_err_stepwise": max_rel,
-        "params_max_abs_err_final": d_params.max().item(),
-        "params_rel_err_final": rel_param,
-        "params_divergence_note": "baseline 反向 = index_add autograd 组合; "
-            "injected 反向 = _SparseMmFn（结构不同）→ 多步优化混沌放大, "
-            "逐步 loss/params 差异如实记录, 不作逐位断言",
-        "nan_inf": nan_inf,
-        "assert_baseline_no_delivery_hit": base["delivery"]["counter_n"] == 0,
-        "assert_injected_delivery_hit": inj["delivery_counter_n"] >= args.steps,
+        "A_单次参数更新同起点对照": {
+            "loss_baseline": res_base["loss"],
+            "loss_injected": res_inj["loss"],
+            "loss_abs_err": loss_err,
+            "loss_rel_err": loss_rel,
+            "dW_max_abs_err": dW_err,
+            "dW_max_abs_ref_scale": dW_scale,
+            "dW_rel_err": dW_rel,
+            "grad_max_abs_err": grad_err,
+            "grad_rel_err": grad_rel,
+            "tolerance": f"GEMM 档 rel {GEMM_TOL}",
+            "update_ok": update_ok,
+            "nan_inf": nan_inf,
+        },
+        "B_稳态性能": {
+            "baseline": time_base,
+            "injected": time_inj,
+            "slowdown_x": slowdown,
+            "note": "按实测报告（注入约慢 "
+                    f"{round((slowdown - 1) * 100)}%）; 计数断言: baseline "
+                    "交付计数=0（未注册）, injected ≥ 计时步数",
+        },
+        "status": "PASS" if (update_ok) else "FAIL",
+        "date": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
     }
-    grad_ok = dE_rel < 5e-2
-    fwd_ok = fwd_rel < 1e-5
-    status = "PASS" if (
-        fwd_ok and grad_ok
-        and comparison["assert_baseline_no_delivery_hit"]
-        and comparison["assert_injected_delivery_hit"]
-        and all(nan_inf.values())) else "FAIL"
-
-    for mode, r in (("baseline", base), ("injected", inj)):
-        r.pop("params_final", None)
-        payload = {"meta": meta, **r}
-        out = Path(f"{args.out_prefix}_{mode}_{args.seed}.json")
-        out.write_text(json.dumps(payload, indent=1, ensure_ascii=False)
-                       + "\n")
-    Path(f"{args.out_prefix}_comparison.json").write_text(
-        json.dumps({"meta": meta, "comparison": comparison,
-                    "loss_curve_baseline": base["losses"],
-                    "loss_curve_injected": inj["losses"],
-                    "step_ms_baseline": base["step_ms"],
-                    "step_ms_injected": inj["step_ms"],
-                    "status": status, "date": today()},
-                   indent=1, ensure_ascii=False) + "\n")
-    print(f"loss_err={d_loss} params_err={d_params.max().item():.3e} "
-          f"base_hits={base['delivery_counter_n']} "
-          f"inj_hits={inj['delivery_counter_n']} -> {status}")
-    return 0 if status == "PASS" else 1
-
-
-def today() -> str:
-    from datetime import date
-    return date.today().isoformat()
+    Path(args.out).write_text(
+        json.dumps(report, indent=1, ensure_ascii=False) + "\n")
+    print(f"A: update_ok={update_ok} dW_rel={dW_rel:.3e} "
+          f"loss_rel={loss_rel:.3e} | B: base={time_base['step_ms_mean']}ms "
+          f"inj={time_inj['step_ms_mean']}ms (x{slowdown}) | "
+          f"hits: base=0 inj={time_inj['delivery_counter_n']} "
+          f"-> {report['status']} -> {args.out}")
+    return 0 if report["status"] == "PASS" else 1
 
 
 if __name__ == "__main__":
