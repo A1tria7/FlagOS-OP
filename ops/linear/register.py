@@ -81,6 +81,7 @@ class _LinearFn(torch.autograd.Function):
     反向用 aten::matmul / sum 组合（不同算子名, 与本注册无递归;
     同进程若亦注册 ops.matmul, 则组合自然路由到 matmul 交付——族行为）。
     linear 的 ATen 导数公式即 matmul/sum 组合（ND 输入先 reshape 2D）。
+    1D weight 按矩阵形状 (1,K) 参与，仅在返回前还原其原始形状。
     """
 
     @staticmethod
@@ -97,15 +98,9 @@ class _LinearFn(torch.autograd.Function):
     def backward(ctx, grad_out):
         input, weight = ctx.saved_tensors
         with torch.no_grad():
-            in2d = input.reshape(-1, input.shape[-1])
-            g2d = grad_out.reshape(-1, grad_out.shape[-1])
-            grad_input = grad_weight = grad_bias = None
-            if ctx.needs_input_grad[0]:
-                grad_input = (g2d @ weight).reshape(input.shape)
-            if ctx.needs_input_grad[1]:
-                grad_weight = g2d.t() @ in2d
-            if ctx.has_bias and ctx.needs_input_grad[2]:
-                grad_bias = g2d.sum(0)
+            grad_input, grad_weight, grad_bias = _linear_backward(
+                grad_out, input, weight,
+                ctx.needs_input_grad[:3], ctx.has_bias)
         return grad_input, grad_weight, grad_bias
 
 
@@ -121,6 +116,73 @@ def linear_aten(input, weight, bias=None):
     except ImportError:
         from kernel.thead_ppu import linear_ppu
     return linear_ppu(input, weight, bias)
+
+
+def linear_direct_aten(input, weight, bias=None):
+    """CUDA **基键**直调 impl（C2 注入专用, 与生产 AutogradCUDA impl 的
+    区别见 kernel.linear_ppu_direct docstring——基键注册后同名 redispatch
+    会重入自身, 必须走原生分解直调）。
+
+    边界（thead-ppu-c2 实证登记）: 基键注册会覆盖该栈挂在 CUDA 键上的
+    autocast 粘合（autocast_mode.cpp 同键覆盖告警）→ autograd 断链——
+    故基键口径仅用于 C2 注入子进程（推理消费）, 生产注册仍 AutogradCUDA
+    （embedding C2 同款双口径, A1_DISPATCH_KEY=CUDA 先例）。
+
+    A1_LINEAR_SELFCHECK=1: 逐调用双算（直调 vs CompositeImplicitAutograd
+    原生组合 redispatch——linear 原生无独立 CUDA kernel, 组合即原生）,
+    max|diff| 落 JSONL（C2 数值自检取证）。
+    """
+    _bump()
+    try:
+        from .kernel.thead_ppu import linear_ppu_direct
+    except ImportError:
+        from kernel.thead_ppu import linear_ppu_direct
+    got = linear_ppu_direct(input, weight, bias)
+    if os.environ.get("A1_LINEAR_SELFCHECK") == "1":
+        try:
+            keyset = torch._C.DispatchKeySet(
+                torch._C.DispatchKey.CompositeExplicitAutograd)
+            ref = torch.ops.aten.linear.default.redispatch(
+                keyset, input, weight, bias)
+            diff = float((got.float() - ref.float()).abs().max())
+            rec = {"shape": list(input.shape), "wshape": list(weight.shape),
+                   "dtype": str(input.dtype), "bias": bias is not None,
+                   "contig": input.is_contiguous(), "max_abs_diff": diff}
+            path = os.environ.get("A1_LINEAR_SELFCHECK_FILE")
+            if path:
+                with open(f"{path}.{os.getpid()}", "a") as f:
+                    f.write(json.dumps(rec) + "\n")
+        except Exception as e:
+            pass
+    return got
+
+
+def _linear_backward(grad_out, input, weight, needs_input_grad, has_bias):
+    """linear 导数组合（1D 输入/1D weight 均保持原语义）。
+
+    折叠行数 = **输入前导维乘积**（与 forward 同一行数——评审
+    2026-11-30 第二轮第 1 点: 零输出特征 weight (0,4) 时
+    ``grad_out.numel() // N`` 除零; 前导维乘积对 K=0/N=0 均无歧义,
+    与 PyTorch 2.11 Linear.cpp 展平一致）。原生梯度形状:
+    dInput=input.shape、dWeight=weight.shape、dBias=(N,)。
+    """
+    matrix_weight = weight.reshape(1, -1) if weight.dim() == 1 else weight
+    rows = 1
+    for s in input.shape[:-1]:
+        rows *= s
+    in2d = input.reshape(rows, input.shape[-1])
+    raw_out_shape = (rows, matrix_weight.shape[0])
+    g2d = grad_out.reshape(raw_out_shape)
+    grad_input = grad_weight = grad_bias = None
+    if needs_input_grad[0]:
+        grad_input = (g2d @ matrix_weight).reshape(input.shape)
+    if needs_input_grad[1]:
+        grad_weight = g2d.t() @ in2d
+        if weight.dim() == 1:
+            grad_weight = grad_weight.reshape(weight.shape)
+    if has_bias and needs_input_grad[2]:
+        grad_bias = g2d.sum(0)
+    return grad_input, grad_weight, grad_bias
 
 
 def register_a1(dispatch_key: str = "AutogradCUDA",
@@ -139,11 +201,13 @@ def register_a1(dispatch_key: str = "AutogradCUDA",
         raise RuntimeError(
             f"register_a1 backend={backend!r}, dispatch_key={dispatch_key!r} "
             f"需要可用的 PPU 设备（thead-ppu）")
-    fn = linear_aten
+    # 基键 CUDA → 直调 impl（C2 注入口径; 其余键 → 生产 impl）
+    base_fn = linear_direct_aten if dispatch_key == "CUDA" else linear_aten
+    fn = base_fn
     if counter is not None:
         def fn(*args, **kwargs):
             counter["n"] = counter.get("n", 0) + 1
-            return linear_aten(*args, **kwargs)
+            return base_fn(*args, **kwargs)
     _LIB = torch.library.Library("aten", "IMPL")
     _LIB.impl("linear", fn, dispatch_key)
     return _LIB

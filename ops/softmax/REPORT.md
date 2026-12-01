@@ -22,11 +22,19 @@
 
 ## 证据等级
 
-- 当前: **C1**（framework 层 mini consumer 基线/注入双跑, 恒等/梯度对拍;
-  mini consumer 只能支撑 C1——docs/testing.md 证据等级表）。
-- C2（真实 vLLM EngineCore 双跑）: 归 thead-ppu-c2 栈（flagrelease_ppu_vllm024_gems_540,
-  flag_gems 5.4.0 + 插件 0.3.0rc2.post3 + vllm 0.24.0）执行, 待排期;
-  按验收标准 C2 合并门禁清单执行, 完成前不写「C2 成立」。
+- 当前: **C2-routing-boundary**（引擎消费在案但非生成阶段完整消费; 真实 vLLM EngineCore 双跑 2026-11-28, thead-ppu-c2
+  锁定栈 flagrelease_ppu_vllm024_gems_540:1012, check_env OK; A1 基键
+  CUDA 直调注入——inference_mode 下 AutogradCUDA 零命中
+  （known-issues #19.3）, 基键直调机制见 kernel/*_ppu_direct 与
+  PLATFORM.md）。
+- C2 证据（**C2-routing-boundary**, 评审 2026-11-30 第二轮第 1 点）:
+  `reports/e2e_vllm_c2_thead-ppu-c2.json`（双 consumer token 逐位一致;
+  引擎前向命中 tiny-Llama 4 + tiny-GPT-2 4——位于 **warmup 前向**
+  （EngineCore worker, 真实张量）; **生成窗口命中 = 0 如实归因**: vLLM
+  v1 采样路径 gumbel/log_softmax 不经 aten::softmax（贪心与有种子温度
+  采样均验证无生成命中）——完整 C2 待生成阶段真实消费 softmax 的
+  consumer（如 spec-decode rejection sampler）; 采集脚本
+  `scripts/dense_c2_collect.py`）。
 
 ## 遗留与边界
 

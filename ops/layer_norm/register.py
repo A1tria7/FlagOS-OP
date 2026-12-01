@@ -92,8 +92,6 @@ class _LayerNormFn(torch.autograd.Function):
             from kernel.thead_ppu import layer_norm_backward_ppu
         need_w = weight is not None and ctx.needs_input_grad[2]
         need_b = bias is not None and ctx.needs_input_grad[3]
-        if not (need_w or need_b):
-            weight = bias = None
         gi, gw, gb = layer_norm_backward_ppu(
             grad_out.contiguous(), input, ctx.normalized_shape,
             mean, rstd, weight, bias, (True, need_w, need_b))
@@ -121,6 +119,19 @@ def layer_norm_aten(input, normalized_shape, weight=None, bias=None,
     return layer_norm_ppu(input, normalized_shape, weight, bias, eps)
 
 
+def layer_norm_direct_aten(input, normalized_shape, weight=None, bias=None,
+                           eps=1e-5, cudnn_enable=False):
+    """CUDA **基键**直调 impl（C2 注入专用; 与生产 impl 的区别见
+    kernel.layer_norm_ppu_direct docstring; autocast 覆盖边界与 linear
+    基键口径同——仅用于 C2 注入子进程, 生产注册仍 AutogradCUDA）。"""
+    _bump()
+    try:
+        from .kernel.thead_ppu import layer_norm_ppu_direct
+    except ImportError:
+        from kernel.thead_ppu import layer_norm_ppu_direct
+    return layer_norm_ppu_direct(input, normalized_shape, weight, bias, eps)
+
+
 def register_a1(dispatch_key: str = "AutogradCUDA",
                 counter: dict | None = None,
                 platform=None) -> torch.library.Library:
@@ -131,11 +142,14 @@ def register_a1(dispatch_key: str = "AutogradCUDA",
     if not _probe_ok(backend):
         raise RuntimeError(
             f"register_a1 backend={backend!r} 需要可用的 PPU 设备（thead-ppu）")
-    fn = layer_norm_aten
+    # 基键 CUDA → 直调 impl（C2 注入口径; 其余键 → 生产 impl）
+    base_fn = layer_norm_direct_aten if dispatch_key == "CUDA" \
+        else layer_norm_aten
+    fn = base_fn
     if counter is not None:
         def fn(*args, **kwargs):
             counter["n"] = counter.get("n", 0) + 1
-            return layer_norm_aten(*args, **kwargs)
+            return base_fn(*args, **kwargs)
     _LIB = torch.library.Library("aten", "IMPL")
     _LIB.impl("layer_norm", fn, dispatch_key)
     return _LIB

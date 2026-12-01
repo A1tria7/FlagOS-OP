@@ -122,6 +122,11 @@ def register_a1(dispatch_key: str = "AutogradCUDA",
     dispatch_key: 默认 AutogradCUDA（thead-ppu 算子本地键, sdpa §3c 先例）。
     counter: 可选 dict, 命中计数写入 counter["n"]（op 层拦截验证）。
     platform: 显式平台名（多平台时优先于 dispatch_key 推断）。
+
+    基键 CUDA 口径（C2 注入）: 本算子生产 impl 即自研 Triton kernel
+    （无 aten::gelu redispatch）→ 基键注册**无回环**（thead-ppu-c2
+    真机逐位一致实证 2026-11-28 卡10）, 无需独立直调 impl; 其余六个
+    委托型算子的基键直调差异见各自 kernel.<op>_ppu_direct。
     """
     global _LIB
     backend = _backend_for(dispatch_key, platform)
@@ -129,6 +134,14 @@ def register_a1(dispatch_key: str = "AutogradCUDA",
         raise RuntimeError(
             f"register_a1 backend={backend!r}, dispatch_key={dispatch_key!r} "
             f"需要可用的 PPU 设备（thead-ppu）")
+    # 基键（C2 注入）标记: kernel 层路由关闭（回退的 CUDA redispatch 会
+    # 重入自身——评审 2026-11-30 第 4 点; 见 kernel/triton_level.py 头注）
+    if dispatch_key == "CUDA":
+        try:
+            from .kernel import triton_level as _tl
+        except ImportError:
+            from kernel import triton_level as _tl
+        _tl._BASE_KEY_REGISTERED = True
     fn = gelu_aten
     if counter is not None:
         def fn(*args, **kwargs):

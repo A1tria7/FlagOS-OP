@@ -95,3 +95,20 @@ def _softmax_ppu(self: torch.Tensor, dim: int = -1,
         return out
     return torch.ops.aten._softmax.default.redispatch(
         keyset, self, dim, False)
+
+
+def _softmax_ppu_direct_out(self: torch.Tensor, dim: int,
+                            half_to_float: bool, out: torch.Tensor):
+    """CUDA **基键**直调 impl——绑定 ``_softmax.out`` 重载（C2 注入口径,
+    与 native_layer_norm.out 同款: ``.default`` 无法经 Library.impl 单独
+    绑定, 裸名绑定又会连 ``.default`` 一并拦截致回环——故只绑 ``.out``,
+    ``.default`` 保持原生消费）。
+
+    本 impl 借道原生 ``_softmax.default``（未绑定 → 厂商 kernel, h2f
+    路径同原生; 逐位一致）后写回 out。成对消费计数: ``ops.softmax`` 基键
+    直调显式走 ``.out``（真机链路: engine → aten::softmax（注入）→
+    _softmax.out（注入）→ 厂商 kernel, 命中分别计数）。"""
+    _validate(self)
+    res = torch.ops.aten._softmax.default(self, dim, half_to_float)
+    out.copy_(res)
+    return out

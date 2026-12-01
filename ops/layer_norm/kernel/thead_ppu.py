@@ -82,6 +82,30 @@ def layer_norm_ppu(input: torch.Tensor, normalized_shape, weight, bias,
         keyset, input, list(normalized_shape), weight, bias, eps, False)
 
 
+def layer_norm_ppu_direct(input: torch.Tensor, normalized_shape, weight,
+                          bias, eps: float = 1e-5):
+    """CUDA **基键**直调（C2 注入口径——基键注册后同名 redispatch 重入
+    自身, 必须绕开 aten::layer_norm）。原生 layer_norm 即 native_layer_norm
+    包装（成对委托, thead-ppu-c2 真机逐位一致实证 2026-11-28 卡10）。
+
+    本实现显式走 ``native_layer_norm.out``——同进程若亦注册
+    ops.native_layer_norm（C2 全量注册即如此）, 该调用落入其 ``.out``
+    基键直调（族行为: engine → aten::layer_norm（注入）→
+    native_layer_norm.out（注入）→ 厂商 kernel, 双 ATen 入口同链路
+    消费, 命中分别计数）; 若 native_layer_norm 未注册则直达原生
+    ``.out``（逐位一致）。"""
+    _validate(input, weight, bias)
+    ns = list(normalized_shape)
+    out = torch.empty(input.shape, dtype=input.dtype, device=input.device)
+    nred = len(ns)
+    stat_shape = input.shape[:input.dim() - nred] + (1,) * nred
+    mean = torch.empty(stat_shape, dtype=torch.float32, device=input.device)
+    rstd = torch.empty(stat_shape, dtype=torch.float32, device=input.device)
+    torch.ops.aten.native_layer_norm.out(
+        input, ns, weight, bias, eps, out0=out, out1=mean, out2=rstd)
+    return out
+
+
 def layer_norm_stats_ppu(input: torch.Tensor, normalized_shape, weight, bias,
                          eps: float = 1e-5):
     """forward 统计对: 借道 ``aten::native_layer_norm`` 原生三元组

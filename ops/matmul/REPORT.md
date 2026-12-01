@@ -22,11 +22,20 @@
 
 ## 证据等级
 
-- 当前: **C1**（framework 层 mini consumer 基线/注入双跑, 恒等/梯度对拍;
-  mini consumer 只能支撑 C1——docs/testing.md 证据等级表）。
-- C2（真实 vLLM EngineCore 双跑）: 归 thead-ppu-c2 栈（flagrelease_ppu_vllm024_gems_540,
-  flag_gems 5.4.0 + 插件 0.3.0rc2.post3 + vllm 0.24.0）执行, 待排期;
-  按验收标准 C2 合并门禁清单执行, 完成前不写「C2 成立」。
+- 当前: **C2-routing-boundary**（引擎消费在案但非生成阶段完整消费; 真实 vLLM EngineCore 双跑 2026-11-28, thead-ppu-c2
+  锁定栈 flagrelease_ppu_vllm024_gems_540:1012, check_env OK; A1 基键
+  CUDA 直调注入——inference_mode 下 AutogradCUDA 零命中
+  （known-issues #19.3）, 基键直调机制见 kernel/*_ppu_direct 与
+  PLATFORM.md）。
+- C2 证据（**C2-routing-boundary**, 评审 2026-11-30 第 2 点单列）:
+  `reports/e2e_vllm_c2_thead-ppu-c2.json`（双 consumer token 逐位一致;
+  生成/探针窗口分开归因——探针命中单列不计生成窗口; 引擎内定向消费
+  探针（A1_ENGINE_PROBE_OPS, 真实激活形态, 基线/注入逐位对照; vLLM
+  引擎前向无 aten::matmul 自然消费点——注意力经后端路由, 线性层走
+  aten::linear）; catalog 本 profile 级别登记 C2-routing-boundary）。
+  完整 C2 待模型前向实际消费 aten::matmul 的用例（手工 attention
+  consumer, 附 worker 命中与输出对照）。采集脚本
+  `scripts/dense_c2_collect.py`。
 
 ## 遗留与边界
 

@@ -86,6 +86,36 @@ def native_layer_norm_ppu(input: torch.Tensor, normalized_shape, weight,
         keyset, input, list(normalized_shape), weight, bias, eps)
 
 
+def native_layer_norm_ppu_direct_out(input: torch.Tensor, normalized_shape,
+                                     weight, bias, eps: float,
+                                     out0: torch.Tensor, out1: torch.Tensor,
+                                     out2: torch.Tensor):
+    """CUDA **基键**直调 impl——绑定 ``native_layer_norm.out`` 重载
+    （C2 注入口径）。
+
+    背景与真机实证（thead-ppu-c2, 2026-11-28 卡10）:
+      - 本算子为原语, CE 键集 redispatch 落到 ATen 组合分解, 与厂商
+        kernel **不逐位**（三 dtype + 非连续实证）——不可用;
+      - 裸名绑定会连 ``.default`` 一并拦截 → 直调内部无法再达原生
+        （RecursionError 实证）; ``.default`` 无法经 Library.impl 单独
+        绑定（"default is not a legal overload name"）;
+      - 故只绑 ``.out`` 重载（softmax.int 同款重载名绑定口径）:
+        ``.default`` 保持原生（逐位一致, 消费不中断）, ``.out`` 由本
+        impl 借道原生 ``.default`` 后写回——无回环;
+      - 成对消费计数: ``ops.layer_norm`` 基键直调显式走 ``.out``, 命中
+        计入本算子（真机链路: engine → aten::layer_norm（注入）→
+        native_layer_norm.out（注入）→ 厂商 kernel）; 直接 ``.default``
+        消费为原生直通（基键口径边界, 如实登记）。
+    """
+    _validate(input, weight, bias)
+    res = torch.ops.aten.native_layer_norm.default(
+        input, list(normalized_shape), weight, bias, eps)
+    out0.copy_(res[0])
+    out1.copy_(res[1])
+    out2.copy_(res[2])
+    return out0, out1, out2
+
+
 def native_layer_norm_backward_ppu(grad_out: torch.Tensor, input: torch.Tensor,
                                    normalized_shape, mean: torch.Tensor,
                                    rstd: torch.Tensor, weight, bias,
