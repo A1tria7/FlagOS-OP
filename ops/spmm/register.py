@@ -110,14 +110,17 @@ def _native_fallback_keyset(t: torch.Tensor):
     return torch._C.DispatchKeySet(getattr(torch._C.DispatchKey, backend))
 
 
-def _sparse_mm_aten(self, dense):
+def _sparse_mm_aten(self, dense, counter=None):
     """aten::_sparse_mm(Tensor self, Tensor dense) -> Tensor
 
     注册范围收窄（评审 2026-11-30 第 1 点）: 仅 CSR 输入进入本交付实现;
     非 CSR（COO 等）走原生路径（注册前可运行的调用不因注册而破坏）。
     CSR 混 dtype 显式报错（不再静默接受 fp32 CSR + fp16 dense）。
+
+    计数语义（评审 2026-11-30 第二轮第 1 点）: `_bump` 与 counter 仅在
+    **布局与 dtype 守卫通过之后**（即真正执行交付 CSR 实现的调用）触发
+    ——COO 原生回退与混 dtype 拒绝不计数。
     """
-    _bump()
     if getattr(self, "layout", None) is not torch.sparse_csr:
         keyset = _native_fallback_keyset(self)
         return torch.ops.aten._sparse_mm.default.redispatch(
@@ -126,6 +129,10 @@ def _sparse_mm_aten(self, dense):
         raise ValueError(
             f"spmm expects self and dense to have the same dtype, got "
             f"{self.dtype} and {dense.dtype}")
+    # 守卫通过: 本次调用真正进入交付 CSR 实现 → 计数
+    _bump()
+    if counter is not None:
+        counter["n"] = counter.get("n", 0) + 1
     if torch.is_grad_enabled() and isinstance(self, torch.Tensor) \
             and (dense.requires_grad or self.values().requires_grad):
         return _SparseMmFn.apply(self, dense)
@@ -139,7 +146,13 @@ def _sparse_mm_aten(self, dense):
 def register_a1(dispatch_key: str = "AutogradCUDA",
                 counter: dict | None = None,
                 platform=None) -> torch.library.Library:
-    """注册 _sparse_mm 到 aten；Library 必须保持引用。"""
+    """注册 _sparse_mm 到 aten；Library 必须保持引用。
+
+    counter 经参数传入 impl（而非外层 wrapper 预递增）: 计数发生在
+    布局/dtype 守卫通过之后——仅真正执行交付 CSR 实现的调用计数
+    （评审 2026-11-30 第二轮第 1 点: COO 原生回退不计数, 训练验收单独
+    统计交付实现命中）。
+    """
     global _LIB
     backend = _backend_for(dispatch_key, platform)
     if not _probe_ok(backend):
@@ -147,9 +160,8 @@ def register_a1(dispatch_key: str = "AutogradCUDA",
             f"register_a1 backend={backend!r} 需要可用的 PPU 设备（thead-ppu）")
     fn = _sparse_mm_aten
     if counter is not None:
-        def fn(*args, **kwargs):
-            counter["n"] = counter.get("n", 0) + 1
-            return _sparse_mm_aten(*args, **kwargs)
+        def fn(self, dense):
+            return _sparse_mm_aten(self, dense, counter=counter)
     _LIB = torch.library.Library("aten", "IMPL")
     _LIB.impl("_sparse_mm", fn, dispatch_key)
     return _LIB

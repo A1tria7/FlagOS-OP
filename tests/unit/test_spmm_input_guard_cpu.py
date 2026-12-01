@@ -97,3 +97,27 @@ def test_coo_grad_path_falls_through_to_native():
     assert vals.grad is not None and dense.grad is not None
     assert torch.equal(vals.grad, vals_ref.grad)
     assert torch.equal(dense.grad, dense_ref.grad)
+
+
+def test_counting_scope_csr_only():
+    """计数语义（评审 2026-11-30 第二轮第 1 点）: 仅真正进入交付 CSR
+    实现的调用计数——COO 原生回退不计数（训练验收单独统计交付实现
+    命中; CPU 上验证计数作用域, PPU 上的执行口径见 PLATFORM）。"""
+    torch.manual_seed(3)
+    csr = torch.randn(6, 8).to_sparse_csr()
+    coo = torch.randn(6, 8).to_sparse().coalesce()
+    dense = torch.randn(8, 4)
+    counter = {}
+    # COO 回退: 不计数
+    spmm_register._sparse_mm_aten(coo, dense, counter=counter)
+    assert counter.get("n", 0) == 0, "COO 原生回退不得计入交付命中"
+    # CSR 守卫通过: 计数（CPU 上随后因非 PPU 环境报错——计数作用域
+    # 已在守卫通过点触发）
+    with pytest.raises(RuntimeError, match="PPU"):
+        spmm_register._sparse_mm_aten(csr, dense, counter=counter)
+    assert counter.get("n", 0) == 1, "CSR 守卫通过必须计入交付命中"
+    # 混 dtype 拒绝: 不计数
+    dense16 = torch.randn(8, 4, dtype=torch.float16)
+    with pytest.raises(ValueError, match="same dtype"):
+        spmm_register._sparse_mm_aten(csr, dense16, counter=counter)
+    assert counter.get("n", 0) == 1, "混 dtype 拒绝不得计数"

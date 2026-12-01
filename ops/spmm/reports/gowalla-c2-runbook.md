@@ -12,7 +12,7 @@
 | 1 | **台账 CSR boxing 找回**: 台账标注平头哥"我方已开发"CSR boxing 并做过训练测试, 代码提交与报告链接**待补**（issue #57 原文）。找回后与 `ops/spmm` 做同图同种子对照, 按 issue「优先接入已有 CSR boxing, 保留现路径作对照」裁定默认路径 | issue #57 交付与验收段 |
 | 2 | 训练栈就位: Torch-FL（CSR 注册侧）+ FlagScale 训练链路——**当前 thead-ppu-c2 容器不含**（`import torch_fl / flagscale` 均缺席, 2026-11-28 核实） | 本机核实 |
 | 3 | Gowalla 数据集与图配置（节点数/特征宽度/稀疏度）+ 训练脚本版本锚定（commit/数据版本入证据） | issue 验收段 |
-| 4 | **训练源码实际调用位置待提供**（评审 2026-11-30 第 2 点）: 公开源码检索（GitHub code search, 2026-11-30）——Torch-FL 仅含 CSR **结构面**注册与 dispatch 测试（`csrc/aten/sparse_csr_ops.cc`、`tests/integration/ops/test_sparse_csr_dispatch.py`; SpMM 值内核与 `torch.sparse.mm(reduce=...)` 显式标注"不在其范围"）, FlagScale 仓库无 `sparse.mm`/Gowalla 命中 → **Gowalla 训练脚本本身不在公开仓库**, 实际调用位置（`torch.sparse.mm` 抑或 `torch.spmm`→`aten::mm`）需训练链路提供方给出; 获得后按 §1.2 的接入规则执行（`torch.spmm` 路径需在稀疏调用位置接入并保留稠密 `mm` 行为） | 本节检索记录 |
+| 4 | **训练源码实际调用位置——尚未定位训练脚本**（评审 2026-11-30 第二轮采纳表述）: 公开源码检索（GitHub code search, 2026-11-30）——Torch-FL 仅含 CSR **结构面**注册与 dispatch 测试（`csrc/aten/sparse_csr_ops.cc`、`tests/integration/ops/test_sparse_csr_dispatch.py`; SpMM 值内核与 `torch.sparse.mm(reduce=...)` 显式标注"不在其范围"）, FlagScale 仓库无 `sparse.mm`/Gowalla 命中 → **尚未定位训练脚本**; 需训练链路提供方补充训练仓库/可访问脚本版本、稀疏乘法实际调用位置与 Gowalla 数据及配置版本; 获得后按 §1.2 的接入规则执行（`torch.spmm` 路径需在稀疏调用位置接入并保留稠密 `mm` 行为）; 历史 CSR boxing 提交与测试报告找回后关联 #57 | 本节检索记录 |
 
 ## 0.5 兼容性修复（2026-11-30, 评审第 1 点落地）
 
