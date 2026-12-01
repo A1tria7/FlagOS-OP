@@ -205,6 +205,32 @@ def test_linear_backward_zero_feature_dim_grad_cpu():
     _bitwise("K=0 3D dBias", gb3, b3.grad)
 
 
+def test_linear_backward_zero_out_features_grad_cpu():
+    """评审 2026-11-30 第三轮第 1 点: 零**输出**特征 (2,4)@(0,4)——
+    输出 (2,0); dInput=(2,4)/dWeight=(0,4)/dBias=(0,)（原生形状）;
+    折叠行数由输入前导维决定（numel//N 在 N=0 除零）。"""
+    from ops.linear.register import _linear_backward
+    torch.manual_seed(10)
+    x = torch.randn(2, 4, requires_grad=True)
+    w = torch.randn(0, 4, requires_grad=True)
+    b = torch.randn(0, requires_grad=True)
+    y = torch.nn.functional.linear(x, w, b)
+    assert y.shape == (2, 0)
+    y.sum().backward()
+    assert x.grad is not None and x.grad.shape == (2, 4)
+    assert w.grad is not None and w.grad.shape == (0, 4)
+    assert b.grad is not None and b.grad.shape == (0,)
+    g = torch.ones(2, 0)
+    gi, gw, gb = _linear_backward(g, x.detach(), w.detach(),
+                                  (True, True, True), True)
+    _bitwise("N=0 dInput", gi, x.grad)
+    _bitwise("N=0 dWeight", gw, w.grad)
+    _bitwise("N=0 dBias", gb, b.grad)
+    # 前向路由同样覆盖（N=0 与 K=0 组合已在 forward 用例中）
+    got = _linear_route(torch.randn(2, 4), w.detach(), b.detach())
+    _bitwise("N=0 forward route", got, y.detach())
+
+
 def test_matmul_route_fold_transpose_grad_cpu():
     """评审 2026-11-30 回归: 双侧需梯度 (3,4)@(2,4,5)——折叠分支的
     转置输出走 mT 语义（末两维; .t() 只接受 ≤2D）。"""

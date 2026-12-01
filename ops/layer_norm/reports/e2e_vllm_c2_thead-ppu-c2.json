@@ -93,7 +93,9 @@
       "latency_s": {
         "base": 0.2719,
         "inj": 0.3375
-      }
+      },
+      "engine_worker_hits_cumulative": 0,
+      "engine_worker_hits_note": "累计 = 生成 0 + warmup/收尾 0; C2 判定采用生成窗口命中（decide_op 严格口径）"
     },
     "tiny-gpt2": {
       "path": "/tmp/flagos_tiny_gpt2",
@@ -179,7 +181,9 @@
       "latency_s": {
         "base": 0.2696,
         "inj": 0.4429
-      }
+      },
+      "engine_worker_hits_cumulative": 95,
+      "engine_worker_hits_note": "累计 = 生成 85 + warmup/收尾 10; C2 判定采用生成窗口命中（decide_op 严格口径）"
     }
   },
   "hit_attribution": {

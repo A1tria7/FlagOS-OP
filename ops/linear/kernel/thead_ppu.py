@@ -133,17 +133,13 @@ def _linear_route(input: torch.Tensor, weight: torch.Tensor,
         # (2,3,4)@(4,): mv 只接受矩阵——ND 走 matmul 族路由）
         return torch.matmul(input, weight)
     if input.shape[-1] == weight.shape[1]:
-        k = input.shape[-1]
-        # 显式折叠行数（评审 2026-11-30 回归: reshape(-1, 0) 的 -1 推断
-        # 在空张量上有歧义）; 零特征维行数 = 外层维乘积——mm((rows,0),
-        # (0,N)) 直接合法, 空积 + bias = bias 广播, 与原生逐位一致
-        if k > 0:
-            rows = input.numel() // k
-        else:
-            rows = 1
-            for s in input.shape[:-1]:
-                rows *= s
-        input_2d = input.reshape(rows, k)
+        # 折叠行数 = 输入前导维乘积（PyTorch 2.11 Linear.cpp 同款; 对
+        # K=0 与 N=0——零输出特征（weight (0,4) → 输出 (2,0)）——均无
+        # -1/除零歧义, 评审 2026-11-30 第二轮第 1 点）
+        rows = 1
+        for s in input.shape[:-1]:
+            rows *= s
+        input_2d = input.reshape(rows, input.shape[-1])
         out_2d = torch.addmm(bias, input_2d, weight.t()) \
             if bias is not None else torch.mm(input_2d, weight.t())
         return out_2d.reshape(input.shape[:-1] + (weight.shape[0],))

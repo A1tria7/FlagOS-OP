@@ -160,22 +160,18 @@ def linear_direct_aten(input, weight, bias=None):
 def _linear_backward(grad_out, input, weight, needs_input_grad, has_bias):
     """linear 导数组合（1D 输入/1D weight 均保持原语义）。
 
-    零特征维（K=0, 评审 2026-11-30 第二轮第 2 点）: 显式计算折叠行数
-    （``reshape(-1, 0)`` 的 -1 推断在空张量上有歧义）——原生梯度形状
-    dInput=(2,0)、dWeight=(3,0)（与 forward 的显式折叠口径一致）。
+    折叠行数 = **输入前导维乘积**（与 forward 同一行数——评审
+    2026-11-30 第二轮第 1 点: 零输出特征 weight (0,4) 时
+    ``grad_out.numel() // N`` 除零; 前导维乘积对 K=0/N=0 均无歧义,
+    与 PyTorch 2.11 Linear.cpp 展平一致）。原生梯度形状:
+    dInput=input.shape、dWeight=weight.shape、dBias=(N,)。
     """
     matrix_weight = weight.reshape(1, -1) if weight.dim() == 1 else weight
-    k = input.shape[-1]
-    if k > 0:
-        in_rows = input.numel() // k
-        out_rows = grad_out.numel() // matrix_weight.shape[0]
-    else:
-        in_rows = 1
-        for s in input.shape[:-1]:
-            in_rows *= s
-        out_rows = in_rows
-    in2d = input.reshape(in_rows, k)
-    raw_out_shape = (out_rows, matrix_weight.shape[0])
+    rows = 1
+    for s in input.shape[:-1]:
+        rows *= s
+    in2d = input.reshape(rows, input.shape[-1])
+    raw_out_shape = (rows, matrix_weight.shape[0])
     g2d = grad_out.reshape(raw_out_shape)
     grad_input = grad_weight = grad_bias = None
     if needs_input_grad[0]:

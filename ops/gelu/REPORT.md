@@ -29,8 +29,9 @@
   PLATFORM.md）。
 - C2 证据: `reports/e2e_vllm_c2_thead-ppu-c2.json`（双 consumer:
   tiny-Llama + tiny-GPT-2; 注入前后 token 逐位一致; 引擎前向命中
-  tiny-GPT-2 38; 采集脚本 `scripts/dense_c2_collect.py`——含双跑原始
-  token、按 PID/窗口三段归因、模型与提交版本归档）。
+  （**累计**）tiny-GPT-2 38——生成窗口 34 + warmup/收尾 4; 采集脚本
+  `scripts/dense_c2_collect.py`——含双跑原始 token、按 PID/窗口三段
+  归因、模型与提交版本归档）。
 - **实测默认路由落地（评审 2026-11-30 第 4 点）**: 仅连续 + 半精度 +
   numel ≥ 8192²（实测获胜边界）进 Triton; 其余形状生产口径走原生
   （kernel/triton_level.py `_ROUTE_NUMEL_MIN`）。非连续输入

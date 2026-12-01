@@ -22,7 +22,7 @@
 
 ## 证据等级
 
-- 当前: **C2**（真实 vLLM EngineCore 双跑 2026-11-28, thead-ppu-c2
+- 当前: **C2-routing-boundary**（引擎消费在案但非生成阶段完整消费; 真实 vLLM EngineCore 双跑 2026-11-28, thead-ppu-c2
   锁定栈 flagrelease_ppu_vllm024_gems_540:1012, check_env OK; A1 基键
   CUDA 直调注入——inference_mode 下 AutogradCUDA 零命中
   （known-issues #19.3）, 基键直调机制见 kernel/*_ppu_direct 与

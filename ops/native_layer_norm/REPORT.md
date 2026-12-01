@@ -29,7 +29,9 @@
   PLATFORM.md）。
 - C2 证据: `reports/e2e_vllm_c2_thead-ppu-c2.json`（双 consumer:
   tiny-Llama + tiny-GPT-2; 注入前后 token 逐位一致; 引擎前向命中
-  tiny-GPT-2 95（.out 重载直调; layer_norm 直调显式 .out 成对计数）; 采集脚本 `scripts/dense_c2_collect.py`）。
+  （**累计**）tiny-GPT-2 95——生成窗口 85 + warmup/收尾 10（.out 重载
+  直调; layer_norm 直调显式 .out 成对计数; 按 PID×窗口三段归因,
+  证据 JSON 双口径字段在案）; 采集脚本 `scripts/dense_c2_collect.py`）。
 
 ## 遗留与边界
 
