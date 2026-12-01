@@ -131,7 +131,7 @@ broadcast bias / packed / mask / dropout 需按这些边界另行取证」;
 | custom_mask_type=2（bottom-right） | ✅ 可用, 同精度 | `custom_mask_bottom_right_2` |
 | dropout_p=0.1 契约 | ✅ philox seed/offset 0-d int64 且非零、两次调用输出随 RNG 推进、输出有限、**LSE 不受 dropout 缩放**（vs 无 dropout LSE err=0.0） | `dropout_p01` |
 | `(B,H,S,S)` bias × causal 组合 | ✅ 可用, vs fp64 掩码参考 err `9.8e-4` | `bias_bh_causal` |
-| **window_size（mask=1/2 × w=8/32 矩阵, 2026-12-01）** | ❌ **九组组合全部与同 mask 无窗口输出逐位相同**（mask=0/1/2 × w=8/32 + 对照组），带状因果 fp64 参考误差 O(1)（0.73–2.96）→ 按上游语义（正窗口需与 causal mask 配合, kernel_forward.h）**窗口注意力在本栈未实现**（静默 no-op, 覆盖 causal 掩码组——2026-11-30 仅 mask=0 的结论已扩展）; 目标模型依赖时需包装扩展 | `window_size.matrix` |
+| **window_size（mask=1/2 × w=8/32 矩阵, 2026-12-01, 参考 = 全 fp64：分数/softmax/概率×V 均 double）** | ❌ **九组组合全部与同 mask 无窗口输出逐位相同**（mask=0/1/2 × w=8/32 + 对照组），带状因果 fp64 参考误差 O(1)（0.73–2.96）→ 按上游语义（正窗口需与 causal mask 配合, kernel_forward.h）**窗口注意力在本栈未实现**（静默 no-op, 覆盖 causal 掩码组——2026-11-30 仅 mask=0 的结论已扩展）; 目标模型依赖时需包装扩展 | `window_size.matrix` |
 | 广播 bias `(1,1,S,S)` / `(B,1,S,S)` | ❌ 低层拒绝（主项同款, 契约外） | 主项 `bias_1_1` / `bias_b_1` |
 
 结论: 正确布局下，目标稠密代表形状**及 packed/mask/dropout/

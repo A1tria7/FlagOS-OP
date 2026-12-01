@@ -478,10 +478,12 @@ def probe_efficient_attention_boundaries(dev):
                                (idx[None, :] < idx[:, None] - (w - 1))
                         s2 = s2.masked_fill(
                             band.view(1, 1, S, S), float("-inf"))
-                        ref = (torch.softmax(s2, dim=-1)
-                               .to(torch.float16).cpu() @ vv)
+                        # 全 fp64 参考: 分数/softmax/概率×V 均保持 double
+                        # （评审 2026-12-01: 避免"fp64 参考"表述与实际
+                        # fp16 概率矩阵乘不一致）
+                        ref = (torch.softmax(s2, dim=-1) @ vv.double())
                         e["err_vs_band_causal_w"] = (
-                            got.double() - ref.double()).abs().max().item()
+                            got.double() - ref).abs().max().item()
                     entry["matrix"][tag] = e
                 except Exception as ex:
                     entry["matrix"][tag] = {"accepted": False,
