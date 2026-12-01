@@ -76,6 +76,35 @@ def build_small_csr(n, m, density, seed, dev):
     return csr
 
 
+def closure_verdict(*, loss_rel: float, dW_rel: float,
+                    grad_missing: bool, grad_rel: float | None,
+                    nan_inf: dict) -> dict:
+    """最终状态判定（单一通过条件集, 正常运行与反例共用）。
+
+    失败轴: loss_rel / dW_rel / grad_rel ≥ GEMM_TOL; 两路梯度必须存在;
+    loss/dW/grad 出现 NaN/Inf（阈值比较可能放行 NaN——显式失败轴）。
+    """
+    failures: list[str] = []
+    if loss_rel >= GEMM_TOL:
+        failures.append(f"loss_rel={loss_rel:.3e} ≥ {GEMM_TOL}")
+    if dW_rel >= GEMM_TOL:
+        failures.append(f"dW_rel={dW_rel:.3e} ≥ {GEMM_TOL}")
+    if grad_missing:
+        failures.append("grad: 两路梯度必须存在")
+    else:
+        if not nan_inf.get("grad_finite"):
+            failures.append("grad: 含 NaN/Inf")
+        elif grad_rel is None or grad_rel >= GEMM_TOL:
+            failures.append(f"grad_rel={grad_rel} ≥ {GEMM_TOL}"
+                            "（错误的反向梯度必须触发失败）")
+    if not nan_inf.get("loss_finite"):
+        failures.append("loss: 含 NaN/Inf")
+    if not nan_inf.get("dW_finite"):
+        failures.append("dW: 含 NaN/Inf")
+    update_ok = not failures
+    return {"update_ok": update_ok, "failures": failures}
+
+
 def one_update(mode: str, W0: torch.Tensor, csr, target, dev, *,
                counter=None):
     """同起点单次参数更新: 复制 W0 → forward/loss/backward/step。
@@ -175,27 +204,21 @@ def main() -> int:
                             and np.isfinite(res_base["grad"]).all()
                             and np.isfinite(res_inj["grad"]).all()),
     }
-    # 突变注入（自检/复现评审 CPU 反例: 梯度乘系数 → grad_rel 超限）
-    if args.grad_mutate:
+    # 突变注入（自检/复现评审 CPU 反例: 梯度乘系数 → grad_rel 超限;
+    # is not None 判定施加与否——×1.0 为无操作, 必须 PASS）
+    if args.grad_mutate is not None:
         dE_inj_mut = res_inj["grad"].float() * args.grad_mutate
         grad_err = ((dE_inj_mut.cpu() - res_base["grad"]).abs().max().item())
         grad_rel = grad_err / max(res_base["grad"].abs().max().item(), 1e-12)
         grad_missing = False
 
-    # 最终状态判定（评审第四轮第 1 点: 梯度判据纳入 update_ok）
-    failures: list[str] = []
-    if loss_rel >= GEMM_TOL:
-        failures.append(f"loss_rel={loss_rel:.3e} ≥ {GEMM_TOL}")
-    if dW_rel >= GEMM_TOL:
-        failures.append(f"dW_rel={dW_rel:.3e} ≥ {GEMM_TOL}")
-    if grad_missing:
-        failures.append("grad: 两路梯度必须存在")
-    elif not nan_inf["grad_finite"]:
-        failures.append("grad: 含 NaN/Inf")
-    elif grad_rel is None or grad_rel >= GEMM_TOL:
-        failures.append(f"grad_rel={grad_rel} ≥ {GEMM_TOL}"
-                        "（错误的反向梯度必须触发失败）")
-    update_ok = not failures
+    # 最终状态判定（评审第五轮: 正常运行与反例同一套通过条件;
+    # loss/参数更新量的 NaN/Inf 纳入失败——阈值比较可能放行 NaN）
+    verdict = closure_verdict(
+        loss_rel=loss_rel, dW_rel=dW_rel, grad_missing=grad_missing,
+        grad_rel=grad_rel, nan_inf=nan_inf)
+    failures = verdict["failures"]
+    update_ok = verdict["update_ok"]
 
     # ── B) 稳态性能（同一计数器分阶段取差; 基线 = CSR index_add 参考） ──
     def timing(mode: str) -> dict:
@@ -206,10 +229,16 @@ def main() -> int:
         opt = torch.optim.Adam(E.parameters(), lr=1e-3)
 
         def full_step():
+            # 完整训练步（评审 2026-12-01 第五轮第 1 点: 此前只有 SpMM
+            # 前向——归档的 0.129/0.155ms 仅覆盖前向, 已修正）
             if mode == "baseline":
                 out = index_add_reference(csr, E.weight)
             else:
                 out = torch.sparse.mm(csr, E.weight)
+            loss = ((out - target) ** 2).mean()
+            opt.zero_grad()
+            loss.backward()
+            opt.step()
 
         for _ in range(args.warmup):
             full_step()
@@ -302,8 +331,7 @@ def main() -> int:
             "note": "计时基线 = CSR index_add 参考（与 injected 同布局"
                     "同实现域, 非 COO）; 按实测报告",
         },
-        "status": "PASS" if (update_ok and all(phase_assert.values())
-                             and not args.grad_mutate) else "FAIL",
+        "status": "PASS" if (update_ok and all(phase_assert.values())) else "FAIL",
         "date": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
     }
     Path(args.out).write_text(
