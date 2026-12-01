@@ -37,7 +37,6 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
-import numpy as np
 import torch
 
 HERE = Path(__file__).resolve().parent
@@ -61,7 +60,7 @@ def index_add_reference(csr, dense):
 
 
 def build_small_csr(n, m, density, seed, dev):
-    import numpy as np
+    import numpy as np    # 惰性导入: CI unit 环境无 numpy（判定函数不依赖）
     rng = np.random.RandomState(seed)
     rows = rng.randint(0, n, size=int(n * m * density))
     cols = rng.randint(0, m, size=int(n * m * density))
@@ -135,6 +134,7 @@ def one_update(mode: str, W0: torch.Tensor, csr, target, dev, *,
 
 
 def main() -> int:
+    import numpy as np    # 惰性导入（同上; 仅 run/compare 主流程需要）
     ap = argparse.ArgumentParser()
     ap.add_argument("--device", default=os.environ.get(
         "SPMM_TEST_DEVICE", "cuda:0"))
