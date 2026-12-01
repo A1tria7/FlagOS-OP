@@ -6,8 +6,8 @@
   "dispatch_key": "CUDA",
   "direct_call": "kernel.<op>_ppu_direct（基键直调, PR #59 机制）",
   "platform": "thead-ppu",
-  "commit": "c65e366cbbb85cd4d0f404669307fdc535c64f4e",
-  "collected_at": "2026-11-30T10:52:35Z",
+  "commit": "8878bf068e672495afb08fbf22e58fbd14b5492c",
+  "collected_at": "2026-12-01T01:50:21Z",
   "models": {
     "tiny-llama": {
       "path": "/tmp/flagos_tiny_llama",
@@ -91,8 +91,8 @@
         ]
       ],
       "latency_s": {
-        "base": 0.2728,
-        "inj": 0.3363
+        "base": 0.2719,
+        "inj": 0.3375
       }
     },
     "tiny-gpt2": {
@@ -177,8 +177,8 @@
         ]
       ],
       "latency_s": {
-        "base": 0.2697,
-        "inj": 0.4328
+        "base": 0.2696,
+        "inj": 0.4429
       }
     }
   },
@@ -186,28 +186,28 @@
     "note": "按 PID 与窗口三段拆分（warmup_init < 生成窗口 ≤ post_gen）; runner 主进程（runner_probe 桶）为 harness 编排/引擎内探针命中, 不计入引擎消费",
     "by_pid": {
       "tiny-llama": {
-        "242012": {
+        "350817": {
           "warmup_init": 0,
           "generation": 0,
           "post_gen": 0,
           "runner_probe": 0,
           "total": 0
         },
-        "242302": {
+        "351114": {
           "warmup_init": 0,
           "generation": 0,
           "post_gen": 0,
           "runner_probe": 0,
           "total": 0
         },
-        "242303": {
+        "351115": {
           "warmup_init": 18,
           "generation": 153,
           "post_gen": 0,
           "runner_probe": 0,
           "total": 171
         },
-        "242794": {
+        "351616": {
           "warmup_init": 0,
           "generation": 0,
           "post_gen": 0,
@@ -216,28 +216,28 @@
         }
       },
       "tiny-gpt2": {
-        "244070": {
+        "352874": {
           "warmup_init": 0,
           "generation": 0,
           "post_gen": 0,
           "runner_probe": 0,
           "total": 0
         },
-        "244365": {
+        "353169": {
           "warmup_init": 0,
           "generation": 0,
           "post_gen": 0,
           "runner_probe": 0,
           "total": 0
         },
-        "244366": {
+        "353170": {
           "warmup_init": 18,
           "generation": 153,
           "post_gen": 0,
           "runner_probe": 0,
           "total": 171
         },
-        "244873": {
+        "353668": {
           "warmup_init": 0,
           "generation": 0,
           "post_gen": 0,
@@ -261,5 +261,5 @@
     "evidence_complete": true
   },
   "status": "PASS",
-  "date": "2026-11-30"
+  "date": "2026-12-01"
 }
