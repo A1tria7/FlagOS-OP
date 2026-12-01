@@ -129,18 +129,25 @@ def _sparse_mm_aten(self, dense, counter=None):
         raise ValueError(
             f"spmm expects self and dense to have the same dtype, got "
             f"{self.dtype} and {dense.dtype}")
-    # 守卫通过: 本次调用真正进入交付 CSR 实现 → 计数
-    _bump()
-    if counter is not None:
-        counter["n"] = counter.get("n", 0) + 1
+    # 计数语义（评审 2026-11-30 第三轮第 1 点）: **成功返回**的 CSR 调用
+    # 才计入交付命中（守卫后、平台/形状校验失败与异常路径均不计数;
+    # 尝试数排查可用 hit_times 之外的独立通道另行扩展）
     if torch.is_grad_enabled() and isinstance(self, torch.Tensor) \
             and (dense.requires_grad or self.values().requires_grad):
-        return _SparseMmFn.apply(self, dense)
+        out = _SparseMmFn.apply(self, dense)
+        _bump()
+        if counter is not None:
+            counter["n"] = counter.get("n", 0) + 1
+        return out
     try:
         from .kernel.thead_ppu import spmm_ppu
     except ImportError:
         from kernel.thead_ppu import spmm_ppu
-    return spmm_ppu(self, dense)
+    out = spmm_ppu(self, dense)
+    _bump()
+    if counter is not None:
+        counter["n"] = counter.get("n", 0) + 1
+    return out
 
 
 def register_a1(dispatch_key: str = "AutogradCUDA",

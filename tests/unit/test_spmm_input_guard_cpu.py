@@ -100,9 +100,9 @@ def test_coo_grad_path_falls_through_to_native():
 
 
 def test_counting_scope_csr_only():
-    """计数语义（评审 2026-11-30 第二轮第 1 点）: 仅真正进入交付 CSR
-    实现的调用计数——COO 原生回退不计数（训练验收单独统计交付实现
-    命中; CPU 上验证计数作用域, PPU 上的执行口径见 PLATFORM）。"""
+    """计数语义（评审 2026-11-30 第三轮第 1 点: **成功返回**的 CSR 调用
+    才计数）——CPU 上 CSR 调用因非 PPU 环境失败: 不计数; COO 回退、
+    混 dtype 拒绝: 不计数; 成功路径经 spmm_ppu stub 验证计数 +1。"""
     torch.manual_seed(3)
     csr = torch.randn(6, 8).to_sparse_csr()
     coo = torch.randn(6, 8).to_sparse().coalesce()
@@ -111,13 +111,45 @@ def test_counting_scope_csr_only():
     # COO 回退: 不计数
     spmm_register._sparse_mm_aten(coo, dense, counter=counter)
     assert counter.get("n", 0) == 0, "COO 原生回退不得计入交付命中"
-    # CSR 守卫通过: 计数（CPU 上随后因非 PPU 环境报错——计数作用域
-    # 已在守卫通过点触发）
-    with pytest.raises(RuntimeError, match="PPU"):
-        spmm_register._sparse_mm_aten(csr, dense, counter=counter)
-    assert counter.get("n", 0) == 1, "CSR 守卫通过必须计入交付命中"
     # 混 dtype 拒绝: 不计数
     dense16 = torch.randn(8, 4, dtype=torch.float16)
     with pytest.raises(ValueError, match="same dtype"):
         spmm_register._sparse_mm_aten(csr, dense16, counter=counter)
-    assert counter.get("n", 0) == 1, "混 dtype 拒绝不得计数"
+    assert counter.get("n", 0) == 0, "混 dtype 拒绝不得计数"
+    # CSR 失败调用（CPU 非 PPU 环境）: 不计数（评审: 失败调用不加一）
+    with pytest.raises(RuntimeError, match="PPU"):
+        spmm_register._sparse_mm_aten(csr, dense, counter=counter)
+    assert counter.get("n", 0) == 0, "失败调用不得计入交付命中"
+
+
+def test_counting_success_via_stub(monkeypatch):
+    """成功返回的 CSR 调用计数 +1（spmm_ppu 以 stub 替换, CPU 可测）。"""
+    torch.manual_seed(4)
+    csr = torch.randn(6, 8).to_sparse_csr()
+    dense = torch.randn(8, 4)
+    import ops.spmm.kernel.thead_ppu as kernel_mod
+    calls = {"n": 0}
+
+    def fake_ppu(c, d):
+        calls["n"] += 1
+        return torch.zeros(c.shape[0], d.shape[1])
+
+    monkeypatch.setattr(kernel_mod, "spmm_ppu", fake_ppu)
+    counter = {}
+    got = spmm_register._sparse_mm_aten(csr, dense, counter=counter)
+    assert got.shape == (6, 4)
+    assert calls["n"] == 1 and counter.get("n") == 1
+    # COO: 仍不计数
+    coo = torch.randn(6, 8).to_sparse().coalesce()
+    spmm_register._sparse_mm_aten(coo, dense, counter=counter)
+    assert counter.get("n") == 1
+
+
+def test_direct_export_mixed_dtype_rejected():
+    """包导出入口（ops.spmm.spmm_ppu）直调混 dtype 拒绝（评审: 直调与
+    注册入口复用同一 dtype 校验, 且在设备守卫之前——CPU 环境即可触发）。"""
+    import ops
+    csr32 = torch.randn(6, 8).to_sparse_csr()
+    dense16 = torch.randn(8, 4, dtype=torch.float16)
+    with pytest.raises(ValueError, match="same dtype"):
+        ops.spmm.spmm_ppu(csr32, dense16)

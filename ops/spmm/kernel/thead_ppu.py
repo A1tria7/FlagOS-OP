@@ -79,12 +79,15 @@ def check_mm_inputs(self: torch.Tensor, dense: torch.Tensor) -> str:
 
 
 def _validate(csr: torch.Tensor, dense: torch.Tensor) -> None:
+    # 平台无关校验前置（评审 2026-11-30 第三轮第 1 点: 直调入口与注册
+    # 入口复用同一 dtype 校验, 且在设备守卫之前——包导出入口
+    # ops.spmm.spmm_ppu 在 CPU 环境也能触发混 dtype 拒绝）
+    if check_mm_inputs(csr, dense) != "csr":
+        raise TypeError("spmm expects a CSR sparse tensor as self")
     if not _has_ppu_stack():
         raise RuntimeError(
             f"spmm 是 PLATFORM={PLATFORM!r} 绑定实现，当前环境无 PPU 栈"
             "（见 ops/spmm/PLATFORM.md）")
-    if not csr.is_sparse_csr:
-        raise TypeError("spmm expects a CSR sparse tensor as self")
     for name, t in [("csr", csr), ("dense", dense)]:
         if t.device.type not in SUPPORTED_DEVICE_TYPES \
                 or not _device_is_ppu(t.device):

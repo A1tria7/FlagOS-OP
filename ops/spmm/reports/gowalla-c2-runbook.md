@@ -13,6 +13,28 @@
 | 2 | 训练栈就位: Torch-FL（CSR 注册侧）+ FlagScale 训练链路——**当前 thead-ppu-c2 容器不含**（`import torch_fl / flagscale` 均缺席, 2026-11-28 核实） | 本机核实 |
 | 3 | Gowalla 数据集与图配置（节点数/特征宽度/稀疏度）+ 训练脚本版本锚定（commit/数据版本入证据） | issue 验收段 |
 | 4 | **训练源码实际调用位置——尚未定位训练脚本**（评审 2026-11-30 第二轮采纳表述）: 公开源码检索（GitHub code search, 2026-11-30）——Torch-FL 仅含 CSR **结构面**注册与 dispatch 测试（`csrc/aten/sparse_csr_ops.cc`、`tests/integration/ops/test_sparse_csr_dispatch.py`; SpMM 值内核与 `torch.sparse.mm(reduce=...)` 显式标注"不在其范围"）, FlagScale 仓库无 `sparse.mm`/Gowalla 命中 → **尚未定位训练脚本**; 需训练链路提供方补充训练仓库/可访问脚本版本、稀疏乘法实际调用位置与 Gowalla 数据及配置版本; 获得后按 §1.2 的接入规则执行（`torch.spmm` 路径需在稀疏调用位置接入并保留稠密 `mm` 行为）; 历史 CSR boxing 提交与测试报告找回后关联 #57 | 本节检索记录 |
+| 5 | **公开可参考实现（评审 2026-11-30 第三轮第 2 点指引）**: LightGCN-PyTorch（gusye1234）的 Gowalla 训练——调用链 `code/dataloader.py getSparseGraph()`（dok 建图 + D^-1/2·A·D^-1/2 归一化 → **COO** 图, `torch.sparse.FloatTensor`）→ `code/model.py computer()` 每层 **两处 `torch.sparse.mm`**（split 与非 split 分支）; 数据集随仓库分发（`data/gowalla/`: train/test/user_list/item_list + **s_pre_adj_mat.npz 预归一化邻接**）。正式验收仍以提供方真实训练入口与实际 dispatch 为准 | LightGCN-PyTorch @947ca2b |
+
+## 0.6 接入预演（2026-12-01, 真武 cuda:14, 真实 Gowalla 图）
+
+按评审建议将 LightGCN-PyTorch 的 Gowalla 图（合并重复项后的归一化
+邻接）转成 CSR 做接入预演（`research/gowalla/gowalla_rehearsal.py`,
+隔离进程取证）:
+
+| 项 | 值 |
+|---|---|
+| 图 | s_pre_adj_mat.npz → torch CSR **(70839, 70839)**, **nnz 1,620,256** |
+| dtype | values **float32**; crow/col 构造为 int64（scipy indptr/indices 原生 int32——接入时需显式转换, 索引 dtype 边界见 PLATFORM） |
+| 嵌入 | (70839, 64) fp32（seed 20261130 固定） |
+| native CSR（隔离进程） | ✅ 可用（暖进程; 冷启动 abort 风险仍按 §5 口径取证） |
+| **COO（训练原生形态）** | ✅ 与 native CSR **逐位一致**——训练原形态经本 PR guard 走原生回退, **不消费 CSR 交付** |
+| injected（CSR 交付实现） | ✅ vs 原生全图 rel_err **8.5e-7**（GEMM 档 5e-2 内, fp32 累加序噪声） |
+
+**接入结论**: LightGCN-PyTorch 训练原生形态为 COO → 默认不消费 CSR
+交付（guard 正确回退原生）; **接入需将图 `.to_sparse_csr()` 转换**
+（预演证明: 转换后交付实现 vs 原生全图 rel_err 8.5e-7, 可行）, 或扩展
+交付实现支持 COO 输入（范围商定后另行评估）。产物:
+`research/gowalla/rehearsal_{native,coo,injected}_fp32.json` + 预演脚本。
 
 ## 0.5 兼容性修复（2026-11-30, 评审第 1 点落地）
 
