@@ -64,8 +64,12 @@ aten::_efficient_attention_forward(Tensor query, Tensor key, Tensor value,
   Tensor philox_offset, SymInt max_seqlen_batch_q, SymInt max_seqlen_batch_k)
 ```
 
-与上游 CUDA 的差异: `seqlen_k` 为 `Tensor?`（上游 `SymInt?`）, `window_size`
-为 `int?`（上游 `int[]?`）。
+与上游 CUDA 的签名差异: **无**——`Tensor? seqlen_k` 与 `int? window_size`
+与上游 2.9 逐字一致（native_functions.yaml L15049, 审阅更正 2026-11-30:
+先前误报为差异）。二者的缺口在厂商功能性实现（§1.5 第 3 条:
+`… not supported yet`）, 不在契约。dropout=0 时 philox seed/offset 语义亦与
+上游一致: 上游 `at::empty({})` 创建两个未初始化的 0 维 int64 标量
+（attention.cu L1324）, 本 wheel 行为相同（§1.5 第 7 条撤回）。
 
 ### 1.3 代表用例六返回值
 
@@ -80,7 +84,7 @@ raw output 转回 BHSD 后比较。**未打包调用须传 `max_seqlen_q=max_seq
 | 返回值个数 | 6 | — |
 | output | raw `(2,64,4,32)` BSHD; abs 4.72e-4 / rel 4.49e-4（fp16） | fp64 数学参考 |
 | logsumexp | `(2,4,64)` float32; max_abs 5.86e-6 | **自然对数**（按 log2 比较差 2.58）; 无填充区（64 为 32 整倍数） |
-| philox_seed / philox_offset | 0-d int64; 值两次调用不同 | dropout=0 时为未初始化值（§1.5 第 7 条） |
+| philox_seed / philox_offset | 0-d int64; 值两次调用不同 | 与上游一致: dropout=0 时上游 `at::empty({})` 亦为未初始化 0-d int64（§1.5 第 7 条撤回） |
 | max_seqlen_batch_q / _k | `(64, 64)` | 与未打包 64-token 自注意力一致 |
 
 dtype: bf16 abs 3.64e-3 / rel 2.25e-3, LSE 5.06e-6; **fp32 abs 1.59e-3 / rel
@@ -111,13 +115,13 @@ dtype: bf16 abs 3.64e-3 / rel 2.25e-3, LSE 5.06e-6; **fp32 abs 1.59e-3 / rel
 
 | # | 输入 | 期望（PyTorch CUDA 语义） | P800 实测 |
 |---|---|---|---|
-| 1 | packed: `q=k=v=randn(64,4,32)` fp16, `cu_seqlens_q=cu_seqlens_k=[0,17,57,64]` int32, `max_seqlen=40` | 逐 token LSE `(1,H,64)`, 输出 `(64,H,D)` | `ValueError: Check failed, cu_seqlens_q not supported yet` |
+| 1 | packed: `q=k=v=randn(1,64,4,32)` fp16 **4D (1,T,H,D)**（审阅更正: 先前 3D (T,H,D) 非上游 packed 契约形状）, `cu_seqlens_q=cu_seqlens_k=[0,17,57,64]` int32, `max_seqlen=40` | 逐 token LSE `(1,H,64)`, 输出 `(64,H,D)` | 4D 重跑仍拒绝: `ValueError: Check failed, cu_seqlens_q not supported yet`（命令/输入/原始异常已归档 probes/out/p800_dense_sparse_probe.json `cases.packed_lens_17_40_7`） |
 | 2 | 未打包, 显式 `max_seqlen_q=max_seqlen_k=64` | 接受 | `ValueError: Check failed, max_seqlen_q not supported yet`（只能传 None） |
-| 3 | `seqlen_k=tensor(48)` / `window_size=16` | 截断 / 滑窗 | `… seqlen_k not supported yet` / `… window_size not supported yet` |
-| 4 | 任意带 `requires_grad` 输入的稠密调用 + backward | 梯度 | 前向要求无 `cu_seqlens`, 反向却报 `Check failed, cu_seqlens_q not supported yet`——**autograd 链路不可用** |
-| 5 | bias `(1,1,S,S)` / `(B,1,S,S)` / `(1,H,S,S)`（随机值） | 广播后与参考一致 | **不报错, 结果错误**: rel 1.31 / 1.27 / 0.80, LSE max_abs 1.94e5 / 1.47e2 / 5.12 |
+| 3 | `seqlen_k=tensor(48)` / `window_size=16` | 截断 / 滑窗 | `… seqlen_k not supported yet` / `… window_size not supported yet`（**功能性缺口**; 签名与上游 2.9 一致, 见 §1.2 更正） |
+| 4 | 任意带 `requires_grad` 输入的稠密调用 + backward | 梯度 | 前向要求无 `cu_seqlens`, 反向却报 `Check failed, cu_seqlens_q not supported yet`——**autograd 链路不可用**。参考侧已独立自检通过（审阅后修正: cpu64 参考叶不再被 attn_ref 内部 detach 断链; dq/dk/dv/dbias 四梯度可求、形状齐全, ref_selfcheck ok——设备侧失败非参考侧缺陷） |
+| 5 | bias `(1,1,S,S)` / `(B,1,S,S)` / `(1,H,S,S)`（随机值） | 广播后与参考一致 | **不报错, 结果错误**: rel 1.31 / 1.27 / 0.80, LSE max_abs 1.94e5 / 1.47e2 / 5.12。上游约束: 低层 CUDA 入口要求 bias 具备与 Q 一致的完整 batch/head 前缀维度（attention.cu L1641 处校验）, **隐式广播不在低层支持范围**——上层调用方（如 `F.sdpa` 的 attn_mask 路径）需先显式 `expand` 到 `(B,H,Sq,Sk)` 再传入; 本 wheel 的前缀校验缺失导致广播形状静默产出错误结果 |
 | 6 | fp32 输入 `(2,4,64,32)` | fp32 精度（~1e-6） | rel 9.00e-4 / abs 1.59e-3 |
-| 7 | dropout=0 | philox seed/offset 为空张量 | 0-d int64, 值未初始化（两次调用不同） |
+| ~~7~~ | dropout=0 | ~~philox seed/offset 为空张量~~ | **撤回（审阅更正 2026-11-30）**: 上游语义即 `at::empty({})` 未初始化 0 维 int64 标量（attention.cu L1324）, 本 wheel 与上游一致, 非缺口 |
 | 8 | `custom_mask_type=2`（bottom-right） | bottom-right causal | 方阵 Sq=Sk=64 下 rel 1.05（方阵下应与 top-left causal 等价）; Sq=64/Sk=128 下与两种对齐都不符（bottom-right 0.81 / top-left 1.06）——**不报错, 结果错误** |
 
 ### 1.6 结论
@@ -125,8 +129,11 @@ dtype: bf16 abs 3.64e-3 / rel 2.25e-3, LSE 5.06e-6; **fp32 abs 1.59e-3 / rel
 - **已有实现覆盖的范围**: 稠密批处理、`max_seqlen=None`、无 mask / top-left
   causal / 全形状 `(B,H,Sq,Sk)` bias / GQA / 显式 scale / dropout / 关闭 LSE,
   六返回值齐全, fp16/bf16 在 dtype 噪声量级。
-- **不能按「已有实现覆盖」关闭**: packed 序列与反向在该 wheel 上不可用;
-  广播 bias 与 `custom_mask_type=2` **静默返回错误结果**。
+- **不能按「已有实现覆盖」关闭**: packed 序列（4D 契约形状重跑仍拒绝,
+  命令/输入/原始异常已归档）与反向（设备侧 autograd 链路不可用; 参考侧
+  cpu64 梯度链自检独立通过——dq/dk/dv/dbias 可求, 缺陷定位在设备侧）在该
+  wheel 上不可用; 广播 bias 与 `custom_mask_type=2` **静默返回错误结果**;
+  `seqlen_k` / `window_size` 为功能性缺口（签名与上游一致, §1.2 更正）。
 - 受影响: 显式使用 varlen 形式的调用方（如 xformers / mem-efficient 风格的
   prefill）与经过该算子的训练。P800 vLLM 的 kunlunxin 注意力后端默认走厂商
   `prefill_attention` / `decode_paged_attention`, 不经过本算子, 默认推理路径

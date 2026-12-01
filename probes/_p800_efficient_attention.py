@@ -25,7 +25,13 @@ def attn_ref(q, k, v, scale=None, bias=None, causal=None, window=None,
     ``"repeat"``（h % Hkv 映射）用于判别厂商 kernel 的实际分组方式。
     """
     torch = t()
-    q, k, v = cpu64(q), cpu64(k), cpu64(v)
+    # 梯度链保留（审阅 2026-11-30 更正）: 输入已是 cpu fp64 梯度叶时不得
+    # 再经 cpu64 的 detach（会打断参考梯度链）——仅设备/非 fp64 输入走
+    # cpu64 的 detach+搬运
+    def _g64(x):
+        return x if (x.is_cpu and x.dtype == torch.float64) else cpu64(x)
+
+    q, k, v = _g64(q), _g64(k), _g64(v)
     if k.shape[1] != q.shape[1]:
         rep = q.shape[1] // k.shape[1]
         if gqa == "repeat_interleave":
@@ -37,7 +43,7 @@ def attn_ref(q, k, v, scale=None, bias=None, causal=None, window=None,
     s = scale if scale is not None else q.shape[-1] ** -0.5
     scores = torch.einsum("bhid,bhjd->bhij", q, k) * s
     if bias is not None:
-        scores = scores + cpu64(bias)
+        scores = scores + _g64(bias)
     Sq, Sk = scores.shape[-2:]
     i = torch.arange(Sq)[:, None]
     j = torch.arange(Sk)[None, :]
@@ -241,15 +247,17 @@ def probe_efficient_attention(dev):
         e1 = {"ok": False, "error": repr(ex)[:260]}
     c["dropout_0.5"] = e1
 
-    # ── packed（varlen）: 3 条序列 lens=[17,40,7]; LSE 为逐 token 的 (1,H,total 对齐),
-    #    每条序列各自用各自的 keys 算参考; 填充区 = [total, 对齐长度) ──
+    # ── packed（varlen）: 3 条序列 lens=[17,40,7]; 4D (1,T,H,D) 输入
+    #    （审阅 2026-11-30 第 2 点: 3D (T,H,D) 非上游 packed 契约形状）;
+    #    LSE 为逐 token 的 (1,H,total 对齐), 每条序列各自用各自的 keys 算
+    #    参考; 填充区 = [total, 对齐长度) ──
     lens, Hq, Dd = [17, 40, 7], 4, 32
     total = sum(lens)
     cu = torch.tensor([0] + [sum(lens[:i + 1]) for i in range(len(lens))],
                       dtype=torch.int32, device=dev)
-    qp = rand((total, Hq, Dd), "fp16", dev, SEED + 50)
-    kp = rand((total, Hq, Dd), "fp16", dev, SEED + 51)
-    vp = rand((total, Hq, Dd), "fp16", dev, SEED + 52)
+    qp = rand((1, total, Hq, Dd), "fp16", dev, SEED + 50)
+    kp = rand((1, total, Hq, Dd), "fp16", dev, SEED + 51)
+    vp = rand((1, total, Hq, Dd), "fp16", dev, SEED + 52)
     try:
         rawp = op(qp, kp, vp, None, cu, cu, max(lens), max(lens), 0.0, 0, True)
         torch.cuda.synchronize(dev)
@@ -258,15 +266,16 @@ def probe_efficient_attention(dev):
         seg_err = []
         for i, ln in enumerate(lens):
             s0, s1 = sum(lens[:i]), sum(lens[:i + 1])
-            qi, ki, vi = (xp[s0:s1].transpose(0, 1).unsqueeze(0) for xp in (qp, kp, vp))
+            qi, ki, vi = (xp[0, s0:s1].transpose(0, 1).unsqueeze(0) for xp in (qp, kp, vp))
             o, l = attn_ref(qi, ki, vi)                         # (1,H,ln,D), (1,H,ln)
-            seg_err.append(absrel(rawp[0][s0:s1].transpose(0, 1).unsqueeze(0), o))
+            seg_err.append(absrel(rawp[0][0, s0:s1].transpose(0, 1).unsqueeze(0), o))
             ref_lse[:, :, s0:s1] = l
         valid = torch.zeros(lse_dev.shape, dtype=torch.bool)
         valid[:, :, :total] = True
         c["packed_lens_17_40_7"] = {
             "ok": True, "n_returns": len(rawp), "total": total,
-            "out_raw_shape": list(rawp[0].shape), "lse_shape": list(rawp[1].shape),
+            "input_shape": "4D (1,T,H,D)", "out_raw_shape": list(rawp[0].shape),
+            "lse_shape": list(rawp[1].shape),
             "lse": _lse_block(rawp[1], valid, ref_lse),
             "max_seqlen": [int(rawp[4]), int(rawp[5])],
             "max_seqlen_expected": [max(lens), max(lens)],
@@ -274,22 +283,41 @@ def probe_efficient_attention(dev):
             "philox_offset": _scalar_meta(rawp[3]),
             "out_seg_vs_ref": seg_err}
     except Exception as ex:  # noqa: BLE001
-        c["packed_lens_17_40_7"] = {"ok": False, "error": repr(ex)[:260]}
+        # 归档命令/输入/原始异常（审阅: 厂商仍拒绝时附全量取证）
+        c["packed_lens_17_40_7"] = {"ok": False, "error": repr(ex)[:260],
+                                    "input_shape": "4D (1,T,H,D)",
+                                    "cu_seqlens": cu.tolist(),
+                                    "max_seqlen": max(lens)}
 
     # ── 反向（autograd）: dq / dk / dv / dbias ──
+    # 参考梯度自检先行（审阅 2026-11-30 第 2 点）: 先独立验证 cpu64 参考
+    # 链能求出 dq/dk/dv/dbias（梯度叶直接构造, 不经 cpu64 的 detach）,
+    # 再对照设备结果; 设备侧异常照常归档, 不影响参考自检结论。
+    bias = rand((B, H, S, S), "fp16", dev, SEED + 60) * 2
+    gout = rand((B, H, S, D), "fp16", dev, SEED + 61)
     try:
-        bias = rand((B, H, S, S), "fp16", dev, SEED + 60) * 2
-        qr, kr, vr, br = (x.detach().clone().requires_grad_(True) for x in (q, k, v, bias))
-        gout = rand((B, H, S, D), "fp16", dev, SEED + 61)
-        y = _call_bshd(op, qr, kr, vr, bias=br)[0].transpose(1, 2)
-        grads = torch.autograd.grad(y, (qr, kr, vr, br), gout)
-        q64, k64, v64, b64 = (cpu64(x).detach().requires_grad_(True) for x in (q, k, v, bias))
+        q64, k64, v64, b64 = (x.detach().float().cpu().double().requires_grad_(True)
+                              for x in (q, k, v, bias))
         ref, _ = attn_ref(q64, k64, v64, bias=b64)
         rg = torch.autograd.grad(ref, (q64, k64, v64, b64), cpu64(gout))
-        c["backward"] = {"ok": True, **{n: absrel(a, b) for n, a, b in
-                                        zip("dq dk dv dbias".split(), grads, rg)}}
+        ref_selfcheck = {"ok": all(torch.isfinite(g).all() for g in rg),
+                         "grad_shapes": [list(g.shape) for g in rg]}
     except Exception as ex:  # noqa: BLE001
-        c["backward"] = {"ok": False, "error": repr(ex)[:260]}
+        ref_selfcheck = {"ok": False, "error": repr(ex)[:260]}
+    try:
+        qr, kr, vr, br = (x.detach().clone().requires_grad_(True) for x in (q, k, v, bias))
+        y = _call_bshd(op, qr, kr, vr, bias=br)[0].transpose(1, 2)
+        grads = torch.autograd.grad(y, (qr, kr, vr, br), gout)
+        q64, k64, v64, b64 = (x.detach().float().cpu().double().requires_grad_(True)
+                              for x in (q, k, v, bias))
+        ref, _ = attn_ref(q64, k64, v64, bias=b64)
+        rg = torch.autograd.grad(ref, (q64, k64, v64, b64), cpu64(gout))
+        c["backward"] = {"ok": True, "ref_selfcheck": ref_selfcheck,
+                         **{n: absrel(a, b) for n, a, b in
+                            zip("dq dk dv dbias".split(), grads, rg)}}
+    except Exception as ex:  # noqa: BLE001
+        c["backward"] = {"ok": False, "ref_selfcheck": ref_selfcheck,
+                         "error": repr(ex)[:260]}
 
     # ── 横向对照: 相邻厂商入口 _scaled_dot_product_efficient_attention 与 F.sdpa ──
     try:

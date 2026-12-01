@@ -10,7 +10,7 @@
     "vllm_fl": "0.2.0+g38e7dbc",
     "transformers": "4.57.6",
     "xpu_smi_header": [
-      "Mon Nov 30 18:17:43 2026",
+      "Tue Dec  1 10:30:10 2026",
       "-----------------------------------------------------------------------------",
       "XPU-SMI               Driver Version: 5.0.21.47    XPU-RT Version: 5.13.0"
     ],
@@ -24,7 +24,7 @@
     },
     "device": "cuda:1",
     "device_name_physical": 2,
-    "git_commit": "ac942a2f45df8bd807dea3cf33adf8145fdca1b3",
+    "git_commit": "e0fc1a82b5c061994f87081054e92d9e0ed11dff",
     "xpu_smi_used_mib_at_start": 0
   },
   "items": {
@@ -5626,7 +5626,7 @@
       }
     },
     "efficient_attention": {
-      "captured_at": "2026-11-29 16:13:29",
+      "captured_at": "2026-12-01 10:30:13",
       "elapsed_s": 3.1,
       "result": {
         "schema": "aten::_efficient_attention_forward(Tensor query, Tensor key, Tensor value, Tensor? bias, Tensor? cu_seqlens_q, Tensor? cu_seqlens_k, SymInt? max_seqlen_q, SymInt? max_seqlen_k, float dropout_p, int custom_mask_type, bool compute_log_sumexp=False, *, float? scale=None, Tensor? seqlen_k=None, int? window_size=None) -> (Tensor output, Tensor logsumexp, Tensor philox_seed, Tensor philox_offset, SymInt max_seqlen_batch_q, SymInt max_seqlen_batch_k)",
@@ -5662,12 +5662,12 @@
             "philox_seed": {
               "shape": [],
               "dtype": "torch.int64",
-              "value": 139918272232672
+              "value": 3985880757147515403
             },
             "philox_offset": {
               "shape": [],
               "dtype": "torch.int64",
-              "value": 4507492949727193792
+              "value": 3809680917866363987
             },
             "max_seqlen": [
               64,
@@ -5729,12 +5729,12 @@
             "philox_seed": {
               "shape": [],
               "dtype": "torch.int64",
-              "value": 109026926049648
+              "value": 102604619522864
             },
             "philox_offset": {
               "shape": [],
               "dtype": "torch.int64",
-              "value": 109053476752787
+              "value": 274911657984
             },
             "max_seqlen": [
               64,
@@ -5784,12 +5784,12 @@
             "philox_seed": {
               "shape": [],
               "dtype": "torch.int64",
-              "value": 4650930793551653364
+              "value": 102616786493190
             },
             "philox_offset": {
               "shape": [],
               "dtype": "torch.int64",
-              "value": -8347059138791771749
+              "value": 8
             },
             "max_seqlen": [
               64,
@@ -5839,12 +5839,12 @@
             "philox_seed": {
               "shape": [],
               "dtype": "torch.int64",
-              "value": 109053477046661
+              "value": 0
             },
             "philox_offset": {
               "shape": [],
               "dtype": "torch.int64",
-              "value": 1
+              "value": 102604615335792
             },
             "max_seqlen": [
               64,
@@ -5900,12 +5900,12 @@
             "philox_seed": {
               "shape": [],
               "dtype": "torch.int64",
-              "value": 109026925999312
+              "value": 102604621450112
             },
             "philox_offset": {
               "shape": [],
               "dtype": "torch.int64",
-              "value": 139918272232800
+              "value": 102604596388528
             },
             "max_seqlen": [
               64,
@@ -5961,12 +5961,12 @@
             "philox_seed": {
               "shape": [],
               "dtype": "torch.int64",
-              "value": 2048
+              "value": 0
             },
             "philox_offset": {
               "shape": [],
               "dtype": "torch.int64",
-              "value": 4616995905822785536
+              "value": 102604596397392
             },
             "max_seqlen": [
               128,
@@ -6022,12 +6022,12 @@
             "philox_seed": {
               "shape": [],
               "dtype": "torch.int64",
-              "value": 109026927568272
+              "value": 128012213796192
             },
             "philox_offset": {
               "shape": [],
               "dtype": "torch.int64",
-              "value": 139918272232800
+              "value": 102604621257552
             },
             "max_seqlen": [
               33,
@@ -6083,12 +6083,12 @@
             "philox_seed": {
               "shape": [],
               "dtype": "torch.int64",
-              "value": 26617902248
+              "value": 102604619591616
             },
             "philox_offset": {
               "shape": [],
               "dtype": "torch.int64",
-              "value": 8
+              "value": 16384
             },
             "max_seqlen": [
               128,
@@ -6144,12 +6144,12 @@
             "philox_seed": {
               "shape": [],
               "dtype": "torch.int64",
-              "value": 109026902951488
+              "value": 0
             },
             "philox_offset": {
               "shape": [],
               "dtype": "torch.int64",
-              "value": 109026926043504
+              "value": 128012213796192
             },
             "max_seqlen": [
               64,
@@ -6209,12 +6209,12 @@
             "philox_seed": {
               "shape": [],
               "dtype": "torch.int64",
-              "value": 26617902307
+              "value": 102618223232658
             },
             "philox_offset": {
               "shape": [],
               "dtype": "torch.int64",
-              "value": 26617902248
+              "value": 102616785975284
             },
             "max_seqlen": [
               64,
@@ -6266,12 +6266,12 @@
             "philox_seed": {
               "shape": [],
               "dtype": "torch.int64",
-              "value": 109026924988384
+              "value": 102604596394368
             },
             "philox_offset": {
               "shape": [],
               "dtype": "torch.int64",
-              "value": 0
+              "value": 128012213796240
             },
             "max_seqlen": [
               64,
@@ -6327,12 +6327,12 @@
             "philox_seed": {
               "shape": [],
               "dtype": "torch.int64",
-              "value": 26617902253
+              "value": 128012213796192
             },
             "philox_offset": {
               "shape": [],
               "dtype": "torch.int64",
-              "value": 26617902248
+              "value": 56
             },
             "max_seqlen": [
               64,
@@ -6360,14 +6360,14 @@
           "philox_dropout0_two_calls": {
             "values_and_shapes": [
               [
-                109026902952112,
-                109026863715344,
+                0,
+                4,
                 [],
                 []
               ],
               [
-                26617902248,
-                4539628424389460799,
+                102604625113408,
+                0,
                 [],
                 []
               ]
@@ -6401,12 +6401,12 @@
             "philox_seed": {
               "shape": [],
               "dtype": "torch.int64",
-              "value": 12884901888
+              "value": 32
             },
             "philox_offset": {
               "shape": [],
               "dtype": "torch.int64",
-              "value": 139918272232864
+              "value": 102604615351344
             },
             "max_seqlen": [
               64,
@@ -6458,12 +6458,12 @@
             "philox_seed": {
               "shape": [],
               "dtype": "torch.int64",
-              "value": 139918272232672
+              "value": 102604615335792
             },
             "philox_offset": {
               "shape": [],
               "dtype": "torch.int64",
-              "value": 109026927628944
+              "value": 25049956648
             },
             "max_seqlen": [
               64,
@@ -6517,12 +6517,12 @@
             "philox_seed": {
               "shape": [],
               "dtype": "torch.int64",
-              "value": 0
+              "value": 102618223230844
             },
             "philox_offset": {
               "shape": [],
               "dtype": "torch.int64",
-              "value": 0
+              "value": 128012213796240
             },
             "max_seqlen": [
               64,
@@ -6599,12 +6599,12 @@
             "philox_seed": {
               "shape": [],
               "dtype": "torch.int64",
-              "value": 0
+              "value": 128012213796320
             },
             "philox_offset": {
               "shape": [],
               "dtype": "torch.int64",
-              "value": 139918272232912
+              "value": 102604622441552
             },
             "max_seqlen": [
               64,
@@ -6681,12 +6681,12 @@
             "philox_seed": {
               "shape": [],
               "dtype": "torch.int64",
-              "value": -6563205810917224984
+              "value": 0
             },
             "philox_offset": {
               "shape": [],
               "dtype": "torch.int64",
-              "value": 0
+              "value": 48
             },
             "max_seqlen": [
               64,
@@ -6763,12 +6763,12 @@
             "philox_seed": {
               "shape": [],
               "dtype": "torch.int64",
-              "value": 255
+              "value": 102616787013039
             },
             "philox_offset": {
               "shape": [],
               "dtype": "torch.int64",
-              "value": 139918272232848
+              "value": 102604557174208
             },
             "max_seqlen": [
               64,
@@ -6845,12 +6845,12 @@
             "philox_seed": {
               "shape": [],
               "dtype": "torch.int64",
-              "value": 0
+              "value": 128012213796240
             },
             "philox_offset": {
               "shape": [],
               "dtype": "torch.int64",
-              "value": 64
+              "value": 102616787013141
             },
             "max_seqlen": [
               64,
@@ -6921,12 +6921,12 @@
             "philox_seed": {
               "shape": [],
               "dtype": "torch.int64",
-              "value": 109026928519248
+              "value": 102604625109760
             },
             "philox_offset": {
               "shape": [],
               "dtype": "torch.int64",
-              "value": 109026928519248
+              "value": 0
             },
             "max_seqlen": [
               64,
@@ -6970,8 +6970,8 @@
               1
             ],
             "out_vs_ref": {
-              "max_abs": 1.2024240765959449,
-              "rel": 1.144864565063387
+              "max_abs": 1.2805490765959449,
+              "rel": 1.219249755684976
             },
             "lse_shape": [
               2,
@@ -6982,7 +6982,7 @@
             "philox_seed": {
               "shape": [],
               "dtype": "torch.int64",
-              "value": 5800085720033964
+              "value": 8226613434949149
             },
             "philox_offset": {
               "shape": [],
@@ -7011,16 +7011,53 @@
             "call": {
               "dropout_p": 0.5
             },
-            "max_abs_diff_vs_no_dropout": 1.20263671875,
-            "rms_ratio_vs_no_dropout": 1.4050958156585693,
+            "max_abs_diff_vs_no_dropout": 1.28076171875,
+            "rms_ratio_vs_no_dropout": 1.422533631324768,
             "second_call_differs": true
           },
           "packed_lens_17_40_7": {
             "ok": false,
-            "error": "ValueError('Check failed, cu_seqlens_q not supported yet')"
+            "error": "ValueError('Check failed, cu_seqlens_q not supported yet')",
+            "input_shape": "4D (1,T,H,D)",
+            "cu_seqlens": [
+              0,
+              17,
+              57,
+              64
+            ],
+            "max_seqlen": 40
           },
           "backward": {
             "ok": false,
+            "ref_selfcheck": {
+              "ok": true,
+              "grad_shapes": [
+                [
+                  2,
+                  4,
+                  64,
+                  32
+                ],
+                [
+                  2,
+                  4,
+                  64,
+                  32
+                ],
+                [
+                  2,
+                  4,
+                  64,
+                  32
+                ],
+                [
+                  2,
+                  4,
+                  64,
+                  64
+                ]
+              ]
+            },
             "error": "RuntimeError('Check failed, cu_seqlens_q not supported yet')"
           },
           "cross_check": {
