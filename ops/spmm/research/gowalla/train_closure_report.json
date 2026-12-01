@@ -1,0 +1,102 @@
+{
+ "meta": {
+  "csr_shape": [
+   512,
+   512
+  ],
+  "nnz": 5242,
+  "feature_width": 64,
+  "values_dtype": "torch.float32",
+  "index_dtype": "torch.int64",
+  "seed": 20261201,
+  "commit": "8a4eaa6c6831bb5dcebf46f62c71391789c11448",
+  "device": "PPU-ZW810E",
+  "torch": "2.11.0",
+  "collected_at": "2026-12-01T11:51:20Z",
+  "command": "python3 minimal_train_closure.py --device cuda:0 --steps 20 --warmup 3 --seed 20261201"
+ },
+ "A_单次参数更新同起点对照": {
+  "loss_baseline": 11.060200691223145,
+  "loss_injected": 11.060199737548828,
+  "loss_abs_err": 9.5367431640625e-07,
+  "loss_rel_err": 8.622576958870566e-08,
+  "dW_max_abs_err": 2.6226043701171875e-06,
+  "dW_max_abs_ref_scale": 0.001000046730041504,
+  "dW_rel_err": 0.0026224818214328287,
+  "grad_max_abs_err": 9.313225746154785e-10,
+  "grad_rel_err": 1.313816933142681e-07,
+  "tolerance": "GEMM 档 rel 0.05",
+  "update_ok": true,
+  "nan_inf": {
+   "loss_finite": true,
+   "dW_finite": true,
+   "grad_finite": true
+  }
+ },
+ "B_稳态性能": {
+  "baseline": {
+   "mode": "baseline",
+   "warmup": 3,
+   "steps": 20,
+   "step_ms": [
+    0.667,
+    0.634,
+    0.603,
+    0.596,
+    0.588,
+    0.607,
+    0.603,
+    0.593,
+    0.578,
+    0.589,
+    0.591,
+    0.594,
+    0.568,
+    0.591,
+    0.577,
+    0.565,
+    0.581,
+    0.596,
+    0.589,
+    0.577
+   ],
+   "step_ms_mean": 0.594,
+   "peak_mb": 3.54,
+   "delivery_counter_n": 0
+  },
+  "injected": {
+   "mode": "injected",
+   "warmup": 3,
+   "steps": 20,
+   "step_ms": [
+    0.885,
+    0.863,
+    0.873,
+    0.888,
+    0.872,
+    0.851,
+    0.844,
+    0.852,
+    0.861,
+    0.842,
+    0.837,
+    0.824,
+    0.814,
+    0.826,
+    0.836,
+    0.842,
+    0.825,
+    0.864,
+    0.836,
+    0.83
+   ],
+   "step_ms_mean": 0.848,
+   "peak_mb": 4.82,
+   "delivery_counter_n": 24
+  },
+  "slowdown_x": 1.428,
+  "note": "按实测报告（注入约慢 43%）; 计数断言: baseline 交付计数=0（未注册）, injected ≥ 计时步数"
+ },
+ "status": "PASS",
+ "date": "2026-12-01"
+}
