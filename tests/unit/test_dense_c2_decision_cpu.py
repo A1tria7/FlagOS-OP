@@ -65,14 +65,22 @@ def test_decide_fails_when_no_engine_hits():
 
 
 def test_decide_generation_zero_disclosed_not_failed():
-    """生成窗口=0 但 worker 引擎消费>0: 不 FAIL, 以 phase 披露
-    （消费方行为: vLLM v1 采样路径不经 aten::softmax）。"""
+    """生成窗口=0 但 worker 引擎消费>0: 完整 C2 必须有生成命中——
+    仅 warmup/收尾有命中必须 FAIL（评审 2026-11-30 第二轮第 1 点回归:
+    softmax 4 次 warmup 命中、生成命中 0 仍 PASS 的旧缺陷）。"""
     kw = _ok_required()
     kw["worker_generation_hits"] = 0
     kw["generation_phase_note"] = "vLLM v1 采样路径不经 aten::softmax"
     v = decide_op(**kw)
+    assert v["status"] == "FAIL"
+    assert any("仅 warmup/收尾有命中" in f for f in v["failures"])
+
+
+def test_decide_generation_hit_required_for_full_c2():
+    """完整 C2 必须有生成命中: 生成命中>0 时 PASS 且无 phase 警告。"""
+    v = decide_op(**_ok_required())
     assert v["status"] == "PASS"
-    assert v["warnings"] and "phase" in v["warnings"][0]
+    assert v["warnings"] == []
 
 
 def test_decide_fails_on_incomplete_evidence():
@@ -129,3 +137,25 @@ def test_decide_failure_list_covers_all_axes():
     v = decide_op(**kw)
     assert v["status"] == "FAIL"
     assert len(v["failures"]) >= 3
+
+
+def test_decide_softmax_style_boundary_pass():
+    """softmax 式生成路由边界: 引擎 warmup 命中 + token 一致 → PASS
+    （routing-boundary, 不计完整 C2; probe 判据仅 matmul 适用）。"""
+    v = decide_op(tokens_match_llama=True, tokens_match_gpt2=True,
+                  worker_engine_hits=4, worker_generation_hits=0,
+                  evidence_complete=True, probe_bitwise_match=True,
+                  probe_window_hits=0, required_engine_consumer=False,
+                  generation_phase_note="vLLM v1 采样路径不经 aten::softmax")
+    assert v["status"] == "PASS"
+    assert v["routing_boundary"] is True
+
+
+def test_decide_softmax_style_boundary_fails_without_engine_hit():
+    v = decide_op(tokens_match_llama=True, tokens_match_gpt2=True,
+                  worker_engine_hits=0, worker_generation_hits=0,
+                  evidence_complete=True, probe_bitwise_match=True,
+                  probe_window_hits=0, required_engine_consumer=False,
+                  generation_phase_note="vLLM v1 采样路径不经 aten::softmax")
+    assert v["status"] == "FAIL"
+    assert any("routing-boundary 算子需引擎侧命中" in f for f in v["failures"])

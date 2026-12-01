@@ -27,9 +27,14 @@
   CUDA 直调注入——inference_mode 下 AutogradCUDA 零命中
   （known-issues #19.3）, 基键直调机制见 kernel/*_ppu_direct 与
   PLATFORM.md）。
-- C2 证据: `reports/e2e_vllm_c2_thead-ppu-c2.json`（双 consumer:
-  tiny-Llama + tiny-GPT-2; 注入前后 token 逐位一致; 引擎前向命中
-  tiny-Llama 4 + tiny-GPT-2 4; 采集脚本 `scripts/dense_c2_collect.py`）。
+- C2 证据（**C2-routing-boundary**, 评审 2026-11-30 第二轮第 1 点）:
+  `reports/e2e_vllm_c2_thead-ppu-c2.json`（双 consumer token 逐位一致;
+  引擎前向命中 tiny-Llama 4 + tiny-GPT-2 4——位于 **warmup 前向**
+  （EngineCore worker, 真实张量）; **生成窗口命中 = 0 如实归因**: vLLM
+  v1 采样路径 gumbel/log_softmax 不经 aten::softmax（贪心与有种子温度
+  采样均验证无生成命中）——完整 C2 待生成阶段真实消费 softmax 的
+  consumer（如 spec-decode rejection sampler）; 采集脚本
+  `scripts/dense_c2_collect.py`）。
 
 ## 遗留与边界
 

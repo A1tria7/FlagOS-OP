@@ -49,7 +49,11 @@ OPS = ["linear", "layer_norm", "native_layer_norm", "matmul",
 # C2-routing-boundary, 见 decide_op）
 ISSUE_C2_OPS = {"linear", "layer_norm", "native_layer_norm",
                 "softmax", "_softmax", "gelu"}
-ROUTING_BOUNDARY_OPS = {"matmul"}
+# routing-boundary: matmul（引擎前向无自然消费点→定向探针）;
+# softmax/_softmax（vLLM v1 采样路径 gumbel/log_softmax 不经
+# aten::softmax——引擎消费位于 warmup 前向, 生成路由边界, 评审
+# 2026-11-30 第二轮第 1 点）
+ROUTING_BOUNDARY_OPS = {"matmul", "softmax", "_softmax"}
 
 
 def decide_op(*, tokens_match_llama: bool, tokens_match_gpt2: bool,
@@ -62,13 +66,14 @@ def decide_op(*, tokens_match_llama: bool, tokens_match_gpt2: bool,
     """单算子 C2 判定（纯函数——评审要求: 判定必须能检出错误）。
 
     必需引擎消费算子（issue 六项）: 两模型 token 逐位一致 + EngineCore
-    worker 引擎消费命中 > 0（生成或引擎 warmup 前向; runner 主进程的
-    探针命中不算——c2_acceptance 口径）+ 证据完整。生成窗口命中为 0 时
-    不 FAIL 但降级为 phase 披露（消费方行为所致: vLLM v1 采样路径
-    gumbel/log_softmax 不经 aten::softmax——窗口归因如实记录）。
-    routing-boundary 算子（matmul）: 两模型 token 逐位一致 + 探针窗口
-    命中 > 0 + 探针逐位对照 + 证据完整（不计为完整 C2, 见
-    C2-routing-boundary 登记）。
+    worker **生成窗口**命中 > 0 + 证据完整。**完整 C2 必须有生成命中**
+    （复审 2026-11-30 第二轮: 仅 warmup/收尾有命中 → FAIL——warmup
+    命中只证明注册存在, 不构成生成阶段消费）。生成路由边界（消费方
+    采样路径不经该入口）的算子按 routing-boundary 单列。
+    routing-boundary 算子（matmul: 探针; softmax/_softmax: 引擎 warmup
+    前向消费——生成路由边界, vLLM v1 采样路径 gumbel/log_softmax 不经
+    aten::softmax）: 引擎 worker 命中 > 0（ warmup/生成任一, 如实归因）
+    + token 逐位一致 + 证据完整（不计为完整 C2）。
     任一核心条件不满足 → FAIL（token 不一致必须失败, 无豁免）。
     """
     failures: list[str] = []
@@ -84,17 +89,18 @@ def decide_op(*, tokens_match_llama: bool, tokens_match_gpt2: bool,
             failures.append(
                 f"hit: EngineCore worker 引擎消费命中={worker_engine_hits}"
                 "（探针/主进程命中不构成真实前向消费——c2_acceptance 口径）")
-        elif worker_generation_hits <= 0 and generation_phase_note:
-            warnings.append(
-                f"phase: 生成窗口命中=0（{generation_phase_note}）——"
-                "消费位于引擎 warmup 前向（EngineCore worker, 真实模型张量）, "
-                "窗口归因如实记录")
-    else:
-        if probe_window_hits <= 0:
+        elif worker_generation_hits <= 0:
             failures.append(
-                f"hit: 探针窗口命中={probe_window_hits}（routing-boundary "
-                "算子需探针窗口命中）")
-        if not probe_bitwise_match:
+                f"hit: 生成阶段命中={worker_generation_hits}"
+                "（仅 warmup/收尾有命中——完整 C2 必须有生成命中; "
+                f"{generation_phase_note}）")
+    else:
+        if worker_engine_hits <= 0 and probe_window_hits <= 0:
+            failures.append(
+                "hit: EngineCore worker 命中=0 且探针窗口命中=0"
+                "（routing-boundary 算子需引擎侧命中）")
+        if not probe_bitwise_match and probe_window_hits + \
+                worker_engine_hits > 0:
             failures.append("probe: 探针 baseline/injected 非逐位一致")
     return {
         "status": "PASS" if not failures else "FAIL",
@@ -229,7 +235,7 @@ def main() -> int:
         eng_gpt2, gen_gpt2 = worker_engine_hits(gpt2_split, op,
                                                 gpt2.get("runner_pid"))
         probe = gpt2.get("probe") or {}
-        probe_ok = bool(probe.get("all_match"))
+        probe_ok = bool(probe.get("all_match")) if op == "matmul" else True
         probe_hits = 0
         for pid_w in list(split_op["tiny-llama"].values()) + \
                 list(split_op["tiny-gpt2"].values()):

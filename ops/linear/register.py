@@ -158,10 +158,24 @@ def linear_direct_aten(input, weight, bias=None):
 
 
 def _linear_backward(grad_out, input, weight, needs_input_grad, has_bias):
-    """linear 导数组合（1D 输入/1D weight 均保持原语义）。"""
+    """linear 导数组合（1D 输入/1D weight 均保持原语义）。
+
+    零特征维（K=0, 评审 2026-11-30 第二轮第 2 点）: 显式计算折叠行数
+    （``reshape(-1, 0)`` 的 -1 推断在空张量上有歧义）——原生梯度形状
+    dInput=(2,0)、dWeight=(3,0)（与 forward 的显式折叠口径一致）。
+    """
     matrix_weight = weight.reshape(1, -1) if weight.dim() == 1 else weight
-    in2d = input.reshape(-1, input.shape[-1])
-    raw_out_shape = in2d.shape[0:1] + matrix_weight.shape[0:1]
+    k = input.shape[-1]
+    if k > 0:
+        in_rows = input.numel() // k
+        out_rows = grad_out.numel() // matrix_weight.shape[0]
+    else:
+        in_rows = 1
+        for s in input.shape[:-1]:
+            in_rows *= s
+        out_rows = in_rows
+    in2d = input.reshape(in_rows, k)
+    raw_out_shape = (out_rows, matrix_weight.shape[0])
     g2d = grad_out.reshape(raw_out_shape)
     grad_input = grad_weight = grad_bias = None
     if needs_input_grad[0]:

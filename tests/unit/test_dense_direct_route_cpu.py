@@ -173,6 +173,38 @@ def test_linear_route_zero_feature_dim_cpu():
     _bitwise("linear K=0 3D", got3, torch.nn.functional.linear(x3, w, b))
 
 
+def test_linear_backward_zero_feature_dim_grad_cpu():
+    """评审 2026-11-30 第二轮第 2 点: 零特征维**反向**——dInput=(2,0)/
+    dWeight=(3,0)（原生形状）; reshape(-1, 0) 歧义在反向同样要显式行数。"""
+    from ops.linear.register import _linear_backward
+    torch.manual_seed(9)
+    x = torch.randn(2, 0, requires_grad=True)
+    w = torch.randn(3, 0, requires_grad=True)
+    b = torch.randn(3, requires_grad=True)
+    y = torch.nn.functional.linear(x, w, b)
+    y.sum().backward()
+    assert x.grad is not None and x.grad.shape == (2, 0)
+    assert w.grad is not None and w.grad.shape == (3, 0)
+    assert b.grad is not None and b.grad.shape == (3,)
+    g = torch.ones(2, 3)
+    gi, gw, gb = _linear_backward(g, x.detach(), w.detach(),
+                                  (True, True, True), True)
+    _bitwise("K=0 dInput", gi, x.grad)
+    _bitwise("K=0 dWeight", gw, w.grad)
+    _bitwise("K=0 dBias", gb, b.grad)
+    # 3D 空输入（独立叶子, 避免与 2D 用例的梯度累加混淆）
+    x3 = torch.randn(2, 5, 0, requires_grad=True)
+    w3 = torch.randn(3, 0, requires_grad=True)
+    b3 = torch.randn(3, requires_grad=True)
+    y3 = torch.nn.functional.linear(x3, w3, b3)
+    y3.sum().backward()
+    gi3, gw3, gb3 = _linear_backward(torch.ones(2, 5, 3), x3.detach(),
+                                     w3.detach(), (True, True, True), True)
+    _bitwise("K=0 3D dInput", gi3, x3.grad)
+    _bitwise("K=0 3D dWeight", gw3, w3.grad)
+    _bitwise("K=0 3D dBias", gb3, b3.grad)
+
+
 def test_matmul_route_fold_transpose_grad_cpu():
     """评审 2026-11-30 回归: 双侧需梯度 (3,4)@(2,4,5)——折叠分支的
     转置输出走 mT 语义（末两维; .t() 只接受 ≤2D）。"""

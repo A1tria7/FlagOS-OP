@@ -109,9 +109,24 @@ def main() -> int:
             for operation, got, expected in checks:
                 rel_err, abs_err, all_zero = _check_pair(
                     mode, replay_x, got, expected)
-                official_dev = official(replay_x, approximate=mode)
+                # 官方参考按分支区分（评审 2026-11-30 第二轮第 3 点:
+                # backward 此前误用前向输出作参考——官方梯度 max≈2.98e-8,
+                # atol=1e-7 会放过全零梯度）
+                if operation == "forward":
+                    official_dev = official(replay_x, approximate=mode)
+                    official_ref = official_dev.cpu().float()
+                    # fp32 erf 饱和区: 官方语义本身为 ±0, 绝对公差 1e-7
+                    tol = 1e-7
+                else:
+                    official_dev = torch.ops.aten.gelu_backward(
+                        replay_grad, replay_x, approximate=mode)
+                    official_ref = official_dev.cpu().float()
+                    # 判据按参考量级设定: atol = max|官方梯度| × 1e-5
+                    # （官方梯度非零 ⇒ 全零梯度必 FAIL）
+                    scale = official_ref.abs().max().item()
+                    tol = max(scale * 1e-5, 1e-300)
                 ok_official = torch.allclose(
-                    got.float().cpu(), official_dev.cpu(), rtol=0, atol=1e-7)
+                    got.float().cpu(), official_ref, rtol=0, atol=tol)
                 sat = [(float(xi), float(ei)) for xi, ei in zip(
                     replay_x.cpu().flatten().tolist(),
                     expected.cpu().flatten().tolist())
@@ -121,11 +136,35 @@ def main() -> int:
                 ok = ok_official
                 print(f"FLAGFIX {mode}/{operation}: "
                       f"{'PASS' if ok else 'FAIL'} official_match={ok_official} "
-                      f"rel_err={rel_err:.3e} abs_err={abs_err:.3e} "
+                      f"tol={tol:.3e} rel_err={rel_err:.3e} abs_err={abs_err:.3e} "
                       f"all_zero={all_zero} saturated_fp64_nonzero="
                       f"{len([e for e in expected.cpu().flatten().tolist() if e != 0.0])}")
                 replay_passed += ok
                 replay_failed += not ok
+
+        # 置零突变自检（评审 2026-11-30 第二轮第 3 点回归）: 官方梯度
+        # **非零**的模式（none: max≈2.3e-8）按参考量级公差, 全零梯度必须
+        # FAIL; 官方梯度本身全零的模式（tanh: fp32 tanh 饱和, 官方语义
+        # 同为 0）置零与官方不可区分——如实跳过并披露
+        mutation_detected = True
+        for mode in ("none", "tanh"):
+            off_g = torch.ops.aten.gelu_backward(
+                replay_grad.cpu(), replay_x.cpu(), approximate=mode).float()
+            scale = off_g.abs().max().item()
+            if scale <= 0:
+                print(f"FLAGFIX MUTATION {mode}: 官方梯度全零（fp32 tanh "
+                      f"饱和）——置零与官方语义不可区分, 突变检查跳过（披露）")
+                continue
+            tol_m = scale * 1e-5
+            detected = not torch.allclose(
+                torch.zeros_like(off_g), off_g, rtol=0, atol=tol_m)
+            print(f"FLAGFIX MUTATION {mode}: 官方梯度 max={scale:.3e} "
+                  f"tol={tol_m:.3e} → 全零梯度检出={detected}（必须 True）")
+            if not detected:
+                mutation_detected = False
+        print(f"FLAGFIX MUTATION zeroed-gradient: detected={mutation_detected}")
+        if not mutation_detected:
+            replay_failed += 1
 
         # 可表示区变体（x/8）: fp64 相对误差 + 置零检出（负尾数值
         # ≈ -0.1 量级, 非饱和——置零在此区可检出）
