@@ -115,12 +115,14 @@ gelu 自研裁定依据: gelu 为逐 elementwise, 不踩 PPU Triton `tl.dot`
 `3.5357e-4`、LSE err `4.7684e-7`、`max_seqlen=(64,64)`；变体矩阵
 同值）——目标镜像上结论不变。
 
-**边界取证（2026-11-28 首轮 + 2026-11-30 window 整数语义修正, 同目标
-镜像, `--item efficient_attention_boundaries`）**（回应评审「若目标
-模型依赖 broadcast bias / packed / mask / dropout 需按这些边界另行
-取证」; 原始 JSON:
+**边界取证（2026-11-28 首轮 + 2026-11-30 window 整数语义 + 2026-12-01
+mask×window 矩阵, 同目标镜像, `--item
+efficient_attention_boundaries`）**（回应评审「若目标模型依赖
+broadcast bias / packed / mask / dropout 需按这些边界另行取证」;
+原始 JSON:
 `probes/out/thead_dense_p0_probe_boundaries_c2stack_2026-11-28.json`
-与 `..._2026-11-30.json`（window 整数语义修正批次））:
+→ `..._2026-11-30.json`（window 整数语义批次）→
+`..._2026-12-01.json`（mask=1/2 × window 矩阵批次））:
 
 | 边界 | 结果 | 证据 |
 |---|---|---|
@@ -129,15 +131,16 @@ gelu 自研裁定依据: gelu 为逐 elementwise, 不踩 PPU Triton `tl.dot`
 | custom_mask_type=2（bottom-right） | ✅ 可用, 同精度 | `custom_mask_bottom_right_2` |
 | dropout_p=0.1 契约 | ✅ philox seed/offset 0-d int64 且非零、两次调用输出随 RNG 推进、输出有限、**LSE 不受 dropout 缩放**（vs 无 dropout LSE err=0.0） | `dropout_p01` |
 | `(B,H,S,S)` bias × causal 组合 | ✅ 可用, vs fp64 掩码参考 err `9.8e-4` | `bias_bh_causal` |
-| window_size | ❌ **参数被接受但静默忽略**（schema `int?`——评审 2026-11-30 指正: 首轮传列表 `[32,32]` 被参数**类型**检查拒绝, 异常来自类型而非能力, 据此推断"需另行包装"依据不足）。整数传入（w=8/32）可用, 但输出与 no-window **逐位相同**, 三种候选窗口掩码 fp64 参考误差 O(1)（0.83–2.96）→ **窗口注意力在本栈未被实现**（静默 no-op, 证据在案）, 目标模型依赖时需包装扩展 | `window_size.window_8/32` |
+| **window_size（mask=1/2 × w=8/32 矩阵, 2026-12-01）** | ❌ **九组组合全部与同 mask 无窗口输出逐位相同**（mask=0/1/2 × w=8/32 + 对照组），带状因果 fp64 参考误差 O(1)（0.73–2.96）→ 按上游语义（正窗口需与 causal mask 配合, kernel_forward.h）**窗口注意力在本栈未实现**（静默 no-op, 覆盖 causal 掩码组——2026-11-30 仅 mask=0 的结论已扩展）; 目标模型依赖时需包装扩展 | `window_size.matrix` |
 | 广播 bias `(1,1,S,S)` / `(B,1,S,S)` | ❌ 低层拒绝（主项同款, 契约外） | 主项 `bias_1_1` / `bias_b_1` |
 
 结论: 正确布局下，目标稠密代表形状**及 packed/mask/dropout/
 bias×mask 组合边界均已有实现覆盖**（目标镜像实证），未构成新的
-PPU 开发缺口。**window_size 参数被接受但静默忽略**（2026-11-30
-整数语义实证, 有证据修正）与**广播 bias** 未覆盖——若目标模型依赖
-这两项，需按建议范围（包装 `_scaled_dot_product_efficient_attention`
-补齐）另行开发。
+PPU 开发缺口。**window_size 参数被接受但在全部已测组合
+（mask=0/1/2 × w=8/32）下静默忽略**（2026-12-01 矩阵实证——替代
+2026-11-30 仅 mask=0 的记录与首轮"参数类型拒绝"记录）与**广播
+bias** 未覆盖——若目标模型依赖这两项，需按建议范围（包装
+`_scaled_dot_product_efficient_attention` 补齐）另行开发。
 
 ## 三、issue #57: CSR SpMM 原生缺口证据
 

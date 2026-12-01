@@ -435,21 +435,23 @@ def probe_efficient_attention_boundaries(dev):
     out["dropout_p01"] = entry(dropout)
 
     # 5) window_size: schema 为 `int?`（评审 2026-11-30: 此前传列表
-    #    [32,32] 被参数类型检查拒绝, 异常来自类型而非能力）。传入整数后
-    #    可用性 + 语义发现: 与三种候选窗口掩码的 fp64 参考对照, 并以
-    #    no-window 输出对照检出"参数被接受但被忽略"（静默 no-op）。
+    #    [32,32] 被参数类型检查拒绝, 异常来自类型而非能力）。2026-11-30
+    #    第二轮指正: 上游实现要求正窗口与 causal mask（custom_mask_type
+    #    1/2）配合——本节跑 **mask=1/2 × window=8/32 矩阵**, 每组按对应
+    #    宽度生成带状因果 fp64 参考, 并以**同 mask 无窗口输出**作对照
+    #    （检出"参数被接受但被忽略"）; mask=0 组保留作类型基线。
     def window():
         torch.manual_seed(seed + 4)
         q_w = torch.randn(B, H, S, D, dtype=torch.float16, device=dev)
         k_w = torch.randn(B, H, S, D, dtype=torch.float16, device=dev)
         v_w = torch.randn(B, H, S, D, dtype=torch.float16, device=dev)
 
-        def call_w(window_size):
+        def call_w(mask, window_size):
             q_s = q_w.transpose(1, 2).contiguous()
             k_s = k_w.transpose(1, 2).contiguous()
             v_s = v_w.transpose(1, 2).contiguous()
             r = torch.ops.aten._efficient_attention_forward(
-                q_s, k_s, v_s, None, None, None, S, S, 0.0, 0, True,
+                q_s, k_s, v_s, None, None, None, S, S, 0.0, mask, True,
                 scale=None, window_size=window_size)
             return r[0].transpose(1, 2).contiguous()
 
@@ -458,36 +460,36 @@ def probe_efficient_attention_boundaries(dev):
                               q_w.cpu().double(), k_w.cpu().double()) * scale_v
         vv = v_w.cpu()
         idx = torch.arange(S)
-        masks = {
-            "causal": (idx[None, :] > idx[:, None]),
-            "band_causal_w8": (idx[None, :] > idx[:, None]) |
-                              (idx[None, :] < idx[:, None] - 7),
-            "band_sym_w8": (idx[None, :] > idx[:, None] + 7) |
-                           (idx[None, :] < idx[:, None] - 7),
-        }
-        entry = {}
-        base = call_w(None).cpu()
-        for w in (8, 32):
-            got = call_w(int(w)).cpu()
-            refs = {}
-            for kind, mask in masks.items():
-                w_used = w if kind.startswith("band") else S
-                m = mask
-                if kind == "band_sym_w8" and w == 32:
-                    m = (idx[None, :] > idx[:, None] + (w - 1)) | \
-                        (idx[None, :] < idx[:, None] - (w - 1))
-                s2 = scores.masked_fill(m.view(1, 1, S, S), float("-inf"))
-                ref = torch.softmax(s2, dim=-1).to(torch.float16).cpu() @ vv
-                refs[f"{kind}(w={w_used})"] = (
-                    got.double() - ref.double()).abs().max().item()
-            entry[f"window_{w}"] = {
-                "accepted": True,
-                "output_identical_to_no_window": bool(torch.equal(got, base)),
-                "err_vs_refs": refs,
-            }
-        entry["note"] = ("int window_size 被接受; 若 output 与 no-window 逐位"
-                         "相同且候选窗口参考误差 O(1) 量级 → 参数被静默忽略, "
-                         "窗口注意力未实现（如目标模型依赖需包装扩展）")
+        entry = {"schema_window": "int?", "matrix": {}}
+        for mask in (0, 1, 2):
+            for w in (8, 32, None):
+                tag = f"mask{mask}_w{w if w is not None else 'none'}"
+                try:
+                    got = call_w(mask, w).cpu()
+                    base_m = call_w(mask, None).cpu()
+                    identical = torch.equal(got, base_m)
+                    e = {"accepted": True,
+                         "output_identical_to_same_mask_no_window":
+                             bool(identical)}
+                    if w is not None:
+                        # 带状因果参考（宽度 = w; causal 语义下界 i-w+1）
+                        s2 = scores.clone()
+                        band = (idx[None, :] > idx[:, None]) | \
+                               (idx[None, :] < idx[:, None] - (w - 1))
+                        s2 = s2.masked_fill(
+                            band.view(1, 1, S, S), float("-inf"))
+                        ref = (torch.softmax(s2, dim=-1)
+                               .to(torch.float16).cpu() @ vv)
+                        e["err_vs_band_causal_w"] = (
+                            got.double() - ref.double()).abs().max().item()
+                    entry["matrix"][tag] = e
+                except Exception as ex:
+                    entry["matrix"][tag] = {"accepted": False,
+                                            "error": repr(ex)[:220]}
+        entry["note"] = ("正窗口按上游实现约束与 causal mask(1/2) 配合"
+                         "实测; 若 mask=1/2 下 window 输出与同 mask 无窗口"
+                         "逐位相同且带状参考误差 O(1) → 参数静默忽略"
+                         "（窗口未实现）; 若与带状参考一致 → 窗口能力覆盖")
         return entry
     out["window_size"] = entry(window)
 
