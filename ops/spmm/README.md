@@ -38,6 +38,14 @@ cd ops/spmm
 python3 example.py p800-kunlunxin                   # 三层一键（cuda:1 = 物理 XPU2）
 python3 script/check_accuracy.py --profile p800-kunlunxin --device cuda:1
 python3 script/bench_perf.py --profile p800-kunlunxin --json-out reports/perf_spmm_p800-kunlunxin.json
-python3 script/gowalla_replica.py --profile p800-kunlunxin --mode baseline --json-out reports/gowalla_replica_p800-kunlunxin_baseline.json
-python3 script/gowalla_replica.py --profile p800-kunlunxin --mode injected --json-out reports/gowalla_replica_p800-kunlunxin_injected.json
+```
+
+以下命令复现 P800 验收使用的三组训练步。每次运行的结果写入临时目录。
+
+```bash
+run_dir=$(mktemp -d)
+python3 script/gowalla_replica.py --profile p800-kunlunxin --density 0.004 --mode baseline --json-out "$run_dir/base.json"
+python3 script/gowalla_replica.py --profile p800-kunlunxin --density 0.004 --mode injected --chunk-elems 67108864 --json-out "$run_dir/chunked.json"
+python3 script/gowalla_replica.py --profile p800-kunlunxin --density 0.004 --mode injected --chunk-elems 0 --json-out "$run_dir/full.json"
+python3 script/gowalla_compare.py --base "$run_dir/base.json" --inj-chunked "$run_dir/chunked.json" --inj-full "$run_dir/full.json"
 ```
