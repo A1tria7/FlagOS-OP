@@ -11,6 +11,9 @@ hardware_collected_at: "2026-10-16"
 family: kunlunxin
 scope:
   - ops/sdpa / sdpa_math / embedding 在 FlagGems 5.0 栈的兼容性复测
+  - "ops/spmm C1（CSR SpMM index_add 组合自建 + fp32 分块, 真机物理 XPU2,
+    2026-11-30, issue #66; 证据见 ops/spmm/reports/）"
+  - "#65/#64/#66 前置真机探针（probes/p800_dense_sparse_probe.py, 2026-11-29）"
   - "vllm-plugin-FL 0.2.0 dispatch 行为（known-issues #20 / #23）"
   - "A1-aten 真实 vLLM C2（embedding/sdpa_math，2026-10-29，随机权重
     /models/random-qwen3-tiny，issue #39；证据见 tests/framework_level/README.md
@@ -56,3 +59,6 @@ notes: |-
 evidence:
   - path: docs/flaggems5-p800-retest.md
     note: FlagGems 5.0 P800 复测总入口（黄金、A1、mini-consumer、dispatch 与性能证据）
+  - path: ops/spmm/reports/test-report.md
+    note: "ops/spmm p800-kunlunxin-gems5 三层测试报告（C1 支撑; 前置探针见
+      probes/p800_dense_sparse_probe.py, PR for issue #65 分支）"

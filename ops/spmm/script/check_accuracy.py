@@ -2,7 +2,8 @@
 """spmm 黄金精度校验（issue #57 交付与验收）。
 
 用法:
-  python3 script/check_accuracy.py --impl native --device cuda:6   # index_add 组合
+  python3 script/check_accuracy.py --impl native --profile thead-ppu --device cuda:6
+  python3 script/check_accuracy.py --impl native --profile p800-kunlunxin --device cuda:1
   python3 script/check_accuracy.py --impl torch                    # CPU 官方对拍
 """
 from __future__ import annotations
@@ -31,9 +32,14 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--impl", choices=["native", "torch"], default="native")
     ap.add_argument("--device", default=None)
+    ap.add_argument("--profile", default=None,
+                    help="thead-ppu / p800-kunlunxin（缺省自动探测）")
     args = ap.parse_args()
 
-    fwd = _load("impl_mod", "kernel/thead_ppu.py").spmm_ppu
+    from _profile import load_profile
+    from kernel import platform as pf
+    backend = pf.get_backend(load_profile(args.profile).name)
+    fwd = lambda a, b: pf.spmm(backend, a, b)  # noqa: E731
 
     index = json.loads((HERE / "goldendata/data/index.json").read_text())
     dev = torch.device(args.device) if args.device else torch.device("cpu")

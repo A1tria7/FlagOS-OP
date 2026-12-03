@@ -22,7 +22,7 @@
 #   未区分的等级。
 
 schema: 1
-updated: 2026-11-26
+updated: 2026-11-30
 
 target_scope:
   vendor_family_count: 6
@@ -808,9 +808,10 @@ operators:
     directory: spmm
     group: sparse
     route: A1 · index_add 组合
-    purpose: CSR SpMM（aten::_sparse_mm; torch.sparse.mm 入口; issue #57）。
-    key_result: 原生 cusparse 缺口实锤（冷进程失败/fp16 缺口/C++ abort）→
-      index_add 组合自建；fp64 独立判卷 7.6e-3；GCN 消费 8 次。
+    purpose: CSR SpMM（aten::_sparse_mm; torch.sparse.mm 入口; issue #57/#66）。
+    key_result: 两平台原生均不可用（thead cusparse 缺口+abort; p800
+      cusparseCreate 全 dtype 失败）→ index_add 组合自建（p800 加累加分块）；
+      fp64 独立判卷 3.9e-3；GCN 消费 10 次（p800）。
     evidence: C1
     platforms:
       thead:
@@ -820,6 +821,13 @@ operators:
           - profile: thead-ppu
             level: C1
             basis: kernel/op/framework 三层测试全绿 + framework_level mini consumer 基线/注入双跑（真机 PPU-ZW810E 卡6, 2026-11-25/26, 探针 probes/thead_dense_p0_probe.json）
+      kunlunxin:
+        profiles: [p800-kunlunxin-gems5]
+        implementation: index_add 组合自建 + fp32 累加分块（SPMM_P800_CHUNK_ELEMS; 原生 cusparseCreate 全 dtype 失败, 见 ops/spmm/PLATFORM.md §2）
+        evidence:
+          - profile: p800-kunlunxin-gems5
+            level: C1
+            basis: kernel/op/framework 三层测试全绿 + framework_level 2 层 GCN consumer 基线/注入双跑（真机物理 XPU2, 2026-11-30, 前置取证 probes/p800_dense_sparse_probe.json）。训练验收以 Gowalla 形态 replica 精度/性能为准（平台决定 2026-12-01：loss 轨迹跨进程逐位一致 + 步时/峰值/分块收益存档, 见 reports/test-report.md；真实 FlagScale+Torch-FL 链路为后续可选加强项）
 
 registration_contracts:
   cambricon-foundation:

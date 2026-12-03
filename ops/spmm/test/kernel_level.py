@@ -1,10 +1,12 @@
-# kernel 层直测: 精度 / 哨兵 / 性能（issue #57 交付与验收）。
+# kernel 层直测: 精度 / 哨兵 / 性能（返回 metrics 供 run.py 落盘）。
 #
-# 覆盖:
-#   - 台账对照尺寸 N=64/512（昇腾 kernel 测试尺寸, 跨平台对照）
-#   - Gowalla 型形态（M≈10万 稀疏图 × 特征维; 真机内存内缩样）
-#   - CSR 边界: 空行 / 重复列索引（值累加） / 无序索引 / 全零矩阵
+# 覆盖（issue #57/#66）:
+#   - 台账对照尺寸 N=64/512 + Gowalla 型形态 + 非整倍数 K + 小 N 边界
+#   - CSR 边界: 空行 / 重复列索引（值累加）/ 无序索引 / 全零矩阵
 #   - fp16/bf16/fp32; 哨兵: 确定性 + 输入敏感
+#   - p800 特有: 累加分块（SPMM_P800_CHUNK_ELEMS）与不分块等价
+#
+# 平台: thead-ppu / p800-kunlunxin 经 kernel/platform.py 路由（第二平台范式）。
 from __future__ import annotations
 
 import sys
@@ -64,11 +66,14 @@ def _bench(fn, dev, warmup=20, iters=100):
 def run(profile):
     import torch
 
-    from kernel.thead_ppu import spmm_backward_ppu, spmm_ppu
+    from kernel import platform as pf
+
+    backend = pf.get_backend(profile.name)
+    spmm = lambda a, b: pf.spmm(backend, a, b)  # noqa: E731
+    spmm_bwd = lambda a, b, g: pf.spmm_backward(backend, a, b, g)
 
     dev = profile.torch_device
     dts = (torch.float32, torch.float16, torch.bfloat16)
-    tol = {torch.float32: 1e-4, torch.float16: 1e-2, torch.bfloat16: 1e-2}
     worst = 0.0
 
     # 1) 精度: 台账对照尺寸 N=64/512 + 常规形态 × 3 dtype
@@ -85,33 +90,31 @@ def run(profile):
             a = _make_csr(m, k, dens, dt, dev,
                           seed=20261125 + m + n)
             b = torch.randn(k, n, dtype=torch.float32, device=dev).to(dt)
-            got = spmm_ppu(a, b)
+            got = spmm(a, b)
             exp = spmm_reference(a.cpu(), b.cpu()).to(dev)
             assert got.shape == exp.shape, f"({m},{k})@({k},{n}) shape"
             err = _relerr(got, exp)
             assert err < 5e-2, f"spmm ({m},{k},{n}) {dt} rel={err}"
             worst = max(worst, err)
 
-    # 2) CSR 边界语义（issue #57 实现范围 2）
+    # 2) CSR 边界语义（issue #57/#66）
     a = _make_csr(16, 16, 0.3, torch.float32, dev, seed=7)
     b = torch.randn(16, 8, dtype=torch.float32, device=dev)
     # 2a 空行: 密度 0 → 全零行
     a_empty = torch.sparse_csr_tensor(
-        torch.tensor([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-                     device=dev),
+        torch.tensor([0] * 17, device=dev),
         torch.tensor([], dtype=torch.int64, device=dev),
         torch.tensor([], dtype=torch.float32, device=dev),
         (16, 16), device=dev)
-    got = spmm_ppu(a_empty, b)
+    got = spmm(a_empty, b)
     assert (got == 0).all().item(), "空行未产生零行"
-    # 2b 重复列索引: 值累加（手工构造: row0 = (1.0+2.0)·B[1],
-    # row3 = 1.5·B[3] + 0.5·B[0]; rows/val/col 手工同步）
+    # 2b 重复列索引: 值累加（row0 = (1.0+2.0)·B[1], row3 = 1.5·B[3] + 0.5·B[0]）
     crow = torch.tensor([0, 2, 2, 2, 4], device=dev)
     col = torch.tensor([1, 1, 3, 0], device=dev)
     val = torch.tensor([1.0, 2.0, 1.5, 0.5], device=dev)
     a_dup = torch.sparse_csr_tensor(crow, col, val, (4, 4), device=dev)
     b4 = torch.randn(4, 4, dtype=torch.float32, device=dev)
-    got = spmm_ppu(a_dup, b4)
+    got = spmm(a_dup, b4)
     exp = torch.zeros(4, 4, dtype=torch.float32, device=dev)
     exp[0] = 3.0 * b4[1]
     exp[3] = 1.5 * b4[3] + 0.5 * b4[0]
@@ -119,7 +122,7 @@ def run(profile):
     assert err < 1e-5, f"重复列索引累加 rel={err}"
     # 2c 无序索引: 与有序结果一致
     a_shuf = _make_csr(16, 16, 0.3, torch.float32, dev, seed=13, shuffle=True)
-    err = _relerr(spmm_ppu(a_shuf, b), spmm_reference(a_shuf.cpu(), b.cpu()).to(dev))
+    err = _relerr(spmm(a_shuf, b), spmm_reference(a_shuf.cpu(), b.cpu()).to(dev))
     assert err < 1e-4, f"无序索引 rel={err}"
 
     # 3) 反向: d_vals / dB vs 参考（Gowalla 训练链路所用梯度）
@@ -127,7 +130,7 @@ def run(profile):
     b = torch.randn(32, 16, dtype=torch.float32, device=dev,
                     requires_grad=True)
     g = torch.randn(64, 16, dtype=torch.float32, device=dev)
-    d_vals, dB = spmm_backward_ppu(a, b, g)
+    d_vals, dB = spmm_bwd(a, b, g)
     r_vals, rB = spmm_backward_reference(a.cpu(), b.cpu(), g.cpu())
     assert _relerr(d_vals, r_vals.to(dev)) < 1e-4, "d_vals"
     assert _relerr(dB, rB.to(dev)) < 1e-4, "dB"
@@ -142,7 +145,7 @@ def run(profile):
         [[60000.0, -60000.0], [0.0, 0.0]],
         dtype=torch.float16, device=dev)
     g_fp16 = torch.tensor([[2.0, 2.0]], dtype=torch.float16, device=dev)
-    d_vals, dB = spmm_backward_ppu(a_fp16, b_fp16, g_fp16)
+    d_vals, dB = spmm_bwd(a_fp16, b_fp16, g_fp16)
     r_vals, rB = spmm_backward_reference(
         a_fp16.cpu(), b_fp16.cpu(), g_fp16.cpu())
     assert torch.isfinite(d_vals).all(), "fp16 d_vals overflowed to NaN"
@@ -150,26 +153,45 @@ def run(profile):
     assert _relerr(d_vals, r_vals.to(dev)) < 1e-4, "fp16 d_vals"
     assert _relerr(dB, rB.to(dev)) < 1e-4, "fp16 dB"
 
+    # 3c) p800 特有: 累加分块与不分块等价（fp32 累加域内, 只差分组噪声）
+    chunk_note = "n/a"
+    if profile.name == "p800-kunlunxin":
+        a_c = _make_csr(4096, 64, 0.02, torch.float32, dev, seed=23)
+        b_c = torch.randn(64, 64, dtype=torch.float32, device=dev)
+        ref = spmm_reference(a_c.cpu(), b_c.cpu()).to(dev)
+        old = backend.CHUNK_ELEMS
+        try:
+            backend.CHUNK_ELEMS = 0                      # 不分块
+            full = spmm(a_c, b_c)
+            backend.CHUNK_ELEMS = 4096 * 16              # 每块 16 行
+            chunked = spmm(a_c, b_c)
+        finally:
+            backend.CHUNK_ELEMS = old
+        diff = (chunked.float() - full.float()).abs().max().item()
+        ref_err = _relerr(chunked, ref)
+        assert ref_err < 1e-4, f"分块 rel={ref_err}"
+        assert diff < 1e-4, f"分块 vs 不分块 diff={diff}"
+        chunk_note = f"chunk4096x16_vs_full_diff={diff:.2e}"
+
     # 4) 哨兵: 确定性 + 输入敏感
     #    注: index_add_ 的原子累加顺序不确定（同 row 多非零并发加）——
     #    fp32 累加域次序噪声 ~1e-7, 经 fp16 输出量化放大为 1 ulp
     #    （~0.06 @ |out|~1-2）。确定性断言用 fp16 判卷档容差
     #    （rtol/atol=1e-2, 与 acceptance fp16 档一致）; 哨兵目的是抓
-    #    静默 no-op/未初始化内存, 该容差下仍有效（no-op 输出为未初始化
-    #    垃圾, 偏差远超容差）。
+    #    静默 no-op/未初始化内存, 该容差下仍有效。
     a = _make_csr(64, 32, 0.3, torch.float16, dev, seed=19)
     b = torch.randn(32, 64, dtype=torch.float16, device=dev)
-    o1 = spmm_ppu(a, b)
-    assert torch.allclose(o1, spmm_ppu(a, b), rtol=1e-2, atol=1e-2), \
+    o1 = spmm(a, b)
+    assert torch.allclose(o1, spmm(a, b), rtol=1e-2, atol=1e-2), \
         "同输入两次调用不一致（超 fp16 累加序噪声档）"
-    assert not torch.allclose(o1, spmm_ppu(a, b + 1), rtol=1e-2, atol=1e-2), \
+    assert not torch.allclose(o1, spmm(a, b + 1), rtol=1e-2, atol=1e-2), \
         "输出不随输入变化（疑似静默 no-op）"
 
-    # 5) 性能: 短采样, Gowalla 型形态（10万节点 × 64 特征, 真机缩样 8k）
+    # 5) 性能: 短采样, Gowalla 型形态（真机缩样 8k 节点）
     m, k, n, dens = 8192, 64, 64, 0.01
     a = _make_csr(m, k, dens, torch.float32, dev, seed=23)
     b = torch.randn(k, n, dtype=torch.float32, device=dev)
-    t_ms = _bench(lambda: spmm_ppu(a, b), dev)
+    t_ms = _bench(lambda: spmm(a, b), dev)
     nnz = a.values().shape[0]
     flops = 2 * nnz * n
 
@@ -177,6 +199,7 @@ def run(profile):
             "sentinel": "deterministic+sensitive",
             "nnz": int(nnz),
             "latency_ms": round(t_ms, 4),
+            "chunking": chunk_note,
             "GFLOPS": round(flops / t_ms / 1e6, 2)}
 
 
@@ -185,13 +208,14 @@ def perf_cases(profile):
 
     def make(p):
         import torch
+        from kernel import platform as pf
         m, k, n, dens = 8192, 64, 64, 0.01
         dense = torch.rand(m, k, device=p.torch_device) * (torch.rand(
             m, k, device=p.torch_device) < dens)
         a = dense.to_sparse_csr()
         b = torch.randn(k, n, device=p.torch_device)
-        from kernel.thead_ppu import spmm_ppu
-        return lambda: spmm_ppu(a, b)
+        backend = pf.get_backend(p.name)
+        return lambda: pf.spmm(backend, a, b)
 
     def gf(t):
         return {"GFLOPS": 2 * 8192 * 64 * 0.01 * 64 / t / 1e6}

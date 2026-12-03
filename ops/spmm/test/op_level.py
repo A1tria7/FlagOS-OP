@@ -74,18 +74,72 @@ def run(profile):
         assert e < 1e-2, f"{dt} err={e}"
 
     # 5) 平台边界（如实登记, 不算失败）: inference_mode 下 AutogradCUDA
-    #    零命中（known-issues #19.3）
+    #    零命中（known-issues #19.3）。p800 无原生可回退 → 该调用直接抛
+    #    cusparseCreate 初始化错误, 如实记录（thead-ppu 上原生可用不抛）。
     with torch.inference_mode():
         before_i = reg.CALL_COUNT["_sparse_mm"]
-        torch.ops.aten._sparse_mm(a, b)
+        try:
+            torch.ops.aten._sparse_mm(a, b)
+            error_i = None
+        except Exception as e:  # noqa: BLE001
+            error_i = f"{type(e).__name__}: {str(e)[:80]}"
         hits_i = reg.CALL_COUNT["_sparse_mm"] - before_i
-    note = f"inference_mode 命中 {hits_i}（known-issues #19.3 边界）"
+    note = (f"inference_mode 命中 {hits_i}（known-issues #19.3 边界）"
+            + (f"; inference_mode 调用异常: {error_i}" if error_i else ""))
+
+    # 6) p800 边界（评审 2026-11-30 第 2 点）: 空 dense 末维、nnz=0
+    #    （不分块时反向步长 0）、混 dtype 在 kernel 入口显式拒绝
+    boundary = None
+    if profile.name == "p800-kunlunxin":
+        import os
+
+        from kernel.p800_kunlunxin import spmm as p800_spmm
+        from kernel.p800_kunlunxin import spmm_backward as p800_bwd
+
+        # 6a) CSR(2,2) × dense(2,0) → (2,0)（此前除零; 反向 d_vals 恒 0）
+        csr22 = torch.tensor([[1.0, 2.0], [3.0, 4.0]],
+                             device=dev).to_sparse_csr()
+        assert csr22.values().shape[0] == 4
+        d0 = torch.randn(2, 0, device=dev)
+        out0 = p800_spmm(csr22, d0)
+        assert out0.shape == (2, 0), f"空末维输出形状 {tuple(out0.shape)}"
+        dv, db = p800_bwd(csr22, d0, torch.randn(2, 0, device=dev))
+        assert dv.shape == (4,) and (dv == 0).all() and db.shape == (2, 0)
+
+        # 6b) nnz=0 + 不分块（SPMM_P800_CHUNK_ELEMS=0）: 反向 step=0 不再出错
+        saved_chunk = os.environ.get("SPMM_P800_CHUNK_ELEMS")
+        os.environ["SPMM_P800_CHUNK_ELEMS"] = "0"
+        try:
+            csr_empty = torch.zeros(2, 3, device=dev).to_sparse_csr()
+            assert csr_empty.values().shape[0] == 0
+            out_e = p800_spmm(csr_empty, torch.randn(3, 2, device=dev))
+            assert out_e.shape == (2, 2) and (out_e == 0).all()
+            dv_e, _ = p800_bwd(csr_empty, torch.randn(3, 2, device=dev),
+                               torch.randn(2, 2, device=dev))
+            assert dv_e.shape == (0,)
+        finally:
+            if saved_chunk is None:
+                os.environ.pop("SPMM_P800_CHUNK_ELEMS", None)
+            else:
+                os.environ["SPMM_P800_CHUNK_ELEMS"] = saved_chunk
+
+        # 6c) 混 dtype 在 kernel 入口显式拒绝（此前与注册层口径不一:
+        #     误比较 csr.values() 与 csr 自身, 混 dtype 静默放行）
+        raised = False
+        try:
+            p800_spmm(csr22, torch.randn(2, 2, device=dev).half())
+        except ValueError as e:
+            assert "same dtype" in str(e)
+            raised = True
+        assert raised, "混 dtype 未在 kernel 入口显式拒绝"
+        boundary = "empty-dense/empty-nnz/mixed-dtype OK"
 
     return {"ok": True,
             "registered": f"aten::_sparse_mm@{profile.dispatch_key}",
             "intercepted_calls": reg.CALL_COUNT["_sparse_mm"],
             "dense_mm_untouched": True,
-            "inference_mode_note": note}
+            "inference_mode_note": note,
+            "boundary": boundary}
 
 
 if __name__ == "__main__":

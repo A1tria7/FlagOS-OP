@@ -60,8 +60,18 @@ def load_profile(name: str | None = None) -> LocalProfile:
             torch_device=os.environ.get("SPMM_TEST_DEVICE", "cuda:6"),
             dispatch_key="AutogradCUDA",
         )
+    if name in ("p800-kunlunxin", "p800", "kunlunxin"):
+        # issue #66: XMLIR 栈（XPU 经 XMLIR 伪装为 CUDA 张量）。容器默认
+        # CUDA_VISIBLE_DEVICES=1,2 → cuda:1 = 物理 XPU2（known-issues #5 的
+        # 物理 XPU1 有 KL_XID 历史, 不作默认; 环境锁 p800-kunlunxin-gems5）。
+        return LocalProfile(
+            name="p800-kunlunxin",
+            vendor="kunlunxin",
+            torch_device=os.environ.get("SPMM_TEST_DEVICE", "cuda:1"),
+            dispatch_key="AutogradCUDA",
+        )
     if name == "cpu":
         return LocalProfile("cpu", "cpu", "cpu", "CPU")
     raise ValueError(
-        f"unknown spmm profile: {name}（内置 thead-ppu / cpu）"
+        f"unknown spmm profile: {name}（内置 thead-ppu / p800-kunlunxin / cpu）"
     )
