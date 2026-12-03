@@ -32,7 +32,7 @@
 | kernel 层 | `test/kernel_level.py p800-kunlunxin` | ✅ max_err 1.95e-3（bf16 档内）; 分块 vs 不分块 diff=0 |
 | op 层 | `test/op_level.py p800-kunlunxin` | ✅ 拦截 5 次; 稠密 mm 不受扰; inference_mode 边界如实记录（穿透调用抛 cusparseCreate 错） |
 | 应用层 | `test/framework_level.py p800-kunlunxin` | ✅ 2 层 GCN consumer: out/grad diff 0.0, 注入 10 次 |
-| Gowalla replica | `script/gowalla_replica.py --mode baseline / injected` | ✅ loss 轨迹逐值一致; 步时 54.6 / 56.4 ms; 峰值 2053.1 MiB（JSON 在 reports/） |
+| Gowalla replica | `script/gowalla_replica.py --mode baseline / injected` | ✅ loss 轨迹逐值一致; 复审后步时 134.3 / 137.9 / 137.6 ms（baseline / 分块 / 不分块）; 峰值 827.7 / 812.7 / 831.6 MiB；详细数据见 `reports/test-report.md` |
 | 黄金 | `script/check_accuracy.py --profile p800-kunlunxin` | spmm: native @ cuda:1 24 / 24 PASS, worst=3.906e-03 |
 | 性能 | `script/bench_perf.py --profile p800-kunlunxin` | native 全 dtype 失败（cusparseCreate）; index_add 见 [reports/performance.md](reports/performance.md) |
 
