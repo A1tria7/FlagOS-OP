@@ -36,6 +36,14 @@ probes/out/, PR for issue #65 分支）:
 | 4096², nnz 336321, N=64, fp32 | 32.5 ms（峰值 1 MiB） | 10.7 ms（168 MiB） | 6.8 ms（65 MiB） |
 | 65536², nnz 2147575, N=64, fp32 | 编译期 OSError | 67.1 ms（1.08 GiB） | 1894 ms（16 GiB） |
 
-Gowalla 形态训练步 replica（16384 节点 × 64 维, 20 步）: baseline
-（index_add 显式）与 injected（A1 注册）步时 54.6 / 56.4 ms, 峰值显存相同,
-loss 轨迹逐值一致（JSON: gowalla_replica_*.json）。
+### P800 小规模训练步（2026-12-01 复测）
+
+固定图、权重和种子，在三个独立进程中分别训练 20 步。图含 16384 个节点，特征宽度 64，密度 0.004。峰值显存从构图完成、释放临时张量并同步后开始统计。
+
+| 运行方式 | 平均步时 | 峰值显存 | 原始记录 |
+|---|---:|---:|---|
+| 基线（显式 index_add） | 134.3 ms | 827.7 MiB | [基线 JSON](gowalla_p800_base.json) |
+| A1 注入，分 2 块 | 137.9 ms | 812.7 MiB | [分块 JSON](gowalla_p800_inj_chunked.json) |
+| A1 注入，不分块 | 137.6 ms | 831.6 MiB | [不分块 JSON](gowalla_p800_inj_full.json) |
+
+三组 loss 轨迹逐值一致，两组注入各命中 40 次。两组注入相比，分块少用 18.9 MiB 峰值显存，平均每步多用 0.3 ms。[测试报告](test-report.md)

@@ -34,9 +34,9 @@
 | kernel（p800-kunlunxin） | `python3 test/kernel_level.py p800-kunlunxin` | ✅ max_err 1.95e-3（bf16 档内）; 分块 vs 不分块 diff=0 |
 | op（p800-kunlunxin） | `python3 test/op_level.py p800-kunlunxin` | ✅ 拦截 5 次; 稠密 mm 不受扰; 反向 dB 对拍; inference_mode 边界如实记录 |
 | framework（p800-kunlunxin） | `python3 test/framework_level.py p800-kunlunxin` | ✅ 2 层 GCN consumer: out/grad diff 0.0, 注入 10 次命中 |
-| Gowalla replica（p800-kunlunxin） | `script/gowalla_replica.py --mode baseline / injected` | ✅ loss 轨迹一致; 步时 54.6 / 56.4 ms; 峰值 2053 MiB |
+| Gowalla replica（p800-kunlunxin） | `script/gowalla_compare.py` 对照三份归档 | 20 步 loss 逐值一致，分块和不分块注入各命中 40 次。[步时、显存与原始数据](reports/performance.md) |
 | 黄金（CPU 生成, 双平台共用） | `script/check_accuracy.py` | ✅ 24/24, worst 3.9e-3 |
-| 包化共存 | `python3 ops/test_packaging.py` | 全算子导入 + 双注册 + 消费 全绿 |
+| 包化共存 | `python3 ops/test_packaging.py` | P800 容器缺少 `torch_npu`，完整检查在导入阶段退出。[测试报告](reports/test-report.md) |
 
 ## 合并冲突解决范式
 
