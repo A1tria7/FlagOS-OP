@@ -44,4 +44,5 @@ spmm: native @ cuda:1 24 / 24 PASS, worst=3.906e-03
 - kernel 层多 shape/三 dtype: max_err 7.57e-4；空行/重复列/无序索引对拍；
   fp16 反向溢出反例（2*60000 + 2*(-60000)）fp32 域归约后 d_vals=0、无 NaN。
 - 分块 vs 不分块: diff 4.77e-7（fp32 累加分组噪声）。
-- 训练步: loss_rel=0, dW_rel 1.4e-2, grad_rel 7.9e-7。
+- 训练步（修订 SHA `2987394`）: loss_rel=0, dW_rel 1.88e-2（分块）/
+  9.0e-3（不分块）, grad_rel 7.9e-7；均在 GEMM 5e-2 档内。

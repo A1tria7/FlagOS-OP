@@ -113,11 +113,11 @@ gowalla_replica_p800-kunlunxin_injected.json 为首轮存档, 保留对照）。
 
 | 层级 | 断言要点 | 结果 |
 |---|---|---|
-| kernel | 多 shape（含非整倍数 K）× 三 dtype + 空行/重复列/无序索引 + fp16 反向溢出反例 + 分块等价 + 哨兵 | ✅ max_err 7.57e-4; 分块 diff 4.77e-7; 8192×64×64 0.47ms |
+| kernel | 多 shape（含非整倍数 K）× 三 dtype + 空行/重复列/无序索引 + fp16 反向溢出反例 + 分块等价 + 哨兵 | ✅ max_err 1.95e-3; 分块 diff 2.38e-7; 8192×64×64 0.48ms / 1.42 GFLOPS |
 | op | 双键注册/拦截/counter + 反向 dB 对拍 + 稠密 mm 不受扰 + inference_mode 边界 | ✅ 拦截 5 次; `dense_mm_untouched=True`; inference_mode 原生缺失如实记录 |
 | framework | 2 层 GCN consumer（4096 节点 fp32）baseline(index_add 回退)/injected 双跑 | ✅ out/propagation diff 0.0; grad diff ≤7.3e-12; injected 10 次 |
 | 黄金 | CPU 权威黄金 24 例 | ✅ 24/24 PASS, worst 3.906e-3 |
-| 性能 | 三组 Gowalla 缩样 | 修订轮 `index_add` 0.458/0.524/0.305 ms（1.45/10.45/4.45 GFLOPS）; 原生三项 `SparseCsrnpu` 错误（归档） |
-| 训练步闭环 | 16384×64, 10 步, 同图/权重/优化器 | ✅ PASS; 88ms vs 691ms; 分块峰值 923MB |
+| 性能 | 三组 Gowalla 缩样 | 修订轮 `index_add` 0.460/0.516/0.267 ms（1.45/10.26/5.01 GFLOPS）; 原生三项 `SparseCsrnpu` 错误（归档） |
+| 训练步闭环 | 16384×64, 10 步, 同图/权重/优化器 | ✅ PASS; 74.7ms vs 685.4ms; 分块峰值 646.5MB（不分块 2756.0MB） |
 
 复现命令与原始 JSON: [ascend910.md](ascend910.md)。

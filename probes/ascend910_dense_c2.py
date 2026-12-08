@@ -27,6 +27,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import subprocess
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -174,8 +175,12 @@ def _run_one(profile, model_path: str) -> dict:
             "generation_hits": generation,
             "attribution": split.get(op),
         }
+    registered = set(r.get("counts") or {})
+    expected_present = set(OPS) <= registered
     return {
         "model": model_path,
+        "registered_ops": sorted(registered),
+        "expected_ops_present": expected_present,
         "ok": r.get("ok"),
         "c2_ok": r.get("c2_ok"),
         "output_match": r.get("output_match"),
@@ -217,6 +222,12 @@ def main() -> int:
         "dispatch_key": "PrivateUse1",
         "a1_ops": OPS,
         "collected_at": datetime.now(timezone.utc).isoformat(),
+        "git_commit": subprocess.run(
+            ["git", "rev-parse", "HEAD"], cwd=ROOT,
+            capture_output=True, text=True).stdout.strip(),
+        "git_dirty": bool(subprocess.run(
+            ["git", "status", "--porcelain"], cwd=ROOT,
+            capture_output=True, text=True).stdout.strip()),
         "runs": {},
     }
     models = [("smollm2", args.smollm2), ("gpt2", args.gpt2)]
@@ -269,6 +280,7 @@ def main() -> int:
     }
     runs = list(payload["runs"].values())
     evidence_ok = all(r.get("evidence", {}).get("complete")
+                      and r.get("expected_ops_present")
                       for r in runs if "skipped" not in r) and all(
         "skipped" not in r for r in runs)
     probe_ok = all(r.get("probe_eval", {}).get("all_pass")
@@ -282,7 +294,8 @@ def main() -> int:
     payload["failure_reasons"] = [
         reason for reason, cond in (
             ("tokens mismatch", token_ok),
-            ("evidence incomplete/missing model", evidence_ok),
+            ("evidence incomplete/missing model/expected ops missing",
+             evidence_ok),
             ("directed probe out of tolerance/missing", probe_ok),
         ) if not cond]
 

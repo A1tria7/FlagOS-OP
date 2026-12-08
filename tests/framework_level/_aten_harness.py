@@ -97,7 +97,8 @@ def ensure_model() -> str:
 
 
 def _run(model: str, out_json: str, *, inject: bool, count_dir: str,
-         dispatch_key: str, extra_env: dict | None = None) -> dict:
+         dispatch_key: str, extra_env: dict | None = None,
+         ops: str | None = None) -> dict:
     env = os.environ.copy()
     env["PYTHONPATH"] = os.pathsep.join(
         [str(INJECTION), str(ROOT), env.get("PYTHONPATH", "")])
@@ -115,6 +116,8 @@ def _run(model: str, out_json: str, *, inject: bool, count_dir: str,
         env["FLAGOS_TEMPLATES_ROOT"] = str(ROOT)
         env["A1_DISPATCH_KEY"] = dispatch_key
         env["FLAGOS_C2_COUNT_DIR"] = count_dir
+        if ops:
+            env["FLAGOS_A1_OPS"] = ops
         for op, var in COUNT_ENV.items():
             env[var] = str(Path(count_dir) / op)
         for k, v in (extra_env or {}).items():
@@ -171,6 +174,7 @@ def _agg_counts(count_dir: str) -> dict:
 def run_real_vllm(profile) -> dict:
     model = ensure_model()
     dispatch_key = os.environ.get("A1_DISPATCH_KEY", profile.dispatch_key)
+    a1_ops = os.environ.get("FLAGOS_A1_OPS")
     probe_ops = os.environ.get("A1_ENGINE_PROBE_OPS", "")
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
         out_base = os.path.join(d, "base.json")
@@ -203,7 +207,8 @@ def run_real_vllm(profile) -> dict:
         base = _run(model, out_base, inject=False, count_dir=count_dir_base,
                     dispatch_key=dispatch_key, extra_env=extra_env)
         inj = _run(model, out_inj, inject=True, count_dir=count_dir_inj,
-                    dispatch_key=dispatch_key, extra_env=extra_env)
+                    dispatch_key=dispatch_key, extra_env=extra_env,
+                    ops=a1_ops)
         counts = _agg_counts(count_dir_inj)
         baseline_counts = _agg_counts(count_dir_base)
         sdpa = _agg_sdpa_evidence(count_dir_inj, inj)
@@ -278,6 +283,8 @@ def run_real_vllm(profile) -> dict:
                                        probe.get("baseline")),
         "probe_injected_present": bool(probe and
                                        probe.get("injected")),
+        "a1_ops_requested": a1_ops,
+        "registered_ops": sorted(counts),
     }
     evidence["complete"] = all((
         evidence["baseline_ran"], evidence["injected_ran"],

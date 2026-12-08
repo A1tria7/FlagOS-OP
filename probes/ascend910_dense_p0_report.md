@@ -125,12 +125,29 @@ SmolLM2-135M（Llama 结构）与 tiny GPT-2; 两模型 baseline/injected
 | gelu | 0 | 36（2/34） | **C2 生成消费** | SmolLM2 hidden_act=silu; GPT-2 消费 |
 
 引擎内定向探针（baseline/injected 同输入）: matmul/native_layer_norm 输出
-逐位一致；softmax/_softmax rel ≈1e-5/3e-4（组合 vs fused 的 fp16 末位
-量化差，按 C1 容差口径登记）。
+逐位一致（tol=0）；softmax/_softmax 最大单元素差 1.5e-5/3.1e-5、sum 差
+2.4e-4/1.9e-4，按预先声明的 1e-2 容差判定通过（复审第 2 点）。
+C2 采集器同时校验：双跑执行、token 非空、生成窗口有效、runner/worker
+身份完整、7 个请求入口均完成注册、基线计数目录为空（父进程设置
+`FLAGOS_A1_ATEN_INJECT=1` 时基线仍不继承注入）。任一缺失/越界 → FAIL。
 
 延迟（generate 墙钟，单次）: SmolLM2 base 0.627s / inj 1.562s;
 GPT-2 base 0.988s / inj 0.574s。首跑含 FlagGems Triton 编译与计数落盘
 开销，不作为性能门禁；算子级同步计时见 §3。
+
+## 7.1 复审修订（commit `2987394` 后目标机复跑）
+
+- Softmax/_softmax：改为**统一 fp32 归约后按接口 dtype cast**；65,536 个
+  FP16 零输入不再全零（行和=1），`(2,0)` 空维直接返回空张量。回归见
+  `tests/unit/test_ascend_dense_contract_cpu.py` 与两算子 kernel 层。
+- LayerNorm 家族：新增 `normalized_shape`/weight/bias 形状校验，`(2,3)` +
+  `normalized_shape=(2,)` 等原生拒绝口径不再静默归一化；CPU 与 NPU
+  回归均入档。
+- C2 采集器：基线/注入独立计数目录（基线为空）；父进程注入环境显式
+  隔离；缺模型/缺窗口/缺 worker/缺入口注册/探针越界 → `status=FAIL`；
+  softmax 归因更正为**预热 3 次、生成 0**（原始 JSON 为准）。
+- 原始结果：`probes/out/ascend910_dense_c2.json`（本次修订 SHA）与
+  `probes/out/ascend910_dense_p0_probe.json`。
 
 ## 8. 复现命令
 

@@ -46,11 +46,11 @@ ops-sparse arch22 实现与固定图 Preprocess 缓存插件**原提交/仓库�
 
 | 层 | 命令 | 结果 |
 |---|---|---|
-| kernel | `python3 test/kernel_level.py ascend910` | ✅ max_err 7.57e-4；哨兵确定性+敏感；分块 vs 不分块 diff 4.77e-7；Gowalla 缩样 8192×64×64 0.47ms / 1.44 GFLOPS |
+| kernel | `python3 test/kernel_level.py ascend910` | ✅ max_err 1.95e-3；哨兵确定性+敏感；分块 vs 不分块 diff 2.38e-7；Gowalla 缩样 8192×64×64 0.48ms / 1.42 GFLOPS |
 | op | `python3 test/op_level.py ascend910` | ✅ 拦截 5 次；稠密 `mm` 不受扰；反向 dB 对拍；inference_mode 边界如实记录 |
 | framework | `python3 test/framework_level.py ascend910` | ✅ 2 层 GCN consumer（4096 节点 fp32）：out/propagation diff 0.0，grad diff ≤7.3e-12，注入 10 次 |
 | 黄金 | `python3 script/check_accuracy.py --profile ascend910 --device npu:0` | ✅ 24/24 PASS, worst 3.906e-3 |
-| 性能 | `python3 script/bench_perf.py --profile ascend910 --device npu:0 ...` | 修订轮 `index_add` 0.458/0.524/0.305 ms（Gowalla 缩样 ×3，1.45/10.45/4.45 GFLOPS）；原生三项均 `SparseCsrnpu` 错误（如实归档） |
+| 性能 | `python3 script/bench_perf.py --profile ascend910 --device npu:0 ...` | 修订轮 `index_add` 0.460/0.516/0.267 ms（Gowalla 缩样 ×3，1.45/10.26/5.01 GFLOPS）；原生三项均 `SparseCsrnpu` 错误（如实归档） |
 
 ## 4. 小型训练步闭环（Gowalla 形态, issue #74 验收）
 
@@ -62,15 +62,18 @@ injected = `torch.sparse.mm` + A1 注册交付实现）:
 | 项 | baseline | injected（分块默认） | injected（不分块） |
 |---|---:|---:|---:|
 | loss 首步 | 327.99548 | 327.99548（loss_rel=0） | 327.99548 |
-| dW rel（vs baseline） | — | 1.37e-2 | 1.56e-2 |
-| grad rel | — | 7.9e-7 | 4.4e-7 |
-| 平均步时（10 步） | 691.3 ms | **88.3 ms（0.128x）** | 88.0 ms |
-| 峰值显存 | 2752 MB | **923 MB** | 4087 MB |
+| dW rel（vs baseline） | — | 1.88e-2 | 9.0e-3 |
+| grad rel | — | 7.9e-7 | 3.0e-7 |
+| 平均步时（10 步） | 685.4 ms | **74.7 ms（0.109x）** | 75.1 ms |
+| 峰值显存 | 2752.0 MB | **646.5 MB** | 2756.0 MB |
 | 命中（update/warmup/timed） | 0/0/0 | 1/3/10 | 1/3/10 |
 | 判定 | — | **PASS**（loss/dW/grad/NaN-Inf 全过, phase_assert 全真） | **PASS** |
 
-- 加速来自 `searchsorted` 行展开（654ms → 28ms/次）+ 训练只需 dB；
-  分块在不增步时的前提下把峰值从 4087MB 压到 923MB。
+- 加速来自 `searchsorted` 行展开（654ms → 28ms/次）+ 训练只需 dB
+  （`need_vals/need_dense` 真实透传，复审第 2 点）；
+  分块在不增步时的前提下把峰值从 2756MB 压到 646MB。
+- 归档 meta 含完整命令/参数、分块环境与生效值、代码 commit
+  `2987394` 与 4 份源码 SHA256（复审第 3 点）。
 - 真实 Gowalla（LightGCN 70839 节点 / nnz 1,620,256）与 FlagScale +
   Torch-FL 训练入口仍待台账方提供仓库/提交/数据版本；本容器无该训练栈，
   按 issue「找回原件或说明缺哪份材料」口径登记缺件。
