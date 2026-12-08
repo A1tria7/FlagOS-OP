@@ -25,6 +25,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import subprocess
@@ -197,6 +198,17 @@ def _run_one(profile, model_path: str) -> dict:
     }
 
 
+def _git_status() -> str:
+    return subprocess.run(
+        ["git", "status", "--porcelain"], cwd=ROOT,
+        capture_output=True, text=True).stdout.strip()
+
+
+def _sha256(path) -> str | None:
+    p = Path(path)
+    return hashlib.sha256(p.read_bytes()).hexdigest() if p.is_file() else None
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--smollm2", default=DEFAULT_MODEL)
@@ -225,9 +237,17 @@ def main() -> int:
         "git_commit": subprocess.run(
             ["git", "rev-parse", "HEAD"], cwd=ROOT,
             capture_output=True, text=True).stdout.strip(),
-        "git_dirty": bool(subprocess.run(
-            ["git", "status", "--porcelain"], cwd=ROOT,
-            capture_output=True, text=True).stdout.strip()),
+        "git_dirty": bool(_git_status()),
+        "dirty_files": _git_status(),
+        "source_sha256": {
+            "collector": _sha256(Path(__file__)),
+            "harness": _sha256(ROOT / "tests" / "framework_level"
+                               / "_aten_harness.py"),
+            "runner": _sha256(ROOT / "tests" / "framework_level"
+                              / "_aten_runner.py"),
+            "sitecustomize": _sha256(ROOT / "injection" / "sitecustomize.py"),
+            "a1_aten_ops": _sha256(ROOT / "injection" / "a1_aten_ops.py"),
+        },
         "runs": {},
     }
     models = [("smollm2", args.smollm2), ("gpt2", args.gpt2)]
