@@ -136,14 +136,10 @@ class _SparseMmFn(torch.autograd.Function):
         csr, dense = ctx.saved_tensors
         grad_out = grad_out.contiguous()
         if _KERNEL is not None:
-            try:
-                d_vals, dB = _platform_mod.spmm_backward(
-                    _KERNEL, csr, dense, grad_out,
-                    need_vals=ctx.needs_input_grad[0],
-                    need_dense=ctx.needs_input_grad[1])
-            except TypeError:
-                d_vals, dB = _platform_mod.spmm_backward(
-                    _KERNEL, csr, dense, grad_out)
+            d_vals, dB = _platform_mod.spmm_backward(
+                _KERNEL, csr, dense, grad_out,
+                need_vals=ctx.needs_input_grad[0],
+                need_dense=ctx.needs_input_grad[1])
         else:
             d_vals, dB = _thead.spmm_backward_ppu(csr, dense, grad_out)
         # dA: CSR values 张量（稀疏结构常量, autograd 语义）
@@ -154,15 +150,18 @@ class _SparseMmFn(torch.autograd.Function):
         return dA, (dB if ctx.needs_input_grad[1] else None)
 
 
-def _native_fallback_keyset(t: torch.Tensor):
-    """非 CSR 输入的原生回退键集（按输入设备取后端键）。
+def _native_fallback_keyset(t: torch.Tensor | None = None):
+    """非 CSR 输入的原生回退键集（复审 #74 第 1 点修订）。
 
-    生产注册在 AutogradCUDA——后端键 redispatch 直达原生 kernel, 无回环
-    （评审 2026-11-30 第 1 点: 非 CSR 输入必须继续走原生路径, 注册前
-    可运行的 COO × dense 不因注册而破坏）。"""
-    backend = {"cuda": "CUDA", "npu": "PrivateUse1",
-               "cpu": "CPU"}.get(t.device.type, "CUDA")
-    return torch._C.DispatchKeySet(getattr(torch._C.DispatchKey, backend))
+    旧实现按输入设备 redispatch 到后端键（CPU/CUDA/PrivateUse1）；当本
+    文件也在同一键注册了 ``_sparse_mm`` 时（Ascend 双键即如此），非 CSR
+    输入会重入本实现并递归。现统一改用 **CompositeImplicitAutograd**：
+    强制走 ATen 原生组合实现（``addmm`` 等），绕开本文件在
+    CUDA/PrivateUse1 上的 Python 注册；注册前可运行的 COO × dense 保持
+    原生结果，原生不可用的设备（P800/Ascend）保持原生错误，计数不增加。
+    """
+    return torch._C.DispatchKeySet(
+        torch._C.DispatchKey.CompositeImplicitAutograd)
 
 
 def _sparse_mm_aten(self, dense, counter=None):

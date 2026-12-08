@@ -51,10 +51,13 @@ probes/out/, PR for issue #65 分支）:
 
 ## Ascend 910（2026-12-08, issue #74）
 
-- 短采样（warmup 20 + iters ≤100 + `torch.npu.synchronize`）:
-  `(8192,64,64,d=0.01)` 1.13ms / 0.27 GFLOPS;
-  `(16384,64,512,d=0.005)` 4.76ms / 1.13 GFLOPS;
-  `(4096,128,64,d=0.02)` 2.05ms / 0.66 GFLOPS。
+- 短采样（warmup 20 + iters ≤100 + `torch.npu.synchronize`），
+  **2026-12-08 修订轮（searchsorted 优化后）**:
+  `(8192,64,64,d=0.01)` **0.4582ms / 1.45 GFLOPS**;
+  `(16384,64,512,d=0.005)` **0.5237ms / 10.45 GFLOPS**;
+  `(4096,128,64,d=0.02)` **0.3049ms / 4.45 GFLOPS**。
+  旧轮（优化前）1.13/4.76/2.05ms 保留于 git 历史；当前分册与
+  `perf_spmm_ascend910.json` 一致。
 - 原生对照: 三项均 `NotImplementedError (SparseCsrnpu addmm.out)`（归档）。
 - 训练步（16384×64, 10 步）: baseline（历史 index_add 回退, repeat_interleave）
   691.3ms / injected（searchsorted + index_add）88.3ms；分块峰值 923MB，

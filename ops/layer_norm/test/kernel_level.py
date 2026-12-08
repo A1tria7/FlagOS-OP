@@ -74,6 +74,27 @@ def run(profile):
             got_t = layer_norm_torch(x, nshape, w, b, 1e-5)
             assert _abserr(got_t, exp) < tol[dt], f"torch 级 {shape} {dt}"
 
+    # 1c) normalized_shape / weight / bias 形状校验（issue #72 复审第 1 点）
+    bad_x = torch.randn(2, 3, dtype=torch.float32, device=dev)
+    try:
+        layer_norm_ppu(bad_x, (2,), None, None, 1e-5)
+    except RuntimeError:
+        pass
+    else:  # pragma: no cover
+        raise AssertionError("normalized_shape=(2,) 未被拒绝")
+    try:
+        layer_norm_ppu(bad_x, (3,), torch.randn(4, device=dev), None, 1e-5)
+    except RuntimeError:
+        pass
+    else:  # pragma: no cover
+        raise AssertionError("weight 形状不匹配未被拒绝")
+    try:
+        layer_norm_ppu(bad_x, (3,), None, torch.randn(2, device=dev), 1e-5)
+    except RuntimeError:
+        pass
+    else:  # pragma: no cover
+        raise AssertionError("bias 形状不匹配未被拒绝")
+
     # 2) 哨兵: 确定性 + 输入敏感
     x = torch.randn(32, 1024, dtype=torch.float16, device=dev)
     w = torch.randn(1024, dtype=torch.float16, device=dev)

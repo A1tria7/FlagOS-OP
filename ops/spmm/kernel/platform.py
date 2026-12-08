@@ -35,8 +35,24 @@ def spmm(backend, csr, dense):
     return backend.spmm(csr, dense)
 
 
-def spmm_backward(backend, csr, dense, grad_out):
-    return backend.spmm_backward(csr, dense, grad_out)
+def spmm_backward(backend, csr, dense, grad_out,
+                  need_vals: bool = True, need_dense: bool = True):
+    """中性反向转发；按 backend 签名透传 need_vals/need_dense。
+
+    复审 #74 第 2 点: 注册层按 autograd 需求传梯度标志，公共转发必须
+    真实送达后端（此前 TypeError 回退一律按默认 True/True 调用，训练
+    只求 dB 时仍算 d_vals，加速无法归因）。
+    """
+    import inspect
+
+    fn = backend.spmm_backward
+    params = inspect.signature(fn).parameters
+    kwargs = {}
+    if "need_vals" in params:
+        kwargs["need_vals"] = need_vals
+    if "need_dense" in params:
+        kwargs["need_dense"] = need_dense
+    return fn(csr, dense, grad_out, **kwargs)
 
 
 def synchronize(dev: str) -> None:

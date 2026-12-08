@@ -73,6 +73,20 @@ def run(profile):
     got = _softmax_ppu(x32, -1, True)
     assert _abserr(got, softmax_prim_reference(x32, -1, True)) < 2e-5
 
+    # 1c) 长维度（65,536 个 fp16 零）与空维度回归（issue #72 复审第 1 点）
+    x_long = torch.zeros(65536, dtype=torch.float16, device=dev)
+    got_long = _softmax_ppu(x_long, -1, False)
+    assert got_long.dtype == torch.float16
+    assert abs(got_long.sum().item() - 1.0) < 1e-3, "长维度行和≠1"
+    ref_long = torch.softmax(x_long.float(), -1).to(torch.float16)
+    assert _abserr(got_long, ref_long) < 1e-3, "长维度与原生偏差"
+    got_long_f32 = _softmax_ppu(x_long, -1, True)
+    assert got_long_f32.dtype == torch.float32
+    assert abs(got_long_f32.sum().item() - 1.0) < 1e-5
+    x_empty = torch.zeros(2, 0, dtype=torch.float16, device=dev)
+    assert _softmax_ppu(x_empty, -1, False).shape == (2, 0), (
+        "空维度未返回空张量")
+
     # 2) 哨兵: 确定性 + 输入敏感
     x = torch.randn(64, 1024, dtype=torch.float16, device=dev) * 8
     o1 = _softmax_ppu(x, -1, False)

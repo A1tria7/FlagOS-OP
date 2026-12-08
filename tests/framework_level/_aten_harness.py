@@ -46,6 +46,16 @@ COUNT_ENV = {
     "_softmax": "A1_SOFTMAX_PRIVATE_COUNT_FILE",
 }
 
+# 注入相关环境变量（基线子进程必须显式清空——issue #72 复审第 2 点：
+# 父进程若设置 FLAGOS_A1_ATEN_INJECT=1，基线不能继承注入）。
+INJECT_ENV_VARS = (
+    "FLAGOS_A1_ATEN_INJECT", "FLAGOS_A1_OPS", "FLAGOS_A1_IMPL",
+    "FLAGOS_TEMPLATES_ROOT", "A1_DISPATCH_KEY", "FLAGOS_C2_COUNT_DIR",
+    "FLAGOS_C2_DUMP_INTERVAL_S", "FLAGOS_C2_DUMP_MODE",
+    "FLAGOS_SDPA_MATH_ATTN", "A1_SDPA_MATH_IMPL", "A1_SDPA_CONSUMER",
+    "A1_SDPA_EVIDENCE_FILE", "A1_SDPA_GRADPROBE",
+) + tuple(COUNT_ENV.values())
+
 
 def vllm_available() -> bool:
     import importlib.util
@@ -92,6 +102,14 @@ def _run(model: str, out_json: str, *, inject: bool, count_dir: str,
     env["PYTHONPATH"] = os.pathsep.join(
         [str(INJECTION), str(ROOT), env.get("PYTHONPATH", "")])
     env["VLLM_LOGGING_LEVEL"] = "WARNING"
+    # 基线/注入隔离：先无条件清除父进程可能残留的注入变量，基线绝不
+    # 继承注册；注入组再显式设置。定向探针变量对两组都设置（baseline/
+    # injected 同输入对照所需），但探针本身不注册任何 A1 实现。
+    for k in INJECT_ENV_VARS:
+        env.pop(k, None)
+    for k, v in (extra_env or {}).items():
+        if k in ("A1_ENGINE_PROBE_OPS", "A1_PROBE_DEVICE"):
+            env[k] = v
     if inject:
         env["FLAGOS_A1_ATEN_INJECT"] = "1"
         env["FLAGOS_TEMPLATES_ROOT"] = str(ROOT)
@@ -157,12 +175,16 @@ def run_real_vllm(profile) -> dict:
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
         out_base = os.path.join(d, "base.json")
         out_inj = os.path.join(d, "inj.json")
-        count_dir = os.path.join(d, "counts")
-        os.makedirs(count_dir, exist_ok=True)
+        count_dir_base = os.path.join(d, "counts_baseline")
+        count_dir_inj = os.path.join(d, "counts_injected")
+        os.makedirs(count_dir_base, exist_ok=True)
+        os.makedirs(count_dir_inj, exist_ok=True)
+        count_dir = count_dir_inj
         extra_env = {}
         if probe_ops:
             # 引擎内定向消费探针: baseline/injected 同输入双跑, 输出由
             # 本函数逐位对照（覆盖引擎前向不自然消费的算子, 如 matmul）。
+            # 两组都必须运行探针；探针不注册 A1，故基线组仅接收该变量。
             extra_env["A1_ENGINE_PROBE_OPS"] = probe_ops
             extra_env["A1_PROBE_DEVICE"] = os.environ.get(
                 "A1_PROBE_DEVICE", "cuda:0")
@@ -178,16 +200,17 @@ def run_real_vllm(profile) -> dict:
                 extra_env["A1_SDPA_EVIDENCE_FILE"] = os.path.join(
                     count_dir, "sdpa_evidence.jsonl")
                 extra_env["A1_SDPA_GRADPROBE"] = "1"
-        base = _run(model, out_base, inject=False, count_dir=count_dir,
-                    dispatch_key=dispatch_key)
-        inj = _run(model, out_inj, inject=True, count_dir=count_dir,
+        base = _run(model, out_base, inject=False, count_dir=count_dir_base,
                     dispatch_key=dispatch_key, extra_env=extra_env)
-        counts = _agg_counts(count_dir)
-        sdpa = _agg_sdpa_evidence(count_dir, inj)
+        inj = _run(model, out_inj, inject=True, count_dir=count_dir_inj,
+                    dispatch_key=dispatch_key, extra_env=extra_env)
+        counts = _agg_counts(count_dir_inj)
+        baseline_counts = _agg_counts(count_dir_base)
+        sdpa = _agg_sdpa_evidence(count_dir_inj, inj)
         # 原始命中记录（按 PID 拆分, 含 hit_times——评审 2026-11-30:
         # 生成/探针窗口分开归因; 原始记录随证据归档）
         hit_records = []
-        for p in sorted(glob.glob(str(Path(count_dir) / "*_hits_*.json"))):
+        for p in sorted(glob.glob(str(Path(count_dir_inj) / "*_hits_*.json"))):
             try:
                 rec = json.loads(Path(p).read_text())
                 hit_records.append({
@@ -218,8 +241,57 @@ def run_real_vllm(profile) -> dict:
         probe["all_match"] = all(probe["bitwise_match"].values())
     total = sum(v for k, v in counts.items() if "." not in k
                 and not k.count("_hits_"))
+    tokens_base = base.get("output_token_ids")
+    tokens_inj = inj.get("output_token_ids")
+    window = inj.get("generate_window")
+    runner_pid = inj.get("runner_pid")
+    worker_pids = sorted({rec.get("pid") for rec in hit_records
+                          if rec.get("pid") is not None
+                          and str(rec.get("pid")) != str(runner_pid)})
+
+    def _tokens_valid(tokens):
+        return (isinstance(tokens, list) and len(tokens) > 0
+                and all(isinstance(t, list) and len(t) > 0
+                        and all(isinstance(x, int) for x in t)
+                        for t in tokens))
+
+    evidence = {
+        "baseline_ran": bool(base),
+        "injected_ran": bool(inj),
+        "tokens_nonempty": (_tokens_valid(tokens_base)
+                            and _tokens_valid(tokens_inj)),
+        "generate_window_valid": (isinstance(window, list)
+                                  and len(window) == 2
+                                  and None not in window
+                                  and window[1] > window[0]),
+        "runner_pid": runner_pid,
+        "worker_pids": worker_pids,
+        "worker_identity_complete": bool(worker_pids),
+        "baseline_counts_empty": not baseline_counts,
+        "baseline_count_files": sorted(
+            os.path.basename(p) for p in
+            glob.glob(str(Path(count_dir_base) / "*"))),
+        "injected_count_files": sorted(
+            os.path.basename(p) for p in
+            glob.glob(str(Path(count_dir_inj) / "*"))),
+        "probe_baseline_present": bool(probe and
+                                       probe.get("baseline")),
+        "probe_injected_present": bool(probe and
+                                       probe.get("injected")),
+    }
+    evidence["complete"] = all((
+        evidence["baseline_ran"], evidence["injected_ran"],
+        evidence["tokens_nonempty"], evidence["generate_window_valid"],
+        evidence["worker_identity_complete"],
+        evidence["baseline_counts_empty"],
+    )) and (not probe_ops or (evidence["probe_baseline_present"]
+                              and evidence["probe_injected_present"]))
     return {
-        "ok": bool(match and total > 0),
+        "ok": bool(match and total > 0 and evidence["complete"]),
+        "c2_ok": bool(match and total > 0 and evidence["complete"]),
+        "evidence": evidence,
+        "baseline_counts": baseline_counts,
+        "injected_counts": counts,
         "engine": "vllm",
         "profile": profile.name,
         "model": model,
@@ -228,11 +300,10 @@ def run_real_vllm(profile) -> dict:
         "total_calls": total,
         "probe": probe,
         # 双跑原始 token（评审 2026-11-30: 原始 token 随证据归档）
-        "tokens": {"baseline": base.get("output_token_ids"),
-                   "injected": inj.get("output_token_ids")},
+        "tokens": {"baseline": tokens_base, "injected": tokens_inj},
         # 生成窗口 + runner pid + 按 PID 拆分的原始命中记录
-        "generate_window": inj.get("generate_window"),
-        "runner_pid": inj.get("runner_pid"),
+        "generate_window": window,
+        "runner_pid": runner_pid,
         "hit_records": hit_records,
         "sdpa": sdpa,
         "latency_s": {"base": base.get("latency_s"),

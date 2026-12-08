@@ -5,8 +5,8 @@
     73
   ],
   "device": "npu:0",
-  "collected_at": "2026-12-08T10:47:24.862139+00:00",
-  "git_commit": "dd4aece4e9f86a94cb9c7ce3c2d4020c975ba08d",
+  "collected_at": "2026-12-08T11:58:02.352595+00:00",
+  "git_commit": "c3c2f8b943364a730ccc09009aa722617d2c1c63",
   "items": {
     "env": {
       "item": "env",
@@ -25,8 +25,8 @@
           "NPU   Name                | Health        | Power(W)             Temp(C)                 Hugepages-Usage(page)",
           "Chip  Phy-ID              | Bus-Id        | AICore(%)            Memory-Usage(MB)        HBM-Usage(MB)",
           "===========================+===============+======================================================================",
-          "0     Ascend910           | OK            | 161.2                31                      0    / 0",
-          "0     0                   | 0000:9D:00.0  | 0                    0    / 0                3148 / 65536"
+          "0     Ascend910           | OK            | 161.6                32                      0    / 0",
+          "0     0                   | 0000:9D:00.0  | 0                    0    / 0                50710/ 65536"
         ]
       },
       "rc": 0
@@ -186,7 +186,7 @@
           }
         },
         "_scaled_dot_product_efficient_attention/fp16": {
-          "ok": true,
+          "repeat": 3,
           "n_returns": 4,
           "returns": [
             {
@@ -228,21 +228,43 @@
               "stride": []
             }
           ],
+          "out_dtype": "torch.float16",
+          "lse_dtype": "torch.float32",
           "out_vs_ref": {
-            "max_abs": 50.65592678968788,
-            "rel": 39.999825078118874
+            "rel": 0.00023226571296984546,
+            "max_abs": 0.00029414216009637784
           },
+          "out_rel_all": [
+            0.00023226571296984546,
+            0.00023226571296984546,
+            0.00023226571296984546
+          ],
+          "lse_rel_all": [
+            1.0422508365288063e-07,
+            1.0422508365288063e-07,
+            1.0422508365288063e-07
+          ],
           "lse_vs_ref_natural_log": {
-            "max_abs": 29.944593641802538,
-            "rel": 5.389245942649381
+            "rel": 1.0422508365288063e-07,
+            "max_abs": 5.791121449050252e-07
           },
           "lse_vs_ref_log2": {
-            "max_abs": 27.858635015345733,
-            "rel": 3.475320595587617
-          }
+            "max_abs": 2.4597731138675023,
+            "rel": 0.30685280016007727
+          },
+          "call_ok": true,
+          "numerical_pass": true,
+          "criteria": {
+            "out_rel_max": 0.05,
+            "lse_rel_max": 0.05,
+            "repeat": 3
+          },
+          "out_rel": 0.00023226571296984546,
+          "lse_rel": 1.0422508365288063e-07,
+          "ok": true
         },
         "_scaled_dot_product_efficient_attention/bf16": {
-          "ok": true,
+          "repeat": 3,
           "n_returns": 4,
           "returns": [
             {
@@ -284,21 +306,43 @@
               "stride": []
             }
           ],
+          "out_dtype": "torch.bfloat16",
+          "lse_dtype": "torch.float32",
           "out_vs_ref": {
-            "max_abs": 0.002853097823615647,
-            "rel": 0.002249229078933908
+            "rel": 0.002249229078933908,
+            "max_abs": 0.002853097823615647
           },
+          "out_rel_all": [
+            0.002249229078933908,
+            0.002249229078933908,
+            0.002249229078933908
+          ],
+          "lse_rel_all": [
+            1.0160049180742566e-07,
+            1.0160049180742566e-07,
+            1.0160049180742566e-07
+          ],
           "lse_vs_ref_natural_log": {
-            "max_abs": 5.648259646662268e-07,
-            "rel": 1.0160049180742566e-07
+            "rel": 1.0160049180742566e-07,
+            "max_abs": 5.648259646662268e-07
           },
           "lse_vs_ref_log2": {
             "max_abs": 2.461066909096628,
             "rel": 0.30685276398608613
-          }
+          },
+          "call_ok": true,
+          "numerical_pass": true,
+          "criteria": {
+            "out_rel_max": 0.05,
+            "lse_rel_max": 0.05,
+            "repeat": 3
+          },
+          "out_rel": 0.002249229078933908,
+          "lse_rel": 1.0160049180742566e-07,
+          "ok": true
         },
         "_scaled_dot_product_efficient_attention/fp32": {
-          "ok": true,
+          "repeat": 3,
           "n_returns": 4,
           "returns": [
             {
@@ -340,33 +384,161 @@
               "stride": []
             }
           ],
+          "out_dtype": "torch.float32",
+          "lse_dtype": "torch.float32",
           "out_vs_ref": {
-            "max_abs": 2.3441702023951905e-07,
-            "rel": 1.8513368514581595e-07
+            "rel": 1.8513368514581595e-07,
+            "max_abs": 2.3441702023951905e-07
           },
+          "out_rel_all": [
+            1.8513368514581595e-07,
+            1.8513368514581595e-07,
+            1.8513368514581595e-07
+          ],
+          "lse_rel_all": [
+            1.019636478684965e-07,
+            1.019636478684965e-07,
+            1.019636478684965e-07
+          ],
           "lse_vs_ref_natural_log": {
-            "max_abs": 5.665173983260274e-07,
-            "rel": 1.019636478684965e-07
+            "rel": 1.019636478684965e-07,
+            "max_abs": 5.665173983260274e-07
           },
           "lse_vs_ref_log2": {
             "max_abs": 2.4596452250634435,
             "rel": 0.3068527665759581
-          }
+          },
+          "call_ok": true,
+          "numerical_pass": true,
+          "criteria": {
+            "out_rel_max": 0.05,
+            "lse_rel_max": 0.05,
+            "repeat": 3
+          },
+          "out_rel": 1.8513368514581595e-07,
+          "lse_rel": 1.019636478684965e-07,
+          "ok": true
         },
         "_scaled_dot_product_efficient_attention/causal": {
-          "ok": true,
+          "repeat": 3,
+          "n_returns": 4,
+          "returns": [
+            {
+              "shape": [
+                2,
+                4,
+                64,
+                32
+              ],
+              "dtype": "torch.float16",
+              "stride": [
+                8192,
+                2048,
+                32,
+                1
+              ]
+            },
+            {
+              "shape": [
+                2,
+                4,
+                64
+              ],
+              "dtype": "torch.float32",
+              "stride": [
+                256,
+                64,
+                1
+              ]
+            },
+            {
+              "shape": [],
+              "dtype": "torch.int64",
+              "stride": []
+            },
+            {
+              "shape": [],
+              "dtype": "torch.int64",
+              "stride": []
+            }
+          ],
+          "out_dtype": "torch.float16",
+          "lse_dtype": "torch.float32",
           "out_vs_ref": {
-            "max_abs": 8.329123210317777,
-            "rel": 2.8919095486315403
-          }
+            "rel": 0.00030448711014090707,
+            "max_abs": 0.0008769674893591706
+          },
+          "out_rel_all": [
+            0.00030448711014090707,
+            0.00030448711014090707,
+            0.00030448711014090707
+          ],
+          "lse_rel_all": [
+            1.0323187061758175e-07,
+            1.0323187061758175e-07,
+            1.0323187061758175e-07
+          ],
+          "lse_vs_ref_natural_log": {
+            "rel": 1.0323187061758175e-07,
+            "max_abs": 5.297218574895624e-07
+          },
+          "call_ok": true,
+          "numerical_pass": true,
+          "criteria": {
+            "out_rel_max": 0.05,
+            "lse_rel_max": 0.05,
+            "repeat": 3
+          },
+          "out_rel": 0.00030448711014090707,
+          "lse_rel": 1.0323187061758175e-07,
+          "ok": true
+        },
+        "support_scope": {
+          "criteria": {
+            "out_rel_max": 0.05,
+            "lse_rel_max": 0.05
+          },
+          "per_dtype": {
+            "fp16": {
+              "ok": true,
+              "out_rel": 0.00023226571296984546,
+              "lse_rel": 1.0422508365288063e-07,
+              "call_ok": true
+            },
+            "bf16": {
+              "ok": true,
+              "out_rel": 0.002249229078933908,
+              "lse_rel": 1.0160049180742566e-07,
+              "call_ok": true
+            },
+            "fp32": {
+              "ok": true,
+              "out_rel": 1.8513368514581595e-07,
+              "lse_rel": 1.019636478684965e-07,
+              "call_ok": true
+            },
+            "causal": {
+              "ok": true,
+              "out_rel": 0.00030448711014090707,
+              "lse_rel": 1.0323187061758175e-07,
+              "call_ok": true
+            }
+          },
+          "supported": [
+            "bf16",
+            "causal",
+            "fp16",
+            "fp32"
+          ],
+          "failed": []
         },
         "_flash_attention_forward": {
           "ok": false,
-          "error": "ValueError: Expected a npu device, but got: cuda\n[ERROR] 2026-12-08-18:48:08 (PID:1533720, Device:0, RankID:-1) ERR00003 PTA invalid value"
+          "error": "ValueError: Expected a npu device, but got: cuda\n[ERROR] 2026-12-08-19:58:37 (PID:389138, Device:0, RankID:-1) ERR00003 PTA invalid value"
         },
         "_scaled_dot_product_flash_attention": {
           "ok": false,
-          "error": "ValueError: Expected a npu device, but got: cuda\n[ERROR] 2026-12-08-18:48:08 (PID:1533720, Device:0, RankID:-1) ERR00003 PTA invalid value"
+          "error": "ValueError: Expected a npu device, but got: cuda\n[ERROR] 2026-12-08-19:58:37 (PID:389138, Device:0, RankID:-1) ERR00003 PTA invalid value"
         }
       },
       "rc": 0

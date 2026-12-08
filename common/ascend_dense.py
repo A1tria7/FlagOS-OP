@@ -147,11 +147,38 @@ def _ln_dims(input: torch.Tensor, normalized_shape) -> tuple:
     return tuple(range(input.dim() - len(normalized_shape), input.dim()))
 
 
+def _validate_normalized_shape(op: str, input: torch.Tensor,
+                               normalized_shape, weight, bias) -> tuple:
+    """normalized_shape / weight / bias 形状校验（原生拒绝口径）。
+
+    原生 torch_npu 对 ``input=(2,3), normalized_shape=(2,)`` 报
+    ``Given normalized_shape=[2], expected input with shape [*, 2]``；
+    weight/bias 形状必须与 normalized_shape 一致。此前组合实现会静默
+    按末维归一化，现按原生语义显式拒绝（issue #72 复审第 1 点）。
+    """
+    ns = tuple(int(x) for x in normalized_shape)
+    if len(ns) == 0:
+        raise RuntimeError(f"{op}: normalized_shape must be non-empty")
+    if input.dim() < len(ns) or tuple(input.shape[-len(ns):]) != ns:
+        raise RuntimeError(
+            f"Given normalized_shape={list(ns)}, expected input with shape "
+            f"[*, {', '.join(str(x) for x in ns)}], but got input of size"
+            f"{list(input.shape)}")
+    for name, value in (("weight", weight), ("bias", bias)):
+        if value is not None and tuple(value.shape) != ns:
+            raise RuntimeError(
+                f"{op}: expected {name} with shape {list(ns)}, but got "
+                f"{list(value.shape)}")
+    return ns
+
+
 def layer_norm_stats(input: torch.Tensor, normalized_shape, weight, bias,
                      eps: float):
     """返回 (out, mean, rstd)；统计量 fp32（torch_npu 原生同口径）。"""
     validate("layer_norm", [("input", input), ("weight", weight),
                             ("bias", bias)])
+    _validate_normalized_shape("layer_norm", input, normalized_shape,
+                               weight, bias)
     dims = _ln_dims(input, normalized_shape)
     xf = input.float()
     mean = xf.mean(dims, keepdim=True)
@@ -182,11 +209,22 @@ def native_layer_norm(input: torch.Tensor, normalized_shape, weight, bias,
 
 # ── softmax 家族 ────────────────────────────────────────────────────────
 
-def _softmax_compose(x: torch.Tensor, dim: int, compute_dtype):
-    xf = x.to(compute_dtype)
+def _softmax_compose(x: torch.Tensor, dim: int, output_dtype):
+    """数值稳定的 softmax 组合，**始终 fp32 归约**后按约定 cast。
+
+    复审 #72 第 1 点: 半精度下若用 fp16 域归约，长维（如 65,536 个零）
+    的 ``exp`` 和会溢出到 inf（或超出 fp16 表示）导致输出全零；
+    ``(2,0)`` 空维上 ``max`` 会抛错。原生 ``_softmax`` 内部用 fp32
+    累加、最后 cast，故本实现对齐：空维直接返回空张量；非 fp32 输入
+    统一升 fp32 计算，再按 ``output_dtype``（half_to_float/dtype 参数）
+    返回。
+    """
+    if x.numel() == 0 or x.shape[dim] == 0:
+        return torch.empty_like(x, dtype=output_dtype)
+    xf = x.float()
     m = xf.max(dim, keepdim=True).values
     e = torch.exp(xf - m)
-    return e / e.sum(dim, keepdim=True)
+    return (e / e.sum(dim, keepdim=True)).to(output_dtype)
 
 
 def softmax(self: torch.Tensor, dim: int, dtype=None) -> torch.Tensor:

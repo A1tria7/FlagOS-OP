@@ -49,7 +49,7 @@ _ROUTING_NOTE = {
     "native_layer_norm": "同上（公开入口经 layer_norm/native_layer_norm 成对）",
     "_softmax": "vLLM-Ascend attention 走融合后端, 采样经 aten::softmax.int; "
                 "原语入口在引擎生成窗口未命中",
-    "softmax": "vLLM v1 采样路径; SmolLM2 生成窗口命中 3",
+    "softmax": "vLLM v1 采样路径; 两模型引擎命中 3 均在预热/初始化，生成窗口 0",
     "matmul": "vLLM 注意力走融合后端; 引擎内其余 matmul 路径命中",
 }
 
@@ -90,13 +90,14 @@ def _stage_split(hit_records, window, runner_pid):
             continue
         entry = split.setdefault(op, {}).setdefault(
             str(pid), {"init_warmup": 0, "generation": 0, "post_gen": 0,
-                       "runner_probe": 0, "total": 0})
+                       "runner_probe": 0, "unknown_window": 0, "total": 0})
         for t in rec.get("hit_times") or []:
             entry["total"] += 1
             if runner_pid is not None and pid == runner_pid:
                 entry["runner_probe"] += 1
             elif w0 is None or w1 is None:
-                entry["generation"] += 1
+                # 复审 #72 第 2 点：缺生成窗口不得默认计入 generation
+                entry["unknown_window"] += 1
             elif t < w0:
                 entry["init_warmup"] += 1
             elif t <= w1:
@@ -114,6 +115,47 @@ def _engine_hits(split, op, runner_pid):
         engine += w["init_warmup"] + w["generation"] + w["post_gen"]
         generation += w["generation"]
     return engine, generation
+
+
+PROBE_TOL = {"native_layer_norm": 0.0, "matmul": 0.0,
+             "softmax": 1e-2, "_softmax": 1e-2}
+
+
+def _probe_eval(probe) -> dict:
+    """定向探针数值判定（复审 #72 第 2 点）。
+
+    预先声明容差: matmul/native_layer_norm 要求逐位（0.0）；
+    softmax/_softmax 半精度组合与 fused 的末位量化差按 1e-2 abs 判定。
+    任一字段缺失或超差 → all_pass=False（不因调用返回而放行）。
+    """
+    if not probe:
+        return {"complete": False, "all_pass": False,
+                "reason": "probe 缺失"}
+    out = {"complete": True, "ops": {}, "all_pass": True}
+    for op, tol in PROBE_TOL.items():
+        b = (probe.get("baseline") or {}).get(op)
+        i = (probe.get("injected") or {}).get(op)
+        if not (isinstance(b, list) and isinstance(i, list)
+                and len(b) == 2 and len(i) == 2
+                and isinstance(b[0], list) and isinstance(i[0], list)):
+            out["ops"][op] = {"ok": False, "error": "字段缺失/形状不符"}
+            out["complete"] = False
+            out["all_pass"] = False
+            continue
+        vals = b[0]
+        ivals = i[0]
+        if len(vals) != len(ivals):
+            out["ops"][op] = {"ok": False, "error": "元素数不一致"}
+            out["all_pass"] = False
+            continue
+        max_abs = max((abs(float(x) - float(y)) for x, y in zip(vals, ivals)),
+                      default=0.0)
+        sum_abs = abs(float(b[1]) - float(i[1]))
+        ok = max_abs <= tol and sum_abs <= max(tol, 1e-3)
+        out["ops"][op] = {"ok": ok, "tol": tol, "max_abs": max_abs,
+                          "sum_abs": sum_abs}
+        out["all_pass"] = out["all_pass"] and ok
+    return out
 
 
 def _run_one(profile, model_path: str) -> dict:
@@ -135,13 +177,17 @@ def _run_one(profile, model_path: str) -> dict:
     return {
         "model": model_path,
         "ok": r.get("ok"),
+        "c2_ok": r.get("c2_ok"),
         "output_match": r.get("output_match"),
         "tokens": r.get("tokens"),
         "generate_window": r.get("generate_window"),
         "runner_pid": r.get("runner_pid"),
         "latency_s": r.get("latency_s"),
         "counts": r.get("counts"),
+        "baseline_counts": r.get("baseline_counts"),
+        "evidence": r.get("evidence"),
         "probe": r.get("probe"),
+        "probe_eval": _probe_eval(r.get("probe")),
         "per_op": per_op,
     }
 
@@ -176,7 +222,13 @@ def main() -> int:
     models = [("smollm2", args.smollm2), ("gpt2", args.gpt2)]
     for name, path in models:
         if not Path(path, "config.json").is_file():
-            payload["runs"][name] = {"skipped": f"模型不存在: {path}"}
+            payload["runs"][name] = {
+                "skipped": f"模型不存在: {path}",
+                "error": "required model missing",
+                "output_match": False,
+                "evidence": {"complete": False},
+                "probe_eval": {"all_pass": False},
+            }
             continue
         payload["runs"][name] = _run_one(profile, path)
 
@@ -215,15 +267,34 @@ def main() -> int:
         "routing_boundary": [op for op, v in verdicts.items()
                              if v["verdict"].startswith("routing-boundary")],
     }
-    payload["ok"] = bool(payload["summary"]["tokens_match_all"])
+    runs = list(payload["runs"].values())
+    evidence_ok = all(r.get("evidence", {}).get("complete")
+                      for r in runs if "skipped" not in r) and all(
+        "skipped" not in r for r in runs)
+    probe_ok = all(r.get("probe_eval", {}).get("all_pass")
+                   for r in runs if "skipped" not in r) and all(
+        "skipped" not in r for r in runs)
+    token_ok = bool(payload["summary"]["tokens_match_all"])
+    payload["summary"]["evidence_complete"] = bool(evidence_ok)
+    payload["summary"]["probe_pass"] = bool(probe_ok)
+    payload["ok"] = bool(token_ok and evidence_ok and probe_ok)
     payload["status"] = "PASS" if payload["ok"] else "FAIL"
+    payload["failure_reasons"] = [
+        reason for reason, cond in (
+            ("tokens mismatch", token_ok),
+            ("evidence incomplete/missing model", evidence_ok),
+            ("directed probe out of tolerance/missing", probe_ok),
+        ) if not cond]
 
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(payload, indent=2, ensure_ascii=False))
-    print(json.dumps(payload["summary"], ensure_ascii=False))
+    print(json.dumps({"summary": payload["summary"],
+                      "status": payload["status"],
+                      "failure_reasons": payload["failure_reasons"]},
+                     ensure_ascii=False))
     print(f"saved -> {out}")
-    return 0 if payload["summary"]["tokens_match_all"] else 1
+    return 0 if payload["status"] == "PASS" else 1
 
 
 if __name__ == "__main__":

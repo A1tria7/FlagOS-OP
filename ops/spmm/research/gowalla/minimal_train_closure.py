@@ -70,6 +70,11 @@ def _device_name(dev) -> str:
     return torch.cuda.get_device_name(dev)
 
 
+def _sha256(path: Path) -> str | None:
+    p = Path(path)
+    return hashlib.sha256(p.read_bytes()).hexdigest() if p.is_file() else None
+
+
 def index_add_reference(csr, dense):
     """参考/回退实现: index_add 组合（kernel.spmm_ppu 同式; 未注册直调）。"""
     crow = csr.crow_indices()
@@ -192,8 +197,11 @@ def main() -> int:
         commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=REPO_ROOT,
                                 capture_output=True, text=True,
                                 timeout=10).stdout.strip()
+        dirty = bool(subprocess.run(
+            ["git", "status", "--porcelain"], cwd=REPO_ROOT,
+            capture_output=True, text=True, timeout=10).stdout.strip())
     except Exception:
-        commit = "unknown"
+        commit, dirty = "unknown", None
 
     csr = build_small_csr(args.n, args.m, 0.02, args.seed, dev)
     target = torch.randn(args.n, args.feature, device=dev)
@@ -326,15 +334,27 @@ def main() -> int:
             "index_dtype": str(csr.crow_indices().dtype),
             "seed": args.seed,
             "commit": commit,
+            "git_dirty": dirty,
+            "source_sha256": {
+                "closure": _sha256(Path(__file__)),
+                "spmm_ascend_backend": _sha256(
+                    REPO_ROOT / "ops" / "spmm" / "kernel" / "ascend910.py"),
+                "spmm_platform": _sha256(
+                    REPO_ROOT / "ops" / "spmm" / "kernel" / "platform.py"),
+                "spmm_register": _sha256(
+                    REPO_ROOT / "ops" / "spmm" / "register.py"),
+            },
             "device": _device_name(dev),
             "torch": torch.__version__,
             "collected_at": datetime.now(timezone.utc).strftime(
                 "%Y-%m-%dT%H:%M:%SZ"),
-            "command": f"python3 minimal_train_closure.py --device {args.device}"
-                       f" --steps {args.steps} --warmup {args.warmup} "
-                       f"--seed {args.seed}"
-                       + (f" --grad-mutate {args.grad_mutate}"
-                          if args.grad_mutate else ""),
+            "args": {k: getattr(args, k) for k in (
+                "device", "steps", "warmup", "seed", "n", "m", "feature",
+                "grad_mutate")},
+            "chunk_env": os.environ.get("SPMM_ASCEND_CHUNK_ELEMS"),
+            "chunk_elems_effective": getattr(
+                getattr(reg, "_KERNEL", None), "CHUNK_ELEMS", None),
+            "command": " ".join([sys.executable, *sys.argv]),
         },
         "A_单次参数更新同起点对照": {
             "loss_baseline": res_base["loss"],

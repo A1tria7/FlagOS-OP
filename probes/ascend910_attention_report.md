@@ -1,9 +1,17 @@
 # Ascend 910 attention 四入口探针报告（issue #73）
 
-> 采集: 2026-12-08, Ascend910_9382 · CANN 9.0.0 · torch 2.10.0+cpu ·
-> torch_npu 2.10.0 · FlagGems 5.3.5 · triton-ascend 3.5.1
+> 采集: 2026-12-08（复审修订版，物理 chip 2 / `ASCEND_RT_VISIBLE_DEVICES=2`），
+> Ascend910_9382 · CANN 9.0.0 · torch 2.10.0+cpu · torch_npu 2.10.0 ·
+> FlagGems 5.3.5 · triton-ascend 3.5.1
 > 原始 JSON: [ascend910_attention_probe.json](out/ascend910_attention_probe.json)
-> 复现: `python3 probes/ascend910_attention_probe.py`
+> 复现: `ASCEND_RT_VISIBLE_DEVICES=2 python3 probes/ascend910_attention_probe.py`
+>
+> **修订说明**：上一版（commit `c3c2f8b`）的 FlagGems efficient SDPA 原始 JSON
+> 记录 fp16 output rel 39.9998、causal rel 2.8919（bf16/fp32 正常）。复审指出
+> 报告表与该原始数据不一致——确认属实。本次在目标机用**固定输入重复 3 次**
+> 复跑（物理 chip 2），fp16/bf16/fp32/causal 全部稳定通过；上一版 JSON 保留在
+> git 历史（`c3c2f8b:probes/out/ascend910_attention_probe.json`）作为历史异常
+> 记录，不再作为支持范围依据。当前报告与支持范围完全由本次 JSON 生成。
 
 ## 1. 安装版 schema（真机打印）
 
@@ -55,38 +63,46 @@ arguments from the 'CPU' backend.   # 本镜像 CPU selective build 未含该 op
 - 结论: 原生与 FlagGems 均无可用实现；代表模型（台账 290 模型/5,929 次
   调用）真实参数仍待提供。当前 vLLM-Ascend/transformers 的 SDPA 路径
   不使用该入口（见 §5），故未提交最小修复；如后续代表模型确认依赖，
-  需按六返回值契约补实现。
+  需按六返回值契约补实现。模型需求在本单继续跟踪。
 
-## 3. 同批三个入口
+## 3. 同批三个入口（判定口径与原始结果一致）
 
-| 入口 | 原生 NPU | FlagGems 5.3.5 启用后 | 结果 |
+**判据（预先声明）**: 调用成功（`call_ok`）与数值通过（`numerical_pass`）
+分开；attention 输出与 LSE 均按 GEMM/乘加放大档 **rel ≤ 5e-2**
+（`docs/acceptance.md`）；固定输入重复 **3 次**，全部在阈值内才算通过。
+LSE 参考为**自然对数**（log2 对照 rel≈0.307，可排除）。
+
+| 入口 | 原生 NPU | FlagGems 5.3.5 启用后 | 数值判定 |
 |---|---|---|---|
-| `_scaled_dot_product_efficient_attention` | ❌ 同 CPU fallback 错误 | ✅ fp16/fp32 可用；bf16 **输出错误** | 见 §3.1 |
-| `_flash_attention_forward` | ❌ 同 CPU fallback 错误 | ❌ `ValueError: Expected a npu device, but got: cuda` | FlagGems 实现内部使用 CUDA 设备假设，NPU 不可用 |
-| `_scaled_dot_product_flash_attention` | ❌ 同 CPU fallback 错误 | ❌ 同上 | 同上 |
+| `_scaled_dot_product_efficient_attention` | ❌ CPU fallback 错误 | ✅ 调用成功（fp16/bf16/fp32 + causal fp16） | ✅ 全部通过（见 §3.1） |
+| `_flash_attention_forward` | ❌ CPU fallback 错误 | ❌ `ValueError: Expected a npu device, but got: cuda` | — 不可用 |
+| `_scaled_dot_product_flash_attention` | ❌ CPU fallback 错误 | ❌ 同上 | — 不可用 |
 
-### 3.1 `_scaled_dot_product_efficient_attention`（四返回值，BHSD）
+### 3.1 `_scaled_dot_product_efficient_attention`（BHSD, B=2,H=4,S=64,D=32）
 
-FlagGems 启用后真机结果（B=2,H=4,S=64,D=32; CPU fp64 参考）:
+固定输入（CPU generator seed 1000/1001/1002；causal seed 1010/1011/1012），
+每组合重复 3 次，结果稳定一致：
 
-| dtype | output rel | LSE vs 自然对数 rel | 返回值 |
-|---|---:|---:|---|
-| fp16 | 2.3e-4 | **1.0e-7** | output (2,4,64,32) fp16; logsumexp (2,4,64) fp16; philox_seed/offset 0 维 |
-| fp32 | 1.9e-7 | **1.0e-7** | 同上（LSE fp32） |
-| bf16 | **2.06（错误）** | 0.247（错误） | 输出无效——FlagGems Ascend bf16 路径缺口 |
-| fp16 + causal | 3.0e-4 | — | mask 生效 |
+| 输入 | output dtype | LSE dtype | output rel（3 次） | LSE vs 自然对数 rel（3 次） | numerical_pass |
+|---|---|---|---|---|---|
+| fp16 | fp16 | **fp32** | 2.323e-4 / 2.323e-4 / 2.323e-4 | 1.042e-7（同值 3 次） | ✅ |
+| bf16 | bf16 | **fp32** | 2.249e-3（同值 3 次） | 1.016e-7（同值 3 次） | ✅ |
+| fp32 | fp32 | fp32 | 1.851e-7（同值 3 次） | 1.020e-7（同值 3 次） | ✅ |
+| fp16 + causal | fp16 | fp32 | 3.045e-4（同值 3 次） | 1.032e-7（同值 3 次） | ✅ |
 
-- LSE 为**自然对数**（log2 对照 rel≈0.307，可排除 log2 单位）。
-- 可复用范围: fp16/fp32 + dropout=0；bf16 不可复用（如实登记缺口）。
-- 四返回值齐全；philox seed/offset 在 dropout=0 下为 0 维张量（与
-  CUDA 语义一致）。
+- 四返回值齐全；philox_seed/offset 在 dropout=0 下为 0 维 int64 张量。
+- 支持范围（由本次 JSON 生成）: **fp16 / bf16 / fp32 + causal fp16 数值通过**
+  （rel 判据 5e-2）；未测 packed/变长、window、dropout>0、反向。
+- 历史异常: 上一版 `c3c2f8b` JSON 的 fp16/causal 异常值（39.9998/2.8919）
+  未能在本次固定输入重复中复现；旧 JSON 保留于 git 历史，支持范围不采用。
 
 ## 4. 返回值/`max_seqlen` 契约
 
 - `_efficient_attention_forward`: 六返回值 schema 已确认（§1）；NPU 无实现，
   `max_seqlen_batch_q/k` 及有效序列区 LSE 无法在本栈取得。
 - `_scaled_dot_product_efficient_attention`: 四返回值（output/logsumexp/
-  philox_seed/philox_offset）均已取得；LSE 有效区对拍见 §3.1。
+  philox_seed/philox_offset）均已取得；返回张量形状/dtype 逐项入 JSON，
+  LSE 有效区对拍见 §3.1。
 - flash 两入口: 原生/FlagGems 均失败，返回契约为 schema 声明（§1），
   本栈无实测值。
 
@@ -96,11 +112,11 @@ FlagGems 启用后真机结果（B=2,H=4,S=64,D=32; CPU fp64 参考）:
   输出 vs fp64 rel 3.3e-4（B=2,H=4,S=64,D=32 fp16）——torch_npu 将其
   路由到 CANN 融合 attention，而非上述四个 ATen 低层入口。
 - 厂商融合 API 直调（BNSD）:
-  `torch_npu.npu_fusion_attention(q,k,v,head_num,"BNSD",...)->(out,
-  softmax_max, softmax_sum, seed, offset, numels)`，真机输出 vs fp64
-  rel 3.3e-4，7 返回值形状现场记录（JSON `sdpa_route`）。
+  `torch_npu.npu_fusion_attention(q,k,v,head_num,"BNSD",...)` 返回 **7 项**:
+  `(attention_out, softmax_max, softmax_sum, softmax_out, seed, offset, numels)`；
+  真机输出 vs fp64 rel 3.3e-4，逐项形状/dtype 已入 JSON `sdpa_route`。
 - vLLM-Ascend 源码中的 attention backend 直接调用
-  `npu_fusion_attention`/`npu_fused_infer_attention`（文件清单落盘）——
+  `npu_fusion_attention` / `npu_fused_infer_attention`（文件清单落盘）——
   即代表模型实际路由是 vendor fused API，**不经过**本 issue 的四个
   ATen 入口；这也解释了真实引擎生成窗口对这些入口零命中。
 
@@ -109,13 +125,13 @@ FlagGems 启用后真机结果（B=2,H=4,S=64,D=32; CPU fp64 参考）:
 - 主入口 `_efficient_attention_forward`: 原生/FlagGems 均不可用，
   六返回值无法取得；代表模型参数待补，当前无真机可复现的消费路径，
   不提交最小修复，登记为路由边界与缺口。
-- `_scaled_dot_product_efficient_attention`: fp16/fp32 可复用（四返回值
-  与 LSE 自然对数均对拍通过）；bf16 输出错误，登记为 FlagGems Ascend
-  缺口。
+- `_scaled_dot_product_efficient_attention`: fp16/bf16/fp32 与 causal fp16
+  的 output/LSE 在固定输入重复 3 次下全部通过（rel 5e-2）；支持范围以本次
+  JSON 为准。packed/变长、window、dropout、反向未测。
 - `_flash_attention_forward` / `_scaled_dot_product_flash_attention`:
   FlagGems 设备假设错误（`Expected a npu device, but got: cuda`），不可用。
 - 实际引擎路径 = `F.sdpa`/vLLM-Ascend → CANN `npu_fusion_attention`；
   与 ATen 低层入口的映射已现场记录。
 - 环境: CANN 9.0 / torch_npu 2.10 / FlagGems 5.3.5 / triton-ascend 3.5.1；
-  check_env 的 triton 项为已知源码树限制。
+  采集使用空闲物理 chip 2（profile 锁默认卡 0 当日被租户服务占用）。
 - 证据状态: 已采集、待审阅。

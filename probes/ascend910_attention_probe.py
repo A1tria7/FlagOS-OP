@@ -33,6 +33,11 @@ if str(ROOT) not in sys.path:
 OUT = HERE / "out" / "ascend910_attention_probe.json"
 DEVICE = os.environ.get("ASCEND_PROBE_DEVICE", "npu:0")
 ITEMS = ["env", "schemas", "native", "flaggems", "sdpa_route"]
+# 数值判据（预先声明）：attention 输出与 LSE 按 GEMM/乘加放大档
+# rel ≤ 5e-2（docs/acceptance.md）；调用成功 ≠ 数值通过。
+OUT_REL_MAX = 5e-2
+LSE_REL_MAX = 5e-2
+REPEATS = 3   # 固定输入重复调用：排除单次偶发/非确定路径
 
 
 def _torch():
@@ -62,6 +67,31 @@ def _absrel(got, ref):
     d = (g - r).abs()
     scale = r.abs().max().clamp_min(1e-30)
     return {"max_abs": float(d.max()), "rel": float(d.max() / scale)}
+
+
+def _numerical(entry: dict) -> dict:
+    """按预先声明阈值判定；返回 call_ok / numerical_pass / 误差明细。
+
+    单次结果与重复序列（out_rel_all/lse_rel_all）都记录；重复调用
+    全部在阈值内才算数值通过。
+    """
+    out_all = entry.get("out_rel_all") or [
+        (entry.get("out_vs_ref") or {}).get("rel")]
+    lse_all = entry.get("lse_rel_all") or [
+        (entry.get("lse_vs_ref_natural_log") or {}).get("rel")]
+    out_rel = out_all[0] if out_all else None
+    lse_rel = lse_all[0] if lse_all else None
+    if any(v is None for v in out_all):
+        return {"call_ok": True, "numerical_pass": False,
+                "error": "out_vs_ref 缺失"}
+    out_ok = all(v <= OUT_REL_MAX for v in out_all)
+    lse_ok = all(v is None or v <= LSE_REL_MAX for v in lse_all)
+    return {"call_ok": True, "numerical_pass": bool(out_ok and lse_ok),
+            "criteria": {"out_rel_max": OUT_REL_MAX,
+                         "lse_rel_max": LSE_REL_MAX,
+                         "repeat": REPEATS},
+            "out_rel": out_rel, "lse_rel": lse_rel,
+            "out_rel_all": out_all, "lse_rel_all": lse_all}
 
 
 def _attn_ref(q, k, v, causal=False, scale=None):
@@ -281,17 +311,31 @@ def item_flaggems():
         k = _rand((2, 4, 64, 32), dn, 1001)
         v = _rand((2, 4, 64, 32), dn, 1002)
         try:
-            raw = torch.ops.aten._scaled_dot_product_efficient_attention(
-                q, k, v, None, True, 0.0, False)
+            raws = [torch.ops.aten._scaled_dot_product_efficient_attention(
+                q, k, v, None, True, 0.0, False) for _ in range(REPEATS)]
+            raw = raws[0]
             ref, ref_lse = _attn_ref(q, k, v)
-            out[f"_scaled_dot_product_efficient_attention/{dn}"] = {
-                "ok": True, "n_returns": len(raw), "returns": [_t(x) for x in raw],
-                "out_vs_ref": _absrel(raw[0], ref),
-                "lse_vs_ref_natural_log": _absrel(
-                    raw[1].float().cpu().double(), ref_lse),
+            out_rels = [_absrel(r[0], ref)["rel"] for r in raws]
+            lse_rels = [_absrel(r[1].float().cpu().double(),
+                                ref_lse)["rel"] for r in raws]
+            entry = {
+                "repeat": REPEATS,
+                "n_returns": len(raw), "returns": [_t(x) for x in raw],
+                "out_dtype": str(raw[0].dtype),
+                "lse_dtype": str(raw[1].dtype),
+                "out_vs_ref": {"rel": out_rels[0],
+                               "max_abs": _absrel(raw[0], ref)["max_abs"]},
+                "out_rel_all": out_rels, "lse_rel_all": lse_rels,
+                "lse_vs_ref_natural_log": {
+                    "rel": lse_rels[0],
+                    "max_abs": _absrel(raw[1].float().cpu().double(),
+                                       ref_lse)["max_abs"]},
                 "lse_vs_ref_log2": _absrel(
                     raw[1].float().cpu().double(), ref_lse / math.log(2)),
             }
+            entry.update(_numerical(entry))
+            entry["ok"] = entry["numerical_pass"]
+            out[f"_scaled_dot_product_efficient_attention/{dn}"] = entry
         except Exception as e:  # noqa: BLE001
             out[f"_scaled_dot_product_efficient_attention/{dn}"] = {
                 "ok": False, "error": f"{type(e).__name__}: {str(e)[:300]}"}
@@ -300,16 +344,49 @@ def item_flaggems():
         q = _rand((2, 4, 64, 32), "fp16", 1010)
         k = _rand((2, 4, 64, 32), "fp16", 1011)
         v = _rand((2, 4, 64, 32), "fp16", 1012)
-        raw = torch.ops.aten._scaled_dot_product_efficient_attention(
-            q, k, v, None, True, 0.0, True)
-        ref, _ = _attn_ref(q, k, v, causal=True)
-        out["_scaled_dot_product_efficient_attention/causal"] = {
-            "ok": True, "out_vs_ref": _absrel(raw[0], ref)}
+        raws = [torch.ops.aten._scaled_dot_product_efficient_attention(
+            q, k, v, None, True, 0.0, True) for _ in range(REPEATS)]
+        raw = raws[0]
+        ref, ref_lse = _attn_ref(q, k, v, causal=True)
+        out_rels = [_absrel(r[0], ref)["rel"] for r in raws]
+        lse_rels = [_absrel(r[1].float().cpu().double(),
+                            ref_lse)["rel"] for r in raws]
+        entry = {
+            "repeat": REPEATS,
+            "n_returns": len(raw), "returns": [_t(x) for x in raw],
+            "out_dtype": str(raw[0].dtype),
+            "lse_dtype": str(raw[1].dtype),
+            "out_vs_ref": {"rel": out_rels[0],
+                           "max_abs": _absrel(raw[0], ref)["max_abs"]},
+            "out_rel_all": out_rels, "lse_rel_all": lse_rels,
+            "lse_vs_ref_natural_log": {
+                "rel": lse_rels[0],
+                "max_abs": _absrel(raw[1].float().cpu().double(),
+                                   ref_lse)["max_abs"]},
+        }
+        entry.update(_numerical(entry))
+        entry["ok"] = entry["numerical_pass"]
+        out["_scaled_dot_product_efficient_attention/causal"] = entry
     except Exception as e:  # noqa: BLE001
         out["_scaled_dot_product_efficient_attention/causal"] = {
             "ok": False, "error": f"{type(e).__name__}: {str(e)[:300]}"}
 
     # 两个 flash 入口
+    per_dtype = {}
+    for key, entry in out.items():
+        if key.startswith("_scaled_dot_product_efficient_attention/"):
+            per_dtype[key.split("/", 1)[1]] = {
+                "ok": entry.get("ok"), "out_rel": entry.get("out_rel"),
+                "lse_rel": entry.get("lse_rel"),
+                "call_ok": entry.get("call_ok")}
+    out["support_scope"] = {
+        "criteria": {"out_rel_max": OUT_REL_MAX,
+                     "lse_rel_max": LSE_REL_MAX},
+        "per_dtype": per_dtype,
+        "supported": sorted(k for k, v in per_dtype.items() if v["ok"]),
+        "failed": sorted(k for k, v in per_dtype.items() if not v["ok"]),
+    }
+
     for op in ("_flash_attention_forward",
                "_scaled_dot_product_flash_attention"):
         q = _rand((2, 4, 64, 32), "fp16", 1100)

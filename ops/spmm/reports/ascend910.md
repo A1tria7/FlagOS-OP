@@ -50,7 +50,7 @@ ops-sparse arch22 实现与固定图 Preprocess 缓存插件**原提交/仓库�
 | op | `python3 test/op_level.py ascend910` | ✅ 拦截 5 次；稠密 `mm` 不受扰；反向 dB 对拍；inference_mode 边界如实记录 |
 | framework | `python3 test/framework_level.py ascend910` | ✅ 2 层 GCN consumer（4096 节点 fp32）：out/propagation diff 0.0，grad diff ≤7.3e-12，注入 10 次 |
 | 黄金 | `python3 script/check_accuracy.py --profile ascend910 --device npu:0` | ✅ 24/24 PASS, worst 3.906e-3 |
-| 性能 | `python3 script/bench_perf.py --profile ascend910 --device npu:0 ...` | `index_add` 1.13/0.66/2.05 ms（Gowalla 缩样 ×3）；原生三项均 `SparseCsrnpu` 错误（如实归档） |
+| 性能 | `python3 script/bench_perf.py --profile ascend910 --device npu:0 ...` | 修订轮 `index_add` 0.458/0.524/0.305 ms（Gowalla 缩样 ×3，1.45/10.45/4.45 GFLOPS）；原生三项均 `SparseCsrnpu` 错误（如实归档） |
 
 ## 4. 小型训练步闭环（Gowalla 形态, issue #74 验收）
 
