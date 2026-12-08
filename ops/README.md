@@ -29,16 +29,16 @@ grep -rl my_op . | xargs sed -i 's/my_op/<你的算子名>/g'
 
 ## 平台覆盖口径
 
-目标范围是 **6 个厂商平台家族**。当前登记 **17 个算子**：**4 个核心多平台算子**、**13 个基础 ATen 算子**。
+目标范围是 **6 个厂商平台家族**。当前登记 **24 个算子**：**3 个核心多平台算子**、**21 个基础 ATen 算子**。
 这是一个增量交付子集，不是完整平台矩阵。`planned` 只表示目标范围，
 不表示支持完成；只有进入算子条目并带有测试与报告的平台才计为已交付。
 
 | 目标平台 | 当前状态 | 已登记算子 | 当前 profile / 型号 |
 |---|---|---:|---|
-| 华为昇腾（`ascend`） | 部分交付 | 2 | `ascend910` |
+| 华为昇腾（`ascend`） | 部分交付 | 3 | `ascend910` · `ascend910-c2-vllm` |
 | 寒武纪（`cambricon`） | 部分交付 | 15 | `cambricon` · `mlu590` |
-| 昆仑芯（`kunlunxin`） | 部分交付 | 4 | `p800-kunlunxin` · `p800-kunlunxin-gems5` |
-| 平头哥（`thead`） | 规划中 | 0 | 待首个交付算子确定 |
+| 昆仑芯（`kunlunxin`） | 部分交付 | 17 | `p800-kunlunxin` · `p800-kunlunxin-gems5` |
+| 平头哥（`thead`） | 部分交付 | 11 | `thead-ppu` · `thead-ppu-c2` |
 | 燧原 GCU（`enflame`） | 规划中 | 0 | 计划覆盖：GCU300 / GCU400 / GCU410 |
 | 壁仞（`biren`） | 规划中 | 0 | 待首个交付算子确定 |
 
@@ -46,12 +46,11 @@ grep -rl my_op . | xargs sed -i 's/my_op/<你的算子名>/g'
 
 覆盖注意力、私有 math 后端和 embedding，具备跨平台交付证据。
 
-| 算子 | 作用 | 平台 | 关键结论 |
-|---|---|---|---|
-| [matmul](matmul/) | A1 向量、矩阵、批量广播乘法及左右输入一阶反向。 | 昆仑芯（p800-kunlunxin） | PARTIAL：P800 黄金 144/144、三级含 C1 消费者通过；性能门禁仍有 4 FAIL / 4 WARN，未完成最终验收。 |
-| [sdpa](sdpa/) | 标准 scaled-dot-product attention 前向路径。 | 华为昇腾（ascend910） · 昆仑芯（p800-kunlunxin） · 寒武纪（mlu590） | 三平台黄金覆盖 397/397。 |
-| [sdpa_math](sdpa_math/) | 私有 SDPA math 后端，同时返回完整概率图。 | 华为昇腾（ascend910） · 昆仑芯（p800-kunlunxin） | 四份实现通过同一组 175 例黄金数据。 |
-| [embedding](embedding/) | 稠密 embedding 前向和 dense backward。 | 昆仑芯（p800-kunlunxin） · 寒武纪（cambricon） | 已在两个当前厂商平台交付；MLU 侧具备逐位覆盖，Ascend 结果保留为历史实验。 |
+| 算子 | 作用 | 平台 | 证据 | 关键结论 |
+|---|---|---|---|---|
+| [sdpa](sdpa/) | 标准 scaled-dot-product attention 前向路径。 | 华为昇腾（ascend910 C1） · 昆仑芯（p800-kunlunxin C1） · 寒武纪（mlu590 C1） · 平头哥（thead-ppu C1） | C1（ascend910 · p800-kunlunxin · mlu590 · thead-ppu） | 四平台黄金覆盖 397/397。 |
+| [sdpa_math](sdpa_math/) | 私有 SDPA math 后端，同时返回完整概率图。 | 华为昇腾（ascend910 C1 / ascend910-c2-vllm C2·complete-pending-review） · 昆仑芯（p800-kunlunxin C1 / p800-kunlunxin-gems5 C2） · 平头哥（thead-ppu C1 / thead-ppu-c2 C2·PASS） | C2（ascend910-c2-vllm · p800-kunlunxin-gems5 · thead-ppu-c2） / C1（ascend910 · p800-kunlunxin · thead-ppu） | 五份实现通过同一组 175 例黄金数据；Ascend910 C2 真实引擎证据已采集、待审阅（complete-pending-review，profile ascend910-c2-vllm，见 reports/c2_ascend910.md）。 |
+| [embedding](embedding/) | 稠密 embedding 前向和 dense backward。 | 华为昇腾（ascend910 C1 / ascend910-c2-vllm C2·complete-pending-review） · 昆仑芯（p800-kunlunxin C1 / p800-kunlunxin-gems5 C2） · 寒武纪（cambricon C1） · 平头哥（thead-ppu C1 / thead-ppu-c2 C2·PASS） | C2（ascend910-c2-vllm · p800-kunlunxin-gems5 · thead-ppu-c2） / C1（ascend910 · p800-kunlunxin · cambricon · thead-ppu） | 已在三个当前厂商平台交付；MLU/PPU 侧具备逐位覆盖；Ascend910 C2 真实引擎证据已采集、待审阅（complete-pending-review，profile ascend910-c2-vllm，见 reports/c2_ascend910.md），Ascend dev 结果保留为历史实验。 |
 
 ## 基础 ATen 算子
 
@@ -63,42 +62,64 @@ grep -rl my_op . | xargs sed -i 's/my_op/<你的算子名>/g'
 
 覆盖张量布局、存储、广播和类型转换语义，用于验证执行链路和注册链路。
 
-| 算子 | 作用 | 交付路线 | 关键结论 |
-|---|---|---|---|
-| [type_as](type_as/) | 把 tensor 转换到另一个 tensor 的 dtype，并留在原设备。 | A1 · Triton | 黄金 111/111，结果逐位一致。 |
-| [clone](clone/) | 复制 tensor 到独立存储。 | A1 · Triton | 黄金 48/48；op 层测试覆盖包态执行。 |
-| [contiguous](contiguous/) | 返回连续存储；输入本身连续时保持别名。 | A1 · Triton | 黄金 114/114；转置路径使用 2D swizzle 调度。 |
-| [copy_](copy_/) | 写入已有 tensor，支持布局和广播。 | A1 · Triton | 黄金 78/78。 |
+| 算子 | 作用 | 交付路线 | 证据 | 关键结论 |
+|---|---|---|---|---|
+| [type_as](type_as/) | 把 tensor 转换到另一个 tensor 的 dtype，并留在原设备。 | A1 · Triton | C1（cambricon · p800-kunlunxin） | 黄金 111/111，结果逐位一致。 |
+| [clone](clone/) | 复制 tensor 到独立存储。 | A1 · Triton | C1（cambricon · p800-kunlunxin） | 黄金 48/48；op 层测试覆盖包态执行。 |
+| [contiguous](contiguous/) | 返回连续存储；输入本身连续时保持别名。 | A1 · Triton | C2（p800-kunlunxin） / C1（cambricon） | 黄金 114/114；转置路径使用 2D swizzle 调度。 |
+| [copy_](copy_/) | 写入已有 tensor，支持布局和广播。 | A1 · Triton | C1（cambricon · p800-kunlunxin） | 黄金 78/78。 |
 
 ### 随机与 autograd 语义
 
 覆盖随机分支和 detach 语义，用于验证非纯逐元素行为和 autograd 层语义。
 
-| 算子 | 作用 | 交付路线 | 关键结论 |
-|---|---|---|---|
-| [dropout](dropout/) | 验证随机 dropout 语义和统计行为。 | A1 · Triton | 黄金 189/189。 |
-| [detach](detach/) | 返回共享存储的非原地 detach 视图。 | A1 · torch | 黄金 36/36。 |
-| [detach_](detach_/) | 在基础算子族中保留原地 detach 语义。 | experimental · torch | 按设计不可 A1 注册，保持 NotImplementedError。 |
+| 算子 | 作用 | 交付路线 | 证据 | 关键结论 |
+|---|---|---|---|---|
+| [dropout](dropout/) | 验证随机 dropout 语义和统计行为。 | A1 · Triton | C1（cambricon · p800-kunlunxin） | 黄金 189/189。 |
+| [detach](detach/) | 返回共享存储的非原地 detach 视图。 | A1 · torch | C1（cambricon · p800-kunlunxin） | 黄金 36/36。 |
+| [detach_](detach_/) | 在基础算子族中保留原地 detach 语义。 | experimental · torch | C0（cambricon · p800-kunlunxin） | 按设计不可 A1 注册，保持 NotImplementedError。 |
 
 ### 分配与元数据
 
 覆盖分配、stride、未初始化内存和 dtype 提升语义；这类算子以元数据判卷。
 
-| 算子 | 作用 | 交付路线 | 关键结论 |
-|---|---|---|---|
-| [empty_like](empty_like/) | 按另一个 tensor 的元数据分配未初始化 tensor。 | A1 · torch | 元数据黄金 168/168。 |
-| [empty](empty/) | 按 size 分配未初始化 tensor。 | experimental · torch | 不注册，避免与 empty_strided 递归；元数据黄金 48/48。 |
-| [empty_strided](empty_strided/) | 按显式 size 和 stride 分配未初始化 tensor。 | A1 · torch | 元数据黄金 30/30。 |
-| [result_type](result_type/) | 计算两个输入的 PyTorch dtype 提升结果。 | experimental · torch | 纯元数据函数；按设计不可 A1 注册。 |
+| 算子 | 作用 | 交付路线 | 证据 | 关键结论 |
+|---|---|---|---|---|
+| [empty_like](empty_like/) | 按另一个 tensor 的元数据分配未初始化 tensor。 | A1 · torch | C2（p800-kunlunxin） / C1（cambricon） | 元数据黄金 168/168。 |
+| [empty](empty/) | 按 size 分配未初始化 tensor。 | experimental · torch | C0（cambricon · p800-kunlunxin） | 不注册，避免与 empty_strided 递归；元数据黄金 48/48。 |
+| [empty_strided](empty_strided/) | 按显式 size 和 stride 分配未初始化 tensor。 | A1 · torch | C2（p800-kunlunxin） / C1（cambricon） | 元数据黄金 30/30。 |
+| [result_type](result_type/) | 计算两个输入的 PyTorch dtype 提升结果。 | experimental · torch | C0（cambricon · p800-kunlunxin） | 纯元数据函数；按设计不可 A1 注册。 |
 
 ### Host 标量
 
 覆盖单元素 tensor 转 Python 标量的路径，包括公开 item API 底层的私有 ATen 原语。
 
-| 算子 | 作用 | 交付路线 | 关键结论 |
-|---|---|---|---|
-| [item](item/) | 把单元素 tensor 转换为 Python 标量。 | A1 · torch | 黄金 36/36。 |
-| [_local_scalar_dense](_local_scalar_dense/) | 覆盖 item 底层的稠密标量私有原语。 | A1 · torch | 黄金 36/36。 |
+| 算子 | 作用 | 交付路线 | 证据 | 关键结论 |
+|---|---|---|---|---|
+| [item](item/) | 把单元素 tensor 转换为 Python 标量。 | A1 · torch | C1（cambricon · p800-kunlunxin） | 黄金 36/36。 |
+| [_local_scalar_dense](_local_scalar_dense/) | 覆盖 item 底层的稠密标量私有原语。 | A1 · torch | C1（cambricon · p800-kunlunxin） | 黄金 36/36。 |
+
+### 稠密计算
+
+台账「稠密计算与基础算子」组（issue #55, P0-1124）: linear / layer_norm 家族 / matmul / softmax 家族 / gelu，平头哥真武 810E 适配与端到端交付。
+
+| 算子 | 作用 | 交付路线 | 证据 | 关键结论 |
+|---|---|---|---|---|
+| [linear](linear/) | aten::linear（affine 变换, 台账调用 74,944 次/427 模型）。 | A1 · native 委托 | C2（thead-ppu-c2） / C1（thead-ppu） | PPU 原生复用 err 0.0/1.5e-5；TFLOPS 133（4096³ fp16）。 |
+| [layer_norm](layer_norm/) | aten::layer_norm 公开 API（台账 13,668 次/325 模型）。 | A1 · native 委托 | C2（thead-ppu-c2） / C1（thead-ppu） | PPU 原生复用 fp16 err=0.0；1.75 TB/s。 |
+| [native_layer_norm](native_layer_norm/) | aten::native_layer_norm 原语（台账 13,593 次; 与 layer_norm 配对验证）。 | A1 · native 委托 | C2（thead-ppu-c2） / C1（thead-ppu） | 3 返回值对拍；mean/rstd keepdim 形状平台分化如实登记。 |
+| [matmul](matmul/) | aten::matmul（台账 41,595 次/285 模型; 公共骨架, PPU 首交付）。 | A1 · native 委托 | C2-routing-boundary（thead-ppu-c2） / C1（thead-ppu） | 8 形态×3 dtype 5e-2 rel 内；132 TFLOPS；分形态反向 grad diff=0。 |
+| [softmax](softmax/) | aten::softmax 公开 API（台账 1,598 次/109 模型）。 | A1 · native 委托 | C2-routing-boundary（thead-ppu-c2） / C1（thead-ppu） | 公开 API err=0.0；重载集 int/Dimname/int_out（无 int_dtype）绑定结论。 |
+| [_softmax](_softmax/) | aten::_softmax 私有原语（与 softmax 配对; h2f 边界取证）。 | A1 · native 委托 | C2-routing-boundary（thead-ppu-c2） / C1（thead-ppu） | err=0.0；h2f 仅 Half（平台边界）, 其余 dtype fp32 域回退。 |
+| [gelu](gelu/) | aten::gelu（none/tanh 双模式 + backward; FlagFix | A1 · Triton | C2（thead-ppu-c2） / C1（thead-ppu） | 自研 Triton 1.088x 原生（2.05 TB/s）；解析反向 err<1e-5；恒等消费 8 次。 |
+
+### 稀疏计算
+
+台账「稀疏组」（issue #57, P1-1124）: CSR SpMM（aten::_sparse_mm）， Torch-FL + FlagScale Gowalla 训练链路消费。
+
+| 算子 | 作用 | 交付路线 | 证据 | 关键结论 |
+|---|---|---|---|---|
+| [spmm](spmm/) | CSR SpMM（aten::_sparse_mm; torch.sparse.mm 入口; issue | A1 · index_add 组合 | C1（thead-ppu · p800-kunlunxin-gems5） | 两平台原生均不可用（thead cusparse 缺口+abort; p800 cusparseCreate 全 dtype 失败）→ index_add 组合自建（p800 加累加分块）； fp64 独立判卷 3.9e-3；GCN 消费 10 次（p800）。 |
 
 ## 平台注册契约
 
@@ -124,6 +145,25 @@ register_a1(
 - 可注册实现的导入顺序为包态优先、单算子脚本态 fallback。
 - clone 在 op 层测试中保留包态实际执行代表用例。
 
+### P800 基础算子注册契约
+
+适用范围：Kunlunxin P800（XMLIR）上的基础 ATen 算子族。
+
+```python
+register_a1(
+    dispatch_key="AutogradCUDA",
+    counter: dict | None = None,
+    platform=<explicit-platform>,
+)
+```
+
+- Canonical key：`AutogradCUDA`
+- Compatibility key：`CUDA`
+- 可注册算子：10
+- 不可注册算子：`empty`、`detach_`、`result_type`
+- XPU 经 XMLIR 呈现为 cuda；设备探测用 torch_xmlir + torch.cuda.is_available()。
+- P800 无 fp64；result_type 的 float64 黄金用例按设备能力 skip。
+
 ## 维护规则
 
 - **目录名 = 算子名**，使用小写下划线。
@@ -133,6 +173,10 @@ register_a1(
 - **多平台算子**必须维护 `PLATFORM.md`；涉及平台合并流程时维护 `MERGE.md`。
 - **平台结论限定范围**：dtype、shape、dispatch key、运行时版本和
   fallback 边界写在同一份证据链里。
+- **证据等级按 profile 记录**：`platforms.<family>.evidence` 是
+  逐 profile 记录列表（`- profile: <profile>` + level/basis/report
+  /status），顶层 `evidence` 只是这些记录的派生汇总；单个 family
+  下多个 profile 不共享未区分的等级。
 - **包态导入**统一使用 `from ops.<operator> import register_a1`；脚本态
   仅作为单算子目录内运行的兼容模式。
 - CI 的 `ops-packaging` 是 CPU 包入口扫描；`ops/test_packaging.py` 是

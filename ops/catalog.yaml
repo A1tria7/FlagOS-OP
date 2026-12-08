@@ -4,9 +4,25 @@
 # - 只登记已交付证据；不要把未来移植写成已完成。
 # - 规划中的厂商只放在 platform_families；测试和报告合入后再加入算子条目。
 # - 修改本文件后运行 scripts/build_ops_index.py。
+# - 每个 platforms.<family> 的 evidence 是**逐 profile 记录列表**（issue #41
+#   + 复审意见 3）——「算子 + profile」是证据记录的最小单位：
+#       evidence:
+#         - profile: <该 family 已交付 profile>
+#           level: C0 | C1 | C2 | C2-routing-boundary
+#           basis: <C1/C2 必填：consumer 证据范围>
+#           report: <C2 必填：仓库内证据报告，且必须列入 evidence_paths>
+#           consumer: <可选：consumer/engine 标识，与结构化报告核对>
+#           status: <可选：维护者审阅状态（complete-pending-review = 已采集待审阅）>
+#   每个已交付 profile 必须有独立记录；operator 顶层 evidence/evidence_basis/
+#   evidence_paths 是记录的派生汇总与证据清单，不能独立填写。
+#   三个正交维度分开表述：level（证据等级）/ 报告 status·ok（实验判定）/
+#   记录 status（维护者审阅状态）——complete-pending-review 表示证据已采集、
+#   待审阅，不等于全量 PASS（区别于 platform_families 的 partial = 平台交付
+#   部分完成）；README 按 profile 展示，同 family 下多个 profile 不共享
+#   未区分的等级。
 
 schema: 1
-updated: 2026-10-23
+updated: 2026-11-30
 
 target_scope:
   vendor_family_count: 6
@@ -16,8 +32,8 @@ platform_families:
   ascend:
     display_name: 华为昇腾
     status: partial
-    current_profiles: [ascend910]
-    roadmap_note: 当前集中在注意力和 embedding 算子。
+    current_profiles: [ascend910, ascend910-c2-vllm]
+    roadmap_note: 当前集中在注意力和 embedding 算子；ascend910-c2-vllm 承接 embedding/sdpa_math C2 真实 vLLM-Ascend 证据（#38）。
   cambricon:
     display_name: 寒武纪
     status: partial
@@ -30,9 +46,9 @@ platform_families:
     roadmap_note: 覆盖当前 P800 XMLIR 栈；含 FlagGems 5.0 复测 profile。
   thead:
     display_name: 平头哥
-    status: planned
-    current_profiles: []
-    roadmap_note: 首个算子交付时补充 profile 与命名。
+    status: partial
+    current_profiles: [thead-ppu, thead-ppu-c2]
+    roadmap_note: sdpa、embedding、sdpa_math 已交付（kernel/A1）；thead-ppu-c2 承接 embedding/sdpa_math C2 真实 vLLM 证据（#37）。
   enflame:
     display_name: 燧原 GCU
     status: planned
@@ -72,61 +88,180 @@ operator_groups:
     kind: foundation
     rank: 5
     description: 覆盖单元素 tensor 转 Python 标量的路径，包括公开 item API 底层的私有 ATen 原语。
+  dense-compute:
+    title: 稠密计算
+    kind: foundation
+    rank: 6
+    description: >-
+      台账「稠密计算与基础算子」组（issue #55, P0-1124）: linear /
+      layer_norm 家族 / matmul / softmax 家族 / gelu，平头哥真武 810E
+      适配与端到端交付。
+  sparse:
+    title: 稀疏计算
+    kind: foundation
+    rank: 7
+    description: >-
+      台账「稀疏组」（issue #57, P1-1124）: CSR SpMM（aten::_sparse_mm），
+      Torch-FL + FlagScale Gowalla 训练链路消费。
 
 operators:
-  # tyf-2026-10-23-fix
-  # tyf <tyanfeng@mail.ustc.edu.cn>
-  - name: matmul
-    directory: matmul
-    group: core
-    purpose: A1 向量、矩阵、批量广播乘法及左右输入一阶反向。
-    key_result: PARTIAL：P800 黄金 144/144、三级含 C1 消费者通过；性能门禁仍有 4 FAIL / 4 WARN，未完成最终验收。
-    platforms:
-      kunlunxin:
-        profiles: [p800-kunlunxin]
-        implementation: 自研 Triton dot，动态 K 规避 BF16 K=1 编译问题
-
   - name: sdpa
     directory: sdpa
     group: core
     purpose: 标准 scaled-dot-product attention 前向路径。
-    key_result: 三平台黄金覆盖 397/397。
+    key_result: 四平台黄金覆盖 397/397。
+    evidence: C1
     platforms:
       ascend:
         profiles: [ascend910]
         implementation: Triton
+        evidence:
+          - profile: ascend910
+            level: C1
+            basis: framework_level 基线/注入双跑，mini-decoder 消费 + logits 容差对拍
       kunlunxin:
         profiles: [p800-kunlunxin]
         implementation: 厂商 efficient attention 委托
+        evidence:
+          - profile: p800-kunlunxin
+            level: C1
+            basis: framework_level 基线/注入双跑，mini-decoder 消费 + logits 容差对拍
       cambricon:
         profiles: [mlu590]
         implementation: TMO / fused overrideable 委托
+        evidence:
+          - profile: mlu590
+            level: C1
+            basis: framework_level 基线/注入双跑，mini-decoder 消费 + logits 容差对拍
+      thead:
+        profiles: [thead-ppu]
+        implementation: flash/efficient 分流委托
+        evidence:
+          - profile: thead-ppu
+            level: C1
+            basis: framework_level 基线/注入双跑，mini-decoder 消费 + logits 容差对拍
 
   - name: sdpa_math
     directory: sdpa_math
     group: core
     purpose: 私有 SDPA math 后端，同时返回完整概率图。
-    key_result: 四份实现通过同一组 175 例黄金数据。
+    key_result: 五份实现通过同一组 175 例黄金数据；Ascend910 C2 真实引擎证据已采集、待审阅（complete-pending-review，profile ascend910-c2-vllm，见 reports/c2_ascend910.md）。
+    evidence: C2
+    evidence_basis: "三 C2 profile：p800-kunlunxin-gems5（5.0 栈）真实 vLLM 双跑 2026-10-29，输出逐位一致，embedding 命中 19 / sdpa_math 真实 prefill 消费 8（issue #39，见路径）；thead-ppu-c2（PPU 独立 C2 栈）真实 vLLM EngineCore 经显式 MATH 路径双跑 2026-10-28，status=PASS（见路径）；ascend910-c2-vllm（Ascend 真实 vLLM-Ascend 栈）三跑 2026-10-31 @1dc1d8c，同路径 token 6/6 位级一致、MATH 路径命中 2880，验收状态 complete-pending-review（证据已采集、待审阅，见路径）。其余 profile 停在 C1"
+    evidence_paths:
+      - tests/framework_level/README.md
+      - tests/framework_level/evidence/p800-kunlunxin-gems5-2026-10-29.json
+      - ops/sdpa_math/reports/e2e_vllm_c2_thead-ppu-c2.json
+      - ops/sdpa_math/reports/c2_ascend910.md
+      - ops/sdpa_math/reports/c2_ascend910/acceptance_redecide.json
     platforms:
       ascend:
-        profiles: [ascend910]
-        implementation: Triton exact-P 路径
+        profiles: [ascend910, ascend910-c2-vllm]
+        # kernel 实现与 C2 引擎验证路径分开表述（复审意见 3）:
+        #   kernel = Triton exact-P（黄金/直调路径）；C2 引擎路径 =
+        #   torch 组合 + FlagOSMathAttentionBackend（aten math 后端），
+        #   未启用 Triton/FlagGems。旧 dev profile ascend910 无 C2 声明，
+        #   证据范围见其历史黄金/直调记录。
+        implementation: Triton exact-P kernel（黄金/直调路径）；C2 引擎路径 = torch 组合 + FlagOSMathAttentionBackend（aten math，未启用 Triton/FlagGems）
+        evidence:
+          - profile: ascend910
+            level: C1
+            basis: framework_level 基线/注入双跑，mini-decoder 消费 + 输出对拍
+          - profile: ascend910-c2-vllm
+            level: C2
+            basis: vLLM-Ascend 真实 EngineCore 三跑 2026-10-31 @1dc1d8c，同路径 baseline_math↔inject token 6/6 位级一致、MATH 路径命中 2880，验收状态 complete-pending-review（证据已采集、待审阅）
+            consumer: vllm-ascend
+            report: ops/sdpa_math/reports/c2_ascend910.md
+            status: complete-pending-review
+            redecide: ops/sdpa_math/reports/c2_ascend910/acceptance_redecide.json
       kunlunxin:
-        profiles: [p800-kunlunxin]
+        profiles: [p800-kunlunxin, p800-kunlunxin-gems5]
         implementation: vendor O/LSE 加 exact-P 重建
+        evidence:
+          - profile: p800-kunlunxin
+            level: C1
+            basis: framework_level 基线/注入双跑，mini-decoder 消费 + 输出对拍
+          - profile: p800-kunlunxin-gems5
+            level: C2
+            basis: 真实 vLLM 双跑 2026-10-29（random-qwen3-tiny），输出逐位一致，sdpa_math 真实 prefill 消费 8
+            consumer: vllm
+            report: tests/framework_level/evidence/p800-kunlunxin-gems5-2026-10-29.json
+      thead:
+        profiles: [thead-ppu, thead-ppu-c2]
+        implementation: flash/efficient 分流 O/LSE 加 exact-P 重建
+        evidence:
+          - profile: thead-ppu
+            level: C1
+            basis: framework_level 基线/注入双跑，mini-decoder 消费 + 输出对拍
+          - profile: thead-ppu-c2
+            level: C2
+            basis: 真实 vLLM EngineCore 双跑 2026-10-28，token 与 MATH 基线一致（hits=20）
+            consumer: vllm-enginecore
+            status: PASS
+            report: ops/sdpa_math/reports/e2e_vllm_c2_thead-ppu-c2.json
 
   - name: embedding
     directory: embedding
     group: core
     purpose: 稠密 embedding 前向和 dense backward。
-    key_result: 已在两个当前厂商平台交付；MLU 侧具备逐位覆盖，Ascend 结果保留为历史实验。
+    key_result: 已在三个当前厂商平台交付；MLU/PPU 侧具备逐位覆盖；Ascend910 C2 真实引擎证据已采集、待审阅（complete-pending-review，profile ascend910-c2-vllm，见 reports/c2_ascend910.md），Ascend dev 结果保留为历史实验。
+    evidence: C2
+    evidence_basis: "三 C2 profile：p800-kunlunxin-gems5（5.0 栈）真实 vLLM 双跑 2026-10-29，输出逐位一致，embedding 命中 19 / sdpa_math 真实 prefill 消费 8（issue #39，见路径）；thead-ppu-c2（PPU 独立 C2 栈）真实 vLLM EngineCore 消费 aten::embedding 双跑 2026-10-28，status=PASS（见路径）；ascend910-c2-vllm（Ascend 真实 vLLM-Ascend 栈）双跑 2026-10-31 @1dc1d8c，前向命中 97 次、token 逐位一致，验收状态 complete-pending-review（证据已采集、待审阅，见路径）。其余 profile 停在 C1"
+    evidence_paths:
+      - tests/framework_level/README.md
+      - tests/framework_level/evidence/p800-kunlunxin-gems5-2026-10-29.json
+      - ops/embedding/reports/e2e_vllm_c2_thead-ppu-c2.json
+      - ops/embedding/reports/c2_ascend910.md
+      - ops/embedding/reports/c2_ascend910/acceptance_redecide.json
     platforms:
+      ascend:
+        profiles: [ascend910, ascend910-c2-vllm]
+        # C2 证据只归属 ascend910-c2-vllm；旧 dev profile ascend910 保留
+        # 自己的历史 C0/C1 证据范围（无 C2 声明）。
+        implementation: CANN index_select 行采集委托（Triton gather 仅探针）；C2 引擎路径 = 原生 index_select 被 vLLM-Ascend 前向消费
+        evidence:
+          - profile: ascend910
+            level: C1
+            basis: framework_level 历史实验（2026-09-30）：nn.Embedding+TokenMLP 消费，logits diff=0 · top1=1.0 · 续写一致率 1.0（dev profile 范围，无 C2 声明）
+          - profile: ascend910-c2-vllm
+            level: C2
+            basis: vLLM-Ascend 真实 EngineCore 双跑 2026-10-31 @1dc1d8c，aten::embedding 前向命中 97 次、注入前后 token 逐位一致，验收状态 complete-pending-review（证据已采集、待审阅）
+            consumer: vllm-ascend
+            report: ops/embedding/reports/c2_ascend910.md
+            status: complete-pending-review
+            redecide: ops/embedding/reports/c2_ascend910/acceptance_redecide.json
       kunlunxin:
-        profiles: [p800-kunlunxin]
+        profiles: [p800-kunlunxin, p800-kunlunxin-gems5]
         implementation: 原生 row-gather 与反向补偿
+        evidence:
+          - profile: p800-kunlunxin
+            level: C1
+            basis: framework_level 基线/注入双跑，mini-decoder 消费 + 输出对拍
+          - profile: p800-kunlunxin-gems5
+            level: C2
+            basis: 真实 vLLM 双跑 2026-10-29（random-qwen3-tiny），输出逐位一致，embedding 命中 19
+            consumer: vllm
+            report: tests/framework_level/evidence/p800-kunlunxin-gems5-2026-10-29.json
       cambricon:
         profiles: [cambricon]
         implementation: 原生 index_select 与 embedding_backward 委托
+        evidence:
+          - profile: cambricon
+            level: C1
+            basis: framework_level 基线/注入双跑，mini-decoder 消费 + 输出对拍
+      thead:
+        profiles: [thead-ppu, thead-ppu-c2]
+        implementation: 原生 index_select 与 embedding_backward 委托
+        evidence:
+          - profile: thead-ppu
+            level: C1
+            basis: framework_level 基线/注入双跑，mini-decoder 消费 + 输出对拍
+          - profile: thead-ppu-c2
+            level: C2
+            basis: 真实 vLLM EngineCore 双跑 2026-10-28，token 与基线一致（hits=10）
+            consumer: vllm-enginecore
+            status: PASS
+            report: ops/embedding/reports/e2e_vllm_c2_thead-ppu-c2.json
 
   - name: type_as
     directory: type_as
@@ -134,9 +269,20 @@ operators:
     purpose: 把 tensor 转换到另一个 tensor 的 dtype，并留在原设备。
     route: A1 · Triton
     key_result: 黄金 111/111，结果逐位一致。
+    evidence: C1
     platforms:
       cambricon:
         profiles: [cambricon]
+        evidence:
+          - profile: cambricon
+            level: C1
+            basis: framework_level 基线/注入双跑，应用式前向消费 .type_as 并对拍
+      kunlunxin:
+        profiles: [p800-kunlunxin]
+        evidence:
+          - profile: p800-kunlunxin
+            level: C1
+            basis: framework_level 基线/注入双跑，应用式前向消费 .type_as 并对拍
 
   - name: clone
     directory: clone
@@ -144,9 +290,20 @@ operators:
     purpose: 复制 tensor 到独立存储。
     route: A1 · Triton
     key_result: 黄金 48/48；op 层测试覆盖包态执行。
+    evidence: C1
     platforms:
       cambricon:
         profiles: [cambricon]
+        evidence:
+          - profile: cambricon
+            level: C1
+            basis: framework_level 基线/注入双跑，应用式前向消费 clone 并对拍
+      kunlunxin:
+        profiles: [p800-kunlunxin]
+        evidence:
+          - profile: p800-kunlunxin
+            level: C1
+            basis: framework_level 基线/注入双跑，应用式前向消费 clone 并对拍
 
   - name: contiguous
     directory: contiguous
@@ -154,9 +311,25 @@ operators:
     purpose: 返回连续存储；输入本身连续时保持别名。
     route: A1 · Triton
     key_result: 黄金 114/114；转置路径使用 2D swizzle 调度。
+    evidence: C2
+    evidence_basis: "p800-kunlunxin（4.2 栈）真实 vLLM 基线/注入双跑 2026-10-26，输出 token 逐位一致，aten 命中计入 total（见路径）"
+    evidence_paths:
+      - tests/framework_level/README.md
     platforms:
       cambricon:
         profiles: [cambricon]
+        evidence:
+          - profile: cambricon
+            level: C1
+            basis: framework_level 基线/注入双跑，应用式前向消费 contiguous 并对拍
+      kunlunxin:
+        profiles: [p800-kunlunxin]
+        evidence:
+          - profile: p800-kunlunxin
+            level: C2
+            basis: P800 4.2 真实 vLLM 基线/注入双跑 2026-10-26，输出 token 逐位一致（框架级 README §P800）
+            consumer: vllm
+            report: tests/framework_level/README.md
 
   - name: copy_
     directory: copy_
@@ -164,9 +337,20 @@ operators:
     purpose: 写入已有 tensor，支持布局和广播。
     route: A1 · Triton
     key_result: 黄金 78/78。
+    evidence: C1
     platforms:
       cambricon:
         profiles: [cambricon]
+        evidence:
+          - profile: cambricon
+            level: C1
+            basis: framework_level 基线/注入双跑，应用式前向消费 copy_ 并对拍
+      kunlunxin:
+        profiles: [p800-kunlunxin]
+        evidence:
+          - profile: p800-kunlunxin
+            level: C1
+            basis: framework_level 基线/注入双跑，应用式前向消费 copy_ 并对拍
 
   - name: dropout
     directory: dropout
@@ -174,9 +358,20 @@ operators:
     purpose: 验证随机 dropout 语义和统计行为。
     route: A1 · Triton
     key_result: 黄金 189/189。
+    evidence: C1
     platforms:
       cambricon:
         profiles: [cambricon]
+        evidence:
+          - profile: cambricon
+            level: C1
+            basis: framework_level 基线/注入双跑，应用式前向消费 dropout 并对拍
+      kunlunxin:
+        profiles: [p800-kunlunxin]
+        evidence:
+          - profile: p800-kunlunxin
+            level: C1
+            basis: framework_level 基线/注入双跑，应用式前向消费 dropout 并对拍
 
   - name: detach
     directory: detach
@@ -184,9 +379,20 @@ operators:
     purpose: 返回共享存储的非原地 detach 视图。
     route: A1 · torch
     key_result: 黄金 36/36。
+    evidence: C1
     platforms:
       cambricon:
         profiles: [cambricon]
+        evidence:
+          - profile: cambricon
+            level: C1
+            basis: framework_level 基线/注入双跑，应用式前向消费 detach 并对拍
+      kunlunxin:
+        profiles: [p800-kunlunxin]
+        evidence:
+          - profile: p800-kunlunxin
+            level: C1
+            basis: framework_level 基线/注入双跑，应用式前向消费 detach 并对拍
 
   - name: detach_
     directory: detach_
@@ -194,9 +400,20 @@ operators:
     purpose: 在基础算子族中保留原地 detach 语义。
     route: experimental · torch
     key_result: 按设计不可 A1 注册，保持 NotImplementedError。
+    evidence: C0
     platforms:
       cambricon:
         profiles: [cambricon]
+        evidence:
+          - profile: cambricon
+            level: C0
+            basis: 仅契约/直调范围——framework 脚本只跑原生 torch 前向，未消费仓库目标实现、无基线/实现对拍（output_match 固定返回），按 docs/testing.md 停在 C0
+      kunlunxin:
+        profiles: [p800-kunlunxin]
+        evidence:
+          - profile: p800-kunlunxin
+            level: C0
+            basis: 仅契约/直调范围——framework 脚本只跑原生 torch 前向，未消费仓库目标实现、无基线/实现对拍（output_match 固定返回），按 docs/testing.md 停在 C0
 
   - name: empty_like
     directory: empty_like
@@ -204,9 +421,25 @@ operators:
     purpose: 按另一个 tensor 的元数据分配未初始化 tensor。
     route: A1 · torch
     key_result: 元数据黄金 168/168。
+    evidence: C2
+    evidence_basis: "p800-kunlunxin（4.2 栈）真实 vLLM 基线/注入双跑 2026-10-26，输出 token 逐位一致，aten 命中计入 total（见路径）"
+    evidence_paths:
+      - tests/framework_level/README.md
     platforms:
       cambricon:
         profiles: [cambricon]
+        evidence:
+          - profile: cambricon
+            level: C1
+            basis: framework_level 基线/注入双跑，应用式前向消费 empty_like 并对拍
+      kunlunxin:
+        profiles: [p800-kunlunxin]
+        evidence:
+          - profile: p800-kunlunxin
+            level: C2
+            basis: P800 4.2 真实 vLLM 基线/注入双跑 2026-10-26，输出 token 逐位一致（框架级 README §P800）
+            consumer: vllm
+            report: tests/framework_level/README.md
 
   - name: empty
     directory: empty
@@ -214,9 +447,20 @@ operators:
     purpose: 按 size 分配未初始化 tensor。
     route: experimental · torch
     key_result: 不注册，避免与 empty_strided 递归；元数据黄金 48/48。
+    evidence: C0
     platforms:
       cambricon:
         profiles: [cambricon]
+        evidence:
+          - profile: cambricon
+            level: C0
+            basis: 仅契约/直调范围——framework 脚本只跑原生 torch 前向，未消费仓库目标实现、无基线/实现对拍（output_match 固定返回），按 docs/testing.md 停在 C0
+      kunlunxin:
+        profiles: [p800-kunlunxin]
+        evidence:
+          - profile: p800-kunlunxin
+            level: C0
+            basis: 仅契约/直调范围——framework 脚本只跑原生 torch 前向，未消费仓库目标实现、无基线/实现对拍（output_match 固定返回），按 docs/testing.md 停在 C0
 
   - name: empty_strided
     directory: empty_strided
@@ -224,9 +468,25 @@ operators:
     purpose: 按显式 size 和 stride 分配未初始化 tensor。
     route: A1 · torch
     key_result: 元数据黄金 30/30。
+    evidence: C2
+    evidence_basis: "p800-kunlunxin（4.2 栈）真实 vLLM 基线/注入双跑 2026-10-26，输出 token 逐位一致，aten 命中计入 total（见路径）"
+    evidence_paths:
+      - tests/framework_level/README.md
     platforms:
       cambricon:
         profiles: [cambricon]
+        evidence:
+          - profile: cambricon
+            level: C1
+            basis: framework_level 基线/注入双跑，应用式前向消费 empty_strided 并对拍
+      kunlunxin:
+        profiles: [p800-kunlunxin]
+        evidence:
+          - profile: p800-kunlunxin
+            level: C2
+            basis: P800 4.2 真实 vLLM 基线/注入双跑 2026-10-26，输出 token 逐位一致（框架级 README §P800）
+            consumer: vllm
+            report: tests/framework_level/README.md
 
   - name: result_type
     directory: result_type
@@ -234,9 +494,20 @@ operators:
     purpose: 计算两个输入的 PyTorch dtype 提升结果。
     route: experimental · torch
     key_result: 纯元数据函数；按设计不可 A1 注册。
+    evidence: C0
     platforms:
       cambricon:
         profiles: [cambricon]
+        evidence:
+          - profile: cambricon
+            level: C0
+            basis: 仅契约/直调范围——framework 脚本只跑原生 torch 前向，未消费仓库目标实现、无基线/实现对拍（output_match 固定返回），按 docs/testing.md 停在 C0
+      kunlunxin:
+        profiles: [p800-kunlunxin]
+        evidence:
+          - profile: p800-kunlunxin
+            level: C0
+            basis: 仅契约/直调范围——framework 脚本只跑原生 torch 前向，未消费仓库目标实现、无基线/实现对拍（output_match 固定返回），按 docs/testing.md 停在 C0
 
   - name: item
     directory: item
@@ -244,9 +515,20 @@ operators:
     purpose: 把单元素 tensor 转换为 Python 标量。
     route: A1 · torch
     key_result: 黄金 36/36。
+    evidence: C1
     platforms:
       cambricon:
         profiles: [cambricon]
+        evidence:
+          - profile: cambricon
+            level: C1
+            basis: framework_level 基线/注入双跑，应用式前向消费 item 并对拍
+      kunlunxin:
+        profiles: [p800-kunlunxin]
+        evidence:
+          - profile: p800-kunlunxin
+            level: C1
+            basis: framework_level 基线/注入双跑，应用式前向消费 item 并对拍
 
   - name: _local_scalar_dense
     directory: _local_scalar_dense
@@ -254,9 +536,298 @@ operators:
     purpose: 覆盖 item 底层的稠密标量私有原语。
     route: A1 · torch
     key_result: 黄金 36/36。
+    evidence: C1
     platforms:
       cambricon:
         profiles: [cambricon]
+        evidence:
+          - profile: cambricon
+            level: C1
+            basis: framework_level 基线/注入双跑，应用式前向消费 _local_scalar_dense 并对拍
+      kunlunxin:
+        profiles: [p800-kunlunxin]
+        evidence:
+          - profile: p800-kunlunxin
+            level: C1
+            basis: framework_level 基线/注入双跑，应用式前向消费 _local_scalar_dense 并对拍
+
+
+  - name: linear
+    directory: linear
+    route: A1 · native 委托
+    group: dense-compute
+    purpose: aten::linear（affine 变换, 台账调用 74,944 次/427 模型）。
+    key_result: PPU 原生复用 err 0.0/1.5e-5；TFLOPS 133（4096³ fp16）。
+    evidence: C2
+    evidence_basis: "C1 口径: 三层测试 + mini consumer 双跑（thead-ppu dev 栈,
+      2026-11-25/26）。C2 口径: 真实 vLLM EngineCore 双跑 2026-11-28
+      （thead-ppu-c2 锁定栈, A1 基键 CUDA 直调注入——inference_mode 下
+      AutogradCUDA 零命中（known-issues #19.3）, 基键直调机制见各 kernel
+      <op>_ppu_direct docstring 与 ops/<op>/PLATFORM.md）; tiny-Llama +
+      tiny-GPT-2 双 consumer 引擎前向消费, 注入前后 token 逐位一致;
+      逐算子命中与断言见路径。"
+    evidence_paths:
+      - ops/linear/reports/e2e_vllm_c2_thead-ppu-c2.json
+    platforms:
+      thead:
+        profiles: [thead-ppu, thead-ppu-c2]
+        implementation: native 委托（AutogradCUDA + CUDA redispatch）
+        evidence:
+          - profile: thead-ppu
+            level: C1
+            basis: kernel/op/framework 三层测试全绿 + framework_level mini consumer 基线/注入双跑（真机 PPU-ZW810E 卡6, 2026-11-25/26, 探针 probes/thead_dense_p0_probe.json）
+          - profile: thead-ppu-c2
+            level: C2
+            basis: 真实 vLLM EngineCore 双跑 2026-11-28（thead-ppu-c2 锁定栈
+              flagrelease_ppu_vllm024_gems_540:1012, A1 基键 CUDA 直调注入;
+              tiny-Llama + tiny-GPT-2 双 consumer）, 注入前后 token 逐位一致,
+              引擎前向命中 tiny-Llama 171 + tiny-GPT-2 171
+            consumer: vllm-enginecore
+            status: PASS
+            report: ops/linear/reports/e2e_vllm_c2_thead-ppu-c2.json
+  - name: layer_norm
+    directory: layer_norm
+    route: A1 · native 委托
+    group: dense-compute
+    purpose: aten::layer_norm 公开 API（台账 13,668 次/325 模型）。
+    key_result: PPU 原生复用 fp16 err=0.0；1.75 TB/s。
+    evidence: C2
+    evidence_basis: "C1 口径: 三层测试 + mini consumer 双跑（thead-ppu dev 栈,
+      2026-11-25/26）。C2 口径: 真实 vLLM EngineCore 双跑 2026-11-28
+      （thead-ppu-c2 锁定栈, A1 基键 CUDA 直调注入——inference_mode 下
+      AutogradCUDA 零命中（known-issues #19.3）, 基键直调机制见各 kernel
+      <op>_ppu_direct docstring 与 ops/<op>/PLATFORM.md）; tiny-Llama +
+      tiny-GPT-2 双 consumer 引擎前向消费, 注入前后 token 逐位一致;
+      逐算子命中与断言见路径。"
+    evidence_paths:
+      - ops/layer_norm/reports/e2e_vllm_c2_thead-ppu-c2.json
+    platforms:
+      thead:
+        profiles: [thead-ppu, thead-ppu-c2]
+        implementation: native 委托（AutogradCUDA + 自带反向）
+        evidence:
+          - profile: thead-ppu
+            level: C1
+            basis: kernel/op/framework 三层测试全绿 + framework_level mini consumer 基线/注入双跑（真机 PPU-ZW810E 卡6, 2026-11-25/26, 探针 probes/thead_dense_p0_probe.json）
+          - profile: thead-ppu-c2
+            level: C2
+            basis: 真实 vLLM EngineCore 双跑 2026-11-28（thead-ppu-c2 锁定栈
+              flagrelease_ppu_vllm024_gems_540:1012, A1 基键 CUDA 直调注入;
+              tiny-Llama + tiny-GPT-2 双 consumer）, 注入前后 token 逐位一致,
+              引擎前向命中 tiny-GPT-2 95（layer_norm 直调 → native_layer_norm.out 成对链路）
+            consumer: vllm-enginecore
+            status: PASS
+            report: ops/layer_norm/reports/e2e_vllm_c2_thead-ppu-c2.json
+  - name: native_layer_norm
+    directory: native_layer_norm
+    route: A1 · native 委托
+    group: dense-compute
+    purpose: aten::native_layer_norm 原语（台账 13,593 次; 与 layer_norm 配对验证）。
+    key_result: 3 返回值对拍；mean/rstd keepdim 形状平台分化如实登记。
+    evidence: C2
+    evidence_basis: "C1 口径: 三层测试 + mini consumer 双跑（thead-ppu dev 栈,
+      2026-11-25/26）。C2 口径: 真实 vLLM EngineCore 双跑 2026-11-28
+      （thead-ppu-c2 锁定栈, A1 基键 CUDA 直调注入——inference_mode 下
+      AutogradCUDA 零命中（known-issues #19.3）, 基键直调机制见各 kernel
+      <op>_ppu_direct docstring 与 ops/<op>/PLATFORM.md）; tiny-Llama +
+      tiny-GPT-2 双 consumer 引擎前向消费, 注入前后 token 逐位一致;
+      逐算子命中与断言见路径。"
+    evidence_paths:
+      - ops/native_layer_norm/reports/e2e_vllm_c2_thead-ppu-c2.json
+    platforms:
+      thead:
+        profiles: [thead-ppu, thead-ppu-c2]
+        implementation: native 委托（native_layer_norm_backward 反向）
+        evidence:
+          - profile: thead-ppu
+            level: C1
+            basis: kernel/op/framework 三层测试全绿 + framework_level mini consumer 基线/注入双跑（真机 PPU-ZW810E 卡6, 2026-11-25/26, 探针 probes/thead_dense_p0_probe.json）
+          - profile: thead-ppu-c2
+            level: C2
+            basis: 真实 vLLM EngineCore 双跑 2026-11-28（thead-ppu-c2 锁定栈
+              flagrelease_ppu_vllm024_gems_540:1012, A1 基键 CUDA 直调注入;
+              tiny-Llama + tiny-GPT-2 双 consumer）, 注入前后 token 逐位一致,
+              引擎前向命中 tiny-GPT-2 95（layer_norm 直调显式 .out 成对计数）
+            consumer: vllm-enginecore
+            status: PASS
+            report: ops/native_layer_norm/reports/e2e_vllm_c2_thead-ppu-c2.json
+  - name: matmul
+    directory: matmul
+    route: A1 · native 委托
+    group: dense-compute
+    purpose: aten::matmul（台账 41,595 次/285 模型; 公共骨架, PPU 首交付）。
+    key_result: 8 形态×3 dtype 5e-2 rel 内；132 TFLOPS；分形态反向 grad diff=0。
+    evidence: C2
+    evidence_basis: "C1 口径: 三层测试 + mini consumer 双跑（thead-ppu dev 栈,
+      2026-11-25/26）。C2-routing-boundary 口径: 真实 vLLM EngineCore
+      双跑 2026-11-28/30（引擎内定向探针; 生成/探针窗口分开归因,
+      引擎前向无 aten::matmul 自然消费点——评审 2026-11-30 第 2 点）;
+      原 C2 文案: 真实 vLLM EngineCore 双跑 2026-11-28
+      （thead-ppu-c2 锁定栈, A1 基键 CUDA 直调注入——inference_mode 下
+      AutogradCUDA 零命中（known-issues #19.3）, 基键直调机制见各 kernel
+      <op>_ppu_direct docstring 与 ops/<op>/PLATFORM.md）; tiny-Llama +
+      tiny-GPT-2 双 consumer 引擎前向消费, 注入前后 token 逐位一致;
+      逐算子命中与断言见路径。"
+    evidence_paths:
+      - ops/matmul/reports/e2e_vllm_c2_thead-ppu-c2.json
+    platforms:
+      thead:
+        profiles: [thead-ppu, thead-ppu-c2]
+        implementation: native 委托（分形态组合反向）
+        evidence:
+          - profile: thead-ppu
+            level: C1
+            basis: kernel/op/framework 三层测试全绿 + framework_level mini consumer 基线/注入双跑（真机 PPU-ZW810E 卡6, 2026-11-25/26, 探针 probes/thead_dense_p0_probe.json）
+          - profile: thead-ppu-c2
+            level: C2-routing-boundary
+            basis: 真实 vLLM EngineCore 双跑 2026-11-28/30（thead-ppu-c2 锁定栈,
+              A1 基键 CUDA 直调注入; tiny-Llama + tiny-GPT-2 双 consumer）,
+              注入前后 token 逐位一致。**C2-routing-boundary 口径**：引擎前向
+              不自然消费 aten::matmul（注意力经 vendor 后端路由, 线性层走
+              aten::linear）→ 证据为引擎内定向消费探针（真实激活形态,
+              baseline/injected 逐位对照, 生成/探针窗口分开归因）; 完整 C2
+              待模型前向实际消费 aten::matmul 的用例（手工 attention
+              consumer, 附 worker 命中与输出对照）
+            consumer: vllm-enginecore
+            status: PASS
+            report: ops/matmul/reports/e2e_vllm_c2_thead-ppu-c2.json
+  - name: softmax
+    directory: softmax
+    route: A1 · native 委托
+    group: dense-compute
+    purpose: aten::softmax 公开 API（台账 1,598 次/109 模型）。
+    key_result: 公开 API err=0.0；重载集 int/Dimname/int_out（无 int_dtype）绑定结论。
+    evidence: C2
+    evidence_basis: "C1 口径: 三层测试 + mini consumer 双跑（thead-ppu dev 栈,
+      2026-11-25/26）。C2 口径: 真实 vLLM EngineCore 双跑 2026-11-28
+      （thead-ppu-c2 锁定栈, A1 基键 CUDA 直调注入——inference_mode 下
+      AutogradCUDA 零命中（known-issues #19.3）, 基键直调机制见各 kernel
+      <op>_ppu_direct docstring 与 ops/<op>/PLATFORM.md）; tiny-Llama +
+      tiny-GPT-2 双 consumer 引擎前向消费, 注入前后 token 逐位一致;
+      逐算子命中与断言见路径。"
+    evidence_paths:
+      - ops/softmax/reports/e2e_vllm_c2_thead-ppu-c2.json
+    platforms:
+      thead:
+        profiles: [thead-ppu, thead-ppu-c2]
+        implementation: native 委托（softmax.int 重载 + 解析反向）
+        evidence:
+          - profile: thead-ppu
+            level: C1
+            basis: kernel/op/framework 三层测试全绿 + framework_level mini consumer 基线/注入双跑（真机 PPU-ZW810E 卡6, 2026-11-25/26, 探针 probes/thead_dense_p0_probe.json）
+          - profile: thead-ppu-c2
+            level: C2-routing-boundary
+            basis: 真实 vLLM EngineCore 双跑 2026-11-28/30（thead-ppu-c2 锁定栈,
+              A1 基键 CUDA 直调注入; tiny-Llama + tiny-GPT-2 双 consumer）,
+              注入前后 token 逐位一致。**C2-routing-boundary 口径（评审
+              2026-11-30 第二轮第 1 点：完整 C2 必须有生成命中）**：引擎
+              前向命中位于 **warmup 前向**（EngineCore worker, 真实张量,
+              tiny-Llama 4 + tiny-GPT-2 4; vLLM v1 采样路径
+              gumbel/log_softmax 不经 aten::softmax——贪心与有种子温度采样
+              均无生成命中, 窗口三段归因如实记录）; 完整 C2 待生成阶段真实
+              消费 softmax 的 consumer（如 spec-decode rejection sampler）
+            consumer: vllm-enginecore
+            status: PASS
+            report: ops/softmax/reports/e2e_vllm_c2_thead-ppu-c2.json
+  - name: _softmax
+    directory: _softmax
+    route: A1 · native 委托
+    group: dense-compute
+    purpose: aten::_softmax 私有原语（与 softmax 配对; h2f 边界取证）。
+    key_result: err=0.0；h2f 仅 Half（平台边界）, 其余 dtype fp32 域回退。
+    evidence: C2
+    evidence_basis: "C1 口径: 三层测试 + mini consumer 双跑（thead-ppu dev 栈,
+      2026-11-25/26）。C2-routing-boundary 口径（评审 2026-11-30
+      第二轮: 完整 C2 必须有生成命中——引擎消费位于 warmup 前向,
+      生成窗口命中 0 如实归因）: 真实 vLLM EngineCore 双跑
+      2026-11-28/30
+      （thead-ppu-c2 锁定栈, A1 基键 CUDA 直调注入——inference_mode 下
+      AutogradCUDA 零命中（known-issues #19.3）, 基键直调机制见各 kernel
+      <op>_ppu_direct docstring 与 ops/<op>/PLATFORM.md）; tiny-Llama +
+      tiny-GPT-2 双 consumer 引擎前向消费, 注入前后 token 逐位一致;
+      逐算子命中与断言见路径。"
+    evidence_paths:
+      - ops/_softmax/reports/e2e_vllm_c2_thead-ppu-c2.json
+    platforms:
+      thead:
+        profiles: [thead-ppu, thead-ppu-c2]
+        implementation: native 委托（原语 + 解析反向）
+        evidence:
+          - profile: thead-ppu
+            level: C1
+            basis: kernel/op/framework 三层测试全绿 + framework_level mini consumer 基线/注入双跑（真机 PPU-ZW810E 卡6, 2026-11-25/26, 探针 probes/thead_dense_p0_probe.json）
+          - profile: thead-ppu-c2
+            level: C2-routing-boundary
+            basis: 真实 vLLM EngineCore 双跑 2026-11-28/30（thead-ppu-c2 锁定栈,
+              A1 基键 CUDA 直调注入; tiny-Llama + tiny-GPT-2 双 consumer）,
+              注入前后 token 逐位一致。**C2-routing-boundary 口径（评审
+              2026-11-30 第二轮第 1 点：完整 C2 必须有生成命中）**：引擎
+              前向命中位于 **warmup 前向**（EngineCore worker, 真实张量,
+              tiny-Llama 4 + tiny-GPT-2 4（softmax 直调显式 .out 成对计数）; vLLM v1 采样路径
+              gumbel/log_softmax 不经 aten::softmax——贪心与有种子温度采样
+              均无生成命中, 窗口三段归因如实记录）; 完整 C2 待生成阶段真实
+              消费 softmax 的 consumer（如 spec-decode rejection sampler）
+            consumer: vllm-enginecore
+            status: PASS
+            report: ops/_softmax/reports/e2e_vllm_c2_thead-ppu-c2.json
+  - name: gelu
+    directory: gelu
+    route: A1 · Triton
+    group: dense-compute
+    purpose: aten::gelu（none/tanh 双模式 + backward; FlagFix #5867 迁移记录）。
+    key_result: 自研 Triton 1.088x 原生（2.05 TB/s）；解析反向 err<1e-5；恒等消费 8 次。
+    evidence: C2
+    evidence_basis: "C1 口径: 三层测试 + mini consumer 双跑（thead-ppu dev 栈,
+      2026-11-25/26）。C2 口径: 真实 vLLM EngineCore 双跑 2026-11-28
+      （thead-ppu-c2 锁定栈, A1 基键 CUDA 直调注入——inference_mode 下
+      AutogradCUDA 零命中（known-issues #19.3）, 基键直调机制见各 kernel
+      <op>_ppu_direct docstring 与 ops/<op>/PLATFORM.md）; tiny-Llama +
+      tiny-GPT-2 双 consumer 引擎前向消费, 注入前后 token 逐位一致;
+      逐算子命中与断言见路径。"
+    evidence_paths:
+      - ops/gelu/reports/e2e_vllm_c2_thead-ppu-c2.json
+    platforms:
+      thead:
+        profiles: [thead-ppu, thead-ppu-c2]
+        implementation: Triton 自研（#11/#15 防护 + geluFIX 写法规约）
+        evidence:
+          - profile: thead-ppu
+            level: C1
+            basis: kernel/op/framework 三层测试全绿 + framework_level mini consumer 基线/注入双跑（真机 PPU-ZW810E 卡6, 2026-11-25/26, 探针 probes/thead_dense_p0_probe.json）
+          - profile: thead-ppu-c2
+            level: C2
+            basis: 真实 vLLM EngineCore 双跑 2026-11-28（thead-ppu-c2 锁定栈
+              flagrelease_ppu_vllm024_gems_540:1012, A1 基键 CUDA 直调注入;
+              tiny-Llama + tiny-GPT-2 双 consumer）, 注入前后 token 逐位一致,
+              引擎前向命中 tiny-GPT-2 38
+            consumer: vllm-enginecore
+            status: PASS
+            report: ops/gelu/reports/e2e_vllm_c2_thead-ppu-c2.json
+
+  - name: spmm
+    directory: spmm
+    group: sparse
+    route: A1 · index_add 组合
+    purpose: CSR SpMM（aten::_sparse_mm; torch.sparse.mm 入口; issue #57/#66）。
+    key_result: 两平台原生均不可用（thead cusparse 缺口+abort; p800
+      cusparseCreate 全 dtype 失败）→ index_add 组合自建（p800 加累加分块）；
+      fp64 独立判卷 3.9e-3；GCN 消费 10 次（p800）。
+    evidence: C1
+    platforms:
+      thead:
+        profiles: [thead-ppu]
+        implementation: index_add 组合自建（COO gather + fp32 累加）
+        evidence:
+          - profile: thead-ppu
+            level: C1
+            basis: kernel/op/framework 三层测试全绿 + framework_level mini consumer 基线/注入双跑（真机 PPU-ZW810E 卡6, 2026-11-25/26, 探针 probes/thead_dense_p0_probe.json）
+      kunlunxin:
+        profiles: [p800-kunlunxin-gems5]
+        implementation: index_add 组合自建 + fp32 累加分块（SPMM_P800_CHUNK_ELEMS; 原生 cusparseCreate 全 dtype 失败, 见 ops/spmm/PLATFORM.md §2）
+        evidence:
+          - profile: p800-kunlunxin-gems5
+            level: C1
+            basis: kernel/op/framework 三层测试全绿 + framework_level 2 层 GCN consumer 基线/注入双跑（真机物理 XPU2, 2026-11-30, 前置取证 probes/p800_dense_sparse_probe.json）。训练验收以 Gowalla 形态 replica 精度/性能为准（平台决定 2026-12-01：loss 轨迹跨进程逐位一致 + 步时/峰值/分块收益存档, 见 reports/test-report.md；真实 FlagScale+Torch-FL 链路为后续可选加强项）
 
 registration_contracts:
   cambricon-foundation:
@@ -274,3 +845,18 @@ registration_contracts:
       - generic Autograd 不作为单平台默认映射。
       - 可注册实现的导入顺序为包态优先、单算子脚本态 fallback。
       - clone 在 op 层测试中保留包态实际执行代表用例。
+
+  kunlunxin-foundation:
+    title: P800 基础算子注册契约
+    scope: Kunlunxin P800（XMLIR）上的基础 ATen 算子族。
+    signature:
+      dispatch_key: AutogradCUDA
+      counter: dict | None
+      platform: 显式 platform 名称
+    canonical_key: AutogradCUDA
+    compatibility_key: CUDA
+    registerable_count: 10
+    non_registerable_operators: [empty, detach_, result_type]
+    notes:
+      - XPU 经 XMLIR 呈现为 cuda；设备探测用 torch_xmlir + torch.cuda.is_available()。
+      - P800 无 fp64；result_type 的 float64 黄金用例按设备能力 skip。

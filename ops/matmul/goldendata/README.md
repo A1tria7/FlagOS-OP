@@ -1,20 +1,15 @@
-# Matmul golden data
+# matmul 黄金数据
 
-`inputs_spec.yaml` declares 16 paired input cases, three dtypes and three seeds
-per case (144 groups). The final `rank_one` case covers `K=1` without changing
-the seeds of the earlier 135 groups. `script/gen_golden.py` computes forward and both input gradients on
-CPU, then writes `data/*.pt` plus a SHA-256 `index.json`. Generated files are
-ignored by Git. Each filename contains a unique case/dtype/seed combination;
-the generator rejects duplicate filenames.
+- `inputs_spec.yaml` — 声明式规格（唯一事实来源）。
+- `data/` — `script/gen_golden.py --device cpu` 生成物（可复现，不入库）。
+- 索引: `data/index.json`（文件名/sha256/形状/dtype/参数）。
 
-Run from `ops/matmul/`:
+生成与校验:
 
 ```bash
-python3 script/gen_golden.py
-python3 script/check_accuracy.py --impl torch --device cpu
-python3 script/check_accuracy.py --impl triton --device <profile-name>
+python3 script/gen_golden.py --device cpu
+python3 script/check_accuracy.py --impl native --device cuda:6   # 真机
+python3 script/check_accuracy.py --impl torch   --device cuda:6  # torch 级
 ```
 
-Forward and gradients use the repository's GEMM relative tolerance. Cases
-with an all-zero reference additionally require a zero output within the
-selected dtype's absolute tolerance.
+容差（docs/acceptance.md 唯一权威表）: GEMM 形态 5e-2 rel。

@@ -123,6 +123,26 @@ xtriton 的 XPU libdevice 表中该 fp32 重载映射到占位符符号
 FlagOS-OP 的修复范围。本仓库保留复现条件、影响和文档说明；后续跟踪见
 [issue #30](https://github.com/FLAG-OP/FlagOS-OP/issues/30)。
 
+**2026-10-27 更新（#30 三条 done criteria）**：
+
+1. **栈与版本**：复现于 P800（XMLIR）+ FlagGems **4.2.1rc0**（xtriton 随包，
+   XPU libdevice 表）。同一 P800 硬件、FlagGems **5.0.0**（5.0 复测栈
+   `flagos-p800-gems5-vllm0202-dev`，torch 2.9.0+cu129 / torch_xmlir
+   1.0.0.1）实测 `gelu(none)` 与 `gelu(approximate="tanh")` 均通过
+   （`max_diff=0.000e+00`），tanh 路径在 5.0 已修复：
+
+   ```bash
+   python3 -c "import torch,flag_gems;flag_gems.enable();x=torch.randn(64,128,device='cuda:0');y=flag_gems.gelu(x,approximate='tanh');r=torch.nn.functional.gelu(x,approximate='tanh');print((y-r).abs().max())"
+   ```
+
+2. **组件归属**：FlagGems 4.2 捆绑 xtriton 的 **XPU libdevice 符号表**——
+   fp32 `tanh` 重载映射到占位符 `"Unsupported"`，`xpu*-elfconv` 链接报
+   `undefined symbol: Unsupported`（另有 known-issues #14 会把该报错掩盖为
+   `NameError: sys`）。属 FlagGems/xtriton XPU backend 侧，非 FlagOS-OP。
+3. **修复/规避**：升级 FlagGems 5.0（上文实测）即外部修复；4.2 栈保留
+   自研 kernel 手写 tanh（`1 - 2/(exp(2x)+1)`）规避，A1/A2 在 4.2 上仍无
+   同语义 FlagGems 基线的结论不变。
+
 ### 14. XPU Triton 编译错误被 `NameError: sys` 掩盖
 两因叠加: ① xtriton `backends/xpu/compiler.py` 的 `run_cmd()` 使用了
 未 import 的 `sys`；② torch_xmlir 符号改写会重新导入 xpu backend，
@@ -315,6 +335,32 @@ impl_id + 双张量** `fn(obj, x, gate)` 注册:
 提到 >150（同 token 匹配内按 `(priority, impl_id)` 降序压过内置
 DEFAULT=150）；② `fn` 改 packed 单张量协议；③ 上游允许插件覆盖同名
 内置注册；④ A2 演示改用内置未占用的算子。
+
+### 24. FlagGems 4.2 P800 `gather` 在 vLLM 采样阶段报 err_code 1
+4.2 栈开 FlagGems 跑真实 vLLM 生成时，采样阶段
+`xpuLaunchKernel ... Operation not permitted (err_code: 1)`，C2 直接不过；
+`USE_FLAGGEMS=0`（走 torch/vendor 兜底）后通过（4.2 与 5.0 两轮 C2 实测均
+用该口径）。同硬件的 `gatherFIX` 探针
+（`ops/embedding/script/probe_gatherfix.py`）正确性 0 error、但比 native
+慢 10.9-177.9x，尚未合入默认路径。5.0 栈开 FlagGems 的 C2 未复测
+（本轮同口径 `USE_FLAGGEMS=0`）——FlagGems 侧修复验证前，C2 建议保持
+该开关并在此记录。
+
+### 25. Qwen3-8B 在 P800 4.2 栈 EngineCore 初始化阶段挂起
+vllm 0.13.0 + vllm_fl 0.1.0（4.2 共享镜像）加载 Qwen3-8B 时 EngineCore
+初始化挂死：GPU 100%、显存仅占 166MiB，无 traceback（4.2 C2 实测记录，
+见[框架级 README](../tests/framework_level/README.md)）。规避: 4.2 侧 C2
+改用现成 Qwen2.5-0.5B。5.0 栈（vllm 0.20.2）未复测 8B；5.0 侧 C2 用
+随机权重 random-qwen3-tiny（4L）跑通。根因未查（疑与该栈 8B 权重/配置
+路径相关），8B 级验证前需先复现定位。
+
+### 26. P800 bf16 下 `copy_` 与 `type_as`/`Tensor.to` 的 A1 注入递归
+P800 bf16 兜底路径会经 `aten::type_as` / `Tensor.to` 转换，而两者内部
+重新进入已注册的 `copy_`，`FLAGOS_A1_OPS` 同时含 `copy_` 与
+`type_as` 时形成 `copy_ ↔ type_as/to` 无限递归（4.2 C2 实测）。规避:
+`copy_` 从 `FLAGOS_A1_OPS` 排除（框架级默认列表不含；需要时改用不经过
+`copy_` 的 cast）。5.0 侧本轮未注入 `copy_`，未触发。设计层面
+`copy_` 的可注入边界见其 op 报告。
 
 ## 通用检测方法
 

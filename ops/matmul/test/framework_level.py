@@ -1,8 +1,9 @@
-#!/usr/bin/env python3
-"""Small application consumer: two matmuls in a trainable forward path."""
+# 应用层验证: mini Transformer consumer（matmul 消费位）双跑。
+#
+# matmul 在 Transformer 里的消费位 = QKV/attention scores/output proj；
+# 本 consumer 的 attention scores（Q@K^T）与 proj 均经 aten::matmul。
 from __future__ import annotations
 
-import argparse
 import sys
 from pathlib import Path
 
@@ -11,71 +12,89 @@ ROOT = OP_DIR.parent.parent
 sys.path.insert(0, str(OP_DIR))
 sys.path.insert(0, str(ROOT))
 
-
-def _error(actual, expected):
-    diff = (actual.detach().float() - expected.detach().float()).abs()
-    return diff.max().item() / max(expected.detach().float().abs().max().item(), 1e-6)
+_CALLS = {"n": 0}
 
 
-def run(profile, backend="triton"):
+def _build_model(dev, dtype):
+    import torch
+    import torch.nn as nn
+
+    class MiniAttn(nn.Module):
+        """单头 mini-attention: 全部矩阵乘走 aten::matmul（消费位）。"""
+
+        def __init__(self, d=128):
+            super().__init__()
+            self.q = nn.Linear(d, d)
+            self.k = nn.Linear(d, d)
+            self.v = nn.Linear(d, d)
+            self.proj = nn.Linear(d, d)
+            self.d = d
+
+        def forward(self, x):
+            q, k, v = self.q(x), self.k(x), self.v(x)
+            scores = q @ k.transpose(-1, -2) / (self.d ** 0.5)
+            attn = torch.softmax(scores, dim=-1)
+            return self.proj(attn @ v)
+
+    torch.manual_seed(20261125)
+    return MiniAttn().to(dev).to(dtype).eval()
+
+
+def _autoregressive(model, x, steps):
     import torch
 
-    from register import dispatch_key_for_profile, register_a1
+    with torch.no_grad():
+        cur = x.clone()
+        for _ in range(steps):
+            nxt = model(cur)[:, -1:, :]
+            cur = torch.cat([cur, nxt], dim=1)
+    return cur
 
-    class MatmulConsumer(torch.nn.Module):
-        def __init__(self, device):
-            super().__init__()
-            self.activation = torch.nn.GELU()
-            self.weight = torch.nn.Parameter(
-                torch.randn(11, 5, device=device, dtype=torch.float32) * 0.1
-            )
 
-        def forward(self, left, right):
-            hidden = torch.matmul(left, right)
-            return torch.matmul(self.activation(hidden), self.weight)
+def run(profile):
+    import torch
 
-    import flag_gems
-    flag_gems.only_enable(include=["gelu"])
-    assert flag_gems.current_work_registrar is not None
-    assert "gelu" in flag_gems.current_work_registrar.include_ops
+    from register import register_a1
 
-    device = profile.torch_device
-    torch.manual_seed(20260929)
-    model = MatmulConsumer(device)
-    a = torch.randn(2, 7, 13, device=device).requires_grad_(True)
-    b = torch.randn(2, 13, 11, device=device).requires_grad_(True)
+    dev = profile.torch_device
+    dtype = torch.bfloat16
+    generator = torch.Generator(device="cpu").manual_seed(19)
+    x = torch.randn(2, 64, 128, generator=generator).to(dev).to(dtype)
 
-    baseline = model(a, b)
-    baseline.float().square().mean().backward()
-    baseline_grads = (a.grad.detach().clone(), b.grad.detach().clone(),
-                      model.weight.grad.detach().clone())
-    a.grad = b.grad = model.weight.grad = None
+    model = _build_model(dev, dtype)
 
-    counter = {}
-    key = dispatch_key_for_profile(profile)
-    lib = register_a1(key, counter=counter, backend=backend)
-    hooked = model(a, b)
-    assert counter.get("forward", 0) >= 2, (
-        "application consumer did not execute both matmul calls", counter
-    )
-    hooked.float().square().mean().backward()
-    errors = [_error(hooked, baseline)]
-    errors.extend(_error(actual, expected) for actual, expected in zip(
-        (a.grad, b.grad, model.weight.grad), baseline_grads
-    ))
-    assert all(error <= 5e-2 for error in errors), errors
-    assert lib is not None
-    print(f"FlagGems GELU + application consumer ({backend}, {key}): "
-          f"calls={counter['forward']} "
-          f"output/gradient errors={[round(error, 6) for error in errors]}")
-    return {"ok": True, "consumer": "MatmulConsumer", "calls": counter["forward"],
-            "max_native_rel_err": max(errors)}
+    with torch.no_grad():
+        base_out = model(x)
+    base_cont = _autoregressive(model, x, 4)
+    loss = model(x).float().pow(2).mean()
+    loss.backward()
+    base_gq = model.q.weight.grad.detach().clone()
+    model.zero_grad(set_to_none=True)
+
+    _CALLS["n"] = 0
+    lib = register_a1(profile.dispatch_key, counter=_CALLS)
+    with torch.no_grad():
+        inj_out = model(x)
+    inj_cont = _autoregressive(model, x, 4)
+
+    out_diff = (inj_out.float() - base_out.float()).abs().max().item()
+    assert out_diff == 0.0, f"attention 输出 diff={out_diff}"
+    assert torch.equal(inj_cont, base_cont), "自回归续写不一致"
+    assert _CALLS["n"] > 0, "A1 计数为 0（matmul 未被消费）"
+
+    loss = model(x).float().pow(2).mean()
+    loss.backward()
+    g_diff = (model.q.weight.grad.float() - base_gq.float()).abs().max().item()
+    assert g_diff < 1e-2, f"grad diff={g_diff}"
+
+    return {"ok": True,
+            "consumer": "mini-attention (QK^T/AV via matmul, bf16)",
+            "out_diff": out_diff,
+            "continuation_match": True,
+            "grad_max_diff": g_diff,
+            "matmul_calls": _CALLS["n"]}
 
 
 if __name__ == "__main__":
-    from common.device import load_profile
-    ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("profile", nargs="?", default="p800-kunlunxin")
-    ap.add_argument("--backend", choices=("triton", "torch"), default="triton")
-    args = ap.parse_args()
-    print(run(load_profile(args.profile), backend=args.backend))
+    from _profile import load_profile
+    print(run(load_profile(sys.argv[1] if len(sys.argv) > 1 else "thead-ppu")))

@@ -2,33 +2,45 @@
 
 | 项 | 值 |
 |---|---|
-| 算子名称 / 路线 / 级别 | `aten::_scaled_dot_product_attention_math` / **A1** / Triton（NPU）+ P800 fast（P800）+ torch（CPU/fallback） |
-| 目标设备 / 测试日期 | `ascend910` · `p800-kunlunxin` · `cpu` / 2026-09-30~10-02 |
-| 结论 | **通过**（Must 清单全勾：必测矩阵 ☑ · 哨兵 ☑ · 黄金 100% ☑ · 三层全绿 ☑ · perf 门禁 FAIL 0 ☑ · FlagOS E2E ☑ · 四件套 ☑） |
+| 算子名称 / 路线 / 级别 | `aten::_scaled_dot_product_attention_math` / **A1** / Triton（NPU）+ P800 fast（P800）+ thead fast（thead-ppu）+ torch（CPU/fallback） |
+| 目标设备 / 测试日期 | `ascend910` · `p800-kunlunxin` · `thead-ppu` · `cpu` / 2026-09-30~10-02 · C2 补测 10-28 · thead 接入 10-24 · C2 复测 10-30/31 · 验收判定器二轮复审 11-01（离线重判） |
+| 结论 | **通过（Must 清单全勾）**；应用证据按 profile 拆分见 §6——p800 FlagOS E2E ☑、thead C1 ☑、thead-ppu-c2 真实 vLLM C2 ☑（#37）；**Ascend910 C2（profile `ascend910-c2-vllm`）：c2-hit（验收状态 complete-pending-review（待审阅）**——同路径三跑 C1 恒等 6/6、性能门禁 1.06 OK，2026-11-01 判定器修复后离线重判仍 exit 0（[c2_ascend910/acceptance_redecide.json](c2_ascend910/acceptance_redecide.json)），见 [c2_ascend910.md](c2_ascend910.md)，待 #38 审阅闭环，未审阅前不写「C2 验收通过」） |
 
 ## 1. 测试范围
 
 | 层级 | 覆盖 | 入口 | 结果 |
 |---|---|---|---|
-| kernel 层 | ☑ | `test/kernel_level.py [ascend910\|cpu\|p800-kunlunxin]` | PASS：52 组（16 shape × 3 dtype + 全遮蔽/哨兵/dropout/错误路径）×3 profile |
-| 框架层 | ☑ | `test/op_level.py [ascend910\|cpu\|p800-kunlunxin]` | PASS：22 项（四模式拦截 · 注册=直调逐位 · P800 fused backward · 6 组 gradcheck · F.sdpa(MATH)） |
-| 应用层 | ☑ | `test/framework_level.py [ascend910\|cpu\|p800-kunlunxin]` | PASS：8-9 项（mini-decoder + 概率图消费者双跑） |
-| 黄金回归 | ☑ | `script/gen_golden.py` + `check_accuracy.py` | **175/175** ×4 实现；原生对照 131/131（44 bool 跳过） |
+| kernel 层 | ☑ | `test/kernel_level.py [ascend910\|cpu\|p800-kunlunxin\|thead-ppu]` | PASS：52 组（16 shape × 3 dtype + 全遮蔽/哨兵/dropout/错误路径）×4 profile |
+| thead tail 直测 | ☑ | `test/kernel_level_tail_thead_ppu.py` | PASS：47 组（3072/5000/5120/5000×5001 tails × fp32/bf16/fp16 × seeds 11/22/33 + zeros/large/boundary + 4096 floatmask） |
+| 框架层 | ☑ | `test/op_level.py [ascend910\|cpu\|p800-kunlunxin\|thead-ppu]` | PASS：22 项（四模式拦截 · 注册=直调逐位 · P800 fused backward · gradcheck · F.sdpa(MATH)） |
+| 应用层 | ☑ | `test/framework_level.py [ascend910\|cpu\|p800-kunlunxin\|thead-ppu]` | PASS：8-9 项（mini-decoder + 概率图消费者双跑） |
+| 黄金回归 | ☑ | `script/gen_golden.py` + `check_accuracy.py` | **175/175** ×5 实现（含 thead）；原生对照 131/131（44 bool 跳过） |
 | 性能门禁 | ☑ | `scripts/perf_run.py --pattern sdpa_math` + `perf_compare.py` | OK：FAIL 0 · WARN 0（triton 0.504ms / 8.524 TFLOPS 入库基线） |
 | 语义证据 | ☑ | `probes/native_semantics.py [ascend910\|cpu]` | 6 节全过（schema / dropout 双规则表 / bool 怪癖 / 冲突边界 / F.sdpa 参数形态 / 注册键） |
 | 跨层一致性 | ☑ | 黄金生成的三重互验（§3） | 参考 vs `F.sdpa(MATH)` vs 原生直调 vs 自洽式，全一致 |
-| FlagOS E2E | ☑ | `script/e2e_flagos.py` | PASS：4 层 mini-LLM / 前向 / 反向 / 生成 / 概率图熵正则（§4.1） |
-| 一键 | ☑ | `python3 example.py [ascend910\|cpu\|p800-kunlunxin]` | 三层全绿 |
+| FlagOS E2E（C1，p800-kunlunxin） | ☑ | `script/e2e_flagos.py` | PASS：4 层 mini-LLM / 前向 / 反向 / 生成 / 概率图熵正则（§4.1） |
+| FlagOS E2E（thead-ppu） | ✗ | `script/e2e_flagos.py` | 缺证：dev 栈无 flag_gems，结构性缺证（同 T1/T2，跟踪 #37） |
+| **C2 真实引擎（thead-ppu-c2）** | ☑ | `script/e2e_vllm_c2.py --model ... --model-impl transformers` | PASS：EngineCore 内 MATH 路径 A1 命中 20；token 与同路径基线一致（[e2e_vllm_c2_thead-ppu-c2.json](e2e_vllm_c2_thead-ppu-c2.json)、[thead-ppu-c2.md](thead-ppu-c2.md)） |
+| **C2 真实引擎（profile `ascend910-c2-vllm`）** | ☑ | `script/c2_real_vllm_ascend.py --mode accept --profile ascend910-c2-vllm` | **c2-hit（验收状态 complete-pending-review（待审阅））**（2026-10-31 复跑 @ `1dc1d8c`；2026-11-01 判定器修复后离线重判仍 exit 0）：三跑 OK、accept 退出码 0；EngineCore 真实前向 forward_hits=**2880**（correctness 1440 + warmup 240 + measured 1200，阶段归因自洽）+ 主进程 probe 1 独立列示；**同路径（baseline_math vs inject）C1 恒等 6/6 位级一致**、prompt logprob max\|Δ\|=0.170 / mean=0.022 nats（93 token，<0.5 失效线）、性能门禁 inject/baseline_math 中位数比 1.06 OK；native 路径差 5/6 描述性单列。旧版（10-28）无引擎侧补丁为 routing boundary、hits=0。见 [c2_ascend910.md](c2_ascend910.md) |
+| 一键 | ☑ | `python3 example.py [ascend910\|cpu\|p800-kunlunxin\|thead-ppu]` | 三层全绿 |
 
 ## 2. 环境
 
 Ascend910_9382 · torch 2.10.0+cpu · torch_npu 2.10.0 · triton 3.5.1 ·
 flag_gems 5.3.5 · python 3.11.15 · profile `configs/devices/ascend910.yaml`
-（`scripts/check_env.py` 因缺 `configs/env/ascend910.lock.yaml` 不可用，
-环境以 [reports/development.md](development.md) §1 表为准）。
+（环境锁 [configs/env/ascend910.lock.yaml](../../../configs/env/ascend910.lock.yaml)，
+`scripts/check_env.py --device ascend910`；历史 development §1 表保留追溯）。
+C2 真实引擎栈另有双 profile 锁
+[configs/env/ascend910-c2-vllm.lock.yaml](../../../configs/env/ascend910-c2-vllm.lock.yaml)
+（editable vllm + vllm-ascend 源码树，profile `ascend910-c2-vllm`）。
 P800 复验环境为 torch `2.9.0+cu129` + torch_xmlir
 `XMLIR--bc1b1dc6f-dev+2026032411` + FlagGems `4.2.1rc0`，设备 `cuda:1`
-（详见 development §1.1）。
+（详见 development §1.1）。thead-ppu 复验环境为 torch `2.10.0` +
+triton `3.6.0`（flagtree wheel 损坏），dev 容器 `flagos-ppu-wt-dev`，
+设备 `cuda:6`（详见 [configs/env/thead-ppu.lock.yaml](../../../configs/env/thead-ppu.lock.yaml)）。
+C2 真实引擎环境为镜像 `flagrelease_ppu_vllm024_gems_540:1012`
+（vllm 0.24.0 + flag_gems 5.4.0 + vllm-plugin-FL 0.3.0rc2.post3，
+profile `thead-ppu-c2`，见 [configs/env/thead-ppu-c2.lock.yaml](../../../configs/env/thead-ppu-c2.lock.yaml)）。
 
 ## 3. 精度结果
 
@@ -41,6 +53,7 @@ P800 复验环境为 torch `2.9.0+cu129` + torch_xmlir
 | 自研 triton（NPU） | **175/175** | 3.906e-3（bf16） | [reports/accuracy.md](accuracy.md) |
 | 自研 torch（CPU） | **175/175** | 1.953e-3（bf16） | |
 | P800 fast（cuda:1） | **175/175** | 3.906e-3（bf16） | fp16/bf16 走 vendor O/LSE + exact-P；fp32/mask/dropout 回退 |
+| thead fast（cuda:6） | **175/175** | 1.050e-2（bf16） | maskless flash、masked efficient；LSE pad 切片；fp32 回退 torch |
 | 参考 reference | **175/175** | 0 | 判卷标准本体 |
 | 原生（未注册进程直调） | **131/131** | 9.766e-4（bf16，NPU） | 44 组 bool mask 按规则跳过（§5 #1） |
 | FlagGems | 不适用 | — | 无"返回概率图"的同语义实现；其 SDPA 为融合算法、不产出 P（Should 项已注明原因） |
@@ -131,7 +144,11 @@ python3 script/bench_perf.py --device cuda:1 --register \
   --json-out reports/perf_p800-kunlunxin.json
 ```
 
-### 2026-10-02 FlagOS 端到端复验
+### 2026-10-02 FlagOS 端到端复验（p800-kunlunxin · C1 mini consumer）
+
+以下结果仅覆盖 p800-kunlunxin；thead-ppu 因 dev 栈无 flag_gems 未能运行
+本入口（结构性缺证，同 T1/T2；其 C1 证据由 framework 层 mini-decoder +
+概率图消费者覆盖）。C2 真实引擎（EngineCore/worker）证据本报告无。
 
 入口: [script/e2e_flagos.py](../script/e2e_flagos.py)。原生与 A1 两条链
 均运行在 FlagOS 栈内：`flag_gems.only_enable(['gelu'])` 提供模型 MLP 的
@@ -169,6 +186,15 @@ backward、8 步贪心生成。
 对照 [Must 清单](../../../docs/acceptance.md#levels)：
 精度必测矩阵 ☑（非整倍数 shape、三 dtype、特殊用例、≥2 seed/组合）·
 哨兵 ☑ · 黄金 100% ☑ · 三层全绿 ☑ · perf 门禁 0 FAIL ☑ ·
-FlagOS E2E ☑ ·
-报告四件套 ☑ → **可交付**。Should 项（三方对比中 FlagGems 缺席）已给出
+报告四件套 ☑ → **可交付**。
+
+应用证据按 profile 拆分（C1/C2 口径见 [docs/testing.md](../../../docs/testing.md#framework)）：
+
+| profile | C1 mini consumer | C2 真实引擎 |
+|---|---|---|
+| p800-kunlunxin | ☑ framework 层 8-9 项 + FlagOS E2E（4 层 mini-LLM，§4.1） | ✗ 本报告无 |
+| thead-ppu | ☑ framework 层 8-9 项（mini-decoder + 概率图消费者）；e2e_flagos.py / run.py --consistency 缺证（dev 栈无 flag_gems） | ✗ 跟踪 #37 |
+| **thead-ppu-c2** | —（同硬件 C1 已由 thead-ppu 覆盖） | ☑ 真实 vLLM EngineCore：MATH 路径 A1 命中 20；token 一致（[e2e_vllm_c2_thead-ppu-c2.json](e2e_vllm_c2_thead-ppu-c2.json)） |
+
+Should 项（三方对比中 FlagGems 缺席）已给出
 原因：无同语义（返回概率图）实现。

@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
-"""Run all matmul validation levels in isolated processes."""
+"""matmul 一键编排: 三层测试一次跑完 + 性能回归用例入口。
+
+运行: python3 example.py [设备profile名]
+"""
 from __future__ import annotations
 
-import argparse
-import os
-import signal
-import subprocess
 import sys
 from pathlib import Path
 
@@ -15,76 +14,77 @@ sys.path.insert(0, str(OP_DIR))
 sys.path.insert(0, str(ROOT))
 
 
-def _run_command(command: list[str], label: str, timeout_s: int) -> None:
-    process = subprocess.Popen(command, cwd=ROOT, start_new_session=True)
-    try:
-        code = process.wait(timeout=timeout_s)
-    except subprocess.TimeoutExpired as exc:
-        try:
-            os.killpg(process.pid, signal.SIGKILL)
-        except ProcessLookupError:
-            pass
-        try:
-            process.wait(timeout=5)
-        except subprocess.TimeoutExpired as cleanup_exc:
-            raise RuntimeError(
-                f"{label} exceeded {timeout_s}s; process {process.pid} did not exit"
-            ) from cleanup_exc
-        raise TimeoutError(f"{label} exceeded {timeout_s}s") from exc
-    if code:
-        raise subprocess.CalledProcessError(code, command)
+def main() -> None:
+    from _profile import load_profile
+
+    profile = load_profile(sys.argv[1] if len(sys.argv) > 1 else "thead-ppu")
+    print(f"[matmul] {profile.summary()}")
+
+    import importlib.util
+
+    def _load(name):
+        p = OP_DIR / "test" / f"{name}_level.py"
+        spec = importlib.util.spec_from_file_location(f"matmul_{name}", p)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    all_ok = True
+    for label, name in [("1/3 算子库层", "kernel"),
+                        ("2/3 框架层", "op"),
+                        ("3/3 应用层", "framework")]:
+        print("\n" + "-" * 60)
+        print(f"Stage {label}")
+        print("-" * 60)
+        r = _load(name).run(profile)
+        ok = r.get("ok", False) if isinstance(r, dict) else bool(r)
+        all_ok = all_ok and ok
+        print(f"  => {label} {'PASS' if ok else 'FAIL'}  {r}")
+
+    if not all_ok:
+        raise SystemExit("[matmul] 存在失败层级")
+    print("\n[matmul] 三层全绿。黄金与分项:")
+    print("  python3 script/gen_golden.py --device cpu")
+    print("  python3 script/check_accuracy.py --impl native --device "
+          + profile.torch_device)
 
 
-def _run_level(level: str, profile_name: str, timeout_s: int) -> None:
-    command = [sys.executable, str(OP_DIR / "test" / f"{level}_level.py"),
-               profile_name]
-    _run_command(command, f"{level} level", timeout_s)
-
-
-def main() -> int:
-    from common.device import load_profile
-
-    ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("profile", nargs="?", default="p800-kunlunxin")
-    ap.add_argument("--level-timeout", type=int, default=180)
-    ap.add_argument("--probe-timeout", type=int, default=30)
-    args = ap.parse_args()
-    if args.level_timeout <= 0 or args.probe_timeout <= 0:
-        ap.error("timeouts must be positive")
-    profile = load_profile(args.profile)
-    print(f"[matmul] {profile.summary()}", flush=True)
-    visible = os.environ.get("CUDA_VISIBLE_DEVICES")
-    if visible:
-        devices = [device.strip() for device in visible.split(",")]
-        if profile.torch_device.startswith("cuda:"):
-            index = int(profile.torch_device.rsplit(":", 1)[1])
-            if index < len(devices):
-                print(f"[matmul] runtime CUDA_VISIBLE_DEVICES={visible}; "
-                      f"{profile.torch_device} -> physical device {devices[index]}",
-                      flush=True)
-            else:
-                ap.error(f"{profile.torch_device} is absent from CUDA_VISIBLE_DEVICES={visible}")
-    try:
-        if profile.vendor == "kunlunxin":
-            probe = ("import sys, torch; x = torch.ones(1, device=sys.argv[1]); "
-                     "print('device readback:', x.item(), flush=True)")
-            print("[matmul] device readback probe", flush=True)
-            _run_command([sys.executable, "-u", "-c", probe, profile.torch_device],
-                         "device readback probe", args.probe_timeout)
-        for level in ("kernel", "op", "framework"):
-            print(f"\n[{level}]", flush=True)
-            _run_level(level, profile.name, args.level_timeout)
-    except TimeoutError as exc:
-        print(f"[matmul] {exc}", file=sys.stderr)
-        return 1
-    print("\n[matmul] three levels passed in this environment", flush=True)
-    return 0
+def _load_by_path(rel: str, entry: str):
+    import importlib.util
+    p = OP_DIR / rel
+    key = "matmul_" + rel.replace("/", "_")[:-3]
+    spec = importlib.util.spec_from_file_location(key, p)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return getattr(mod, entry)
 
 
 def perf_cases(profile):
-    from ops.matmul.script.perf_common import perf_cases as collect
-    return collect(profile)
+    from common.perf import PerfCase
+
+    def make(fn):
+        def _make(p):
+            import torch
+            a = torch.randn(4096, 4096, dtype=torch.float16,
+                            device=p.torch_device)
+            b = torch.randn(4096, 4096, dtype=torch.float16,
+                            device=p.torch_device)
+            return lambda: fn(a, b)
+        return _make
+
+    def tflops(t):
+        return {"TFLOPS": 2 * 4096 ** 3 / t / 1e9}
+
+    matmul_ppu = _load_by_path("kernel/thead_ppu.py", "matmul_ppu")
+    matmul_reference = _load_by_path("reference.py", "matmul_reference")
+
+    return [
+        PerfCase("ops.matmul.native", group="ops", level="kernel",
+                 make_fn=make(matmul_ppu), derived=tflops),
+        PerfCase("ops.matmul.reference", group="ops", level="kernel",
+                 make_fn=make(matmul_reference), derived=tflops),
+    ]
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    main()

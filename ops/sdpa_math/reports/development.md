@@ -4,8 +4,8 @@
 |---|---|
 | 算子名称 | `aten::_scaled_dot_product_attention_math`（SDPA math 后端，双输出） |
 | 实现路线 / 开发级别 | **A1** / Triton 级（NPU）+ P800 fast（vendor O/LSE + exact-P）+ torch 级（CPU/fallback） |
-| 目标设备 | `ascend910` · `p800-kunlunxin` · `cpu`（参考与梯度兜底） |
-| 日期 / 状态 | 2026-09-30~10-01 / 定稿 |
+| 目标设备 | `ascend910` · `p800-kunlunxin` · `thead-ppu` · `cpu`（参考与梯度兜底） |
+| 日期 / 状态 | 2026-09-30~10-01 / 定稿 / 2026-10-24 thead-ppu |
 
 ## 1. 环境配置
 
@@ -32,6 +32,17 @@
 | triton / FlagGems | `3.0.0+03c4c9be` / `4.2.1rc0` |
 | 设备 / A1 key | `cuda:1`（锁定镜像稳定卡）· `AutogradCUDA+CUDA` 成对注册 |
 | 消费方 | FlagOS/FlagGems 栈内，`flag_gems.only_enable(['gelu'])` 启动周边 GELU |
+
+### 1.2 thead-ppu 环境（2026-10-24）
+
+| 项 | 值 |
+|---|---|
+| 容器 / torch / python | `flagos-ppu-wt-dev` · `2.10.0`（CUDA 兼容层）· 3.11 |
+| triton / flag_gems | `3.6.0`（`PPUDriver`）· 无（A2 一致性缺证） |
+| 设备 | 16 卡均 `PPU-ZW810E`，用卡 **6,7**（2MiB 各，避 4/5/11） |
+| A1 key | `AutogradCUDA+CUDA` 成对注册（首测 AutogradCUDA 6/7、CUDA 7/7） |
+| 消费方 | `F.sdpa(MATH)` 经 composite 拦截到本算子（op 层 intercepts=3822）；无 FlagGems 栈 |
+| 跨层一致性 | `run.py --consistency` 锚定 `ops.sdpa_math` 的 thead 端到端已由 op/framework 层覆盖；全库 `--consistency` 因 A2 锚定依赖 flag_gems 缺证（T1/T2 同根因） |
 
 ## 2. 算子定义
 
@@ -63,6 +74,7 @@ dispatch dump），旧代码零改动。
 | torch | `kernel/torch_level.py` | CPU 交付 + 第二判卷人 | `where` 生成 causal bias、`nan_to_num(softmax)` 守卫（与 reference 不同写法） |
 | triton | `kernel/triton_level.py` | NPU 交付 | 两段式：`_probs_kernel`(pass1 行最大 + pass2 归一) → `_pv_kernel`；`_score_block` 两 pass 共用；固定 64×64 tile；dropout 用 ATen 收口。**小形状按 score tile 数（≤56）自动改走单 kernel 融合**（QK→softmax→PV 一趟，见 [performance.md §6/§9](performance.md)） |
 | p800 | `kernel/p800_fast_level.py` | P800 交付 | vendor efficient attention 产出 `O/LSE`；`P=exp(scale·QKᵀ-LSE)` 保留双输出契约；mask/dropout/fp32/direct-autograd 回退 torch |
+| thead | `kernel/thead_fast_level.py` | thead-ppu 交付 | 方阵 causal/无 causal → flash；带 mask 或非方阵 causal → efficient；LSE 32-pad 后 exact-P；fp32/dropout/grad 回退 torch |
 
 **Triton 关键决策**:
 1. 必须物化 P（算子契约），故不能用 flash 的重算策略 → 两段式而非单遍；
@@ -96,7 +108,7 @@ dispatch dump），旧代码零改动。
 | 黄金回归 | ☑ 175/175 | reference / torch(CPU) / triton(NPU) / p800(P800) 四实现全过；`--impl native` 131/131（44 组 bool 按 §2 分歧跳过） |
 | perf 门禁 | ☑ FAIL 0 | `perf_run --pattern sdpa_math` + `perf_compare`：triton 0.543ms(+7.8%) / torch 0.567ms / reference 0.874ms（warmup 20 · iters 50，融合改动后复测） |
 | P800 | ☑ PASS | kernel 52/52；黄金 p800 @ cuda:1 175/175（worst 3.906e-3，bf16 容差内）；A1 22/22；FlagGems 应用层 9/9；P800 perf gate FAIL 0 |
-| FlagOS E2E | ☑ PASS | 4 层 mini-LLM + GELU/GQA/熵正则/训练/生成；A1 拦截 856 次，logits L∞ 1.56e-2，贪心序列一致 |
+| FlagOS E2E | ☑ PASS | 4 层 mini-LLM + GELU/GQA/熵正则/训练/生成；profile `p800-kunlunxin`（device `cuda:1`，同 §1.1 与 `configs/devices/p800-kunlunxin.yaml`）；A1 拦截 936 次——计数来源 [e2e_flagos_p800-kunlunxin.json](e2e_flagos_p800-kunlunxin.json) 的 `plugin.interceptions`（与 [test-report.md](test-report.md)「A1 拦截 936 次」及 [flaggems5-p800-retest.md](../../../docs/flaggems5-p800-retest.md) 4.2 列一致；本行原记 856——早期实验 [`944b050`](https://github.com/FLAG-OP/FlagOS-OP/commit/944b0500d72ca0c6e73e05c98cdb3b955e3bd752) 的原始 JSON 记 856 次，P800 backward 优化后的复验 [`4671389`](https://github.com/FLAG-OP/FlagOS-OP/commit/4671389931185e247fd480004e5fafb13f9c8f70) 更新为 936 次；原汇总报告未同步，2026-11-11 按后续原始 JSON 将当前汇总改为 936 并保留两轮历史来源（2026-11-12 更正先前「全历史无 856 原始数据」的错误说明），原始测量值未改），logits L∞ 1.56e-2，贪心序列一致 |
 
 ## 5. 性能
 
