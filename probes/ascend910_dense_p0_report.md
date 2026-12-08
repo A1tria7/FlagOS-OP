@@ -135,7 +135,7 @@ C2 采集器同时校验：双跑执行、token 非空、生成窗口有效、ru
 GPT-2 base 0.988s / inj 0.574s。首跑含 FlagGems Triton 编译与计数落盘
 开销，不作为性能门禁；算子级同步计时见 §3。
 
-## 7.1 复审修订（commit `86f67b4` 后目标机复跑）
+## 7.1 复审修订（commit `387e66c` 后目标机复跑）
 
 - Softmax/_softmax：改为**统一 fp32 归约后按接口 dtype cast**；65,536 个
   FP16 零输入不再全零（行和=1），`(2,0)` 空维直接返回空张量。回归见
@@ -146,7 +146,7 @@ GPT-2 base 0.988s / inj 0.574s。首跑含 FlagGems Triton 编译与计数落盘
 - C2 采集器：基线/注入独立计数目录（基线为空）；父进程注入环境显式
   隔离；缺模型/缺窗口/缺 worker/缺入口注册/探针越界 → `status=FAIL`；
   softmax 归因更正为**预热 3 次、生成 0**（原始 JSON 为准）。
-- 原始结果：`probes/out/ascend910_dense_c2.json`（git_commit `86f67b4`、
+- 原始结果：`probes/out/ascend910_dense_c2.json`（git_commit `387e66c`、
   源码 SHA256/脏文件清单已入 JSON）与 `probes/out/ascend910_dense_p0_probe.json`。
 
 ## 8. 复现命令

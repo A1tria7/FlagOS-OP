@@ -2,7 +2,7 @@
 
 > 采集: 2026-12-08（复审修订版，物理 chip 2 / `ASCEND_RT_VISIBLE_DEVICES=2`），
 > Ascend910_9382 · CANN 9.0.0 · torch 2.10.0+cpu · torch_npu 2.10.0 ·
-> FlagGems 5.3.5 · triton-ascend 3.5.1
+> FlagGems 5.3.5 · triton-ascend 3.5.1 · 修订代码 commit `387e66c`（目标机复跑）
 > 原始 JSON: [ascend910_attention_probe.json](out/ascend910_attention_probe.json)
 > 复现: `ASCEND_RT_VISIBLE_DEVICES=2 python3 probes/ascend910_attention_probe.py`
 >
