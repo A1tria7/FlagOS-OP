@@ -45,6 +45,8 @@ def main() -> int:
     dev = torch.device(args.device) if args.device else torch.device("cpu")
     if args.device and dev.type == "cuda":
         torch.cuda.set_device(dev)
+    elif args.device and dev.type == "npu":
+        torch.npu.set_device(dev)
 
     passed, failed, worst = 0, 0, 0.0
     for entry in index["files"]:

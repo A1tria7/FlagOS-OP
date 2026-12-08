@@ -71,7 +71,11 @@ def run(profile):
         before_i = reg.CALL_COUNT["softmax"]
         torch.ops.aten.softmax(xi, -1)
         hits_i = reg.CALL_COUNT["softmax"] - before_i
-    note = f"inference_mode 命中 {hits_i}（known-issues #19.3 边界）"
+    if profile.name == "ascend910":
+        note = (f"inference_mode 命中 {hits_i}"
+                "（双键注册: AutogradPrivateUse1 + PrivateUse1 基键）")
+    else:
+        note = f"inference_mode 命中 {hits_i}（known-issues #19.3 边界）"
 
     return {"ok": True,
             "registered": f"aten::softmax@{profile.dispatch_key}",

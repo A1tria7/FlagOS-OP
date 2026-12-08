@@ -36,8 +36,11 @@ def main() -> int:
 
     ref_mod = _load("linear_reference", "reference.py")
     if args.impl == "native":
-        impl_mod = _load("linear_ppu", "kernel/thead_ppu.py")
-        fwd = impl_mod.linear_ppu
+        dev_arg = str(args.device or "")
+        impl_path = ("kernel/ascend910.py" if dev_arg.startswith("npu")
+                     else "kernel/thead_ppu.py")
+        impl_mod = _load("linear_native", impl_path)
+        fwd = getattr(impl_mod, "linear_ppu", None) or impl_mod.linear
     else:
         impl_mod = _load("linear_torch", "kernel/torch_level.py")
         fwd = impl_mod.linear_torch
@@ -46,6 +49,8 @@ def main() -> int:
     dev = torch.device(args.device) if args.device else torch.device("cpu")
     if args.device and dev.type == "cuda":
         torch.cuda.set_device(dev)
+    elif args.device and dev.type == "npu":
+        torch.npu.set_device(dev)
 
     passed, failed, worst = 0, 0, 0.0
     for entry in index["files"]:

@@ -1,0 +1,53 @@
+{
+  "op": "softmax",
+  "device": "npu:0",
+  "device_name": "Ascend910_9382",
+  "method": "warmup20+iters100+synchronize",
+  "rows": [
+    {
+      "case": [
+        8,
+        32,
+        2048,
+        2048
+      ],
+      "dtype": "float16",
+      "native_impl_ms": 40.6353,
+      "native_impl_GBps": 105.7,
+      "native_direct_ms": 5.8696,
+      "native_direct_GBps": 731.73,
+      "reference_ms": 17.65,
+      "reference_GBps": 243.34
+    },
+    {
+      "case": [
+        8,
+        32,
+        2048,
+        2048
+      ],
+      "dtype": "bfloat16",
+      "native_impl_ms": 40.5944,
+      "native_impl_GBps": 105.8,
+      "native_direct_ms": 5.825,
+      "native_direct_GBps": 737.33,
+      "reference_ms": 17.6114,
+      "reference_GBps": 243.87
+    },
+    {
+      "case": [
+        8,
+        32,
+        2048,
+        2048
+      ],
+      "dtype": "float32",
+      "native_impl_ms": 30.2855,
+      "native_impl_GBps": 283.63,
+      "native_direct_ms": 7.2725,
+      "native_direct_GBps": 1181.16,
+      "reference_ms": 7.2732,
+      "reference_GBps": 1181.04
+    }
+  ]
+}

@@ -30,15 +30,23 @@ def _load(name, path):
     return mod
 
 
-def _bench(fn, warmup=20, iters=100):
+def _bench(fn, warmup=20, iters=100, dev=None):
     for _ in range(warmup):
         fn()
-    torch.cuda.synchronize()
+    _sync(dev)
     t0 = time.perf_counter()
     for _ in range(iters):
         fn()
-    torch.cuda.synchronize()
+    _sync(dev)
     return (time.perf_counter() - t0) / iters * 1000
+
+
+def _sync(dev):
+    dtype = getattr(dev, "type", str(dev))
+    if dtype == "npu":
+        torch.npu.synchronize(dev)
+    elif dtype == "cuda":
+        torch.cuda.synchronize(dev)
 
 
 def main() -> int:
@@ -58,7 +66,10 @@ def main() -> int:
     profile = load_profile(args.profile)
     backend = pf.get_backend(profile.name)
     dev = torch.device(args.device or profile.torch_device)
-    torch.cuda.set_device(dev)
+    if dev.type == "cuda":
+        torch.cuda.set_device(dev)
+    elif dev.type == "npu":
+        torch.npu.set_device(dev)
 
     ref_mod = _load("ref_mod", "reference.py")
 
@@ -77,7 +88,7 @@ def main() -> int:
         row = {"M": m, "K": k, "N": n, "density": dens, "nnz": nnz}
         for name, fn in impls.items():
             try:
-                t_ms = _bench(fn)
+                t_ms = _bench(fn, dev=dev)
                 row[f"{name}_ms"] = round(t_ms, 4)
                 row[f"{name}_GFLOPS"] = round(flops / t_ms / 1e6, 2)
             except Exception as e:
@@ -87,7 +98,9 @@ def main() -> int:
         print(row)
 
     result = {"op": "spmm", "device": str(dev),
-              "device_name": torch.cuda.get_device_name(dev),
+              "device_name": (torch.cuda.get_device_name(dev)
+                              if dev.type == "cuda"
+                              else torch.npu.get_device_name(dev)),
               "method": "warmup20+iters100+synchronize", "rows": rows}
     if args.json_out:
         out = Path(args.json_out)

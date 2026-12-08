@@ -20,3 +20,11 @@ native: softmax: native @ cuda:6 24 / 24 PASS, worst=3.576e-07
 ## 边界记录
 
 - 非有限值 parity 以官方 CPU ATen 为锚（+inf 行为的平台分化见 PLATFORM.md）。
+
+
+## Ascend 910（2026-12-08, issue #72）
+
+- 黄金: 24/24 PASS, worst 3.815e-06（CPU 生成黄金, `--device npu:0`）。
+- 原生 vs CPU fp64 / A1 vs 原生 / FlagGems 对照原始数据:
+  `probes/out/ascend910_dense_p0_probe.json`（items.native / a1 / flaggems）。
+- 边界: dtype 参数语义、非整倍数行宽 5000/5120/1023。

@@ -47,3 +47,16 @@ probes/out/, PR for issue #65 分支）:
 | A1 注入，不分块 | 137.6 ms | 831.6 MiB | [不分块 JSON](gowalla_p800_inj_full.json) |
 
 三组 loss 轨迹逐值一致，两组注入各命中 40 次。两组注入相比，分块少用 18.9 MiB 峰值显存，平均每步多用 0.3 ms。[测试报告](test-report.md)
+
+
+## Ascend 910（2026-12-08, issue #74）
+
+- 短采样（warmup 20 + iters ≤100 + `torch.npu.synchronize`）:
+  `(8192,64,64,d=0.01)` 1.13ms / 0.27 GFLOPS;
+  `(16384,64,512,d=0.005)` 4.76ms / 1.13 GFLOPS;
+  `(4096,128,64,d=0.02)` 2.05ms / 0.66 GFLOPS。
+- 原生对照: 三项均 `NotImplementedError (SparseCsrnpu addmm.out)`（归档）。
+- 训练步（16384×64, 10 步）: baseline（历史 index_add 回退, repeat_interleave）
+  691.3ms / injected（searchsorted + index_add）88.3ms；分块峰值 923MB，
+  不分块 4087MB（步时 88.0ms）。原始数据:
+  `gowalla_ascend_closure_20261208.json` / `..._full.json`。

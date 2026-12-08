@@ -88,7 +88,7 @@ def _run_mode(profile, mode):
     generator = torch.Generator(device="cpu").manual_seed(19)
     x = torch.randn(GRAPH["m"], GRAPH["k"], generator=generator).to(dev)
 
-    native_ok = profile.name != "p800-kunlunxin"
+    native_ok = profile.name not in ("p800-kunlunxin", "ascend910")
     if mode == "baseline":
         if native_ok:
             model = _build_model(dev, GRAPH["k"], torch.sparse.mm)

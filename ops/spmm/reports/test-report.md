@@ -104,3 +104,20 @@ gowalla_replica_p800-kunlunxin_injected.json 为首轮存档, 保留对照）。
 （rc=1, ModuleNotFoundError）——与 main 完全相同（docs/operator-catalog.md
 「明确保留 2」的在册环境限制, 非本 PR 回归）; 其余回归见单测
 `pytest tests/unit -q`（179 passed）。
+
+
+## 平台 3: ascend910（issue #74, 2026-12-08）
+
+> 环境: Ascend910_9382 / CANN 9.0.0 / torch_npu 2.10.0 / FlagGems 5.3.5;
+> 物理 chip 2（`ASCEND_RT_VISIBLE_DEVICES=2`，profile 锁默认卡被租户占用）。
+
+| 层级 | 断言要点 | 结果 |
+|---|---|---|
+| kernel | 多 shape（含非整倍数 K）× 三 dtype + 空行/重复列/无序索引 + fp16 反向溢出反例 + 分块等价 + 哨兵 | ✅ max_err 7.57e-4; 分块 diff 4.77e-7; 8192×64×64 0.47ms |
+| op | 双键注册/拦截/counter + 反向 dB 对拍 + 稠密 mm 不受扰 + inference_mode 边界 | ✅ 拦截 5 次; `dense_mm_untouched=True`; inference_mode 原生缺失如实记录 |
+| framework | 2 层 GCN consumer（4096 节点 fp32）baseline(index_add 回退)/injected 双跑 | ✅ out/propagation diff 0.0; grad diff ≤7.3e-12; injected 10 次 |
+| 黄金 | CPU 权威黄金 24 例 | ✅ 24/24 PASS, worst 3.906e-3 |
+| 性能 | 三组 Gowalla 缩样 | `index_add` 1.13/0.66/2.05 ms; 原生三项 `SparseCsrnpu` 错误（归档） |
+| 训练步闭环 | 16384×64, 10 步, 同图/权重/优化器 | ✅ PASS; 88ms vs 691ms; 分块峰值 923MB |
+
+复现命令与原始 JSON: [ascend910.md](ascend910.md)。

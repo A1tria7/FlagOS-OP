@@ -21,3 +21,17 @@
 - dtype: fp32 / fp16 / bf16
 - 特殊值: 负尾部 / 近零 / 非有限（parity 锚定官方, 见 gen_golden 注）/ 特征值
 - 哨兵: 同输入确定性 + 输入敏感（#11 静默 no-op / 不写输出类缺陷）
+
+
+## 平台: ascend910（issue #72, 2026-12-08）
+
+| 层级 | 结果 |
+|---|---|
+| kernel | ✅ `test/kernel_level.py ascend910`（真机同步） |
+| op | ✅ `test/op_level.py ascend910`（双键拦截，inference_mode 命中 1） |
+| framework | ✅ `test/framework_level.py ascend910`（mini consumer 容差对拍） |
+| 黄金 | ✅ 24/24 PASS, worst 3.906e-03 |
+| 性能 | 1024×1024 fp16: A1 0.081ms vs 原生 0.016ms（约 5x）；明细 `perf__softmax_ascend910.json` |
+| C2 | C2-routing-boundary：生成窗口 0；引擎内定向探针 rel ~3e-4 |
+
+环境/命令/原始 JSON: [probes/ascend910_dense_p0_report.md](../../../probes/ascend910_dense_p0_report.md)。

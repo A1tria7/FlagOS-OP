@@ -36,3 +36,12 @@ spmm: native @ cuda:1 24 / 24 PASS, worst=3.906e-03
 
 反向溢出回归（fp16 `2*60000 + 2*(-60000)`）: fp32 域归约, `d_vals=0`、
 无 NaN。累加分块（每块 ≤ 4096×16）与不分块 diff=0（fp32 累加域, 等价）。
+
+
+## Ascend 910（2026-12-08, issue #74）
+
+- CPU 黄金（24 例, fp64 参考）: 24/24 PASS, worst 3.906e-3（GEMM 5e-2 档）。
+- kernel 层多 shape/三 dtype: max_err 7.57e-4；空行/重复列/无序索引对拍；
+  fp16 反向溢出反例（2*60000 + 2*(-60000)）fp32 域归约后 d_vals=0、无 NaN。
+- 分块 vs 不分块: diff 4.77e-7（fp32 累加分组噪声）。
+- 训练步: loss_rel=0, dW_rel 1.4e-2, grad_rel 7.9e-7。

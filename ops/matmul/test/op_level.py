@@ -57,7 +57,11 @@ def run(profile):
         before_i = reg.CALL_COUNT["matmul"]
         torch.ops.aten.matmul(ai, bi)
         hits_i = reg.CALL_COUNT["matmul"] - before_i
-    note = f"inference_mode 命中 {hits_i}（known-issues #19.3 边界）"
+    if profile.name == "ascend910":
+        note = (f"inference_mode 命中 {hits_i}"
+                "（双键注册: AutogradPrivateUse1 + PrivateUse1 基键）")
+    else:
+        note = f"inference_mode 命中 {hits_i}（known-issues #19.3 边界）"
 
     return {"ok": True,
             "registered": f"aten::matmul@{profile.dispatch_key}",

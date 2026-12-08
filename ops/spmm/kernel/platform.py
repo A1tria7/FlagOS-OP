@@ -9,10 +9,14 @@ from __future__ import annotations
 
 import importlib
 
-PLATFORM_MODULES = {"thead-ppu": "thead_ppu", "p800-kunlunxin": "p800_kunlunxin"}
+PLATFORM_MODULES = {"thead-ppu": "thead_ppu", "p800-kunlunxin": "p800_kunlunxin",
+                    "ascend910": "ascend910"}
 
-# A1 拦截 key: 两平台都注册 AutogradCUDA（原生 autograd 断链, 自带反向）
-DISPATCH_KEYS = {"thead-ppu": "AutogradCUDA", "p800-kunlunxin": "AutogradCUDA"}
+# A1 拦截 key: thead/p800 注册 AutogradCUDA（原生 autograd 断链, 自带反向）;
+# Ascend 双键（AutogradPrivateUse1 覆盖 grad/no_grad, PrivateUse1 覆盖
+# inference_mode）。
+DISPATCH_KEYS = {"thead-ppu": "AutogradCUDA", "p800-kunlunxin": "AutogradCUDA",
+                 "ascend910": "AutogradPrivateUse1"}
 
 
 def get_backend(profile_name: str):
@@ -40,5 +44,7 @@ def synchronize(dev: str) -> None:
 
     if str(dev).startswith("cuda"):
         torch.cuda.synchronize(torch.device(dev))
+    elif str(dev).startswith("npu"):
+        torch.npu.synchronize(torch.device(dev))
     else:
         raise RuntimeError(f"没有 {dev!r} 对应的 synchronize 实现")

@@ -154,7 +154,7 @@ def run_real_vllm(profile) -> dict:
     model = ensure_model()
     dispatch_key = os.environ.get("A1_DISPATCH_KEY", profile.dispatch_key)
     probe_ops = os.environ.get("A1_ENGINE_PROBE_OPS", "")
-    with tempfile.TemporaryDirectory() as d:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
         out_base = os.path.join(d, "base.json")
         out_inj = os.path.join(d, "inj.json")
         count_dir = os.path.join(d, "counts")

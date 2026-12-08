@@ -70,8 +70,16 @@ def load_profile(name: str | None = None) -> LocalProfile:
             torch_device=os.environ.get("SPMM_TEST_DEVICE", "cuda:1"),
             dispatch_key="AutogradCUDA",
         )
+    if name in ("ascend910", "ascend"):
+        return LocalProfile(
+            name="ascend910",
+            vendor="ascend",
+            torch_device=os.environ.get("SPMM_TEST_DEVICE", "npu:0"),
+            dispatch_key="AutogradPrivateUse1",
+        )
     if name == "cpu":
         return LocalProfile("cpu", "cpu", "cpu", "CPU")
     raise ValueError(
-        f"unknown spmm profile: {name}（内置 thead-ppu / p800-kunlunxin / cpu）"
+        f"unknown spmm profile: {name}"
+        "（内置 thead-ppu / p800-kunlunxin / ascend910 / cpu）"
     )

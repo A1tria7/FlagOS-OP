@@ -24,3 +24,17 @@
 - 2026-11-27 复审回归: PPU 对照 CPU autograd，
   `(2,3,4)@(4,)/(4,)@(2,4,5)/(3,4)@(2,4,5)` 输入/权重梯度最大误差
   `4.7684e-7`。
+
+
+## 平台: ascend910（issue #72, 2026-12-08）
+
+| 层级 | 结果 |
+|---|---|
+| kernel | ✅ `test/kernel_level.py ascend910`（真机同步） |
+| op | ✅ `test/op_level.py ascend910`（双键拦截，inference_mode 命中 1） |
+| framework | ✅ `test/framework_level.py ascend910`（mini consumer 容差对拍） |
+| 黄金 | ✅ 30/30 PASS, worst_rel 7.353e-03 |
+| 性能 | 2D fp16 0.066ms ≈ 原生 0.065ms；广播 0.081ms vs 0.025ms（bmm 展开开销）；明细 `perf_matmul_ascend910.json` |
+| C2 | C2-routing-boundary：引擎内定向探针逐位一致；生成窗口 0（注意力走 vendor fused） |
+
+环境/命令/原始 JSON: [probes/ascend910_dense_p0_report.md](../../../probes/ascend910_dense_p0_report.md)。

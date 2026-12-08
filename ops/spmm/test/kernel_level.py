@@ -49,6 +49,8 @@ def _sync(dev):
     import torch
     if isinstance(dev, str) and dev.startswith("cuda"):
         torch.cuda.synchronize(torch.device(dev))
+    elif isinstance(dev, str) and dev.startswith("npu"):
+        torch.npu.synchronize(torch.device(dev))
 
 
 def _bench(fn, dev, warmup=20, iters=100):
@@ -155,7 +157,7 @@ def run(profile):
 
     # 3c) p800 特有: 累加分块与不分块等价（fp32 累加域内, 只差分组噪声）
     chunk_note = "n/a"
-    if profile.name == "p800-kunlunxin":
+    if profile.name in ("p800-kunlunxin", "ascend910"):
         a_c = _make_csr(4096, 64, 0.02, torch.float32, dev, seed=23)
         b_c = torch.randn(64, 64, dtype=torch.float32, device=dev)
         ref = spmm_reference(a_c.cpu(), b_c.cpu()).to(dev)

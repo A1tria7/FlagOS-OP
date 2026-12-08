@@ -38,3 +38,15 @@
 - inference_mode 下注册零命中（known-issues #19.3, Autograd* 键通病）——
   如实登记为平台边界, 不影响 grad/no_grad 口径拦截。
 - 平台分化与绑定结论逐条见 [PLATFORM.md](PLATFORM.md)。
+
+
+## Ascend 910 平台记录（issue #72, 2026-12-08）
+
+- 实现: 同式组合三元组 + 原生反向；注册双键 `AutogradPrivateUse1 + PrivateUse1`。
+- 验证: kernel/op/framework 三层 ✅；黄金 24/24 PASS, worst 2.441e-04；
+  三元组 out/mean/rstd；统计量 fp32、形状 (B,...,1) 真机核对。
+- 应用层: C2-routing-boundary：引擎生成窗口 0（公开入口被 A1 拦截走组合）；引擎内直调探针可调通（baseline/injected token 逐位一致；两模型
+  SmolLM2-135M + tiny GPT-2）。
+- 性能: 1024×1024 fp16: A1 0.158ms vs 原生 0.025ms（约 6.3x）（短采样 + 同步；明细 `reports/perf_native_layer_norm_ascend910.json`）。
+- 证据等级: 见 `ops/catalog.yaml` 的 ascend 记录（complete-pending-review）；
+  原始证据与边界: [probes/ascend910_dense_p0_report.md](../../probes/ascend910_dense_p0_report.md)。

@@ -23,6 +23,8 @@ def _sync(dev):
     import torch
     if isinstance(dev, str) and dev.startswith("cuda"):
         torch.cuda.synchronize(torch.device(dev))
+    elif isinstance(dev, str) and dev.startswith("npu"):
+        torch.npu.synchronize(torch.device(dev))
 
 
 def _bench(fn, dev, warmup=20, iters=100):
@@ -40,7 +42,9 @@ def _bench(fn, dev, warmup=20, iters=100):
 def run(profile):
     import torch
 
-    from kernel.thead_ppu import native_layer_norm_ppu
+    from kernel import platform as _platform
+    native_layer_norm_ppu = _platform.backend_fn(
+        _platform.get_backend(profile.name), "native_layer_norm")
     from kernel.torch_level import native_layer_norm_torch
 
     dev = profile.torch_device
@@ -124,7 +128,9 @@ def perf_cases(profile):
                         device=p.torch_device)
         w = torch.randn(4096, dtype=torch.float16, device=p.torch_device)
         b = torch.randn(4096, dtype=torch.float16, device=p.torch_device)
-        from kernel.thead_ppu import native_layer_norm_ppu
+        from kernel import platform as _platform
+        native_layer_norm_ppu = _platform.backend_fn(
+            _platform.get_backend(p.name), "native_layer_norm")
         return lambda: native_layer_norm_ppu(x, (4096,), w, b, 1e-5)
 
     def bw(t):

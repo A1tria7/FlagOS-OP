@@ -50,6 +50,7 @@ python3 scripts/build_env_index.py --check
 适用范围：
 
 - ops/embedding C2（真实 vLLM EngineCore 消费 aten::embedding）
+- 稠密组七入口 C2（issue
 - ops/sdpa_math C2（真实 vLLM EngineCore 经 FlagOSMathAttentionBackend 显式 MATH 路径消费 aten::_scaled_dot_product_attention_math）
 
 | 软件包 / 组件 | 锁定版本 |
@@ -63,6 +64,8 @@ python3 scripts/build_env_index.py --check
 
 证据入口：
 
+- [probes/out/ascend910_dense_c2.json](../probes/out/ascend910_dense_c2.json)：稠密组真实 vLLM-Ascend 双模型双跑、阶段命中与路由边界（issue
+- [probes/ascend910_dense_p0_report.md](../probes/ascend910_dense_p0_report.md)：稠密组探针与 C2 叙述报告（issue
 - [ops/sdpa_math/reports/c2_ascend910/summary.json](../ops/sdpa_math/reports/c2_ascend910/summary.json)：sdpa_math C2 三跑（baseline/baseline_math/inject）摘要
 - [ops/embedding/reports/c2_ascend910/summary.json](../ops/embedding/reports/c2_ascend910/summary.json)：embedding C2 双跑摘要
 - [ops/sdpa_math/reports/c2_ascend910.md](../ops/sdpa_math/reports/c2_ascend910.md)：sdpa_math C2 叙述报告
@@ -88,6 +91,9 @@ python3 scripts/build_env_index.py --check
 适用范围：
 
 - ops/sdpa Ascend 910 backend
+- ops/{linear,matmul,layer_norm,native_layer_norm,softmax,_softmax,gelu} 稠密组平台记录（issue
+- ops/spmm CSR SpMM 平台记录与训练步闭环（issue
+- attention 四入口探针（issue
 
 | 软件包 / 组件 | 锁定版本 |
 |---|---|
@@ -99,6 +105,9 @@ python3 scripts/build_env_index.py --check
 
 证据入口：
 
+- [probes/ascend910_dense_p0_report.md](../probes/ascend910_dense_p0_report.md)：稠密组七入口原生/A1/FlagGems/分发/计时真机报告（issue
+- [probes/ascend910_attention_report.md](../probes/ascend910_attention_report.md)：attention 四入口原生/FlagGems/实际路由报告（issue
+- [ops/spmm/reports/ascend910.md](../ops/spmm/reports/ascend910.md)：SpMM 原生缺口/实现/训练步闭环与缺件（issue
 - [ops/sdpa/reports/development.md](../ops/sdpa/reports/development.md)：环境声明与实现报告
 - [ops/sdpa/reports/performance.md](../ops/sdpa/reports/performance.md)：性能环境与结果
 

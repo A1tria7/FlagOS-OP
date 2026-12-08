@@ -20,3 +20,16 @@
    `--all` 同进程串跑不残留（钉选/env 恢复惯例）。
 7. **回归验收**: 各平台 `python3 example.py <profile>` 三层全绿 +
    `build_ops_index --check` + `evidence_check` + `pytest tests/unit`。
+
+
+## Ascend 910 合入记录（issue #72, 2026-12-08）
+
+- 本平台按 **platform facade 范式**合入: `kernel/ascend910.py` +
+  `kernel/platform.py`; `_BACKENDS` 扩 ascend910; 双键
+  `AutogradPrivateUse1 + PrivateUse1`（grad/no_grad + inference_mode）。
+- 实现: 分形态 dot/mv/mm/bmm 组合复用厂商 GEMM; 2D/3D/广播/1D 全形态
+  与 `aten::matmul` 原生逐位一致（probe items.matmul_route）。
+- 三层/黄金/性能全绿; C2 为 routing-boundary（引擎内定向探针逐位一致）。
+- 回归: `python3 test/kernel_level.py ascend910` +
+  `test/op_level.py` + `test/framework_level.py` +
+  `scripts/build_ops_index.py --check` + `pytest tests/unit`。

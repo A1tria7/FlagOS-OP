@@ -23,6 +23,8 @@ def _sync(dev):
     import torch
     if isinstance(dev, str) and dev.startswith("cuda"):
         torch.cuda.synchronize(torch.device(dev))
+    elif isinstance(dev, str) and dev.startswith("npu"):
+        torch.npu.synchronize(torch.device(dev))
 
 
 def _bench(fn, dev, warmup=20, iters=100):
@@ -40,7 +42,9 @@ def _bench(fn, dev, warmup=20, iters=100):
 def run(profile):
     import torch
 
-    from kernel.thead_ppu import softmax_ppu
+    from kernel import platform as _platform
+    softmax_ppu = _platform.backend_fn(
+        _platform.get_backend(profile.name), "softmax")
 
     dev = profile.torch_device
     dts = (torch.float32, torch.float16, torch.bfloat16)
@@ -81,7 +85,11 @@ def run(profile):
         "输出不随输入变化（疑似静默 no-op）"
 
     # 3) 性能: 短采样, attention scores 典型形态
-    x = torch.randn(16, 32, 4096, 4096, dtype=torch.float16, device=dev) * 8
+    #    (Ascend fp32 组合路径显存放大, 按 profile 缩小采样 shape——
+    #     精度用例不变; 4096² 尾块/带宽口径保持)
+    perf_shape = ((4, 8, 4096, 4096) if str(dev).startswith("npu")
+                  else (16, 32, 4096, 4096))
+    x = torch.randn(*perf_shape, dtype=torch.float16, device=dev) * 8
     t_ms = _bench(lambda: softmax_ppu(x, -1), dev)
     bytes_ = x.numel() * x.element_size() * 2
     native_t = _bench(lambda: torch.softmax(x, -1), dev)
@@ -100,7 +108,9 @@ def perf_cases(profile):
         import torch
         x = torch.randn(16, 32, 4096, 4096, dtype=torch.float16,
                         device=p.torch_device) * 8
-        from kernel.thead_ppu import softmax_ppu
+        from kernel import platform as _platform
+        softmax_ppu = _platform.backend_fn(
+            _platform.get_backend(p.name), "softmax")
         return lambda: softmax_ppu(x, -1)
 
     def bw(t):

@@ -45,3 +45,13 @@
   API; 旧 `_load_backend` / 裸 `from kernel.thead_ppu import` 全部迁移）
 - rebase 后必须: 本机全链回归 + `ops/test_packaging.py`（多算子同进程）
   双绿才可合并
+
+
+## Ascend 910 合入记录（issue #74, 2026-12-08）
+
+- `kernel/ascend910.py`: index_add 组合（searchsorted 行展开 + fp32 累加
+  分块 `SPMM_ASCEND_CHUNK_ELEMS`）; 双键注册。
+- 原生 `SparseCsrnpu` 缺口真机复现; 三层/黄金/性能全绿;
+  Gowalla 形态训练步闭环 PASS（reports/ascend910.md）。
+- 缺件: ops-sparse arch22 原件、910C 历史 Gowalla 报告、
+  FlagScale+Torch-FL 训练入口（issue #74 第 2 条要求登记）。
