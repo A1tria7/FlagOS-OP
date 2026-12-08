@@ -118,6 +118,6 @@ gowalla_replica_p800-kunlunxin_injected.json 为首轮存档, 保留对照）。
 | framework | 2 层 GCN consumer（4096 节点 fp32）baseline(index_add 回退)/injected 双跑 | ✅ out/propagation diff 0.0; grad diff ≤7.3e-12; injected 10 次 |
 | 黄金 | CPU 权威黄金 24 例 | ✅ 24/24 PASS, worst 3.906e-3 |
 | 性能 | 三组 Gowalla 缩样 | 修订轮 `index_add` 0.460/0.516/0.267 ms（1.45/10.26/5.01 GFLOPS）; 原生三项 `SparseCsrnpu` 错误（归档） |
-| 训练步闭环 | 16384×64, 10 步, 同图/权重/优化器 | ✅ PASS; 74.7ms vs 685.4ms; 分块峰值 646.5MB（不分块 2756.0MB） |
+| 训练步闭环 | 16384×64, 10 步, 同图/权重/优化器 | ✅ PASS; 75.2ms vs 693.1ms; 分块峰值 646.5MB（不分块 2756.0MB） |
 
 复现命令与原始 JSON: [ascend910.md](ascend910.md)。

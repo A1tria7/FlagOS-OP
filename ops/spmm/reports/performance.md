@@ -59,9 +59,9 @@ probes/out/, PR for issue #65 分支）:
   旧轮（优化前）1.13/4.76/2.05ms 保留于 git 历史；当前分册与
   `perf_spmm_ascend910.json` 一致（同一轮原始数据）。
 - 原生对照: 三项均 `NotImplementedError (SparseCsrnpu addmm.out)`（归档）。
-- 训练步（16384×64, 10 步，修订 SHA `2987394`）: baseline（历史
-  index_add 回退, repeat_interleave）685.4ms / injected（searchsorted +
-  index_add, need_dense 裁剪）74.7ms；分块峰值 646.5MB，不分块
-  2756.0MB（步时 75.1ms）。原始数据:
+- 训练步（16384×64, 10 步，修订 SHA `86f67b4`）: baseline（历史
+  index_add 回退, repeat_interleave）693.1ms / injected（searchsorted +
+  index_add, need_dense 裁剪）75.2ms；分块峰值 646.5MB，不分块
+  2756.0MB（步时 75.4ms）。原始数据:
   `gowalla_ascend_closure_20261208.json` / `..._full.json`（完整命令/
   分块环境/源码 SHA 已入 meta）。

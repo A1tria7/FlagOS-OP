@@ -20,8 +20,8 @@
 - **Ascend 910 CSR SpMM 交付与训练步闭环（issue #74，2026-12-08）**：
   `kernel/ascend910.py` index_add 组合（searchsorted 行展开 + fp32 累加
   分块），原生 SparseCsrnpu 缺口真机复现；三层/黄金/性能全绿；Gowalla
-  形态 16384×64 训练步 PASS（loss_rel=0 / dW_rel 1.88e-2 / grad_rel
-  7.9e-7；74.7ms vs 历史回退 685.4ms；分块峰值 646.5MB），并登记
+  形态 16384×64 训练步 PASS（loss_rel=0 / dW_rel 1.38e-2 / grad_rel
+  8.4e-7；75.2ms vs 历史回退 693.1ms；分块峰值 646.5MB），并登记
   ops-sparse 原件、910C 历史报告与真实训练链缺件。
 - **逐 profile 证据记录公共模块（issue #41 整改，PR #46）**：新增
   `scripts/evidence_schema.py`，把「等级 / 实验判定 verdict / 维护者审阅
