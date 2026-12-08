@@ -146,12 +146,16 @@ def _probe_eval(probe) -> dict:
             continue
         vals = b[0]
         ivals = i[0]
+        if len(vals) == 0 or len(ivals) == 0:
+            out["ops"][op] = {"ok": False, "error": "空探针样本"}
+            out["complete"] = False
+            out["all_pass"] = False
+            continue
         if len(vals) != len(ivals):
             out["ops"][op] = {"ok": False, "error": "元素数不一致"}
             out["all_pass"] = False
             continue
-        max_abs = max((abs(float(x) - float(y)) for x, y in zip(vals, ivals)),
-                      default=0.0)
+        max_abs = max(abs(float(x) - float(y)) for x, y in zip(vals, ivals))
         sum_abs = abs(float(b[1]) - float(i[1]))
         ok = max_abs <= tol and sum_abs <= max(tol, 1e-3)
         out["ops"][op] = {"ok": ok, "tol": tol, "max_abs": max_abs,

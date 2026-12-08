@@ -86,3 +86,14 @@ injected = `torch.sparse.mm` + A1 注册交付实现）:
 | 固定图 Preprocess 缓存插件源码与加载方式 | **缺** |
 | 910C 上 Gowalla（特征 64/512）历史测试报告 | **缺**；本次以同构缩样 + 训练步闭环替代复验 |
 | FlagScale + Torch-FL 真实训练脚本/数据版本 | **缺**；公开检索未定位（同 #57 结论） |
+
+
+## 6. 范围边界（复审确认，不得外推）
+
+- `inference_mode` 下 CSR 的 `SparseCsrPrivateUse1` 键未覆盖（训练/grad
+  口径不受影响）；
+- 台账 ops-sparse arch22 原件、固定图 Preprocess 缓存插件、910C 历史
+  Gowalla 报告仍未找回；
+- 完整 FlagScale + Torch-FL 训练链不在本次已验证范围。
+- 本次仅验收小型单卡训练步（Gowalla 形态 16384×64），**不表述为完整
+  训练栈交付**。

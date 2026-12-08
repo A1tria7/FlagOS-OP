@@ -33,6 +33,13 @@ def test_baseline_scrubs_parent_injection_env(monkeypatch, tmp_path):
     assert env["A1_ENGINE_PROBE_OPS"] == "matmul"
 
 
+def test_identity_requires_runner_and_worker():
+    assert H._identity_complete(None, [2]) is False
+    assert H._identity_complete(1, []) is False
+    assert H._identity_complete("", [2]) is False
+    assert H._identity_complete(1, [2]) is True
+
+
 def test_inject_sets_env(monkeypatch, tmp_path):
     for k in ("FLAGOS_A1_ATEN_INJECT", "FLAGOS_A1_OPS"):
         monkeypatch.delenv(k, raising=False)

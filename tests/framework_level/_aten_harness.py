@@ -127,6 +127,16 @@ def _run(model: str, out_json: str, *, inject: bool, count_dir: str,
     return json.loads(Path(out_json).read_text())
 
 
+def _identity_complete(runner_pid, worker_pids) -> bool:
+    """双跑身份完整性（issue #72 复审边界）：runner 与 worker 都必需。
+
+    仅有 worker PID、缺 runner PID 也视为不完整（此前只检查 worker）。
+    """
+    if runner_pid is None or str(runner_pid).strip() in ("", "None"):
+        return False
+    return isinstance(worker_pids, (list, tuple)) and len(worker_pids) > 0
+
+
 def _agg_counts(count_dir: str) -> dict:
     """聚合计数文件为 {算子: 命中数}。
 
@@ -271,7 +281,8 @@ def run_real_vllm(profile) -> dict:
                                   and window[1] > window[0]),
         "runner_pid": runner_pid,
         "worker_pids": worker_pids,
-        "worker_identity_complete": bool(worker_pids),
+        "worker_identity_complete": _identity_complete(runner_pid,
+                                                       worker_pids),
         "baseline_counts_empty": not baseline_counts,
         "baseline_count_files": sorted(
             os.path.basename(p) for p in

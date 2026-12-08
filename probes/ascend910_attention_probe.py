@@ -81,11 +81,22 @@ def _numerical(entry: dict) -> dict:
         (entry.get("lse_vs_ref_natural_log") or {}).get("rel")]
     out_rel = out_all[0] if out_all else None
     lse_rel = lse_all[0] if lse_all else None
-    if any(v is None for v in out_all):
+    # 复审边界: 四返回值 + output/LSE 数值都必须存在；缺 LSE 不得视为
+    # “无需检查”而放行。
+    if entry.get("n_returns") != 4 or not entry.get("returns"):
+        return {"call_ok": True, "numerical_pass": False,
+                "error": "四返回值缺失"}
+    if not entry.get("out_dtype") or not entry.get("lse_dtype"):
+        return {"call_ok": True, "numerical_pass": False,
+                "error": "output/LSE dtype 缺失"}
+    if not out_all or any(v is None for v in out_all):
         return {"call_ok": True, "numerical_pass": False,
                 "error": "out_vs_ref 缺失"}
+    if not lse_all or any(v is None for v in lse_all):
+        return {"call_ok": True, "numerical_pass": False,
+                "error": "lse_vs_ref 缺失"}
     out_ok = all(v <= OUT_REL_MAX for v in out_all)
-    lse_ok = all(v is None or v <= LSE_REL_MAX for v in lse_all)
+    lse_ok = all(v <= LSE_REL_MAX for v in lse_all)
     return {"call_ok": True, "numerical_pass": bool(out_ok and lse_ok),
             "criteria": {"out_rel_max": OUT_REL_MAX,
                          "lse_rel_max": LSE_REL_MAX,

@@ -36,3 +36,8 @@ def test_probe_eval_missing_and_tolerance():
     bad = _probe_eval(_probe([0.0, 1.0], 1.0,
                              injected_vals=[0.0, 1.5], injected_sum=1.5))
     assert not bad["all_pass"]
+    # 复审边界: 四个入口同时空样本不得放行
+    empty = _probe_eval(_probe([], 0.0))
+    assert not empty["all_pass"]
+    assert not empty["complete"]
+    assert all(not v["ok"] for v in empty["ops"].values())

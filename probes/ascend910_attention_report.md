@@ -135,3 +135,13 @@ LSE 参考为**自然对数**（log2 对照 rel≈0.307，可排除）。
 - 环境: CANN 9.0 / torch_npu 2.10 / FlagGems 5.3.5 / triton-ascend 3.5.1；
   采集使用空闲物理 chip 2（profile 锁默认卡 0 当日被租户服务占用）。
 - 证据状态: 已采集、待审阅。
+
+
+## 7. 结论范围（复审确认）
+
+- **本单完成的是四入口探针取证**（schema/原生/FlagGems/实际路由/数值判据），
+  仍保持 open；**不能**表述为四入口完整实现或已关闭。
+- 主入口 `_efficient_attention_forward` 的 NPU/FlagGems 实现缺口、代表模型、
+  实际调用点与参数仍由台账维护方/智源侧提供后继续跟踪。
+- 当前可接受范围仅限本报告列出的已测配置（efficient SDPA fp16/bf16/fp32
+  + causal fp16；packed/变长、window、dropout、反向未测）。
