@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 import argparse
+from contextlib import nullcontext
 import subprocess
 import sys
 import json
@@ -21,21 +22,24 @@ CASES = [(4096, 4096), (8192, 8192), (4096, 11008)]
 sys.path.insert(0, str(HERE.parent.parent))
 
 
-def _p800_row(case, dtype, seed, impl, direction, device, blocks):
+def _p800_row(case, dtype, seed, impl, direction, device, blocks, native_backward_single_thread):
     import torch
     from ops.matmul.script.perf_common import prepare
 
-    call, info = prepare(case, dtype, seed, impl, direction, device)
     block_means = []
-    for _ in range(blocks):
-        for _ in range(20):
-            call()
-        torch.cuda.synchronize(device)
-        t0 = time.perf_counter()
-        for _ in range(100):
-            call()
-        torch.cuda.synchronize(device)
-        block_means.append((time.perf_counter() - t0) / 100 * 1000)
+    single_thread = native_backward_single_thread and (impl, direction) == ("native", "backward")
+    threading = torch.autograd.set_multithreading_enabled(False) if single_thread else nullcontext()
+    with threading:
+        call, info = prepare(case, dtype, seed, impl, direction, device)
+        for _ in range(blocks):
+            for _ in range(20):
+                call()
+            torch.cuda.synchronize(device)
+            t0 = time.perf_counter()
+            for _ in range(100):
+                call()
+            torch.cuda.synchronize(device)
+            block_means.append((time.perf_counter() - t0) / 100 * 1000)
     latency_ms = median(block_means)
     return {"shape_a": case["a_shape"], "shape_b": case["b_shape"],
             "case": case["name"], "dtype": dtype, "seed": seed, "impl": impl,
@@ -59,7 +63,8 @@ def _p800_bench(args, profile):
         name, dtype, direction, impl = args._case
         case, _, seed = next(row for row in cases if row[0]["name"] == name and row[1] == dtype)
         try:
-            row = _p800_row(case, dtype, seed, impl, direction, profile.torch_device, args.blocks)
+            row = _p800_row(case, dtype, seed, impl, direction, profile.torch_device,
+                            args.blocks, args.native_backward_single_thread)
         except Exception as exc:
             row = {"case": name, "dtype": dtype, "impl": impl, "direction": direction,
                    "error": f"{type(exc).__name__}: {exc}"}
@@ -87,6 +92,8 @@ def _p800_bench(args, profile):
                "--_case", name, dtype, direction, impl]
         if args.cpu_affinity is not None:
             cmd += ["--cpu-affinity", str(args.cpu_affinity)]
+        if args.native_backward_single_thread:
+            cmd += ["--native-backward-single-thread"]
         try:
             child = subprocess.run(cmd, text=True, capture_output=True, timeout=120, env=child_env)
             if child.returncode:
@@ -118,6 +125,7 @@ def _p800_bench(args, profile):
               "visible_devices": os.environ.get("CUDA_VISIBLE_DEVICES"), "software": software,
               "method": "median of block means; 20 warmup + 100 synchronized completed calls per block",
               "blocks": args.blocks, "order_seed": args.order_seed,
+              "native_backward_single_thread": args.native_backward_single_thread,
               "cpu_affinity": args.cpu_affinity, "rows": rows,
               "comparisons": comparisons}
     _save(result, args.json_out)
@@ -183,6 +191,8 @@ def main() -> int:
     ap.add_argument("--pattern", action="append", help="case ID substring (repeatable)")
     ap.add_argument("--blocks", type=int, default=1)
     ap.add_argument("--cpu-affinity", type=int, help="CPU core for isolated P800 samples")
+    ap.add_argument("--native-backward-single-thread", action="store_true",
+                    help="disable autograd multithreading only in P800 native backward samples")
     ap.add_argument("--order-seed", type=int, help="shuffle execution order reproducibly")
     ap.add_argument("--impl", nargs="+", choices=("native", "triton", "flaggems"),
                     default=["native", "triton", "flaggems"])
