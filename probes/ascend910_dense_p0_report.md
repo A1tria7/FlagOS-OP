@@ -135,7 +135,7 @@ C2 采集器同时校验：双跑执行、token 非空、生成窗口有效、ru
 GPT-2 base 0.988s / inj 0.574s。首跑含 FlagGems Triton 编译与计数落盘
 开销，不作为性能门禁；算子级同步计时见 §3。
 
-## 7.1 复审修订（复审轮 2：commit `387e66c`；复审轮 3：commit `b2df7cc`）
+## 7.1 复审修订（复审轮 2：`387e66c`；轮 3：`b2df7cc`；轮 4：`31aca47`）
 
 - Softmax/_softmax：改为**统一 fp32 归约后按接口 dtype cast**；65,536 个
   FP16 零输入不再全零（行和=1），`(2,0)` 空维直接返回空张量。回归见
@@ -154,7 +154,12 @@ GPT-2 base 0.988s / inj 0.574s。首跑含 FlagGems Triton 编译与计数落盘
   ② C2 汇总 `_decide_status` 要求**两模型 `c2_ok` 均为真**（零命中模拟
   负例入单测）；计数文件清单移入临时目录上下文采集（本次 JSON
   `injected_count_files` 非空，28/30 项）。
-- 原始结果：`probes/out/ascend910_dense_c2.json`（git_commit `b2df7cc`、
+- 复审轮 4（commit `31aca47`）：标量（0 维）改按长度一复用 fp32 归约——
+  NaN/±Inf 标量为 NaN（与原生一致，不再 ones_like 特判）；`70000.` 显式
+  fp16 溢出 → NaN；显式输出 dtype 限 fp16/bf16/fp32（int64/bool 转换前
+  拒绝）；CPU 回归 + softmax/_softmax kernel_level NPU 对拍；dense probe
+  与 C2 同 commit 重采（结论不变）。
+- 原始结果：`probes/out/ascend910_dense_c2.json`（git_commit `31aca47`、
   源码 SHA256/脏文件清单已入 JSON）与 `probes/out/ascend910_dense_p0_probe.json`
   （dense probe 同 commit 重采，各项 rel/计时与上轮一致）。
 

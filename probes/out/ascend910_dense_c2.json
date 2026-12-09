@@ -16,8 +16,8 @@
     "_softmax",
     "gelu"
   ],
-  "collected_at": "2026-12-09T01:33:31.470207+00:00",
-  "git_commit": "b2df7cc7530366f678277e629510eafb90639a29",
+  "collected_at": "2026-12-09T06:28:09.137846+00:00",
+  "git_commit": "31aca4708f54a8703df0efb87f523bb0c0ece462",
   "git_dirty": true,
   "dirty_files": "M probes/out/ascend910_dense_p0_probe.json",
   "source_sha256": {
@@ -122,13 +122,13 @@
         ]
       },
       "generate_window": [
-        1796780096.3213007,
-        1796780097.8870673
+        1796797774.519888,
+        1796797798.7890575
       ],
-      "runner_pid": 3674258,
+      "runner_pid": 1471265,
       "latency_s": {
-        "base": 0.6286,
-        "inj": 1.5658
+        "base": 0.6235,
+        "inj": 24.2692
       },
       "counts": {
         "matmul": 11,
@@ -145,43 +145,43 @@
         "injected_ran": true,
         "tokens_nonempty": true,
         "generate_window_valid": true,
-        "runner_pid": 3674258,
+        "runner_pid": 1471265,
         "worker_pids": [
-          3678740,
-          3678741
+          1474260,
+          1474261
         ],
         "worker_identity_complete": true,
         "baseline_counts_empty": true,
         "baseline_count_files": [],
         "injected_count_files": [
-          "_softmax.3674258",
-          "_softmax_hits_3674258.json",
-          "_softmax_hits_3678740.json",
-          "_softmax_hits_3678741.json",
-          "gelu_hits_3674258.json",
-          "gelu_hits_3678740.json",
-          "gelu_hits_3678741.json",
-          "layer_norm_hits_3674258.json",
-          "layer_norm_hits_3678740.json",
-          "layer_norm_hits_3678741.json",
-          "linear.3678741",
-          "linear_hits_3674258.json",
-          "linear_hits_3678740.json",
-          "linear_hits_3678741.json",
-          "matmul.3674258",
-          "matmul.3678741",
-          "matmul_hits_3674258.json",
-          "matmul_hits_3678740.json",
-          "matmul_hits_3678741.json",
-          "native_layer_norm.3674258",
-          "native_layer_norm_hits_3674258.json",
-          "native_layer_norm_hits_3678740.json",
-          "native_layer_norm_hits_3678741.json",
-          "softmax.3674258",
-          "softmax.3678741",
-          "softmax_hits_3674258.json",
-          "softmax_hits_3678740.json",
-          "softmax_hits_3678741.json"
+          "_softmax.1471265",
+          "_softmax_hits_1471265.json",
+          "_softmax_hits_1474260.json",
+          "_softmax_hits_1474261.json",
+          "gelu_hits_1471265.json",
+          "gelu_hits_1474260.json",
+          "gelu_hits_1474261.json",
+          "layer_norm_hits_1471265.json",
+          "layer_norm_hits_1474260.json",
+          "layer_norm_hits_1474261.json",
+          "linear.1474261",
+          "linear_hits_1471265.json",
+          "linear_hits_1474260.json",
+          "linear_hits_1474261.json",
+          "matmul.1471265",
+          "matmul.1474261",
+          "matmul_hits_1471265.json",
+          "matmul_hits_1474260.json",
+          "matmul_hits_1474261.json",
+          "native_layer_norm.1471265",
+          "native_layer_norm_hits_1471265.json",
+          "native_layer_norm_hits_1474260.json",
+          "native_layer_norm_hits_1474261.json",
+          "softmax.1471265",
+          "softmax.1474261",
+          "softmax_hits_1471265.json",
+          "softmax_hits_1474260.json",
+          "softmax_hits_1474261.json"
         ],
         "probe_baseline_present": true,
         "probe_injected_present": true,
@@ -804,7 +804,7 @@
           "engine_hits": 2178,
           "generation_hits": 2057,
           "attribution": {
-            "3674258": {
+            "1471265": {
               "init_warmup": 0,
               "generation": 0,
               "post_gen": 0,
@@ -812,7 +812,7 @@
               "unknown_window": 0,
               "total": 0
             },
-            "3678740": {
+            "1474260": {
               "init_warmup": 0,
               "generation": 0,
               "post_gen": 0,
@@ -820,7 +820,7 @@
               "unknown_window": 0,
               "total": 0
             },
-            "3678741": {
+            "1474261": {
               "init_warmup": 121,
               "generation": 2057,
               "post_gen": 0,
@@ -835,7 +835,7 @@
           "engine_hits": 0,
           "generation_hits": 0,
           "attribution": {
-            "3674258": {
+            "1471265": {
               "init_warmup": 0,
               "generation": 0,
               "post_gen": 0,
@@ -843,7 +843,7 @@
               "unknown_window": 0,
               "total": 0
             },
-            "3678740": {
+            "1474260": {
               "init_warmup": 0,
               "generation": 0,
               "post_gen": 0,
@@ -851,7 +851,7 @@
               "unknown_window": 0,
               "total": 0
             },
-            "3678741": {
+            "1474261": {
               "init_warmup": 0,
               "generation": 0,
               "post_gen": 0,
@@ -866,7 +866,7 @@
           "engine_hits": 0,
           "generation_hits": 0,
           "attribution": {
-            "3674258": {
+            "1471265": {
               "init_warmup": 0,
               "generation": 0,
               "post_gen": 0,
@@ -874,7 +874,7 @@
               "unknown_window": 0,
               "total": 1
             },
-            "3678740": {
+            "1474260": {
               "init_warmup": 0,
               "generation": 0,
               "post_gen": 0,
@@ -882,7 +882,7 @@
               "unknown_window": 0,
               "total": 0
             },
-            "3678741": {
+            "1474261": {
               "init_warmup": 0,
               "generation": 0,
               "post_gen": 0,
@@ -897,7 +897,7 @@
           "engine_hits": 10,
           "generation_hits": 0,
           "attribution": {
-            "3674258": {
+            "1471265": {
               "init_warmup": 0,
               "generation": 0,
               "post_gen": 0,
@@ -905,7 +905,7 @@
               "unknown_window": 0,
               "total": 1
             },
-            "3678740": {
+            "1474260": {
               "init_warmup": 0,
               "generation": 0,
               "post_gen": 0,
@@ -913,7 +913,7 @@
               "unknown_window": 0,
               "total": 0
             },
-            "3678741": {
+            "1474261": {
               "init_warmup": 10,
               "generation": 0,
               "post_gen": 0,
@@ -928,7 +928,7 @@
           "engine_hits": 3,
           "generation_hits": 0,
           "attribution": {
-            "3674258": {
+            "1471265": {
               "init_warmup": 0,
               "generation": 0,
               "post_gen": 0,
@@ -936,7 +936,7 @@
               "unknown_window": 0,
               "total": 1
             },
-            "3678740": {
+            "1474260": {
               "init_warmup": 0,
               "generation": 0,
               "post_gen": 0,
@@ -944,7 +944,7 @@
               "unknown_window": 0,
               "total": 0
             },
-            "3678741": {
+            "1474261": {
               "init_warmup": 3,
               "generation": 0,
               "post_gen": 0,
@@ -959,7 +959,7 @@
           "engine_hits": 0,
           "generation_hits": 0,
           "attribution": {
-            "3674258": {
+            "1471265": {
               "init_warmup": 0,
               "generation": 0,
               "post_gen": 0,
@@ -967,7 +967,7 @@
               "unknown_window": 0,
               "total": 1
             },
-            "3678740": {
+            "1474260": {
               "init_warmup": 0,
               "generation": 0,
               "post_gen": 0,
@@ -975,7 +975,7 @@
               "unknown_window": 0,
               "total": 0
             },
-            "3678741": {
+            "1474261": {
               "init_warmup": 0,
               "generation": 0,
               "post_gen": 0,
@@ -990,7 +990,7 @@
           "engine_hits": 0,
           "generation_hits": 0,
           "attribution": {
-            "3674258": {
+            "1471265": {
               "init_warmup": 0,
               "generation": 0,
               "post_gen": 0,
@@ -998,7 +998,7 @@
               "unknown_window": 0,
               "total": 0
             },
-            "3678740": {
+            "1474260": {
               "init_warmup": 0,
               "generation": 0,
               "post_gen": 0,
@@ -1006,7 +1006,7 @@
               "unknown_window": 0,
               "total": 0
             },
-            "3678741": {
+            "1474261": {
               "init_warmup": 0,
               "generation": 0,
               "post_gen": 0,
@@ -1112,13 +1112,13 @@
         ]
       },
       "generate_window": [
-        1796780191.673905,
-        1796780192.3193018
+        1796797902.4589367,
+        1796797905.6803532
       ],
-      "runner_pid": 3709595,
+      "runner_pid": 1516600,
       "latency_s": {
-        "base": 0.9617,
-        "inj": 0.6454
+        "base": 6.5654,
+        "inj": 3.2214
       },
       "counts": {
         "matmul": 11,
@@ -1135,45 +1135,45 @@
         "injected_ran": true,
         "tokens_nonempty": true,
         "generate_window_valid": true,
-        "runner_pid": 3709595,
+        "runner_pid": 1516600,
         "worker_pids": [
-          3712256,
-          3712257
+          1519191,
+          1519192
         ],
         "worker_identity_complete": true,
         "baseline_counts_empty": true,
         "baseline_count_files": [],
         "injected_count_files": [
-          "_softmax.3709595",
-          "_softmax_hits_3709595.json",
-          "_softmax_hits_3712256.json",
-          "_softmax_hits_3712257.json",
-          "gelu.3712257",
-          "gelu_hits_3709595.json",
-          "gelu_hits_3712256.json",
-          "gelu_hits_3712257.json",
-          "layer_norm.3712257",
-          "layer_norm_hits_3709595.json",
-          "layer_norm_hits_3712256.json",
-          "layer_norm_hits_3712257.json",
-          "linear.3712257",
-          "linear_hits_3709595.json",
-          "linear_hits_3712256.json",
-          "linear_hits_3712257.json",
-          "matmul.3709595",
-          "matmul.3712257",
-          "matmul_hits_3709595.json",
-          "matmul_hits_3712256.json",
-          "matmul_hits_3712257.json",
-          "native_layer_norm.3709595",
-          "native_layer_norm_hits_3709595.json",
-          "native_layer_norm_hits_3712256.json",
-          "native_layer_norm_hits_3712257.json",
-          "softmax.3709595",
-          "softmax.3712257",
-          "softmax_hits_3709595.json",
-          "softmax_hits_3712256.json",
-          "softmax_hits_3712257.json"
+          "_softmax.1516600",
+          "_softmax_hits_1516600.json",
+          "_softmax_hits_1519191.json",
+          "_softmax_hits_1519192.json",
+          "gelu.1519192",
+          "gelu_hits_1516600.json",
+          "gelu_hits_1519191.json",
+          "gelu_hits_1519192.json",
+          "layer_norm.1519192",
+          "layer_norm_hits_1516600.json",
+          "layer_norm_hits_1519191.json",
+          "layer_norm_hits_1519192.json",
+          "linear.1519192",
+          "linear_hits_1516600.json",
+          "linear_hits_1519191.json",
+          "linear_hits_1519192.json",
+          "matmul.1516600",
+          "matmul.1519192",
+          "matmul_hits_1516600.json",
+          "matmul_hits_1519191.json",
+          "matmul_hits_1519192.json",
+          "native_layer_norm.1516600",
+          "native_layer_norm_hits_1516600.json",
+          "native_layer_norm_hits_1519191.json",
+          "native_layer_norm_hits_1519192.json",
+          "softmax.1516600",
+          "softmax.1519192",
+          "softmax_hits_1516600.json",
+          "softmax_hits_1519191.json",
+          "softmax_hits_1519192.json"
         ],
         "probe_baseline_present": true,
         "probe_injected_present": true,
@@ -1796,7 +1796,7 @@
           "engine_hits": 162,
           "generation_hits": 153,
           "attribution": {
-            "3709595": {
+            "1516600": {
               "init_warmup": 0,
               "generation": 0,
               "post_gen": 0,
@@ -1804,7 +1804,7 @@
               "unknown_window": 0,
               "total": 0
             },
-            "3712256": {
+            "1519191": {
               "init_warmup": 0,
               "generation": 0,
               "post_gen": 0,
@@ -1812,7 +1812,7 @@
               "unknown_window": 0,
               "total": 0
             },
-            "3712257": {
+            "1519192": {
               "init_warmup": 9,
               "generation": 153,
               "post_gen": 0,
@@ -1827,7 +1827,7 @@
           "engine_hits": 90,
           "generation_hits": 85,
           "attribution": {
-            "3709595": {
+            "1516600": {
               "init_warmup": 0,
               "generation": 0,
               "post_gen": 0,
@@ -1835,7 +1835,7 @@
               "unknown_window": 0,
               "total": 0
             },
-            "3712256": {
+            "1519191": {
               "init_warmup": 0,
               "generation": 0,
               "post_gen": 0,
@@ -1843,7 +1843,7 @@
               "unknown_window": 0,
               "total": 0
             },
-            "3712257": {
+            "1519192": {
               "init_warmup": 5,
               "generation": 85,
               "post_gen": 0,
@@ -1858,7 +1858,7 @@
           "engine_hits": 0,
           "generation_hits": 0,
           "attribution": {
-            "3709595": {
+            "1516600": {
               "init_warmup": 0,
               "generation": 0,
               "post_gen": 0,
@@ -1866,7 +1866,7 @@
               "unknown_window": 0,
               "total": 1
             },
-            "3712256": {
+            "1519191": {
               "init_warmup": 0,
               "generation": 0,
               "post_gen": 0,
@@ -1874,7 +1874,7 @@
               "unknown_window": 0,
               "total": 0
             },
-            "3712257": {
+            "1519192": {
               "init_warmup": 0,
               "generation": 0,
               "post_gen": 0,
@@ -1889,7 +1889,7 @@
           "engine_hits": 10,
           "generation_hits": 0,
           "attribution": {
-            "3709595": {
+            "1516600": {
               "init_warmup": 0,
               "generation": 0,
               "post_gen": 0,
@@ -1897,7 +1897,7 @@
               "unknown_window": 0,
               "total": 1
             },
-            "3712256": {
+            "1519191": {
               "init_warmup": 0,
               "generation": 0,
               "post_gen": 0,
@@ -1905,7 +1905,7 @@
               "unknown_window": 0,
               "total": 0
             },
-            "3712257": {
+            "1519192": {
               "init_warmup": 10,
               "generation": 0,
               "post_gen": 0,
@@ -1920,7 +1920,7 @@
           "engine_hits": 3,
           "generation_hits": 0,
           "attribution": {
-            "3709595": {
+            "1516600": {
               "init_warmup": 0,
               "generation": 0,
               "post_gen": 0,
@@ -1928,7 +1928,7 @@
               "unknown_window": 0,
               "total": 1
             },
-            "3712256": {
+            "1519191": {
               "init_warmup": 0,
               "generation": 0,
               "post_gen": 0,
@@ -1936,7 +1936,7 @@
               "unknown_window": 0,
               "total": 0
             },
-            "3712257": {
+            "1519192": {
               "init_warmup": 3,
               "generation": 0,
               "post_gen": 0,
@@ -1951,7 +1951,7 @@
           "engine_hits": 0,
           "generation_hits": 0,
           "attribution": {
-            "3709595": {
+            "1516600": {
               "init_warmup": 0,
               "generation": 0,
               "post_gen": 0,
@@ -1959,7 +1959,7 @@
               "unknown_window": 0,
               "total": 1
             },
-            "3712256": {
+            "1519191": {
               "init_warmup": 0,
               "generation": 0,
               "post_gen": 0,
@@ -1967,7 +1967,7 @@
               "unknown_window": 0,
               "total": 0
             },
-            "3712257": {
+            "1519192": {
               "init_warmup": 0,
               "generation": 0,
               "post_gen": 0,
@@ -1982,7 +1982,7 @@
           "engine_hits": 36,
           "generation_hits": 34,
           "attribution": {
-            "3709595": {
+            "1516600": {
               "init_warmup": 0,
               "generation": 0,
               "post_gen": 0,
@@ -1990,7 +1990,7 @@
               "unknown_window": 0,
               "total": 0
             },
-            "3712256": {
+            "1519191": {
               "init_warmup": 0,
               "generation": 0,
               "post_gen": 0,
@@ -1998,7 +1998,7 @@
               "unknown_window": 0,
               "total": 0
             },
-            "3712257": {
+            "1519192": {
               "init_warmup": 2,
               "generation": 34,
               "post_gen": 0,
