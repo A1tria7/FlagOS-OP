@@ -16,13 +16,13 @@
     "_softmax",
     "gelu"
   ],
-  "collected_at": "2026-12-08T13:39:32.412594+00:00",
-  "git_commit": "387e66cdd9180e61633debf0a17310e679a1a6dc",
-  "git_dirty": false,
-  "dirty_files": "",
+  "collected_at": "2026-12-09T01:33:31.470207+00:00",
+  "git_commit": "b2df7cc7530366f678277e629510eafb90639a29",
+  "git_dirty": true,
+  "dirty_files": "M probes/out/ascend910_dense_p0_probe.json",
   "source_sha256": {
-    "collector": "8173cd7a442803a440cd7ac99846ca989d90542af5462ebb6ebd07009e324fb4",
-    "harness": "9837a5cea65a7b52219c569af86058394cbc21bb715c368f1516db50d2c2c406",
+    "collector": "e38b8b8fbdb3fdab242b84b47bb0da487f764511179ec977b1a00a4ea2f22eb6",
+    "harness": "377d49f94497fd0e52fbdaedeecf05417b8851a8f383280e861a58ae7bcdcc2b",
     "runner": "452ced4ed1b21b7ec5724fef64cb8973450067ea6f10e4fe4043a53fc7ee84ec",
     "sitecustomize": "3a054d4b5df0704cd86f47c59aa9984b7f44d1aaf5b3ebb66080c5dc46f85e6d",
     "a1_aten_ops": "86a447c1a6cdc414c12c6a302e653b531ec19907712213cd2aae39214863ed5b"
@@ -122,13 +122,13 @@
         ]
       },
       "generate_window": [
-        1796737262.959054,
-        1796737264.624369
+        1796780096.3213007,
+        1796780097.8870673
       ],
-      "runner_pid": 3672919,
+      "runner_pid": 3674258,
       "latency_s": {
-        "base": 0.661,
-        "inj": 1.6653
+        "base": 0.6286,
+        "inj": 1.5658
       },
       "counts": {
         "matmul": 11,
@@ -145,15 +145,44 @@
         "injected_ran": true,
         "tokens_nonempty": true,
         "generate_window_valid": true,
-        "runner_pid": 3672919,
+        "runner_pid": 3674258,
         "worker_pids": [
-          3678772,
-          3678773
+          3678740,
+          3678741
         ],
         "worker_identity_complete": true,
         "baseline_counts_empty": true,
         "baseline_count_files": [],
-        "injected_count_files": [],
+        "injected_count_files": [
+          "_softmax.3674258",
+          "_softmax_hits_3674258.json",
+          "_softmax_hits_3678740.json",
+          "_softmax_hits_3678741.json",
+          "gelu_hits_3674258.json",
+          "gelu_hits_3678740.json",
+          "gelu_hits_3678741.json",
+          "layer_norm_hits_3674258.json",
+          "layer_norm_hits_3678740.json",
+          "layer_norm_hits_3678741.json",
+          "linear.3678741",
+          "linear_hits_3674258.json",
+          "linear_hits_3678740.json",
+          "linear_hits_3678741.json",
+          "matmul.3674258",
+          "matmul.3678741",
+          "matmul_hits_3674258.json",
+          "matmul_hits_3678740.json",
+          "matmul_hits_3678741.json",
+          "native_layer_norm.3674258",
+          "native_layer_norm_hits_3674258.json",
+          "native_layer_norm_hits_3678740.json",
+          "native_layer_norm_hits_3678741.json",
+          "softmax.3674258",
+          "softmax.3678741",
+          "softmax_hits_3674258.json",
+          "softmax_hits_3678740.json",
+          "softmax_hits_3678741.json"
+        ],
         "probe_baseline_present": true,
         "probe_injected_present": true,
         "a1_ops_requested": "linear,layer_norm,native_layer_norm,matmul,softmax,_softmax,gelu",
@@ -775,7 +804,7 @@
           "engine_hits": 2178,
           "generation_hits": 2057,
           "attribution": {
-            "3672919": {
+            "3674258": {
               "init_warmup": 0,
               "generation": 0,
               "post_gen": 0,
@@ -783,7 +812,7 @@
               "unknown_window": 0,
               "total": 0
             },
-            "3678772": {
+            "3678740": {
               "init_warmup": 0,
               "generation": 0,
               "post_gen": 0,
@@ -791,7 +820,7 @@
               "unknown_window": 0,
               "total": 0
             },
-            "3678773": {
+            "3678741": {
               "init_warmup": 121,
               "generation": 2057,
               "post_gen": 0,
@@ -806,7 +835,7 @@
           "engine_hits": 0,
           "generation_hits": 0,
           "attribution": {
-            "3672919": {
+            "3674258": {
               "init_warmup": 0,
               "generation": 0,
               "post_gen": 0,
@@ -814,7 +843,7 @@
               "unknown_window": 0,
               "total": 0
             },
-            "3678772": {
+            "3678740": {
               "init_warmup": 0,
               "generation": 0,
               "post_gen": 0,
@@ -822,7 +851,7 @@
               "unknown_window": 0,
               "total": 0
             },
-            "3678773": {
+            "3678741": {
               "init_warmup": 0,
               "generation": 0,
               "post_gen": 0,
@@ -837,7 +866,7 @@
           "engine_hits": 0,
           "generation_hits": 0,
           "attribution": {
-            "3672919": {
+            "3674258": {
               "init_warmup": 0,
               "generation": 0,
               "post_gen": 0,
@@ -845,7 +874,7 @@
               "unknown_window": 0,
               "total": 1
             },
-            "3678772": {
+            "3678740": {
               "init_warmup": 0,
               "generation": 0,
               "post_gen": 0,
@@ -853,7 +882,7 @@
               "unknown_window": 0,
               "total": 0
             },
-            "3678773": {
+            "3678741": {
               "init_warmup": 0,
               "generation": 0,
               "post_gen": 0,
@@ -868,7 +897,7 @@
           "engine_hits": 10,
           "generation_hits": 0,
           "attribution": {
-            "3672919": {
+            "3674258": {
               "init_warmup": 0,
               "generation": 0,
               "post_gen": 0,
@@ -876,7 +905,7 @@
               "unknown_window": 0,
               "total": 1
             },
-            "3678772": {
+            "3678740": {
               "init_warmup": 0,
               "generation": 0,
               "post_gen": 0,
@@ -884,7 +913,7 @@
               "unknown_window": 0,
               "total": 0
             },
-            "3678773": {
+            "3678741": {
               "init_warmup": 10,
               "generation": 0,
               "post_gen": 0,
@@ -899,7 +928,7 @@
           "engine_hits": 3,
           "generation_hits": 0,
           "attribution": {
-            "3672919": {
+            "3674258": {
               "init_warmup": 0,
               "generation": 0,
               "post_gen": 0,
@@ -907,7 +936,7 @@
               "unknown_window": 0,
               "total": 1
             },
-            "3678772": {
+            "3678740": {
               "init_warmup": 0,
               "generation": 0,
               "post_gen": 0,
@@ -915,7 +944,7 @@
               "unknown_window": 0,
               "total": 0
             },
-            "3678773": {
+            "3678741": {
               "init_warmup": 3,
               "generation": 0,
               "post_gen": 0,
@@ -930,7 +959,7 @@
           "engine_hits": 0,
           "generation_hits": 0,
           "attribution": {
-            "3672919": {
+            "3674258": {
               "init_warmup": 0,
               "generation": 0,
               "post_gen": 0,
@@ -938,7 +967,7 @@
               "unknown_window": 0,
               "total": 1
             },
-            "3678772": {
+            "3678740": {
               "init_warmup": 0,
               "generation": 0,
               "post_gen": 0,
@@ -946,7 +975,7 @@
               "unknown_window": 0,
               "total": 0
             },
-            "3678773": {
+            "3678741": {
               "init_warmup": 0,
               "generation": 0,
               "post_gen": 0,
@@ -961,7 +990,7 @@
           "engine_hits": 0,
           "generation_hits": 0,
           "attribution": {
-            "3672919": {
+            "3674258": {
               "init_warmup": 0,
               "generation": 0,
               "post_gen": 0,
@@ -969,7 +998,7 @@
               "unknown_window": 0,
               "total": 0
             },
-            "3678772": {
+            "3678740": {
               "init_warmup": 0,
               "generation": 0,
               "post_gen": 0,
@@ -977,7 +1006,7 @@
               "unknown_window": 0,
               "total": 0
             },
-            "3678773": {
+            "3678741": {
               "init_warmup": 0,
               "generation": 0,
               "post_gen": 0,
@@ -1083,13 +1112,13 @@
         ]
       },
       "generate_window": [
-        1796737370.1744623,
-        1796737370.7277625
+        1796780191.673905,
+        1796780192.3193018
       ],
-      "runner_pid": 3717027,
+      "runner_pid": 3709595,
       "latency_s": {
-        "base": 0.9648,
-        "inj": 0.5533
+        "base": 0.9617,
+        "inj": 0.6454
       },
       "counts": {
         "matmul": 11,
@@ -1106,15 +1135,46 @@
         "injected_ran": true,
         "tokens_nonempty": true,
         "generate_window_valid": true,
-        "runner_pid": 3717027,
+        "runner_pid": 3709595,
         "worker_pids": [
-          3720127,
-          3720128
+          3712256,
+          3712257
         ],
         "worker_identity_complete": true,
         "baseline_counts_empty": true,
         "baseline_count_files": [],
-        "injected_count_files": [],
+        "injected_count_files": [
+          "_softmax.3709595",
+          "_softmax_hits_3709595.json",
+          "_softmax_hits_3712256.json",
+          "_softmax_hits_3712257.json",
+          "gelu.3712257",
+          "gelu_hits_3709595.json",
+          "gelu_hits_3712256.json",
+          "gelu_hits_3712257.json",
+          "layer_norm.3712257",
+          "layer_norm_hits_3709595.json",
+          "layer_norm_hits_3712256.json",
+          "layer_norm_hits_3712257.json",
+          "linear.3712257",
+          "linear_hits_3709595.json",
+          "linear_hits_3712256.json",
+          "linear_hits_3712257.json",
+          "matmul.3709595",
+          "matmul.3712257",
+          "matmul_hits_3709595.json",
+          "matmul_hits_3712256.json",
+          "matmul_hits_3712257.json",
+          "native_layer_norm.3709595",
+          "native_layer_norm_hits_3709595.json",
+          "native_layer_norm_hits_3712256.json",
+          "native_layer_norm_hits_3712257.json",
+          "softmax.3709595",
+          "softmax.3712257",
+          "softmax_hits_3709595.json",
+          "softmax_hits_3712256.json",
+          "softmax_hits_3712257.json"
+        ],
         "probe_baseline_present": true,
         "probe_injected_present": true,
         "a1_ops_requested": "linear,layer_norm,native_layer_norm,matmul,softmax,_softmax,gelu",
@@ -1736,7 +1796,7 @@
           "engine_hits": 162,
           "generation_hits": 153,
           "attribution": {
-            "3717027": {
+            "3709595": {
               "init_warmup": 0,
               "generation": 0,
               "post_gen": 0,
@@ -1744,7 +1804,7 @@
               "unknown_window": 0,
               "total": 0
             },
-            "3720127": {
+            "3712256": {
               "init_warmup": 0,
               "generation": 0,
               "post_gen": 0,
@@ -1752,7 +1812,7 @@
               "unknown_window": 0,
               "total": 0
             },
-            "3720128": {
+            "3712257": {
               "init_warmup": 9,
               "generation": 153,
               "post_gen": 0,
@@ -1767,7 +1827,7 @@
           "engine_hits": 90,
           "generation_hits": 85,
           "attribution": {
-            "3717027": {
+            "3709595": {
               "init_warmup": 0,
               "generation": 0,
               "post_gen": 0,
@@ -1775,7 +1835,7 @@
               "unknown_window": 0,
               "total": 0
             },
-            "3720127": {
+            "3712256": {
               "init_warmup": 0,
               "generation": 0,
               "post_gen": 0,
@@ -1783,7 +1843,7 @@
               "unknown_window": 0,
               "total": 0
             },
-            "3720128": {
+            "3712257": {
               "init_warmup": 5,
               "generation": 85,
               "post_gen": 0,
@@ -1798,7 +1858,7 @@
           "engine_hits": 0,
           "generation_hits": 0,
           "attribution": {
-            "3717027": {
+            "3709595": {
               "init_warmup": 0,
               "generation": 0,
               "post_gen": 0,
@@ -1806,7 +1866,7 @@
               "unknown_window": 0,
               "total": 1
             },
-            "3720127": {
+            "3712256": {
               "init_warmup": 0,
               "generation": 0,
               "post_gen": 0,
@@ -1814,7 +1874,7 @@
               "unknown_window": 0,
               "total": 0
             },
-            "3720128": {
+            "3712257": {
               "init_warmup": 0,
               "generation": 0,
               "post_gen": 0,
@@ -1829,7 +1889,7 @@
           "engine_hits": 10,
           "generation_hits": 0,
           "attribution": {
-            "3717027": {
+            "3709595": {
               "init_warmup": 0,
               "generation": 0,
               "post_gen": 0,
@@ -1837,7 +1897,7 @@
               "unknown_window": 0,
               "total": 1
             },
-            "3720127": {
+            "3712256": {
               "init_warmup": 0,
               "generation": 0,
               "post_gen": 0,
@@ -1845,7 +1905,7 @@
               "unknown_window": 0,
               "total": 0
             },
-            "3720128": {
+            "3712257": {
               "init_warmup": 10,
               "generation": 0,
               "post_gen": 0,
@@ -1860,7 +1920,7 @@
           "engine_hits": 3,
           "generation_hits": 0,
           "attribution": {
-            "3717027": {
+            "3709595": {
               "init_warmup": 0,
               "generation": 0,
               "post_gen": 0,
@@ -1868,7 +1928,7 @@
               "unknown_window": 0,
               "total": 1
             },
-            "3720127": {
+            "3712256": {
               "init_warmup": 0,
               "generation": 0,
               "post_gen": 0,
@@ -1876,7 +1936,7 @@
               "unknown_window": 0,
               "total": 0
             },
-            "3720128": {
+            "3712257": {
               "init_warmup": 3,
               "generation": 0,
               "post_gen": 0,
@@ -1891,7 +1951,7 @@
           "engine_hits": 0,
           "generation_hits": 0,
           "attribution": {
-            "3717027": {
+            "3709595": {
               "init_warmup": 0,
               "generation": 0,
               "post_gen": 0,
@@ -1899,7 +1959,7 @@
               "unknown_window": 0,
               "total": 1
             },
-            "3720127": {
+            "3712256": {
               "init_warmup": 0,
               "generation": 0,
               "post_gen": 0,
@@ -1907,7 +1967,7 @@
               "unknown_window": 0,
               "total": 0
             },
-            "3720128": {
+            "3712257": {
               "init_warmup": 0,
               "generation": 0,
               "post_gen": 0,
@@ -1922,7 +1982,7 @@
           "engine_hits": 36,
           "generation_hits": 34,
           "attribution": {
-            "3717027": {
+            "3709595": {
               "init_warmup": 0,
               "generation": 0,
               "post_gen": 0,
@@ -1930,7 +1990,7 @@
               "unknown_window": 0,
               "total": 0
             },
-            "3720127": {
+            "3712256": {
               "init_warmup": 0,
               "generation": 0,
               "post_gen": 0,
@@ -1938,7 +1998,7 @@
               "unknown_window": 0,
               "total": 0
             },
-            "3720128": {
+            "3712257": {
               "init_warmup": 2,
               "generation": 34,
               "post_gen": 0,
@@ -2039,6 +2099,9 @@
   },
   "summary": {
     "tokens_match_all": true,
+    "evidence_complete": true,
+    "probe_pass": true,
+    "runs_c2_ok": true,
     "generation_consumed": [
       "linear",
       "layer_norm",
@@ -2049,9 +2112,7 @@
       "matmul",
       "softmax",
       "_softmax"
-    ],
-    "evidence_complete": true,
-    "probe_pass": true
+    ]
   },
   "ok": true,
   "status": "PASS",

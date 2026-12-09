@@ -5,8 +5,8 @@
     72
   ],
   "device": "npu:0",
-  "collected_at": "2026-12-08T09:57:11.502188+00:00",
-  "git_commit": "dd4aece4e9f86a94cb9c7ce3c2d4020c975ba08d",
+  "collected_at": "2026-12-09T01:31:19.545187+00:00",
+  "git_commit": "b2df7cc7530366f678277e629510eafb90639a29",
   "items": {
     "env": {
       "item": "env",
@@ -25,8 +25,8 @@
           "NPU   Name                | Health        | Power(W)             Temp(C)                 Hugepages-Usage(page)",
           "Chip  Phy-ID              | Bus-Id        | AICore(%)            Memory-Usage(MB)        HBM-Usage(MB)",
           "===========================+===============+======================================================================",
-          "0     Ascend910           | OK            | 161.1                32                      0    / 0",
-          "0     0                   | 0000:9D:00.0  | 0                    0    / 0                3139 / 65536"
+          "0     Ascend910           | OK            | 161.0                32                      0    / 0",
+          "0     0                   | 0000:9D:00.0  | 0                    0    / 0                3147 / 65536"
         ],
         "env": {
           "ASCEND_RT_VISIBLE_DEVICES": null,
@@ -36,7 +36,7 @@
         "cann": "/usr/local/Ascend/cann-9.0.0"
       },
       "rc": 0,
-      "elapsed_s": 7.3
+      "elapsed_s": 7.2
     },
     "schemas": {
       "item": "schemas",
@@ -50,7 +50,7 @@
         "_softmax": "aten::_softmax(Tensor self, int dim, bool half_to_float) -> Tensor"
       },
       "rc": 0,
-      "elapsed_s": 6.5
+      "elapsed_s": 6.2
     },
     "native": {
       "item": "native",
@@ -636,7 +636,7 @@
         }
       },
       "rc": 0,
-      "elapsed_s": 9.8
+      "elapsed_s": 10.3
     },
     "a1": {
       "item": "a1",
@@ -647,24 +647,24 @@
               "max_abs": 0.0,
               "rel": 0.0
             },
-            "a1_ms": 0.1293,
-            "native_ms": 0.1267
+            "a1_ms": 0.1281,
+            "native_ms": 0.1268
           },
           "bf16": {
             "a1_vs_native": {
               "max_abs": 0.0,
               "rel": 0.0
             },
-            "a1_ms": 0.1295,
-            "native_ms": 0.1288
+            "a1_ms": 0.1276,
+            "native_ms": 0.126
           },
           "fp32": {
             "a1_vs_native": {
               "max_abs": 0.0,
               "rel": 0.0
             },
-            "a1_ms": 0.411,
-            "native_ms": 0.4106
+            "a1_ms": 0.4097,
+            "native_ms": 0.4081
           }
         },
         "layer_norm": {
@@ -673,24 +673,24 @@
               "max_abs": 0.0009765625,
               "rel": 0.000196078431372549
             },
-            "a1_ms": 0.1439,
-            "native_ms": 0.0246
+            "a1_ms": 0.1629,
+            "native_ms": 0.0251
           },
           "bf16": {
             "a1_vs_native": {
               "max_abs": 0.015625,
               "rel": 0.003125
             },
-            "a1_ms": 0.1424,
-            "native_ms": 0.0252
+            "a1_ms": 0.1593,
+            "native_ms": 0.0276
           },
           "fp32": {
             "a1_vs_native": {
               "max_abs": 7.152557373046875e-07,
               "rel": 1.435707853743101e-07
             },
-            "a1_ms": 0.1139,
-            "native_ms": 0.0248
+            "a1_ms": 0.1279,
+            "native_ms": 0.0273
           }
         },
         "native_layer_norm": {
@@ -699,24 +699,24 @@
               "max_abs": 0.0009765625,
               "rel": 0.000196078431372549
             },
-            "a1_ms": 0.158,
-            "native_ms": 0.0246
+            "a1_ms": 0.1796,
+            "native_ms": 0.0261
           },
           "bf16": {
             "a1_vs_native": {
               "max_abs": 0.015625,
               "rel": 0.003125
             },
-            "a1_ms": 0.1575,
-            "native_ms": 0.0255
+            "a1_ms": 0.1795,
+            "native_ms": 0.027
           },
           "fp32": {
             "a1_vs_native": {
               "max_abs": 7.152557373046875e-07,
               "rel": 1.435707853743101e-07
             },
-            "a1_ms": 0.1309,
-            "native_ms": 0.0248
+            "a1_ms": 0.1464,
+            "native_ms": 0.0254
           }
         },
         "gelu": {
@@ -725,24 +725,24 @@
               "max_abs": 0.0001220703125,
               "rel": 2.595514950166113e-05
             },
-            "a1_ms": 0.1216,
-            "native_ms": 0.0193
+            "a1_ms": 0.1224,
+            "native_ms": 0.0211
           },
           "bf16": {
             "a1_vs_native": {
               "max_abs": 1.52587890625e-05,
               "rel": 3.2336506622516556e-06
             },
-            "a1_ms": 0.1187,
-            "native_ms": 0.0177
+            "a1_ms": 0.1202,
+            "native_ms": 0.0215
           },
           "fp32": {
             "a1_vs_native": {
               "max_abs": 4.76837158203125e-07,
               "rel": 1.0134881078318915e-07
             },
-            "a1_ms": 0.1187,
-            "native_ms": 0.0187
+            "a1_ms": 0.1214,
+            "native_ms": 0.0228
           }
         },
         "softmax": {
@@ -751,50 +751,50 @@
               "max_abs": 1.52587890625e-05,
               "rel": 0.0002557544757033248
             },
-            "a1_ms": 0.0925,
-            "native_ms": 0.0168
+            "a1_ms": 0.1131,
+            "native_ms": 0.0219
           },
           "bf16": {
             "a1_vs_native": {
               "max_abs": 7.62939453125e-06,
               "rel": 0.00012600806451612903
             },
-            "a1_ms": 0.0874,
-            "native_ms": 0.0163
+            "a1_ms": 0.1116,
+            "native_ms": 0.021
           },
           "fp32": {
             "a1_vs_native": {
               "max_abs": 5.587935447692871e-09,
               "rel": 9.351414563543922e-08
             },
-            "a1_ms": 0.0621,
-            "native_ms": 0.0164
+            "a1_ms": 0.0782,
+            "native_ms": 0.0207
           }
         },
         "_softmax": {
           "fp16": {
             "a1_vs_native": {
-              "max_abs": 3.0517578125e-05,
-              "rel": 0.0005115089514066496
+              "max_abs": 1.52587890625e-05,
+              "rel": 0.0002557544757033248
             },
-            "a1_ms": 0.0806,
-            "native_ms": 0.0163
+            "a1_ms": 0.0999,
+            "native_ms": 0.0201
           },
           "bf16": {
             "a1_vs_native": {
-              "max_abs": 0.000244140625,
-              "rel": 0.004032258064516129
+              "max_abs": 7.62939453125e-06,
+              "rel": 0.00012600806451612903
             },
-            "a1_ms": 0.0863,
-            "native_ms": 0.0177
+            "a1_ms": 0.0978,
+            "native_ms": 0.0204
           },
           "fp32": {
             "a1_vs_native": {
               "max_abs": 5.587935447692871e-09,
               "rel": 9.351414563543922e-08
             },
-            "a1_ms": 0.0668,
-            "native_ms": 0.0185
+            "a1_ms": 0.0697,
+            "native_ms": 0.0198
           }
         },
         "matmul": {
@@ -804,36 +804,36 @@
               "rel": 0.0
             },
             "a1_ms": 0.0658,
-            "native_ms": 0.0654
+            "native_ms": 0.0652
           },
           "2d/fp32": {
             "a1_vs_native": {
               "max_abs": 0.0,
               "rel": 0.0
             },
-            "a1_ms": 0.2129,
-            "native_ms": 0.2111
+            "a1_ms": 0.211,
+            "native_ms": 0.2106
           },
           "broadcast/fp16": {
             "a1_vs_native": {
               "max_abs": 0.0,
               "rel": 0.0
             },
-            "a1_ms": 0.0811,
-            "native_ms": 0.025
+            "a1_ms": 0.0836,
+            "native_ms": 0.0252
           },
           "broadcast/fp32": {
             "a1_vs_native": {
               "max_abs": 0.0,
               "rel": 0.0
             },
-            "a1_ms": 0.0843,
-            "native_ms": 0.066
+            "a1_ms": 0.0837,
+            "native_ms": 0.0657
           }
         }
       },
       "rc": 0,
-      "elapsed_s": 16.9
+      "elapsed_s": 17.3
     },
     "dispatch": {
       "item": "dispatch",
@@ -888,7 +888,7 @@
         }
       },
       "rc": 0,
-      "elapsed_s": 41.6
+      "elapsed_s": 29.9
     },
     "matmul_route": {
       "item": "matmul_route",
@@ -931,7 +931,7 @@
         }
       },
       "rc": 0,
-      "elapsed_s": 10.8
+      "elapsed_s": 11.4
     },
     "flaggems": {
       "item": "flaggems",
@@ -944,7 +944,7 @@
               "max_abs": 0.0625,
               "rel": 0.00041050903119868636
             },
-            "ms": 17.5245
+            "ms": 17.5175
           },
           "layer_norm": {
             "ok": true,
@@ -952,7 +952,7 @@
               "max_abs": 0.0,
               "rel": 0.0
             },
-            "ms": 0.1201
+            "ms": 0.1182
           },
           "native_layer_norm": {
             "ok": true,
@@ -960,7 +960,7 @@
               "max_abs": 0.0,
               "rel": 0.0
             },
-            "ms": 0.1274
+            "ms": 0.121
           },
           "gelu_none": {
             "ok": true,
@@ -968,7 +968,7 @@
               "max_abs": 5.960464477539063e-08,
               "rel": 1.2726262771059216e-08
             },
-            "ms": 0.1214
+            "ms": 0.1282
           },
           "gelu_tanh": {
             "ok": true,
@@ -976,7 +976,7 @@
               "max_abs": 5.960464477539063e-08,
               "rel": 1.2726262771059216e-08
             },
-            "ms": 0.1233
+            "ms": 0.1529
           },
           "softmax": {
             "ok": true,
@@ -984,7 +984,7 @@
               "max_abs": 0.0,
               "rel": 0.0
             },
-            "ms": 0.0696
+            "ms": 0.0769
           },
           "_softmax": {
             "ok": true,
@@ -992,7 +992,7 @@
               "max_abs": 0.0,
               "rel": 0.0
             },
-            "ms": 0.0732
+            "ms": 0.0728
           },
           "matmul": {
             "ok": true,
@@ -1000,12 +1000,12 @@
               "max_abs": 0.0625,
               "rel": 0.00035112359550561797
             },
-            "ms": 0.015
+            "ms": 0.0157
           }
         }
       },
       "rc": 0,
-      "elapsed_s": 15.4
+      "elapsed_s": 15.6
     },
     "gelu_replay": {
       "item": "gelu_replay",
@@ -1084,7 +1084,7 @@
         "flag_gems_version": "5.3.5"
       },
       "rc": 0,
-      "elapsed_s": 30.9
+      "elapsed_s": 29.0
     }
   }
 }

@@ -135,7 +135,7 @@ C2 采集器同时校验：双跑执行、token 非空、生成窗口有效、ru
 GPT-2 base 0.988s / inj 0.574s。首跑含 FlagGems Triton 编译与计数落盘
 开销，不作为性能门禁；算子级同步计时见 §3。
 
-## 7.1 复审修订（commit `387e66c` 后目标机复跑）
+## 7.1 复审修订（复审轮 2：commit `387e66c`；复审轮 3：commit `b2df7cc`）
 
 - Softmax/_softmax：改为**统一 fp32 归约后按接口 dtype cast**；65,536 个
   FP16 零输入不再全零（行和=1），`(2,0)` 空维直接返回空张量。回归见
@@ -146,8 +146,17 @@ GPT-2 base 0.988s / inj 0.574s。首跑含 FlagGems Triton 编译与计数落盘
 - C2 采集器：基线/注入独立计数目录（基线为空）；父进程注入环境显式
   隔离；缺模型/缺窗口/缺 worker/缺入口注册/探针越界 → `status=FAIL`；
   softmax 归因更正为**预热 3 次、生成 0**（原始 JSON 为准）。
-- 原始结果：`probes/out/ascend910_dense_c2.json`（git_commit `387e66c`、
-  源码 SHA256/脏文件清单已入 JSON）与 `probes/out/ascend910_dense_p0_probe.json`。
+- 复审轮 3（commit `b2df7cc`）新增：
+  ① Softmax 显式 dtype **先 cast 输入再 fp32 归约**（fp32 `[10000.,10001.]`
+  + dtype=fp16 原生对拍 `[0.5,0.5]`）；标量（0 维）softmax 恒 1；空张量
+  先校验 dim（非法 dim 报 IndexError、合法空维返回空）；CPU+真机回归
+  （`tests/unit/test_ascend_dense_contract_cpu.py` 与两算子 kernel 层）。
+  ② C2 汇总 `_decide_status` 要求**两模型 `c2_ok` 均为真**（零命中模拟
+  负例入单测）；计数文件清单移入临时目录上下文采集（本次 JSON
+  `injected_count_files` 非空，28/30 项）。
+- 原始结果：`probes/out/ascend910_dense_c2.json`（git_commit `b2df7cc`、
+  源码 SHA256/脏文件清单已入 JSON）与 `probes/out/ascend910_dense_p0_probe.json`
+  （dense probe 同 commit 重采，各项 rel/计时与上轮一致）。
 
 ## 8. 复现命令
 
