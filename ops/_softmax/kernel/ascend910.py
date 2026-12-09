@@ -1,6 +1,7 @@
 """Ascend 910 _softmax 原语 backend（issue #72 序号 41）。
 
 - ``aten::_softmax`` 原生可用；half_to_float=True 且 Half 输入时输出 fp32;
+  有限标量恒 1、NaN/±Inf 标量为 NaN（0 维按长度一复用归约）；
 - 生产实现用 fp32 域 max/exp/sum 组合表达（不同算子名, 无递归）;
 - Ascend 公开入口 ``aten::softmax.int`` 的实现是独立组合，**不调用**
   本原语；单独注册本原语时公开入口不消费该 Python 注册面（与原生

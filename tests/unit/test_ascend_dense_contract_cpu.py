@@ -52,6 +52,35 @@ def test_softmax_scalar(monkeypatch):
         assert A.softmax_private(x, dim, True).item() == 1.0
 
 
+def test_softmax_scalar_nonfinite_and_overflow(monkeypatch):
+    # 复审 #72 第 4 轮: 标量 NaN/±Inf → NaN（不得 ones_like 特判）；
+    # 有限 70000. 公开（fp32 归约）→ 1；显式转 fp16 溢出 → NaN。
+    _cpu(monkeypatch)
+    for v, expected in ((float("nan"), float("nan")),
+                        (float("inf"), float("nan")),
+                        (float("-inf"), float("nan")),
+                        (70000.0, 1.0)):
+        t = torch.tensor(v)
+        for got in (A.softmax(t, 0),
+                    A.softmax_private(t, 0, False),
+                    A.softmax_private(t, 0, True)):
+            assert torch.isnan(got) if expected != expected \
+                else got.item() == expected
+        got16 = A.softmax(t, 0, torch.float16)
+        ref16 = torch.ops.aten.softmax.int(t, 0, torch.float16)
+        assert (torch.isnan(got16) and torch.isnan(ref16)) \
+            or torch.equal(got16, ref16)
+
+
+def test_softmax_explicit_dtype_whitelist(monkeypatch):
+    # 复审 #72 第 4 轮: 输出 dtype 限定 fp16/bf16/fp32，int64/bool 转换前拒绝
+    _cpu(monkeypatch)
+    x = torch.tensor([1.0, 2.0])
+    for dt in (torch.int64, torch.bool):
+        with pytest.raises(RuntimeError):
+            A.softmax(x, 0, dt)
+
+
 def test_softmax_empty_dim_validation(monkeypatch):
     _cpu(monkeypatch)
     x = torch.empty(0)

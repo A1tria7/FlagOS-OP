@@ -34,9 +34,11 @@
   FlagGems 5.3.5 / triton-ascend 3.5.1; C2 profile `ascend910-c2-vllm`
   （采集时物理 chip 2，其他卡被租户占用）。
 - 实现: fp32 域 max/exp/sum 组合（dtype/h2f 语义；显式 dtype 先 cast 再归约；
-  标量恒 1、空维先校验 dim）（`kernel/ascend910.py`，公共分解在
-  `common/ascend_dense.py`）。**Ascend 公开实现不调用 `aten::_softmax`**，
-  单独注册 ops/_softmax 时公开入口不消费其 Python 注册面（双入口独立计数）。
+  **有限标量恒 1**，NaN/±Inf 标量按浮点传播为 NaN（与原生一致）；空维先校验
+  dim；显式输出 dtype 限 fp16/bf16/fp32，int64/bool 转换前显式拒绝）
+  （`kernel/ascend910.py`，公共分解在 `common/ascend_dense.py`）。
+  **Ascend 公开实现不调用 `aten::_softmax`**，单独注册 ops/_softmax 时
+  公开入口不消费其 Python 注册面（双入口独立计数）。
 - 注册: 双键 **`AutogradPrivateUse1` + `PrivateUse1`**——grad/no_grad 走
   Autograd 键、inference_mode 走基键（`items.dispatch` 真机三口径表）。
 - 边界: 非 NPU / 其他 dtype 显式报错; 归约族/gelu 组合路径比厂商 fused

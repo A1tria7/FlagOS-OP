@@ -9,8 +9,10 @@
     先量化一致）。本实现不调用 ``aten::_softmax``，因此单独注册
     ops/_softmax 时公开入口**不会**消费其 Python 注册面（双入口独立
     计数，平台记录见 PLATFORM.md）；
-  - 标量 softmax 恒为 1；空张量先校验 dim（非法 dim 报越界，合法空维
-    返回空张量）；长维 fp16 由 fp32 归约避免溢出。
+  - 有限标量 softmax 恒 1；NaN/±Inf 标量按浮点传播为 NaN（0 维按长度一
+    复用归约，不用 ones_like 特判）；空张量先校验 dim（非法 dim 报越界，
+    合法空维返回空张量）；显式输出 dtype 限 fp16/bf16/fp32，int64/bool
+    转换前显式拒绝；长维 fp16 由 fp32 归约避免溢出。
 """
 from __future__ import annotations
 

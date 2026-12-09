@@ -106,6 +106,23 @@ def run(profile):
         pass
     else:  # pragma: no cover
         raise AssertionError("空张量非法 dim 未报越界")
+    # 复审 #72 第 4 轮: 标量 NaN/±Inf → NaN；70000 显式 fp16 → NaN（原生同）；
+    # int64/bool 输出 dtype 显式拒绝；NPU 上对照原生
+    for v in (float("nan"), float("inf"), float("-inf"), 70000.0):
+        t = torch.tensor(v, device=dev)
+        assert torch.isnan(softmax_ppu(t, 0)) == torch.isnan(
+            torch.ops.aten.softmax.int(t, 0, None))
+        got16 = softmax_ppu(t, 0, torch.float16)
+        ref16 = torch.ops.aten.softmax.int(t, 0, torch.float16)
+        assert (torch.isnan(got16) and torch.isnan(ref16)) \
+            or torch.equal(got16, ref16)
+    for dt in (torch.int64, torch.bool):
+        try:
+            softmax_ppu(x_exp, 0, dt)
+        except RuntimeError:
+            pass
+        else:  # pragma: no cover
+            raise AssertionError(f"输出 dtype {dt} 未被拒绝")
 
     # 2) 哨兵: 确定性 + 输入敏感
     x = torch.randn(64, 1024, dtype=torch.float16, device=dev) * 8

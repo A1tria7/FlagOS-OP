@@ -234,19 +234,28 @@ def _softmax_compose(x: torch.Tensor, dim: int, output_dtype):
     统一升 fp32 计算，再按 ``output_dtype``（half_to_float/dtype 参数）
     返回。
 
-    标量（0 维）softmax 恒为 1；空张量先校验 dim（非法 dim 报越界，
-    合法空维返回空张量）。显式 dtype 的“先转 dtype 再归约”在
-    ``softmax()`` 调用方完成。
+    标量（0 维）按**长度一**参与同一 fp32 归约、再恢复标量形状：有限标量
+    softmax 恒为 1；NaN/±Inf 按浮点传播（原生 ATen 同为 NaN）——不得用
+    ``ones_like`` 特判掩盖异常输入（复审 #72 第 4 轮）。空张量先校验 dim
+    （非法 dim 报越界，合法空维返回空张量）。显式 dtype 的“先转 dtype
+    再归约 + 输出 dtype 白名单校验”在 ``softmax()`` 调用方完成。
     """
     _validate_softmax_dim(x, dim)
-    if x.dim() == 0:
-        return torch.ones_like(x, dtype=output_dtype)
-    if x.numel() == 0 or x.shape[dim] == 0:
+    scalar = x.dim() == 0
+    work = x.reshape(1) if scalar else x
+    if work.numel() == 0 or work.shape[dim if not scalar else 0] == 0:
         return torch.empty_like(x, dtype=output_dtype)
-    xf = x.float()
-    m = xf.max(dim, keepdim=True).values
+    xf = work.float()
+    reduce_dim = 0 if scalar else dim
+    m = xf.max(reduce_dim, keepdim=True).values
     e = torch.exp(xf - m)
-    return (e / e.sum(dim, keepdim=True)).to(output_dtype)
+    out = e / e.sum(reduce_dim, keepdim=True)
+    if scalar:
+        out = out.reshape(())
+    return out.to(output_dtype)
+
+
+_SOFTMAX_OUT_DTYPES = (torch.float16, torch.bfloat16, torch.float32)
 
 
 def softmax(self: torch.Tensor, dim: int, dtype=None) -> torch.Tensor:
@@ -256,9 +265,18 @@ def softmax(self: torch.Tensor, dim: int, dtype=None) -> torch.Tensor:
     返回该 dtype（原生 SoftMax.cpp 口径）。复审 #72 反例：fp32
     ``[10000., 10001.]`` + dtype=fp16 原生先量化成两个 10000 →
     ``[0.5, 0.5]``；若先归约再 cast 会得到 ``[0.269, 0.731]``。
+
+    输出 dtype 仅支持 fp16/bf16/fp32（本后端声明范围）；int64/bool 等
+    显式报错（原生 ATen 为 NotImplementedError，复审 #72 第 4 轮要求
+    在转换前显式拒绝）。
     """
     validate("softmax", [("self", self)])
     if dtype is not None:
+        if dtype not in _SOFTMAX_OUT_DTYPES:
+            raise RuntimeError(
+                f"softmax(): dtype={dtype} 不在本 Ascend 后端支持列表 "
+                f"{[str(d) for d in _SOFTMAX_OUT_DTYPES]} 内（原生 ATen 对"
+                " Long/Bool 等为 NotImplementedError；转换前显式拒绝）")
         return _softmax_compose(self.to(dtype), dim, dtype)
     if self.dtype in (torch.float16, torch.bfloat16):
         out = _softmax_compose(self, dim, torch.float32)

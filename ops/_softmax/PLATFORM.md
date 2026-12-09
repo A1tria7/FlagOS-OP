@@ -32,7 +32,8 @@
 - 环境: Ascend910_9382 / CANN 9.0.0 / torch 2.10.0+cpu / torch_npu 2.10.0 /
   FlagGems 5.3.5 / triton-ascend 3.5.1; C2 profile `ascend910-c2-vllm`
   （采集时物理 chip 2，其他卡被租户占用）。
-- 实现: fp32 域 max/exp/sum 原语组合（标量恒 1、空维先校验 dim）
+- 实现: fp32 域 max/exp/sum 原语组合（**有限标量恒 1**，NaN/±Inf 标量为 NaN；
+  空维先校验 dim）
   （`kernel/ascend910.py`，公共分解在 `common/ascend_dense.py`）。
   **Ascend 公开 softmax 实现不调用本原语**；单独注册本原语时公开入口
   不消费该 Python 注册面。
