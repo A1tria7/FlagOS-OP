@@ -22,4 +22,8 @@ def __getattr__(name: str):
     raise AttributeError(f"ops.matmul has no attribute {name!r}")
 
 
-__all__ = ["register_a1", "reference", "matmul_ppu"]
+def matmul_p800(a, b):
+    return _pkg_import("kernel.backends.p800_kunlunxin").matmul_p800(a, b)
+
+
+__all__ = ["register_a1", "reference", "matmul_ppu", "matmul_p800"]

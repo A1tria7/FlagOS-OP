@@ -8,10 +8,11 @@ import sys
 from pathlib import Path
 
 OP_DIR = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(OP_DIR))
-sys.path.insert(0, str(OP_DIR.parent.parent))
+ROOT = OP_DIR.parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
-from reference import matmul_reference  # noqa: E402
+from ops.matmul.reference import matmul_reference  # noqa: E402
 
 
 def _relerr(got, exp):
@@ -37,10 +38,53 @@ def _bench(fn, dev, warmup=20, iters=100):
     return (time.perf_counter() - t0) / iters * 1000
 
 
+def _run_p800(dev):
+    import torch
+    import yaml
+    from ops.matmul.kernel.backends.p800_kunlunxin import matmul_p800, matmul_backward_p800
+    from ops.matmul.reference import matmul_backward_reference
+    from ops.matmul.script.check_accuracy import error, to_device
+    from ops.matmul.script.gen_golden import make_case
+
+    spec = yaml.safe_load((OP_DIR / "goldendata/inputs_spec.yaml").read_text())
+    tolerance = spec["tolerance"]
+    worst = 0.0
+    checked = 0
+    for i, case in enumerate(spec["cases"]):
+        for name in spec["dtypes"]:
+            a, b, g = make_case(case, getattr(torch, name), spec["seed_base"] + i)
+            expected = (matmul_reference(a, b), *matmul_backward_reference(a, b, g))
+            a, b, g = (to_device(t, dev) for t in (a, b, g))
+            if case["name"] == "zero_stride":
+                assert a.stride(-2) == g.stride(-2) == 0
+            actual = (matmul_p800(a, b), *matmul_backward_p800(a, b, g))
+            for got, exp in zip(actual, expected):
+                err, zero = error(got, exp)
+                assert err <= (tolerance["zero_abs"][name] if zero else tolerance["gemm_rel"]), (
+                    case["name"], name, err)
+                worst = max(worst, err)
+            checked += 1
+
+    a = torch.ones(63, 127, device=dev, dtype=torch.bfloat16)
+    b = torch.ones(127, 65, device=dev, dtype=torch.bfloat16)
+    out = matmul_p800(a, b)
+    assert torch.equal(out, matmul_p800(a, b)), "repeated input changed output"
+    assert not torch.equal(out, matmul_p800(a * 2, b)), "output insensitive to input"
+    triton_ms = _bench(lambda: matmul_p800(a, b), dev)
+    native_ms = _bench(lambda: torch.matmul(a, b), dev)
+    return {"ok": True, "checked": checked, "max_error": worst,
+            "sentinel": "deterministic+sensitive", "latency_ms": triton_ms,
+            "native_latency_ms": native_ms}
+
+
 def run(profile):
+    if profile.vendor == "kunlunxin":
+        return _run_p800(profile.torch_device)
+    if profile.vendor != "thead":
+        raise ValueError(f"matmul kernel has no backend for {profile.name}")
     import torch
 
-    from kernel.thead_ppu import matmul_ppu
+    from ops.matmul.kernel.thead_ppu import matmul_ppu
 
     dev = profile.torch_device
     dts = (torch.float32, torch.float16, torch.bfloat16)
@@ -102,24 +146,10 @@ def run(profile):
 
 
 def perf_cases(profile):
-    from common.perf import PerfCase
-
-    def make(p):
-        import torch
-        a = torch.randn(4096, 4096, dtype=torch.float16,
-                        device=p.torch_device)
-        b = torch.randn(4096, 4096, dtype=torch.float16,
-                        device=p.torch_device)
-        from kernel.thead_ppu import matmul_ppu
-        return lambda: matmul_ppu(a, b)
-
-    def tflops(t):
-        return {"TFLOPS": 2 * 4096 ** 3 / t / 1e9}
-
-    return [PerfCase("ops.matmul.native", group="ops", level="kernel",
-                     make_fn=make, derived=tflops)]
+    from ops.matmul.example import perf_cases as platform_perf_cases
+    return platform_perf_cases(profile)
 
 
 if __name__ == "__main__":
-    from _profile import load_profile
+    from ops.matmul._profile import load_profile
     print(run(load_profile(sys.argv[1] if len(sys.argv) > 1 else "thead-ppu")))

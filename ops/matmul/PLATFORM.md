@@ -1,4 +1,6 @@
-# 平台绑定清单（Platform Binding）— thead-ppu
+# 平台绑定清单（Platform Binding）— Matmul
+
+## thead-ppu
 
 > 环境锁定: flagos-ppu-wt-dev 基座: torch 2.10.0 / triton 3.6.0 / flagtree 0.6.1+ppu3.6（wheel 损坏在册）/ python 3.12.3; 无 flag_gems
 > 用卡 6（物理卡号口径, sdpa PLATFORM §3c-2）;
@@ -31,3 +33,20 @@
   consumer 模型（如目标模型接入）后补跑。
 - **边界**: dot/mv/mm/bmm 均非本批交付集——基键直调无族内交叉计数;
   生产注册仍 AutogradCUDA。
+
+
+## p800-kunlunxin-gems5
+
+| 绑定项 | 实现与边界 |
+|---|---|
+| 后端 | `kernel/backends/p800_kunlunxin.py`，XMLIR 与 FlagGems vendor 守卫 |
+| 生产注册 | `AutogradCUDA` 处理有梯度和普通 no_grad，配套 `CUDA` 覆盖 inference_mode |
+| 基键直调 | `CUDA` 可单独注册供推理和公共 C2 注入，计算直接调用 Triton |
+| 输入 | 同设备、同 dtype 的 strided FP32/FP16/BF16，向量、矩阵、批维广播 |
+| 反向 | 显式一阶反向，按输入形状归约广播维，支持其中一侧需要梯度 |
+| 特殊形态 | K=0 与空输出直接构造，矩阵轴零 stride 实化，非连续输入通过 stride 参数计算 |
+| 编译 | 保留动态 K 的 BF16 K=1 修复和原 32³ tile |
+| 回退 | 注册入口遇到不适用的输入，交给不同名的 ATen 分形态组合，计为入口命中。C2 kernel 日志只记录已完成的计算 |
+| 精度边界 | Triton 自定义反向支持一阶梯度，各软件 profile 分别实测登记 |
+
+[实测记录](reports/p800-kunlunxin.md) · [K=1 根因](reports/k1_root_cause.md)

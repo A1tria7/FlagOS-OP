@@ -1,38 +1,41 @@
 #!/usr/bin/env python3
-"""Check sitecustomize registration and marker-gated A1 hits in one process."""
+"""Check the public A1 bridge and marker-gated inference telemetry."""
 from __future__ import annotations
 
+import json
 import os
 from pathlib import Path
 
 import torch
 
-
-def _lines(path: Path) -> list[str]:
-    return path.read_text().splitlines() if path.exists() else []
+from a1_aten_ops import get_counter, get_reg_info
+from ops.matmul._profile import load_profile
 
 
 def main() -> None:
-    boot = Path(os.environ["FLAGOS_MATMUL_BOOT_LOG"])
-    hits = Path(os.environ["FLAGOS_MATMUL_HIT_LOG"])
-    marker = Path(os.environ["FLAGOS_MATMUL_HIT_MARKER"])
-    assert any("registered" in line for line in _lines(boot)), _lines(boot)
-    assert not marker.exists(), f"marker already exists: {marker}"
-    assert not _lines(hits), _lines(hits)
+    pid = os.getpid()
+    hits = Path(os.environ["MATMUL_A1_TRACE_FILE"].replace("{pid}", str(pid)))
+    marker = Path(os.environ["MATMUL_A1_TRACE_MARKER"])
+    counter = get_counter("matmul")
+    assert counter is not None and get_reg_info("matmul")["counter_passed"]
+    assert not marker.exists() and not hits.exists()
 
-    from common.device import load_profile
-
-    device = load_profile(os.environ["FLAGOS_MATMUL_PROFILE"]).torch_device
-    a = torch.empty((0, 2), device=device)
-    b = torch.empty((2, 2), device=device)
-    torch.matmul(a, b)
-    assert not _lines(hits), "A1 hit was logged before the marker"
-
-    marker.touch()
-    out = torch.matmul(a, b)
-    assert tuple(out.shape) == (0, 2)
-    assert len(_lines(hits)) == 1, _lines(hits)
-    print(f"A1 injection probe passed: {device}, one marker-gated hit")
+    device = load_profile(os.environ["A1_PLATFORM"]).torch_device
+    with torch.inference_mode():
+        a = torch.ones((3, 2), device=device)
+        b = torch.ones((2, 2), device=device)
+        torch.matmul(a, b)
+        assert not hits.exists(), "A1 logged a hit outside the marker window"
+        before = counter["n"]
+        marker.touch()
+        try:
+            assert torch.equal(torch.matmul(a, b), torch.full((3, 2), 2., device=device))
+        finally:
+            marker.unlink()
+    records = [json.loads(line) for line in hits.read_text().splitlines()]
+    assert len(records) == 1 and counter["n"] == before + 1
+    assert records[0]["dispatch_key"] == "CUDA" and records[0]["inference"]
+    print(f"A1 marker probe passed: {device}, one CUDA inference hit")
 
 
 if __name__ == "__main__":

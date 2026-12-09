@@ -8,7 +8,8 @@
 
 | 平台 | 级别 | 文件 | 生产路径 | 状态 |
 |---|---|---|---|---|
-| thead-ppu | A1 · native 委托 | kernel/thead_ppu.py + kernel/torch_level.py | 原生委托（分形态组合反向: 2D/ND/广播/1D 全覆盖） | ✅ |
+| thead-ppu | A1 · native 委托 | kernel/backends/thead_ppu.py | 原生委托（分形态组合反向: 2D/ND/广播/1D 全覆盖） | ✅ |
+| p800-kunlunxin-gems5 | A1 · Triton | kernel/backends/p800_kunlunxin.py | Triton GEMM + 一阶反向，AutogradCUDA / CUDA | C2 待审阅 |
 
 ## 验证矩阵（2026-11-25/26, 真机 卡 6）
 
@@ -19,6 +20,9 @@
 | 应用层 | `test/framework_level.py thead-ppu` | ✅ |
 | 黄金 | `script/check_accuracy.py` | native: matmul: native @ cuda:6 30 / 30 PASS, worst=7.692e-03 |
 | 性能 | `script/bench_perf.py` | 见 [reports/performance.md](reports/performance.md) |
+
+以上是主线 PPU 历史实测。整合后的 PPU CPU 兼容回归已通过，三层及基键
+真机回归待平头哥侧验证。[合并验收状态](reports/pr-readiness.md)
 
 ## 证据等级
 
@@ -42,3 +46,24 @@
 - inference_mode 下注册零命中（known-issues #19.3, Autograd* 键通病）——
   如实登记为平台边界, 不影响 grad/no_grad 口径拦截。
 - 平台分化与绑定结论逐条见 [PLATFORM.md](PLATFORM.md)。
+
+
+## 昆仑芯 P800（2026-12-09，p800-kunlunxin-gems5）
+
+物理 XPU 5，容器逻辑 `cuda:1`。三层通过。直接 Triton 与 A1 路径各
+通过 216/216 组 CPU 黄金前向及双输入梯度，最大归一化误差 7.752e-3。
+双键注册覆盖 grad、no_grad、inference_mode。mini-attention 前向、续写和
+梯度通过，命中 12 次。 [平台实测](reports/p800-kunlunxin.md)
+
+合并验收进度见 [PR readiness](reports/pr-readiness.md)，各 profile
+证据登记见 [catalog](../catalog.yaml)。
+
+
+`p800-kunlunxin-gems5` 的真实 vLLM C2 复测已通过，维护者审阅待完成。
+固定随机权重 Gemma3n 以 TP=2 运行，两个 worker 的模型前向共命中 24 次，
+三组 token 一致，3072 个 logprob 的最大绝对差为 0.004652。
+[结构化结果](reports/e2e_vllm_c2_p800-kunlunxin-gems5.json) · [运行条件与命令](reports/p800-kunlunxin.md)
+
+`p800-kunlunxin-gems5` 的中央基线覆盖 10 条代表性用例，独立复测为
+**10 OK / 0 WARN / 0 FAIL**。完整横向实验与历史全量复验收录在性能分册。
+[性能结果与复现](reports/performance.md)

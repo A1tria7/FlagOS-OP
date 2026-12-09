@@ -12,7 +12,8 @@
   取平均，计时前检查参考精度；反向同时计算和读回 dA、dB。
 - `verification.json` / `gate.md`：完整 144/144 条独立复测及按仓库默认
   阈值计算的对比。结果为 OK 136 / WARN 4 / FAIL 4；8 条超阈值项均原生，
-  自研 Triton 72 条均 OK。门禁结论保留为 FAIL。
+  自研 Triton 72 条均 OK。门禁结论保留为 FAIL，展示路径已改成仓库相对路径，
+  原始报告见 PR #35 的 `4df994d`。
 - `anomaly_repeats.json` / `anomaly_repeats.md`：对 8 条原生异常各追加
   3 次复核。结果显示单次运行有明显波动，不能把异常归因于自研实现，也不
   足以覆盖原始门禁判定。

@@ -25,7 +25,10 @@ out = matmul_outer(a, b)
 个人容器、确认物理 XPU 2 空闲后可运行：
 
 ```bash
-CUDA_VISIBLE_DEVICES=1,2 python ops/matmul/probes/k1_dot.py --dtype bfloat16 --repeats 3
+golden_dir=$(mktemp -d)
+python ops/matmul/script/gen_golden.py --device cpu --out "$golden_dir"
+CUDA_VISIBLE_DEVICES=1,2 python ops/matmul/probes/k1_dot.py \
+  --dtype bfloat16 --repeats 3 --golden "$golden_dir"
 ```
 
 `k1_dot.py` 打印的 `outer_rel` 是独立外积路径的误差，dot 使用当前生产

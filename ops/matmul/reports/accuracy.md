@@ -20,3 +20,11 @@ native: matmul: native @ cuda:6 30 / 30 PASS, worst=7.692e-03
 ## 边界记录
 
 - 非有限值 parity 以官方 CPU ATen 为锚（+inf 行为的平台分化见 PLATFORM.md）。
+
+## 昆仑芯 P800 精度（p800-kunlunxin-gems5）
+
+直接 Triton、A1 Triton 和 Torch 组合均通过 216/216 组前向与双输入梯度。
+原生 PyTorch 通过 207/216，9 组空批维用例在厂商 BMM 返回 error code 7。
+BF16 K=1 的六组探针各重复 40 次，结果 0 次超差。
+
+[规格与实测](p800-kunlunxin.md) · [K=1 根因](k1_root_cause.md)

@@ -19,3 +19,14 @@ def matmul_reference(self: torch.Tensor, other: torch.Tensor) -> torch.Tensor:
         raise TypeError("matmul expects two Tensors")
     out_dtype = torch.result_type(self, other)
     return (self.float() @ other.float()).to(out_dtype)
+
+
+def matmul_backward_reference(a: torch.Tensor, b: torch.Tensor,
+                              grad_output: torch.Tensor):
+    """CPU FP32 oracle with one cast per gradient."""
+    with torch.enable_grad():
+        left = a.detach().cpu().float().requires_grad_(True)
+        right = b.detach().cpu().float().requires_grad_(True)
+        output = matmul_reference(left, right)
+        da, db = torch.autograd.grad(output, (left, right), grad_output.detach().cpu().float())
+    return da.to(a.dtype), db.to(b.dtype)

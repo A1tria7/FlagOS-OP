@@ -1,0 +1,6159 @@
+{
+  "profile": "p800-kunlunxin-gems5",
+  "base_commit": "1fad18715c2fe23ce626140a45be503267495348",
+  "working_tree_modified": true,
+  "software": {
+    "torch": "2.9.0+cu129",
+    "xmlir": "1.0.0.1",
+    "triton": "3.0.0+f69a5406",
+    "flag-gems": "5.0.0",
+    "xtorch-ops": "0.1.2935+50a5d6a4",
+    "vllm": "0.20.2+empty",
+    "vllm-plugin-fl": "0.2.0+g38e7dbc",
+    "transformers": "4.57.6",
+    "python": "3.10.18"
+  },
+  "hardware": {
+    "model": "P800 OAM",
+    "physical_xpu": 5,
+    "logical_device": "cuda:1",
+    "visible_devices": "0,1",
+    "driver": "5.0.21.47",
+    "firmware": "1.0.2.51.2.9"
+  },
+  "measurement": {
+    "warmup": 20,
+    "iters": 100,
+    "blocks": 5,
+    "cpu_affinity": 96,
+    "omp_threads": 1,
+    "mkl_threads": 1,
+    "threads": 1,
+    "interop_threads": 1,
+    "order_seeds": [
+      20261209,
+      20261210
+    ]
+  },
+  "timing_source_sha256": {
+    "ops/matmul/kernel/backends/p800_kunlunxin.py": "e3e255bf73a14d1440faf692de823750268881eb0b85929660cab9587b42cb04",
+    "ops/matmul/script/bench_perf.py": "ccfc199cdd89da66557941ecd7ddc598bf052093ab81be14e3dd86fe22e26881",
+    "ops/matmul/script/perf_common.py": "a2fcd0bd62c36ef9ed904e25a8b4b7bd38a49f8f2caa18c16bd7e8650e57fb15",
+    "ops/matmul/goldendata/inputs_spec.yaml": "6ac6e18331a48f00a33128ecb92da2e59993d2da90b39bfb2df5026de7f2a668"
+  },
+  "raw_artifacts_sha256": {
+    "pinned-20261209.json": "ee881ad3ffe90610c862b0bb52c1a9ec6fe876c5de088f8f854609242bf3ad81",
+    "pinned-20261210.json": "61ca0ffa3e2df072a88a4594e415865a10a6713b3e1dd30f6ba5bb3338bcce4f",
+    "bench-first.json": "c5f77b833a115a824769686ff2890ac34c3d9d0bb5acc7d80a8b3a96275105bb",
+    "bench-repeat.json": "42499bd58b6892a00e496c0b4df824f8584838533c6f83798eaecc3616f2f62b",
+    "bench-pair-gate.md": "07d53cd8d72bf4b373aee0a72eaac653f45bf672ed2bbab1595efeac2040b090"
+  },
+  "single_block_gate": {
+    "OK": 131,
+    "WARN": 3,
+    "FAIL": 10
+  },
+  "single_block_anomalies": [
+    {
+      "case_id": "ops.matmul.batch_broadcast.bfloat16.backward.native",
+      "baseline_ms": 0.40187916019931436,
+      "verification_ms": 0.4900245391763747,
+      "delta": 0.21933304263237763,
+      "verdict": "WARN"
+    },
+    {
+      "case_id": "ops.matmul.dot.float16.backward.native",
+      "baseline_ms": 0.13697416055947542,
+      "verification_ms": 0.16530252061784267,
+      "delta": 0.20681535804022566,
+      "verdict": "WARN"
+    },
+    {
+      "case_id": "ops.matmul.large_input.float32.forward.native",
+      "baseline_ms": 0.042101729195564985,
+      "verification_ms": 0.06828081095591187,
+      "delta": 0.6218053809320641,
+      "verdict": "FAIL"
+    },
+    {
+      "case_id": "ops.matmul.matrix_regular.float16.forward.triton",
+      "baseline_ms": 0.09657426970079541,
+      "verification_ms": 0.12560806004330516,
+      "delta": 0.3006369132529989,
+      "verdict": "FAIL"
+    },
+    {
+      "case_id": "ops.matmul.matrix_regular.float32.backward.native",
+      "baseline_ms": 0.15468725003302097,
+      "verification_ms": 0.233410750515759,
+      "delta": 0.5089204214693388,
+      "verdict": "FAIL"
+    },
+    {
+      "case_id": "ops.matmul.matrix_tiny.bfloat16.backward.native",
+      "baseline_ms": 0.18873166060075164,
+      "verification_ms": 0.31255373964086175,
+      "delta": 0.6560747605673163,
+      "verdict": "FAIL"
+    },
+    {
+      "case_id": "ops.matmul.matrix_vector.bfloat16.backward.native",
+      "baseline_ms": 0.14060370856896043,
+      "verification_ms": 0.22445580922067165,
+      "delta": 0.5963718987581694,
+      "verdict": "FAIL"
+    },
+    {
+      "case_id": "ops.matmul.matrix_vector.float32.backward.native",
+      "baseline_ms": 0.14763463055714965,
+      "verification_ms": 0.19876758800819516,
+      "delta": 0.34634798934421984,
+      "verdict": "FAIL"
+    },
+    {
+      "case_id": "ops.matmul.rank_one.float16.backward.triton",
+      "baseline_ms": 0.18129597883671522,
+      "verification_ms": 0.21890827920287848,
+      "delta": 0.20746351136689523,
+      "verdict": "WARN"
+    },
+    {
+      "case_id": "ops.matmul.rank_one.float32.backward.native",
+      "baseline_ms": 0.15734318876639009,
+      "verification_ms": 0.23429278982803226,
+      "delta": 0.48905581274249155,
+      "verdict": "FAIL"
+    },
+    {
+      "case_id": "ops.matmul.vector_matrix.bfloat16.backward.native",
+      "baseline_ms": 0.1738829887472093,
+      "verification_ms": 0.27229808969423175,
+      "delta": 0.5659846409133102,
+      "verdict": "FAIL"
+    },
+    {
+      "case_id": "ops.matmul.vector_matrix.float16.backward.native",
+      "baseline_ms": 0.1503162714652717,
+      "verification_ms": 0.2025193301960826,
+      "delta": 0.34728814267370645,
+      "verdict": "FAIL"
+    },
+    {
+      "case_id": "ops.matmul.zero_input.bfloat16.backward.native",
+      "baseline_ms": 0.1597411697730422,
+      "verification_ms": 0.2624784712679684,
+      "delta": 0.6431485486233373,
+      "verdict": "FAIL"
+    }
+  ],
+  "pinned_gate": {
+    "OK": 143,
+    "WARN": 1,
+    "FAIL": 0
+  },
+  "cases": [
+    {
+      "case_id": "ops.matmul.batch_broadcast.bfloat16.backward.native",
+      "input_shapes": [
+        [
+          2,
+          1,
+          33,
+          65
+        ],
+        [
+          1,
+          3,
+          65,
+          47
+        ]
+      ],
+      "seed": 20260962,
+      "baseline_ms": 0.28263292042538524,
+      "verification_ms": 0.2790516708046198,
+      "delta": -0.012671027902111942,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.30973681015893817,
+        0.28137924848124385,
+        0.28255942976102233,
+        0.28263292042538524,
+        0.2826388203538954
+      ],
+      "verification_blocks_ms": [
+        0.2815702185034752,
+        0.27883839095011353,
+        0.2801398583687842,
+        0.2790516708046198,
+        0.2783845295198262
+      ],
+      "verification_tflops": 0.008670652259574084,
+      "verification_max_error": 0.005235602094240838
+    },
+    {
+      "case_id": "ops.matmul.batch_broadcast.bfloat16.backward.triton",
+      "input_shapes": [
+        [
+          2,
+          1,
+          33,
+          65
+        ],
+        [
+          1,
+          3,
+          65,
+          47
+        ]
+      ],
+      "seed": 20260962,
+      "baseline_ms": 0.31730917980894446,
+      "verification_ms": 0.31463502906262875,
+      "delta": -0.008427587086909494,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.3181217983365059,
+        0.3146233386360109,
+        0.317658050917089,
+        0.31730917980894446,
+        0.3136075404472649
+      ],
+      "verification_blocks_ms": [
+        0.31901121139526367,
+        0.31351573998108506,
+        0.31463502906262875,
+        0.31311728060245514,
+        0.31532987020909786
+      ],
+      "verification_tflops": 0.007690052843793123,
+      "verification_max_error": 0.006666666666666667
+    },
+    {
+      "case_id": "ops.matmul.batch_broadcast.bfloat16.forward.native",
+      "input_shapes": [
+        [
+          2,
+          1,
+          33,
+          65
+        ],
+        [
+          1,
+          3,
+          65,
+          47
+        ]
+      ],
+      "seed": 20260962,
+      "baseline_ms": 0.11002568993717432,
+      "verification_ms": 0.11107168160378933,
+      "delta": 0.009506794887741865,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.10948454029858112,
+        0.10854901978746057,
+        0.11002568993717432,
+        0.11129045858979225,
+        0.11198189109563828
+      ],
+      "verification_blocks_ms": [
+        0.11417049216106534,
+        0.11107168160378933,
+        0.11090549873188138,
+        0.11108918115496635,
+        0.1106640207581222
+      ],
+      "verification_tflops": 0.010891885154989199,
+      "verification_max_error": 0.0
+    },
+    {
+      "case_id": "ops.matmul.batch_broadcast.bfloat16.forward.triton",
+      "input_shapes": [
+        [
+          2,
+          1,
+          33,
+          65
+        ],
+        [
+          1,
+          3,
+          65,
+          47
+        ]
+      ],
+      "seed": 20260962,
+      "baseline_ms": 0.15050188172608614,
+      "verification_ms": 0.1522251102142036,
+      "delta": 0.011449880017139868,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.15382815850898623,
+        0.155803260859102,
+        0.14736808137968183,
+        0.15050188172608614,
+        0.14905550982803106
+      ],
+      "verification_blocks_ms": [
+        0.1522251102142036,
+        0.15015851007774472,
+        0.1690583792515099,
+        0.15136759029701352,
+        0.15943540958687663
+      ],
+      "verification_tflops": 0.007947309075997106,
+      "verification_max_error": 0.007462686567164179
+    },
+    {
+      "case_id": "ops.matmul.batch_broadcast.float16.backward.native",
+      "input_shapes": [
+        [
+          2,
+          1,
+          33,
+          65
+        ],
+        [
+          1,
+          3,
+          65,
+          47
+        ]
+      ],
+      "seed": 20260959,
+      "baseline_ms": 0.21296605002135038,
+      "verification_ms": 0.21283866139128804,
+      "delta": -0.0005981640268464261,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.21574368001893163,
+        0.21334650926291943,
+        0.21229000994935632,
+        0.21186605095863342,
+        0.21296605002135038
+      ],
+      "verification_blocks_ms": [
+        0.21386435953900218,
+        0.21040418883785605,
+        0.21138058975338936,
+        0.21346580004319549,
+        0.21283866139128804
+      ],
+      "verification_tflops": 0.011368047441117001,
+      "verification_max_error": 0.0007776049766718507
+    },
+    {
+      "case_id": "ops.matmul.batch_broadcast.float16.backward.triton",
+      "input_shapes": [
+        [
+          2,
+          1,
+          33,
+          65
+        ],
+        [
+          1,
+          3,
+          65,
+          47
+        ]
+      ],
+      "seed": 20260959,
+      "baseline_ms": 0.3119376883842051,
+      "verification_ms": 0.3148038196377456,
+      "delta": 0.009188153148106837,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.31618548091501,
+        0.3131454694084823,
+        0.3119376883842051,
+        0.31007078010588884,
+        0.31064201844856143
+      ],
+      "verification_blocks_ms": [
+        0.32389253843575716,
+        0.31421036925166845,
+        0.3161646891385317,
+        0.3148038196377456,
+        0.3143689618445933
+      ],
+      "verification_tflops": 0.00768592961414592,
+      "verification_max_error": 0.0007776049766718507
+    },
+    {
+      "case_id": "ops.matmul.batch_broadcast.float16.forward.native",
+      "input_shapes": [
+        [
+          2,
+          1,
+          33,
+          65
+        ],
+        [
+          1,
+          3,
+          65,
+          47
+        ]
+      ],
+      "seed": 20260959,
+      "baseline_ms": 0.07464799098670483,
+      "verification_ms": 0.07352130953222513,
+      "delta": -0.015093258902042828,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.07566479966044426,
+        0.07464799098670483,
+        0.07416134933009744,
+        0.0752764381468296,
+        0.07464050082489848
+      ],
+      "verification_blocks_ms": [
+        0.07389367092400789,
+        0.07416253909468651,
+        0.0730403489433229,
+        0.07352130953222513,
+        0.07330763153731823
+      ],
+      "verification_tflops": 0.016454821162696254,
+      "verification_max_error": 0.00022706630336058128
+    },
+    {
+      "case_id": "ops.matmul.batch_broadcast.float16.forward.triton",
+      "input_shapes": [
+        [
+          2,
+          1,
+          33,
+          65
+        ],
+        [
+          1,
+          3,
+          65,
+          47
+        ]
+      ],
+      "seed": 20260959,
+      "baseline_ms": 0.1466876408085227,
+      "verification_ms": 0.14701771084219217,
+      "delta": 0.002250155717619995,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.15028498833999038,
+        0.14656285056844354,
+        0.14605300966650248,
+        0.1466876408085227,
+        0.14743086881935596
+      ],
+      "verification_blocks_ms": [
+        0.1531964191235602,
+        0.14817409915849566,
+        0.14701771084219217,
+        0.14648776035755873,
+        0.14512659050524235
+      ],
+      "verification_tflops": 0.008228804496205017,
+      "verification_max_error": 0.00022706630336058128
+    },
+    {
+      "case_id": "ops.matmul.batch_broadcast.float32.backward.native",
+      "input_shapes": [
+        [
+          2,
+          1,
+          33,
+          65
+        ],
+        [
+          1,
+          3,
+          65,
+          47
+        ]
+      ],
+      "seed": 20260956,
+      "baseline_ms": 0.21709804888814688,
+      "verification_ms": 0.21409024018794298,
+      "delta": -0.013854609544434848,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.21709804888814688,
+        0.21207652986049652,
+        0.21213393192738295,
+        0.2506901999004185,
+        0.24749490898102522
+      ],
+      "verification_blocks_ms": [
+        0.2142987190745771,
+        0.2132269204594195,
+        0.21297364961355925,
+        0.21409024018794298,
+        0.21810164907947183
+      ],
+      "verification_tflops": 0.011301589450672509,
+      "verification_max_error": 3.8906211382956406e-07
+    },
+    {
+      "case_id": "ops.matmul.batch_broadcast.float32.backward.triton",
+      "input_shapes": [
+        [
+          2,
+          1,
+          33,
+          65
+        ],
+        [
+          1,
+          3,
+          65,
+          47
+        ]
+      ],
+      "seed": 20260956,
+      "baseline_ms": 0.3144605504348874,
+      "verification_ms": 0.31993851996958256,
+      "delta": 0.017420212255939038,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.3204916696995497,
+        0.31430426985025406,
+        0.3131242794916034,
+        0.3144605504348874,
+        0.3190589090809226
+      ],
+      "verification_blocks_ms": [
+        0.3216167585924268,
+        0.31993851996958256,
+        0.32559657003730536,
+        0.31555515015497804,
+        0.3133259597234428
+      ],
+      "verification_tflops": 0.007562577961009616,
+      "verification_max_error": 0.0007881346906960401
+    },
+    {
+      "case_id": "ops.matmul.batch_broadcast.float32.forward.native",
+      "input_shapes": [
+        [
+          2,
+          1,
+          33,
+          65
+        ],
+        [
+          1,
+          3,
+          65,
+          47
+        ]
+      ],
+      "seed": 20260956,
+      "baseline_ms": 0.0743349315598607,
+      "verification_ms": 0.07456199964508414,
+      "delta": 0.0030546619262112884,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.07637942908331752,
+        0.07427233038470149,
+        0.07383338175714016,
+        0.0743349315598607,
+        0.07495616097003222
+      ],
+      "verification_blocks_ms": [
+        0.0749844592064619,
+        0.07456199964508414,
+        0.0738996616564691,
+        0.07345481077209115,
+        0.0746775884181261
+      ],
+      "verification_tflops": 0.016225154981875014,
+      "verification_max_error": 4.3722422082271606e-07
+    },
+    {
+      "case_id": "ops.matmul.batch_broadcast.float32.forward.triton",
+      "input_shapes": [
+        [
+          2,
+          1,
+          33,
+          65
+        ],
+        [
+          1,
+          3,
+          65,
+          47
+        ]
+      ],
+      "seed": 20260956,
+      "baseline_ms": 0.14824799029156566,
+      "verification_ms": 0.1455627614632249,
+      "delta": -0.018113087557272256,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.15166276833042502,
+        0.14830718049779534,
+        0.14824799029156566,
+        0.14594311825931072,
+        0.14673114055767655
+      ],
+      "verification_blocks_ms": [
+        0.15040287980809808,
+        0.1462198910303414,
+        0.14530548127368093,
+        0.1455627614632249,
+        0.1450443989597261
+      ],
+      "verification_tflops": 0.008311054199845198,
+      "verification_max_error": 0.0008300847573726206
+    },
+    {
+      "case_id": "ops.matmul.batch_tail.bfloat16.backward.native",
+      "input_shapes": [
+        [
+          2,
+          33,
+          65
+        ],
+        [
+          2,
+          65,
+          47
+        ]
+      ],
+      "seed": 20260953,
+      "baseline_ms": 0.25298618944361806,
+      "verification_ms": 0.25200187927111983,
+      "delta": -0.0038907664274598908,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.2529922896064818,
+        0.25069940835237503,
+        0.25298618944361806,
+        0.25224615121260285,
+        0.2531310683116317
+      ],
+      "verification_blocks_ms": [
+        0.25384049862623215,
+        0.2502182498574257,
+        0.25079800048843026,
+        0.25200187927111983,
+        0.25499969022348523
+      ],
+      "verification_tflops": 0.0032004523233427713,
+      "verification_max_error": 3.532127097800926e-08
+    },
+    {
+      "case_id": "ops.matmul.batch_tail.bfloat16.backward.triton",
+      "input_shapes": [
+        [
+          2,
+          33,
+          65
+        ],
+        [
+          2,
+          65,
+          47
+        ]
+      ],
+      "seed": 20260953,
+      "baseline_ms": 0.1949760806746781,
+      "verification_ms": 0.1973332604393363,
+      "delta": 0.012089584304401102,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.19920687889680266,
+        0.1949760806746781,
+        0.19447993021458387,
+        0.19474119879305363,
+        0.19538584165275097
+      ],
+      "verification_blocks_ms": [
+        0.20835509058088064,
+        0.1973332604393363,
+        0.1977471192367375,
+        0.19590049982070923,
+        0.19424036145210266
+      ],
+      "verification_tflops": 0.004087096104348503,
+      "verification_max_error": 0.005376344086021506
+    },
+    {
+      "case_id": "ops.matmul.batch_tail.bfloat16.forward.native",
+      "input_shapes": [
+        [
+          2,
+          33,
+          65
+        ],
+        [
+          2,
+          65,
+          47
+        ]
+      ],
+      "seed": 20260953,
+      "baseline_ms": 0.07654581218957901,
+      "verification_ms": 0.07780919084325433,
+      "delta": 0.016504869666107203,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.07747191935777664,
+        0.07628224091604352,
+        0.07651492021977901,
+        0.07663439959287643,
+        0.07654581218957901
+      ],
+      "verification_blocks_ms": [
+        0.07780919084325433,
+        0.07695026928558946,
+        0.07744933012872934,
+        0.07862810976803303,
+        0.07807255955412984
+      ],
+      "verification_tflops": 0.005182678236718364,
+      "verification_max_error": 0.0
+    },
+    {
+      "case_id": "ops.matmul.batch_tail.bfloat16.forward.triton",
+      "input_shapes": [
+        [
+          2,
+          33,
+          65
+        ],
+        [
+          2,
+          65,
+          47
+        ]
+      ],
+      "seed": 20260953,
+      "baseline_ms": 0.09528050199151039,
+      "verification_ms": 0.09758707834407687,
+      "delta": 0.024208272462418412,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.09870377136394382,
+        0.0969447405077517,
+        0.09528050199151039,
+        0.09475965052843094,
+        0.09424729971215129
+      ],
+      "verification_blocks_ms": [
+        0.09912022855132818,
+        0.09758707834407687,
+        0.09719711961224675,
+        0.0976840709336102,
+        0.09627381106838584
+      ],
+      "verification_tflops": 0.0041323093881155855,
+      "verification_max_error": 0.004273504273504274
+    },
+    {
+      "case_id": "ops.matmul.batch_tail.float16.backward.native",
+      "input_shapes": [
+        [
+          2,
+          33,
+          65
+        ],
+        [
+          2,
+          65,
+          47
+        ]
+      ],
+      "seed": 20260950,
+      "baseline_ms": 0.17619869904592633,
+      "verification_ms": 0.17605900997295976,
+      "delta": -0.0007927928737440082,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.1791952084749937,
+        0.17666264902800322,
+        0.17399170901626348,
+        0.17471643863245845,
+        0.17619869904592633
+      ],
+      "verification_blocks_ms": [
+        0.17899471800774336,
+        0.17605900997295976,
+        0.17583693144842982,
+        0.17599331913515925,
+        0.17754076980054379
+      ],
+      "verification_tflops": 0.00458096407632799,
+      "verification_max_error": 4.029658284977434e-05
+    },
+    {
+      "case_id": "ops.matmul.batch_tail.float16.backward.triton",
+      "input_shapes": [
+        [
+          2,
+          33,
+          65
+        ],
+        [
+          2,
+          65,
+          47
+        ]
+      ],
+      "seed": 20260950,
+      "baseline_ms": 0.19006894901394844,
+      "verification_ms": 0.19505358068272471,
+      "delta": 0.02622538660120899,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.19319354789331555,
+        0.1915491186082363,
+        0.18854541005566716,
+        0.18979657907038927,
+        0.19006894901394844
+      ],
+      "verification_blocks_ms": [
+        0.20003370009362698,
+        0.19638093886896968,
+        0.19388258922845125,
+        0.19505358068272471,
+        0.1950516807846725
+      ],
+      "verification_tflops": 0.004134863852163217,
+      "verification_max_error": 4.029658284977434e-05
+    },
+    {
+      "case_id": "ops.matmul.batch_tail.float16.forward.native",
+      "input_shapes": [
+        [
+          2,
+          33,
+          65
+        ],
+        [
+          2,
+          65,
+          47
+        ]
+      ],
+      "seed": 20260950,
+      "baseline_ms": 0.042168330401182175,
+      "verification_ms": 0.0414264015853405,
+      "delta": -0.01759445557324879,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.044941059313714504,
+        0.042168330401182175,
+        0.04212353844195604,
+        0.04193425178527832,
+        0.04226961871609092
+      ],
+      "verification_blocks_ms": [
+        0.04182075848802924,
+        0.0414264015853405,
+        0.04110442940145731,
+        0.04143009893596172,
+        0.041234721429646015
+      ],
+      "verification_tflops": 0.009734371911817247,
+      "verification_max_error": 0.0
+    },
+    {
+      "case_id": "ops.matmul.batch_tail.float16.forward.triton",
+      "input_shapes": [
+        [
+          2,
+          33,
+          65
+        ],
+        [
+          2,
+          65,
+          47
+        ]
+      ],
+      "seed": 20260950,
+      "baseline_ms": 0.09650657884776592,
+      "verification_ms": 0.10463180020451546,
+      "delta": 0.0841934451905777,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.09921981953084469,
+        0.09650657884776592,
+        0.09722560876980424,
+        0.0952427089214325,
+        0.09407052071765065
+      ],
+      "verification_blocks_ms": [
+        0.10940114036202431,
+        0.10887028882279992,
+        0.10459480108693242,
+        0.10463180020451546,
+        0.1035638083703816
+      ],
+      "verification_tflops": 0.003854086417435041,
+      "verification_max_error": 0.0
+    },
+    {
+      "case_id": "ops.matmul.batch_tail.float32.backward.native",
+      "input_shapes": [
+        [
+          2,
+          33,
+          65
+        ],
+        [
+          2,
+          65,
+          47
+        ]
+      ],
+      "seed": 20260947,
+      "baseline_ms": 0.17531418008729815,
+      "verification_ms": 0.17547077033668756,
+      "delta": 0.0008931978537698448,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.1759523106738925,
+        0.17531418008729815,
+        0.17432976979762316,
+        0.17394371097907424,
+        0.1755944499745965
+      ],
+      "verification_blocks_ms": [
+        0.17710331128910184,
+        0.17547077033668756,
+        0.1754572708159685,
+        0.17532197991386056,
+        0.17664055107161403
+      ],
+      "verification_tflops": 0.004596321076453223,
+      "verification_max_error": 4.2216758060318967e-07
+    },
+    {
+      "case_id": "ops.matmul.batch_tail.float32.backward.triton",
+      "input_shapes": [
+        [
+          2,
+          33,
+          65
+        ],
+        [
+          2,
+          65,
+          47
+        ]
+      ],
+      "seed": 20260947,
+      "baseline_ms": 0.1983825583010912,
+      "verification_ms": 0.19678179873153567,
+      "delta": -0.00806905396958335,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.20411910023540258,
+        0.20608321065083146,
+        0.1983825583010912,
+        0.1972029684111476,
+        0.197013090364635
+      ],
+      "verification_blocks_ms": [
+        0.20058124093338847,
+        0.19506676821038127,
+        0.1981542818248272,
+        0.19608217990025878,
+        0.19678179873153567
+      ],
+      "verification_tflops": 0.00409854979067609,
+      "verification_max_error": 0.0007835673306654777
+    },
+    {
+      "case_id": "ops.matmul.batch_tail.float32.forward.native",
+      "input_shapes": [
+        [
+          2,
+          33,
+          65
+        ],
+        [
+          2,
+          65,
+          47
+        ]
+      ],
+      "seed": 20260947,
+      "baseline_ms": 0.04026111913844943,
+      "verification_ms": 0.040071329567581415,
+      "delta": -0.004713966599273367,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.04112683003768325,
+        0.04026111913844943,
+        0.04043519962579012,
+        0.040137621108442545,
+        0.04009294090792537
+      ],
+      "verification_blocks_ms": [
+        0.0402051187120378,
+        0.040071329567581415,
+        0.04020532127469778,
+        0.04003233974799514,
+        0.04004612797871232
+      ],
+      "verification_tflops": 0.010063554275629681,
+      "verification_max_error": 4.352415046298815e-07
+    },
+    {
+      "case_id": "ops.matmul.batch_tail.float32.forward.triton",
+      "input_shapes": [
+        [
+          2,
+          33,
+          65
+        ],
+        [
+          2,
+          65,
+          47
+        ]
+      ],
+      "seed": 20260947,
+      "baseline_ms": 0.11606110027059913,
+      "verification_ms": 0.09602363919839263,
+      "delta": -0.17264579627014298,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.1104349410161376,
+        0.12405353132635355,
+        0.11606110027059913,
+        0.11668005026876926,
+        0.11281321989372373
+      ],
+      "verification_blocks_ms": [
+        0.09914193069562316,
+        0.096202720887959,
+        0.09534570155665278,
+        0.09602363919839263,
+        0.09481935063377023
+      ],
+      "verification_tflops": 0.004199590885811275,
+      "verification_max_error": 0.000684261822635978
+    },
+    {
+      "case_id": "ops.matmul.dot.bfloat16.backward.native",
+      "input_shapes": [
+        [
+          67
+        ],
+        [
+          67
+        ]
+      ],
+      "seed": 20260971,
+      "baseline_ms": 0.14453544979915023,
+      "verification_ms": 0.14426148030906916,
+      "delta": -0.001895517608045516,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.14557776041328907,
+        0.14517868869006634,
+        0.14428558060899377,
+        0.1440132106654346,
+        0.14453544979915023
+      ],
+      "verification_blocks_ms": [
+        0.14598851092159748,
+        0.14513049041852355,
+        0.14417719095945358,
+        0.1442480692639947,
+        0.14426148030906916
+      ],
+      "verification_tflops": 1.8577377649656065e-06,
+      "verification_max_error": 0.0
+    },
+    {
+      "case_id": "ops.matmul.dot.bfloat16.backward.triton",
+      "input_shapes": [
+        [
+          67
+        ],
+        [
+          67
+        ]
+      ],
+      "seed": 20260971,
+      "baseline_ms": 0.19296487094834447,
+      "verification_ms": 0.19179038936272264,
+      "delta": -0.006086504656778846,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.196141570340842,
+        0.19431715132668614,
+        0.19206125987693667,
+        0.190880480222404,
+        0.19296487094834447
+      ],
+      "verification_blocks_ms": [
+        0.19705088110640645,
+        0.19329444970935583,
+        0.19017825135961175,
+        0.19052380928769708,
+        0.19179038936272264
+      ],
+      "verification_tflops": 1.397358860840239e-06,
+      "verification_max_error": 0.004098360655737705
+    },
+    {
+      "case_id": "ops.matmul.dot.bfloat16.forward.native",
+      "input_shapes": [
+        [
+          67
+        ],
+        [
+          67
+        ]
+      ],
+      "seed": 20260971,
+      "baseline_ms": 0.034196400083601475,
+      "verification_ms": 0.03332227934151888,
+      "delta": -0.025561776676655823,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.0347619503736496,
+        0.03439937951043248,
+        0.03393232123926282,
+        0.033902330324053764,
+        0.034196400083601475
+      ],
+      "verification_blocks_ms": [
+        0.03348256926983595,
+        0.033607559744268656,
+        0.03332227934151888,
+        0.03319400129839778,
+        0.03309210995212197
+      ],
+      "verification_tflops": 4.021333553645556e-06,
+      "verification_max_error": 0.0
+    },
+    {
+      "case_id": "ops.matmul.dot.bfloat16.forward.triton",
+      "input_shapes": [
+        [
+          67
+        ],
+        [
+          67
+        ]
+      ],
+      "seed": 20260971,
+      "baseline_ms": 0.10023423004895449,
+      "verification_ms": 0.10018733097240329,
+      "delta": -0.0004678948152571083,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.1009191619232297,
+        0.10012893937528133,
+        0.10111324023455381,
+        0.10023423004895449,
+        0.09919121861457825
+      ],
+      "verification_blocks_ms": [
+        0.1030011591501534,
+        0.10006723925471306,
+        0.10084046982228756,
+        0.10018733097240329,
+        0.09876246796920896
+      ],
+      "verification_tflops": 1.337494458624818e-06,
+      "verification_max_error": 0.005780346820809248
+    },
+    {
+      "case_id": "ops.matmul.dot.float16.backward.native",
+      "input_shapes": [
+        [
+          67
+        ],
+        [
+          67
+        ]
+      ],
+      "seed": 20260968,
+      "baseline_ms": 0.1575668016448617,
+      "verification_ms": 0.14396700076758862,
+      "delta": -0.0863113342106514,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.14816479990258813,
+        0.16004144912585616,
+        0.16259141033515334,
+        0.15198223991319537,
+        0.1575668016448617
+      ],
+      "verification_blocks_ms": [
+        0.14392611104995012,
+        0.14433887088671327,
+        0.1435987395234406,
+        0.14396700076758862,
+        0.14463924104347825
+      ],
+      "verification_tflops": 1.8615377035786317e-06,
+      "verification_max_error": 0.0
+    },
+    {
+      "case_id": "ops.matmul.dot.float16.backward.triton",
+      "input_shapes": [
+        [
+          67
+        ],
+        [
+          67
+        ]
+      ],
+      "seed": 20260968,
+      "baseline_ms": 0.18825462786480784,
+      "verification_ms": 0.19347363151609898,
+      "delta": 0.02772310944217038,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.19079219084233046,
+        0.18919904017820954,
+        0.18777617951855063,
+        0.18825462786480784,
+        0.18701895838603377
+      ],
+      "verification_blocks_ms": [
+        0.19081857986748219,
+        0.19347363151609898,
+        0.18691635923460126,
+        0.2034503687173128,
+        0.2081062109209597
+      ],
+      "verification_tflops": 1.385201683040201e-06,
+      "verification_max_error": 0.0
+    },
+    {
+      "case_id": "ops.matmul.dot.float16.forward.native",
+      "input_shapes": [
+        [
+          67
+        ],
+        [
+          67
+        ]
+      ],
+      "seed": 20260968,
+      "baseline_ms": 0.0336912483908236,
+      "verification_ms": 0.034333691000938416,
+      "delta": 0.01906853087372662,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.034167098347097635,
+        0.0336912483908236,
+        0.03364614909514785,
+        0.033699150662869215,
+        0.033414168283343315
+      ],
+      "verification_blocks_ms": [
+        0.03517701057717204,
+        0.034333691000938416,
+        0.033825531136244535,
+        0.033927031327039,
+        0.03523529041558504
+      ],
+      "verification_tflops": 3.9028719631786015e-06,
+      "verification_max_error": 0.0
+    },
+    {
+      "case_id": "ops.matmul.dot.float16.forward.triton",
+      "input_shapes": [
+        [
+          67
+        ],
+        [
+          67
+        ]
+      ],
+      "seed": 20260968,
+      "baseline_ms": 0.10116404155269265,
+      "verification_ms": 0.09903774131089449,
+      "delta": -0.021018340204317032,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.10525104822590947,
+        0.10243210941553116,
+        0.10113573865965009,
+        0.10065078968182206,
+        0.10116404155269265
+      ],
+      "verification_blocks_ms": [
+        0.10080207139253616,
+        0.10013864142820239,
+        0.09895855095237494,
+        0.09866927983239293,
+        0.09903774131089449
+      ],
+      "verification_tflops": 1.3530195481675382e-06,
+      "verification_max_error": 0.0
+    },
+    {
+      "case_id": "ops.matmul.dot.float32.backward.native",
+      "input_shapes": [
+        [
+          67
+        ],
+        [
+          67
+        ]
+      ],
+      "seed": 20260965,
+      "baseline_ms": 0.14280301984399557,
+      "verification_ms": 0.14427687972784042,
+      "delta": 0.010320929385491784,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.14428557129576802,
+        0.1433733617886901,
+        0.14200869016349316,
+        0.14263903023675084,
+        0.14280301984399557
+      ],
+      "verification_blocks_ms": [
+        0.14488042099401355,
+        0.14392650919035077,
+        0.14427687972784042,
+        0.14347165124490857,
+        0.144696740899235
+      ],
+      "verification_tflops": 1.8575394789903078e-06,
+      "verification_max_error": 0.0
+    },
+    {
+      "case_id": "ops.matmul.dot.float32.backward.triton",
+      "input_shapes": [
+        [
+          67
+        ],
+        [
+          67
+        ]
+      ],
+      "seed": 20260965,
+      "baseline_ms": 0.18756040139123797,
+      "verification_ms": 0.1903029321692884,
+      "delta": 0.014622120435377584,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.2017248305492103,
+        0.1887885807082057,
+        0.18742820946499705,
+        0.18709294963628054,
+        0.18756040139123797
+      ],
+      "verification_blocks_ms": [
+        0.19817318068817258,
+        0.20388472126796842,
+        0.1903029321692884,
+        0.18871927866712213,
+        0.18815903924405575
+      ],
+      "verification_tflops": 1.4082809809866428e-06,
+      "verification_max_error": 0.0012247106663943845
+    },
+    {
+      "case_id": "ops.matmul.dot.float32.forward.native",
+      "input_shapes": [
+        [
+          67
+        ],
+        [
+          67
+        ]
+      ],
+      "seed": 20260965,
+      "baseline_ms": 0.034274288918823004,
+      "verification_ms": 0.034652750473469496,
+      "delta": 0.011042141692358953,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.03506941953673959,
+        0.034832239616662264,
+        0.034123300574719906,
+        0.034260188695043325,
+        0.034274288918823004
+      ],
+      "verification_blocks_ms": [
+        0.03398361848667264,
+        0.03486492903903127,
+        0.034652750473469496,
+        0.035590468905866146,
+        0.03366044955328107
+      ],
+      "verification_tflops": 3.866936914649583e-06,
+      "verification_max_error": 2.1304888182892239e-07
+    },
+    {
+      "case_id": "ops.matmul.dot.float32.forward.triton",
+      "input_shapes": [
+        [
+          67
+        ],
+        [
+          67
+        ]
+      ],
+      "seed": 20260965,
+      "baseline_ms": 0.09899995056912303,
+      "verification_ms": 0.10064078960567713,
+      "delta": 0.016574139957862277,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.10141300968825817,
+        0.09850038914009929,
+        0.0999017502181232,
+        0.09899995056912303,
+        0.09895585011690855
+      ],
+      "verification_blocks_ms": [
+        0.10390846990048885,
+        0.10227903025224805,
+        0.10064078960567713,
+        0.09978786809369922,
+        0.10018683038651943
+      ],
+      "verification_tflops": 1.3314680908707924e-06,
+      "verification_max_error": 0.0004397328920948958
+    },
+    {
+      "case_id": "ops.matmul.large_input.bfloat16.backward.native",
+      "input_shapes": [
+        [
+          16,
+          127
+        ],
+        [
+          127,
+          11
+        ]
+      ],
+      "seed": 20261052,
+      "baseline_ms": 0.1984336506575346,
+      "verification_ms": 0.19852473866194487,
+      "delta": 0.00045903506843947284,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.2005893411114812,
+        0.19846315030008554,
+        0.19771461840718985,
+        0.1984336506575346,
+        0.1979183009825647
+      ],
+      "verification_blocks_ms": [
+        0.1996948290616274,
+        0.1988876098766923,
+        0.19737245049327612,
+        0.19852473866194487,
+        0.19691898953169584
+      ],
+      "verification_tflops": 0.0004503620082948311,
+      "verification_max_error": 2.7997778096330277e-07
+    },
+    {
+      "case_id": "ops.matmul.large_input.bfloat16.backward.triton",
+      "input_shapes": [
+        [
+          16,
+          127
+        ],
+        [
+          127,
+          11
+        ]
+      ],
+      "seed": 20261052,
+      "baseline_ms": 0.18304752884432673,
+      "verification_ms": 0.18896385794505477,
+      "delta": 0.032321272721248295,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.18823422957211733,
+        0.18378626089543104,
+        0.18253057962283492,
+        0.18206682987511158,
+        0.18304752884432673
+      ],
+      "verification_blocks_ms": [
+        0.19266931107267737,
+        0.18896385794505477,
+        0.1889303606003523,
+        0.18889226950705051,
+        0.20112807862460613
+      ],
+      "verification_tflops": 0.00047314868024126214,
+      "verification_max_error": 0.005263157894736842
+    },
+    {
+      "case_id": "ops.matmul.large_input.bfloat16.forward.native",
+      "input_shapes": [
+        [
+          16,
+          127
+        ],
+        [
+          127,
+          11
+        ]
+      ],
+      "seed": 20261052,
+      "baseline_ms": 0.041932251770049334,
+      "verification_ms": 0.04358189878985286,
+      "delta": 0.039340768744067445,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.041932251770049334,
+        0.04262228962033987,
+        0.041762369219213724,
+        0.04320882959291339,
+        0.04160338081419468
+      ],
+      "verification_blocks_ms": [
+        0.04344651009887457,
+        0.05004377104341984,
+        0.04392246017232537,
+        0.04358189878985286,
+        0.04281435860320926
+      ],
+      "verification_tflops": 0.0010257469555321073,
+      "verification_max_error": 0.0
+    },
+    {
+      "case_id": "ops.matmul.large_input.bfloat16.forward.triton",
+      "input_shapes": [
+        [
+          16,
+          127
+        ],
+        [
+          127,
+          11
+        ]
+      ],
+      "seed": 20261052,
+      "baseline_ms": 0.09513762081041932,
+      "verification_ms": 0.09511542040854692,
+      "delta": -0.00023335040001304375,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.09699034038931131,
+        0.0964158889837563,
+        0.09513762081041932,
+        0.09397812886163592,
+        0.09459627093747258
+      ],
+      "verification_blocks_ms": [
+        0.09884116007015109,
+        0.09511542040854692,
+        0.10075137950479984,
+        0.09322531055659056,
+        0.0928410398773849
+      ],
+      "verification_tflops": 0.00046999739693084474,
+      "verification_max_error": 0.004484304932735426
+    },
+    {
+      "case_id": "ops.matmul.large_input.float16.backward.native",
+      "input_shapes": [
+        [
+          16,
+          127
+        ],
+        [
+          127,
+          11
+        ]
+      ],
+      "seed": 20261049,
+      "baseline_ms": 0.2123909001238644,
+      "verification_ms": 0.19585209898650646,
+      "delta": -0.07786963155065807,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.2123909001238644,
+        0.20800243131816387,
+        0.22491199197247624,
+        0.21046369103714824,
+        0.21991017973050475
+      ],
+      "verification_blocks_ms": [
+        0.19879570929333568,
+        0.1952626509591937,
+        0.19585209898650646,
+        0.19501447910442948,
+        0.19594399025663733
+      ],
+      "verification_tflops": 0.00045650774468421657,
+      "verification_max_error": 4.335460599334073e-06
+    },
+    {
+      "case_id": "ops.matmul.large_input.float16.backward.triton",
+      "input_shapes": [
+        [
+          16,
+          127
+        ],
+        [
+          127,
+          11
+        ]
+      ],
+      "seed": 20261049,
+      "baseline_ms": 0.18499684054404497,
+      "verification_ms": 0.1840118388645351,
+      "delta": -0.0053244243340219155,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.189220339525491,
+        0.18486665096133947,
+        0.18466247944161296,
+        0.1861165394075215,
+        0.18499684054404497
+      ],
+      "verification_blocks_ms": [
+        0.18510923953726888,
+        0.18443149980157614,
+        0.1820180402137339,
+        0.18396414117887616,
+        0.1840118388645351
+      ],
+      "verification_tflops": 0.0004858817810402946,
+      "verification_max_error": 4.335460599334073e-06
+    },
+    {
+      "case_id": "ops.matmul.large_input.float16.forward.native",
+      "input_shapes": [
+        [
+          16,
+          127
+        ],
+        [
+          127,
+          11
+        ]
+      ],
+      "seed": 20261049,
+      "baseline_ms": 0.039664770010858774,
+      "verification_ms": 0.04012592136859894,
+      "delta": 0.011626220386855124,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.04038069862872362,
+        0.03958577988669276,
+        0.04181146156042814,
+        0.039664770010858774,
+        0.03958187997341156
+      ],
+      "verification_blocks_ms": [
+        0.041193629149347544,
+        0.0398509600199759,
+        0.040791258215904236,
+        0.03970327088609338,
+        0.04012592136859894
+      ],
+      "verification_tflops": 0.0011140927977540149,
+      "verification_max_error": 0.0
+    },
+    {
+      "case_id": "ops.matmul.large_input.float16.forward.triton",
+      "input_shapes": [
+        [
+          16,
+          127
+        ],
+        [
+          127,
+          11
+        ]
+      ],
+      "seed": 20261049,
+      "baseline_ms": 0.13320144033059478,
+      "verification_ms": 0.09248716989532113,
+      "delta": -0.30565938577108664,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.1272853184491396,
+        0.13982029864564538,
+        0.13320144033059478,
+        0.13998889131471515,
+        0.11523188091814518
+      ],
+      "verification_blocks_ms": [
+        0.09597494034096599,
+        0.09318170137703419,
+        0.09248716989532113,
+        0.09206111077219248,
+        0.09206120856106281
+      ],
+      "verification_tflops": 0.00048335352947437895,
+      "verification_max_error": 0.0
+    },
+    {
+      "case_id": "ops.matmul.large_input.float32.backward.native",
+      "input_shapes": [
+        [
+          16,
+          127
+        ],
+        [
+          127,
+          11
+        ]
+      ],
+      "seed": 20261046,
+      "baseline_ms": 0.19885711139068007,
+      "verification_ms": 0.22332224994897842,
+      "delta": 0.12302873348207033,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.20024386933073401,
+        0.19709047861397266,
+        0.19756982801482081,
+        0.20058464026078582,
+        0.19885711139068007
+      ],
+      "verification_blocks_ms": [
+        0.22332224994897842,
+        0.19621745916083455,
+        0.23133788025006652,
+        0.2643984812311828,
+        0.19673841074109077
+      ],
+      "verification_tflops": 0.0004003541967736162,
+      "verification_max_error": 4.838765674425345e-07
+    },
+    {
+      "case_id": "ops.matmul.large_input.float32.backward.triton",
+      "input_shapes": [
+        [
+          16,
+          127
+        ],
+        [
+          127,
+          11
+        ]
+      ],
+      "seed": 20261046,
+      "baseline_ms": 0.19122914876788855,
+      "verification_ms": 0.18665188923478127,
+      "delta": -0.023935992826402686,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.19336653873324394,
+        0.19161710981279612,
+        0.19122914876788855,
+        0.18888596910983324,
+        0.19067500019446015
+      ],
+      "verification_blocks_ms": [
+        0.18987357150763273,
+        0.18665188923478127,
+        0.18657240085303783,
+        0.1856426801532507,
+        0.18873859196901321
+      ],
+      "verification_tflops": 0.00047900934925730956,
+      "verification_max_error": 0.0007597466954557095
+    },
+    {
+      "case_id": "ops.matmul.large_input.float32.forward.native",
+      "input_shapes": [
+        [
+          16,
+          127
+        ],
+        [
+          127,
+          11
+        ]
+      ],
+      "seed": 20261046,
+      "baseline_ms": 0.039409089367836714,
+      "verification_ms": 0.04107824061065912,
+      "delta": 0.042354473792654224,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.03956187982112169,
+        0.039409089367836714,
+        0.038850149139761925,
+        0.04519494017586112,
+        0.03850399050861597
+      ],
+      "verification_blocks_ms": [
+        0.04107824061065912,
+        0.04198533948510885,
+        0.04168918123468757,
+        0.04037060076370835,
+        0.040044030174613
+      ],
+      "verification_tflops": 0.001088264719604375,
+      "verification_max_error": 3.7665823789232094e-07
+    },
+    {
+      "case_id": "ops.matmul.large_input.float32.forward.triton",
+      "input_shapes": [
+        [
+          16,
+          127
+        ],
+        [
+          127,
+          11
+        ]
+      ],
+      "seed": 20261046,
+      "baseline_ms": 0.0913989800028503,
+      "verification_ms": 0.09141787886619568,
+      "delta": 0.00020677324128559604,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.0928950309753418,
+        0.09087213082239032,
+        0.0913989800028503,
+        0.09251647861674428,
+        0.09061516029760242
+      ],
+      "verification_blocks_ms": [
+        0.09407951962202787,
+        0.09215119993314147,
+        0.09138558059930801,
+        0.09045766899362206,
+        0.09141787886619568
+      ],
+      "verification_tflops": 0.0004890071893423744,
+      "verification_max_error": 0.000688907917105055
+    },
+    {
+      "case_id": "ops.matmul.matrix_regular.bfloat16.backward.native",
+      "input_shapes": [
+        [
+          128,
+          256
+        ],
+        [
+          256,
+          192
+        ]
+      ],
+      "seed": 20260944,
+      "baseline_ms": 0.19951564026996493,
+      "verification_ms": 0.19753254018723965,
+      "delta": -0.009939572055814527,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.20383232971653342,
+        0.19951374037191272,
+        0.19901048857718706,
+        0.19952303962782025,
+        0.19951564026996493
+      ],
+      "verification_blocks_ms": [
+        0.19980781013146043,
+        0.19704528152942657,
+        0.19779080990701914,
+        0.19753254018723965,
+        0.19691389985382557
+      ],
+      "verification_tflops": 0.12740090304182541,
+      "verification_max_error": 2.20941742081448e-06
+    },
+    {
+      "case_id": "ops.matmul.matrix_regular.bfloat16.backward.triton",
+      "input_shapes": [
+        [
+          128,
+          256
+        ],
+        [
+          256,
+          192
+        ]
+      ],
+      "seed": 20260944,
+      "baseline_ms": 0.18622132018208504,
+      "verification_ms": 0.18333450891077518,
+      "delta": -0.015502044924217917,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.20135497208684683,
+        0.18635931191965938,
+        0.18485586158931255,
+        0.18531231908127666,
+        0.18622132018208504
+      ],
+      "verification_blocks_ms": [
+        0.18493235111236572,
+        0.18313881941139698,
+        0.18356418935582042,
+        0.18263906938955188,
+        0.18333450891077518
+      ],
+      "verification_tflops": 0.13726725071845391,
+      "verification_max_error": 0.004651162790697674
+    },
+    {
+      "case_id": "ops.matmul.matrix_regular.bfloat16.forward.native",
+      "input_shapes": [
+        [
+          128,
+          256
+        ],
+        [
+          256,
+          192
+        ]
+      ],
+      "seed": 20260944,
+      "baseline_ms": 0.041154720820486546,
+      "verification_ms": 0.04199214978143573,
+      "delta": 0.02034830863273207,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.041154720820486546,
+        0.04106034059077501,
+        0.042366511188447475,
+        0.042236619628965855,
+        0.04066366935148835
+      ],
+      "verification_blocks_ms": [
+        0.041812160052359104,
+        0.04294574959203601,
+        0.04215752938762307,
+        0.04199214978143573,
+        0.04137550015002489
+      ],
+      "verification_tflops": 0.29964915026957656,
+      "verification_max_error": 0.0004734848484848485
+    },
+    {
+      "case_id": "ops.matmul.matrix_regular.bfloat16.forward.triton",
+      "input_shapes": [
+        [
+          128,
+          256
+        ],
+        [
+          256,
+          192
+        ]
+      ],
+      "seed": 20260944,
+      "baseline_ms": 0.09142728056758642,
+      "verification_ms": 0.09285973850637674,
+      "delta": 0.015667729914939255,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.09228939190506935,
+        0.09216620121151209,
+        0.09142728056758642,
+        0.09120539063587785,
+        0.0906257494352758
+      ],
+      "verification_blocks_ms": [
+        0.09624411119148135,
+        0.09299182100221515,
+        0.09285973850637674,
+        0.09214001009240746,
+        0.09246387984603643
+      ],
+      "verification_tflops": 0.13550449530003708,
+      "verification_max_error": 0.003787878787878788
+    },
+    {
+      "case_id": "ops.matmul.matrix_regular.float16.backward.native",
+      "input_shapes": [
+        [
+          128,
+          256
+        ],
+        [
+          256,
+          192
+        ]
+      ],
+      "seed": 20260941,
+      "baseline_ms": 0.19464331911876798,
+      "verification_ms": 0.19490459002554417,
+      "delta": 0.0013423060599206948,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.1983901602216065,
+        0.19499258138239384,
+        0.19464331911876798,
+        0.19307425944134593,
+        0.1942267594859004
+      ],
+      "verification_blocks_ms": [
+        0.19808468176051974,
+        0.19462781958281994,
+        0.19427055027335882,
+        0.19493038998916745,
+        0.19490459002554417
+      ],
+      "verification_tflops": 0.12911868312953415,
+      "verification_max_error": 0.0002810567734682406
+    },
+    {
+      "case_id": "ops.matmul.matrix_regular.float16.backward.triton",
+      "input_shapes": [
+        [
+          128,
+          256
+        ],
+        [
+          256,
+          192
+        ]
+      ],
+      "seed": 20260941,
+      "baseline_ms": 0.18868029117584229,
+      "verification_ms": 0.19106105901300907,
+      "delta": 0.01261799959248533,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.19717836985364556,
+        0.18868029117584229,
+        0.1893215300515294,
+        0.18795966170728207,
+        0.18791237147524953
+      ],
+      "verification_blocks_ms": [
+        0.19115725066512823,
+        0.19229184137657285,
+        0.19106105901300907,
+        0.18971319077536464,
+        0.18806835170835257
+      ],
+      "verification_tflops": 0.13171613373233995,
+      "verification_max_error": 0.0002810567734682406
+    },
+    {
+      "case_id": "ops.matmul.matrix_regular.float16.forward.native",
+      "input_shapes": [
+        [
+          128,
+          256
+        ],
+        [
+          256,
+          192
+        ]
+      ],
+      "seed": 20260941,
+      "baseline_ms": 0.039992539677768946,
+      "verification_ms": 0.04193715052679181,
+      "delta": 0.04862434005669902,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.039992539677768946,
+        0.04119242075830698,
+        0.039706670213490725,
+        0.044312619138509035,
+        0.039231209084391594
+      ],
+      "verification_blocks_ms": [
+        0.051577421836555004,
+        0.04193715052679181,
+        0.051288551185280085,
+        0.04157588817179203,
+        0.03962537972256541
+      ],
+      "verification_tflops": 0.3000421307108438,
+      "verification_max_error": 0.00011770244821092278
+    },
+    {
+      "case_id": "ops.matmul.matrix_regular.float16.forward.triton",
+      "input_shapes": [
+        [
+          128,
+          256
+        ],
+        [
+          256,
+          192
+        ]
+      ],
+      "seed": 20260941,
+      "baseline_ms": 0.09193762904033065,
+      "verification_ms": 0.09230050025507808,
+      "delta": 0.003946928135249772,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.09392993990331888,
+        0.09193762904033065,
+        0.09208241011947393,
+        0.09153306018561125,
+        0.09005261119455099
+      ],
+      "verification_blocks_ms": [
+        0.09380304021760821,
+        0.09260115912184119,
+        0.09230050025507808,
+        0.09114830987527966,
+        0.09035147959366441
+      ],
+      "verification_tflops": 0.13632550165195587,
+      "verification_max_error": 0.00011770244821092278
+    },
+    {
+      "case_id": "ops.matmul.matrix_regular.float32.backward.native",
+      "input_shapes": [
+        [
+          128,
+          256
+        ],
+        [
+          256,
+          192
+        ]
+      ],
+      "seed": 20260938,
+      "baseline_ms": 0.19546094117686152,
+      "verification_ms": 0.19655952928587794,
+      "delta": 0.005620499432786197,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.20104218972846866,
+        0.20261424127966166,
+        0.19546094117686152,
+        0.19545654067769647,
+        0.1952227600850165
+      ],
+      "verification_blocks_ms": [
+        0.19792689010500908,
+        0.1968494988977909,
+        0.19590289099141955,
+        0.19655952928587794,
+        0.19630044931545854
+      ],
+      "verification_tflops": 0.12803156423618922,
+      "verification_max_error": 5.777880552719758e-07
+    },
+    {
+      "case_id": "ops.matmul.matrix_regular.float32.backward.triton",
+      "input_shapes": [
+        [
+          128,
+          256
+        ],
+        [
+          256,
+          192
+        ]
+      ],
+      "seed": 20260938,
+      "baseline_ms": 0.18324821954593062,
+      "verification_ms": 0.18758069025352597,
+      "delta": 0.023642634664231554,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.18554470036178827,
+        0.18324821954593062,
+        0.18389455042779446,
+        0.1825366821140051,
+        0.1807599514722824
+      ],
+      "verification_blocks_ms": [
+        0.18995037069544196,
+        0.18758069025352597,
+        0.1857179799117148,
+        0.1854973891749978,
+        0.18885206896811724
+      ],
+      "verification_tflops": 0.1341599925130191,
+      "verification_max_error": 0.0008332219571028502
+    },
+    {
+      "case_id": "ops.matmul.matrix_regular.float32.forward.native",
+      "input_shapes": [
+        [
+          128,
+          256
+        ],
+        [
+          256,
+          192
+        ]
+      ],
+      "seed": 20260938,
+      "baseline_ms": 0.04128921078518033,
+      "verification_ms": 0.04222643095999956,
+      "delta": 0.022698912306544194,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.041084832046180964,
+        0.04124632105231285,
+        0.042968259658664465,
+        0.04128921078518033,
+        0.04418923053890467
+      ],
+      "verification_blocks_ms": [
+        0.04346729954704642,
+        0.04405324114486575,
+        0.04222643095999956,
+        0.04200675059109926,
+        0.04126501968130469
+      ],
+      "verification_tflops": 0.2979866333462943,
+      "verification_max_error": 4.212070306886487e-07
+    },
+    {
+      "case_id": "ops.matmul.matrix_regular.float32.forward.triton",
+      "input_shapes": [
+        [
+          128,
+          256
+        ],
+        [
+          256,
+          192
+        ]
+      ],
+      "seed": 20260938,
+      "baseline_ms": 0.09081714088097215,
+      "verification_ms": 0.09111280087381601,
+      "delta": 0.0032555527511195503,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.09345387807115912,
+        0.09149187011644244,
+        0.09081714088097215,
+        0.09052596986293793,
+        0.09028078988194466
+      ],
+      "verification_blocks_ms": [
+        0.09476804872974753,
+        0.09322560159489512,
+        0.09111280087381601,
+        0.09080362971872091,
+        0.0903296796604991
+      ],
+      "verification_tflops": 0.13810257043273572,
+      "verification_max_error": 0.0008715516771472887
+    },
+    {
+      "case_id": "ops.matmul.matrix_tail.bfloat16.backward.native",
+      "input_shapes": [
+        [
+          63,
+          127
+        ],
+        [
+          127,
+          65
+        ]
+      ],
+      "seed": 20260935,
+      "baseline_ms": 0.1999622001312673,
+      "verification_ms": 0.19664292223751545,
+      "delta": -0.01659952676842369,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.20204609958454967,
+        0.20016707945615053,
+        0.1999622001312673,
+        0.1989049999974668,
+        0.19928315887227654
+      ],
+      "verification_blocks_ms": [
+        0.19804189214482903,
+        0.19601328996941447,
+        0.19596208119764924,
+        0.19664292223751545,
+        0.19848963944241405
+      ],
+      "verification_tflops": 0.010578870453762658,
+      "verification_max_error": 0.0
+    },
+    {
+      "case_id": "ops.matmul.matrix_tail.bfloat16.backward.triton",
+      "input_shapes": [
+        [
+          63,
+          127
+        ],
+        [
+          127,
+          65
+        ]
+      ],
+      "seed": 20260935,
+      "baseline_ms": 0.18126570852473378,
+      "verification_ms": 0.1866767811588943,
+      "delta": 0.029851606672875786,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.18362507922574878,
+        0.1838759589008987,
+        0.18126570852473378,
+        0.1805191789753735,
+        0.17881834181025624
+      ],
+      "verification_blocks_ms": [
+        0.19295287784188986,
+        0.1866767811588943,
+        0.19681609934195876,
+        0.18441200023517013,
+        0.18377575790509582
+      ],
+      "verification_tflops": 0.011143646183985454,
+      "verification_max_error": 0.007462686567164179
+    },
+    {
+      "case_id": "ops.matmul.matrix_tail.bfloat16.forward.native",
+      "input_shapes": [
+        [
+          63,
+          127
+        ],
+        [
+          127,
+          65
+        ]
+      ],
+      "seed": 20260935,
+      "baseline_ms": 0.04283586051315069,
+      "verification_ms": 0.04473178181797266,
+      "delta": 0.0442601428361622,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.04283586051315069,
+        0.043354721274226904,
+        0.04282825859263539,
+        0.04320302978157997,
+        0.04234400810673833
+      ],
+      "verification_blocks_ms": [
+        0.043611289002001286,
+        0.04273987840861082,
+        0.04473178181797266,
+        0.04563738824799657,
+        0.050224349834024906
+      ],
+      "verification_tflops": 0.023252594860464267,
+      "verification_max_error": 0.0
+    },
+    {
+      "case_id": "ops.matmul.matrix_tail.bfloat16.forward.triton",
+      "input_shapes": [
+        [
+          63,
+          127
+        ],
+        [
+          127,
+          65
+        ]
+      ],
+      "seed": 20260935,
+      "baseline_ms": 0.09504372952505946,
+      "verification_ms": 0.09333238936960697,
+      "delta": -0.018005818626901315,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.09504372952505946,
+        0.09507621871307492,
+        0.09506522910669446,
+        0.09462057147175074,
+        0.09448368102312088
+      ],
+      "verification_blocks_ms": [
+        0.09377745212987065,
+        0.09333238936960697,
+        0.09349367115646601,
+        0.09095401968806982,
+        0.09156065993010998
+      ],
+      "verification_tflops": 0.011144362712937369,
+      "verification_max_error": 0.00546448087431694
+    },
+    {
+      "case_id": "ops.matmul.matrix_tail.float16.backward.native",
+      "input_shapes": [
+        [
+          63,
+          127
+        ],
+        [
+          127,
+          65
+        ]
+      ],
+      "seed": 20260932,
+      "baseline_ms": 0.19737505121156573,
+      "verification_ms": 0.1929537788964808,
+      "delta": -0.02240036057214645,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.19837555941194296,
+        0.19737505121156573,
+        0.1951456698589027,
+        0.1964485482312739,
+        0.19752464024350047
+      ],
+      "verification_blocks_ms": [
+        0.19647174049168825,
+        0.19226593896746635,
+        0.21818653913214803,
+        0.1929537788964808,
+        0.19268299918621778
+      ],
+      "verification_tflops": 0.01078113116984381,
+      "verification_max_error": 0.00012531328320802005
+    },
+    {
+      "case_id": "ops.matmul.matrix_tail.float16.backward.triton",
+      "input_shapes": [
+        [
+          63,
+          127
+        ],
+        [
+          127,
+          65
+        ]
+      ],
+      "seed": 20260932,
+      "baseline_ms": 0.18457129132002592,
+      "verification_ms": 0.18055917927995324,
+      "delta": -0.021737465297981373,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.18882947973906994,
+        0.18650760175660253,
+        0.18457129132002592,
+        0.18333400832489133,
+        0.18416142789646983
+      ],
+      "verification_blocks_ms": [
+        0.18476716009899974,
+        0.18055917927995324,
+        0.18084215000271797,
+        0.17955787014216185,
+        0.1791934994980693
+      ],
+      "verification_tflops": 0.011521208770973646,
+      "verification_max_error": 0.00012531328320802005
+    },
+    {
+      "case_id": "ops.matmul.matrix_tail.float16.forward.native",
+      "input_shapes": [
+        [
+          63,
+          127
+        ],
+        [
+          127,
+          65
+        ]
+      ],
+      "seed": 20260932,
+      "baseline_ms": 0.03979206085205078,
+      "verification_ms": 0.040180329233407974,
+      "delta": 0.009757433343319244,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.03979206085205078,
+        0.039591079112142324,
+        0.04057568032294512,
+        0.039678970351815224,
+        0.04064188105985522
+      ],
+      "verification_blocks_ms": [
+        0.040325308218598366,
+        0.039757469203323126,
+        0.03927461104467511,
+        0.040180329233407974,
+        0.040432391688227654
+      ],
+      "verification_tflops": 0.025886547468485722,
+      "verification_max_error": 9.005763688760806e-05
+    },
+    {
+      "case_id": "ops.matmul.matrix_tail.float16.forward.triton",
+      "input_shapes": [
+        [
+          63,
+          127
+        ],
+        [
+          127,
+          65
+        ]
+      ],
+      "seed": 20260932,
+      "baseline_ms": 0.09622700978070498,
+      "verification_ms": 0.09598743868991733,
+      "delta": -0.002489644969054128,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.10005564894527197,
+        0.09665057063102722,
+        0.09622700978070498,
+        0.09526851121336222,
+        0.09016819996759295
+      ],
+      "verification_blocks_ms": [
+        0.09739310014992952,
+        0.09598743868991733,
+        0.09721632115542889,
+        0.09522791020572186,
+        0.0954999914392829
+      ],
+      "verification_tflops": 0.010836105371663145,
+      "verification_max_error": 9.005763688760806e-05
+    },
+    {
+      "case_id": "ops.matmul.matrix_tail.float32.backward.native",
+      "input_shapes": [
+        [
+          63,
+          127
+        ],
+        [
+          127,
+          65
+        ]
+      ],
+      "seed": 20260929,
+      "baseline_ms": 0.19438853953033686,
+      "verification_ms": 0.19403167068958282,
+      "delta": -0.001835853294727463,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.19781041191890836,
+        0.1947969989851117,
+        0.19338402897119522,
+        0.19438853953033686,
+        0.19247762858867645
+      ],
+      "verification_blocks_ms": [
+        0.19850584911182523,
+        0.19419305957853794,
+        0.1932904403656721,
+        0.19403167068958282,
+        0.19372440176084638
+      ],
+      "verification_tflops": 0.010721239437906285,
+      "verification_max_error": 4.664215543661547e-07
+    },
+    {
+      "case_id": "ops.matmul.matrix_tail.float32.backward.triton",
+      "input_shapes": [
+        [
+          63,
+          127
+        ],
+        [
+          127,
+          65
+        ]
+      ],
+      "seed": 20260929,
+      "baseline_ms": 0.19216596148908138,
+      "verification_ms": 0.18176645040512085,
+      "delta": -0.05411734213164188,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.1960593811236322,
+        0.19209675956517458,
+        0.19216596148908138,
+        0.20114178070798516,
+        0.18772528041154146
+      ],
+      "verification_blocks_ms": [
+        0.18347839824855328,
+        0.18172246171161532,
+        0.18176645040512085,
+        0.18042149022221565,
+        0.18578385934233665
+      ],
+      "verification_tflops": 0.011444686273861426,
+      "verification_max_error": 0.0008748132824060059
+    },
+    {
+      "case_id": "ops.matmul.matrix_tail.float32.forward.native",
+      "input_shapes": [
+        [
+          63,
+          127
+        ],
+        [
+          127,
+          65
+        ]
+      ],
+      "seed": 20260929,
+      "baseline_ms": 0.040752068161964417,
+      "verification_ms": 0.04137149779126048,
+      "delta": 0.015199955664439324,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.04002773901447654,
+        0.039725659880787134,
+        0.040752068161964417,
+        0.04395275842398405,
+        0.045698690228164196
+      ],
+      "verification_blocks_ms": [
+        0.04127101972699165,
+        0.04253368824720383,
+        0.04137149779126048,
+        0.04406395135447383,
+        0.0406513805501163
+      ],
+      "verification_tflops": 0.025141221747589766,
+      "verification_max_error": 4.371751271098187e-07
+    },
+    {
+      "case_id": "ops.matmul.matrix_tail.float32.forward.triton",
+      "input_shapes": [
+        [
+          63,
+          127
+        ],
+        [
+          127,
+          65
+        ]
+      ],
+      "seed": 20260929,
+      "baseline_ms": 0.09492893936112523,
+      "verification_ms": 0.09280523983761668,
+      "delta": -0.02237146583329719,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.09492893936112523,
+        0.09537148987874389,
+        0.09360445896163583,
+        0.09508132003247738,
+        0.09193611796945333
+      ],
+      "verification_blocks_ms": [
+        0.09573036106303334,
+        0.0924309785477817,
+        0.09463686961680651,
+        0.09265315951779485,
+        0.09280523983761668
+      ],
+      "verification_tflops": 0.011207664586826538,
+      "verification_max_error": 0.0008317371839350381
+    },
+    {
+      "case_id": "ops.matmul.matrix_tiny.bfloat16.backward.native",
+      "input_shapes": [
+        [
+          2,
+          2
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "seed": 20261061,
+      "baseline_ms": 0.19698789110407233,
+      "verification_ms": 0.1978661003522575,
+      "delta": 0.0044581889945771724,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.20614440087229013,
+        0.19698789110407233,
+        0.1960439793765545,
+        0.19564002053812146,
+        0.19709028070792556
+      ],
+      "verification_blocks_ms": [
+        0.2020287001505494,
+        0.19819527165964246,
+        0.1978661003522575,
+        0.19693839130923152,
+        0.19737744936719537
+      ],
+      "verification_tflops": 1.6172553026026677e-07,
+      "verification_max_error": 0.0
+    },
+    {
+      "case_id": "ops.matmul.matrix_tiny.bfloat16.backward.triton",
+      "input_shapes": [
+        [
+          2,
+          2
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "seed": 20261061,
+      "baseline_ms": 0.18922173185274005,
+      "verification_ms": 0.1839227508753538,
+      "delta": -0.02800408243546848,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.19227465149015188,
+        0.18922173185274005,
+        0.19850983982905746,
+        0.1850949414074421,
+        0.1857104804366827
+      ],
+      "verification_blocks_ms": [
+        0.1873726211488247,
+        0.18403003923594952,
+        0.1832607202231884,
+        0.18206191947683692,
+        0.1839227508753538
+      ],
+      "verification_tflops": 1.7398608844039475e-07,
+      "verification_max_error": 0.006172839506172839
+    },
+    {
+      "case_id": "ops.matmul.matrix_tiny.bfloat16.forward.native",
+      "input_shapes": [
+        [
+          2,
+          2
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "seed": 20261061,
+      "baseline_ms": 0.04206584068015218,
+      "verification_ms": 0.042700369376689196,
+      "delta": 0.015084179616465132,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.04309413954615593,
+        0.04205804085358977,
+        0.043240131344646215,
+        0.04188376013189554,
+        0.04206584068015218
+      ],
+      "verification_blocks_ms": [
+        0.045663388445973396,
+        0.042700369376689196,
+        0.04227201920002699,
+        0.042720569763332605,
+        0.0416922802105546
+      ],
+      "verification_tflops": 3.747040185730724e-07,
+      "verification_max_error": 0.0
+    },
+    {
+      "case_id": "ops.matmul.matrix_tiny.bfloat16.forward.triton",
+      "input_shapes": [
+        [
+          2,
+          2
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "seed": 20261061,
+      "baseline_ms": 0.091082111466676,
+      "verification_ms": 0.08997390978038311,
+      "delta": -0.012167061879086338,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.09392912965267897,
+        0.09194111917167902,
+        0.091082111466676,
+        0.0899473181925714,
+        0.09058695985004306
+      ],
+      "verification_blocks_ms": [
+        0.09357677074149251,
+        0.09014189941808581,
+        0.08997390978038311,
+        0.0899281189776957,
+        0.08922028820961714
+      ],
+      "verification_tflops": 1.7782932895829832e-07,
+      "verification_max_error": 0.0
+    },
+    {
+      "case_id": "ops.matmul.matrix_tiny.float16.backward.native",
+      "input_shapes": [
+        [
+          2,
+          2
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "seed": 20261058,
+      "baseline_ms": 0.19616426900029182,
+      "verification_ms": 0.19312886986881495,
+      "delta": -0.015473761592496582,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.2024500584229827,
+        0.1961533701978624,
+        0.19616426900029182,
+        0.19616327015683055,
+        0.19674121169373393
+      ],
+      "verification_blocks_ms": [
+        0.19643263891339302,
+        0.19212366081774235,
+        0.19312886986881495,
+        0.19383430015295744,
+        0.19198797177523375
+      ],
+      "verification_tflops": 1.6569247270869642e-07,
+      "verification_max_error": 0.0
+    },
+    {
+      "case_id": "ops.matmul.matrix_tiny.float16.backward.triton",
+      "input_shapes": [
+        [
+          2,
+          2
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "seed": 20261058,
+      "baseline_ms": 0.2513201511465013,
+      "verification_ms": 0.1876274892129004,
+      "delta": -0.2534323715907394,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.2833755500614643,
+        0.2669805404730141,
+        0.24575948016718027,
+        0.2513201511465013,
+        0.18216131953522563
+      ],
+      "verification_blocks_ms": [
+        0.1891926396638155,
+        0.1876274892129004,
+        0.18478757003322244,
+        0.1846592710353434,
+        0.18803935032337904
+      ],
+      "verification_tflops": 1.7055070200129197e-07,
+      "verification_max_error": 0.0
+    },
+    {
+      "case_id": "ops.matmul.matrix_tiny.float16.forward.native",
+      "input_shapes": [
+        [
+          2,
+          2
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "seed": 20261058,
+      "baseline_ms": 0.03907582024112344,
+      "verification_ms": 0.040767970494925976,
+      "delta": 0.04330427981705465,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.03958988003432751,
+        0.04054939141497016,
+        0.03907582024112344,
+        0.038793960120528936,
+        0.038426287937909365
+      ],
+      "verification_blocks_ms": [
+        0.04208433907479048,
+        0.040767970494925976,
+        0.0419288594275713,
+        0.040708070155233145,
+        0.04022581037133932
+      ],
+      "verification_tflops": 3.924649622181064e-07,
+      "verification_max_error": 0.0
+    },
+    {
+      "case_id": "ops.matmul.matrix_tiny.float16.forward.triton",
+      "input_shapes": [
+        [
+          2,
+          2
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "seed": 20261058,
+      "baseline_ms": 0.09309891844168305,
+      "verification_ms": 0.09273445000872016,
+      "delta": -0.00391485141893666,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.09309891844168305,
+        0.09342808043584228,
+        0.09338697884231806,
+        0.09191563120111823,
+        0.0914962706156075
+      ],
+      "verification_blocks_ms": [
+        0.09383584139868617,
+        0.09265686152502894,
+        0.09425730910152197,
+        0.09273445000872016,
+        0.09205670794472098
+      ],
+      "verification_tflops": 1.7253566499284205e-07,
+      "verification_max_error": 0.0
+    },
+    {
+      "case_id": "ops.matmul.matrix_tiny.float32.backward.native",
+      "input_shapes": [
+        [
+          2,
+          2
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "seed": 20261055,
+      "baseline_ms": 0.1944587379693985,
+      "verification_ms": 0.1939479890279472,
+      "delta": -0.0026265157677393125,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.19813488004729152,
+        0.19392407964915037,
+        0.1944587379693985,
+        0.19417095929384232,
+        0.1952960598282516
+      ],
+      "verification_blocks_ms": [
+        0.1975823286920786,
+        0.1935051311738789,
+        0.1933899405412376,
+        0.19467021105811,
+        0.1939479890279472
+      ],
+      "verification_tflops": 1.649926877838827e-07,
+      "verification_max_error": 2.0111166483856164e-07
+    },
+    {
+      "case_id": "ops.matmul.matrix_tiny.float32.backward.triton",
+      "input_shapes": [
+        [
+          2,
+          2
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "seed": 20261055,
+      "baseline_ms": 0.1855655899271369,
+      "verification_ms": 0.18731561955064535,
+      "delta": 0.009430787379252958,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.18999026156961918,
+        0.18798406003043056,
+        0.1855655899271369,
+        0.18352899001911283,
+        0.18293135100975633
+      ],
+      "verification_blocks_ms": [
+        0.1907173916697502,
+        0.18492704955860972,
+        0.18731561955064535,
+        0.18429411109536886,
+        0.1887269876897335
+      ],
+      "verification_tflops": 1.7083465904640172e-07,
+      "verification_max_error": 0.0014934552230911587
+    },
+    {
+      "case_id": "ops.matmul.matrix_tiny.float32.forward.native",
+      "input_shapes": [
+        [
+          2,
+          2
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "seed": 20261055,
+      "baseline_ms": 0.03919122042134404,
+      "verification_ms": 0.04029830917716026,
+      "delta": 0.028248386855880714,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.03897564020007849,
+        0.03907643025740981,
+        0.04034650977700949,
+        0.03919122042134404,
+        0.0415954808704555
+      ],
+      "verification_blocks_ms": [
+        0.04021142143756151,
+        0.04029830917716026,
+        0.04134610993787646,
+        0.0401582196354866,
+        0.04139081109315157
+      ],
+      "verification_tflops": 3.970389906350777e-07,
+      "verification_max_error": 1.3028659010939775e-07
+    },
+    {
+      "case_id": "ops.matmul.matrix_tiny.float32.forward.triton",
+      "input_shapes": [
+        [
+          2,
+          2
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "seed": 20261055,
+      "baseline_ms": 0.09069634834304452,
+      "verification_ms": 0.09079123847186565,
+      "delta": 0.0010462397941559676,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.09296203032135963,
+        0.09069634834304452,
+        0.09244058048352599,
+        0.09011629968881607,
+        0.08988712914288044
+      ],
+      "verification_blocks_ms": [
+        0.09205012116581202,
+        0.09191312827169895,
+        0.08943557040765882,
+        0.08842746959999204,
+        0.09079123847186565
+      ],
+      "verification_tflops": 1.7622845848675225e-07,
+      "verification_max_error": 0.0007395718287559963
+    },
+    {
+      "case_id": "ops.matmul.matrix_vector.bfloat16.backward.native",
+      "input_shapes": [
+        [
+          37,
+          65
+        ],
+        [
+          65
+        ]
+      ],
+      "seed": 20260980,
+      "baseline_ms": 0.17650126945227385,
+      "verification_ms": 0.17415579175576568,
+      "delta": -0.013288729898582319,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.17913470976054668,
+        0.17686153063550591,
+        0.17562346067279577,
+        0.17644337145611644,
+        0.17650126945227385
+      ],
+      "verification_blocks_ms": [
+        0.17612410010769963,
+        0.17415579175576568,
+        0.1739117200486362,
+        0.17398871015757322,
+        0.1745393592864275
+      ],
+      "verification_tflops": 5.523789879748008e-05,
+      "verification_max_error": 0.005405405405405406
+    },
+    {
+      "case_id": "ops.matmul.matrix_vector.bfloat16.backward.triton",
+      "input_shapes": [
+        [
+          37,
+          65
+        ],
+        [
+          65
+        ]
+      ],
+      "seed": 20260980,
+      "baseline_ms": 0.1975167402997613,
+      "verification_ms": 0.18688676180317998,
+      "delta": -0.05381811425425875,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.19865382928401232,
+        0.1975167402997613,
+        0.20380422938615084,
+        0.1930071716196835,
+        0.19239532994106412
+      ],
+      "verification_blocks_ms": [
+        0.1977577107027173,
+        0.18863259116187692,
+        0.18688676180317998,
+        0.1855263882316649,
+        0.18594125052914023
+      ],
+      "verification_tflops": 5.147502106185196e-05,
+      "verification_max_error": 0.005405405405405406
+    },
+    {
+      "case_id": "ops.matmul.matrix_vector.bfloat16.forward.native",
+      "input_shapes": [
+        [
+          37,
+          65
+        ],
+        [
+          65
+        ]
+      ],
+      "seed": 20260980,
+      "baseline_ms": 0.043670989107340574,
+      "verification_ms": 0.04435602109879255,
+      "delta": 0.0156862027962823,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.04360788967460394,
+        0.04378217039629817,
+        0.043670989107340574,
+        0.04378757206723094,
+        0.04339550854638219
+      ],
+      "verification_blocks_ms": [
+        0.04435602109879255,
+        0.0450447597540915,
+        0.043729180470108986,
+        0.045298729091882706,
+        0.044217128306627274
+      ],
+      "verification_tflops": 0.00010844074560445497,
+      "verification_max_error": 0.007042253521126761
+    },
+    {
+      "case_id": "ops.matmul.matrix_vector.bfloat16.forward.triton",
+      "input_shapes": [
+        [
+          37,
+          65
+        ],
+        [
+          65
+        ]
+      ],
+      "seed": 20260980,
+      "baseline_ms": 0.09778755949810147,
+      "verification_ms": 0.09989285841584206,
+      "delta": 0.02152931240483058,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.09888214990496635,
+        0.09855999145656824,
+        0.09778755949810147,
+        0.09648228995501995,
+        0.0960933300666511
+      ],
+      "verification_blocks_ms": [
+        0.1015469990670681,
+        0.10022622998803854,
+        0.09977777022868395,
+        0.09989285841584206,
+        0.09934811852872372
+      ],
+      "verification_tflops": 4.815159037672687e-05,
+      "verification_max_error": 0.007042253521126761
+    },
+    {
+      "case_id": "ops.matmul.matrix_vector.float16.backward.native",
+      "input_shapes": [
+        [
+          37,
+          65
+        ],
+        [
+          65
+        ]
+      ],
+      "seed": 20260977,
+      "baseline_ms": 0.18378276145085692,
+      "verification_ms": 0.18448679940775037,
+      "delta": 0.0038308160751066023,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.193248949944973,
+        0.18378276145085692,
+        0.18367056967690587,
+        0.18346848897635937,
+        0.18381266156211495
+      ],
+      "verification_blocks_ms": [
+        0.1863742107525468,
+        0.1835858798585832,
+        0.18432660959661007,
+        0.18552639987319708,
+        0.18448679940775037
+      ],
+      "verification_tflops": 5.2144652250907115e-05,
+      "verification_max_error": 0.00013054830287206266
+    },
+    {
+      "case_id": "ops.matmul.matrix_vector.float16.backward.triton",
+      "input_shapes": [
+        [
+          37,
+          65
+        ],
+        [
+          65
+        ]
+      ],
+      "seed": 20260977,
+      "baseline_ms": 0.209001530893147,
+      "verification_ms": 0.19005245994776487,
+      "delta": -0.09066474711646932,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.206929431296885,
+        0.2157068788073957,
+        0.209001530893147,
+        0.2080363198183477,
+        0.22182918852195144
+      ],
+      "verification_blocks_ms": [
+        0.19365380983799696,
+        0.19114384893327951,
+        0.19005245994776487,
+        0.1898903795517981,
+        0.18958169966936111
+      ],
+      "verification_tflops": 5.0617603174639345e-05,
+      "verification_max_error": 0.0
+    },
+    {
+      "case_id": "ops.matmul.matrix_vector.float16.forward.native",
+      "input_shapes": [
+        [
+          37,
+          65
+        ],
+        [
+          65
+        ]
+      ],
+      "seed": 20260977,
+      "baseline_ms": 0.03965527983382344,
+      "verification_ms": 0.03990005003288388,
+      "delta": 0.006172449169093097,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.04008292919024825,
+        0.03984685055911541,
+        0.03932541003450751,
+        0.03965527983382344,
+        0.039527679327875376
+      ],
+      "verification_blocks_ms": [
+        0.04028351046144962,
+        0.04152399022132158,
+        0.03984746057540178,
+        0.03990005003288388,
+        0.039845050778239965
+      ],
+      "verification_tflops": 0.00012055122728006124,
+      "verification_max_error": 7.584951456310679e-05
+    },
+    {
+      "case_id": "ops.matmul.matrix_vector.float16.forward.triton",
+      "input_shapes": [
+        [
+          37,
+          65
+        ],
+        [
+          65
+        ]
+      ],
+      "seed": 20260977,
+      "baseline_ms": 0.10560570983216166,
+      "verification_ms": 0.09759737877175212,
+      "delta": -0.0758323680901073,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.11475582141429186,
+        0.10560570983216166,
+        0.11254813987761736,
+        0.10196696035563946,
+        0.09686085162684321
+      ],
+      "verification_blocks_ms": [
+        0.09988876059651375,
+        0.09818281978368759,
+        0.09759737877175212,
+        0.0961580197326839,
+        0.09544507833197713
+      ],
+      "verification_tflops": 4.928411050105141e-05,
+      "verification_max_error": 0.0
+    },
+    {
+      "case_id": "ops.matmul.matrix_vector.float32.backward.native",
+      "input_shapes": [
+        [
+          37,
+          65
+        ],
+        [
+          65
+        ]
+      ],
+      "seed": 20260974,
+      "baseline_ms": 0.18524793209508061,
+      "verification_ms": 0.18492985051125288,
+      "delta": -0.0017170587559620643,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.19513495964929461,
+        0.18598245922476053,
+        0.18493565963581204,
+        0.18524793209508061,
+        0.18512824084609747
+      ],
+      "verification_blocks_ms": [
+        0.18601344898343086,
+        0.18492985051125288,
+        0.1825429918244481,
+        0.18559599062427878,
+        0.1846363814547658
+      ],
+      "verification_tflops": 5.201972517365242e-05,
+      "verification_max_error": 1.7781925313068578e-07
+    },
+    {
+      "case_id": "ops.matmul.matrix_vector.float32.backward.triton",
+      "input_shapes": [
+        [
+          37,
+          65
+        ],
+        [
+          65
+        ]
+      ],
+      "seed": 20260974,
+      "baseline_ms": 0.18935252912342548,
+      "verification_ms": 0.18857720075175166,
+      "delta": -0.004094629077641909,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.19078538054600358,
+        0.18998036161065102,
+        0.18871759064495564,
+        0.18935252912342548,
+        0.18782246857881546
+      ],
+      "verification_blocks_ms": [
+        0.19303746987134218,
+        0.19077857956290245,
+        0.18857720075175166,
+        0.18783247098326683,
+        0.1876628794707358
+      ],
+      "verification_tflops": 5.101358998675582e-05,
+      "verification_max_error": 0.0011789590993106635
+    },
+    {
+      "case_id": "ops.matmul.matrix_vector.float32.forward.native",
+      "input_shapes": [
+        [
+          37,
+          65
+        ],
+        [
+          65
+        ]
+      ],
+      "seed": 20260974,
+      "baseline_ms": 0.0398827507160604,
+      "verification_ms": 0.04037309903651476,
+      "delta": 0.012294746767727238,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.040576879400759935,
+        0.0398827507160604,
+        0.0396630703471601,
+        0.03965637180954218,
+        0.0398950488306582
+      ],
+      "verification_blocks_ms": [
+        0.041689679492264986,
+        0.04021900938823819,
+        0.04040769999846816,
+        0.040168422274291515,
+        0.04037309903651476
+      ],
+      "verification_tflops": 0.0001191387363068086,
+      "verification_max_error": 1.2808806720678415e-07
+    },
+    {
+      "case_id": "ops.matmul.matrix_vector.float32.forward.triton",
+      "input_shapes": [
+        [
+          37,
+          65
+        ],
+        [
+          65
+        ]
+      ],
+      "seed": 20260974,
+      "baseline_ms": 0.10036872001364827,
+      "verification_ms": 0.09731990983709693,
+      "delta": -0.03037609900910121,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.1017744792625308,
+        0.10047079995274544,
+        0.10024513117969036,
+        0.10036872001364827,
+        0.09881006088107824
+      ],
+      "verification_blocks_ms": [
+        0.099683478474617,
+        0.09731990983709693,
+        0.0961711211130023,
+        0.09844549000263214,
+        0.09669245919212699
+      ],
+      "verification_tflops": 4.942462449925635e-05,
+      "verification_max_error": 0.0009303036321228733
+    },
+    {
+      "case_id": "ops.matmul.noncontiguous.bfloat16.backward.native",
+      "input_shapes": [
+        [
+          65,
+          37
+        ],
+        [
+          37,
+          29
+        ]
+      ],
+      "seed": 20260998,
+      "baseline_ms": 0.20672934828326106,
+      "verification_ms": 0.20563335856422782,
+      "delta": -0.005301568104067678,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.20832379814237356,
+        0.20834519062191248,
+        0.20672934828326106,
+        0.2058234391734004,
+        0.2058657305315137
+      ],
+      "verification_blocks_ms": [
+        0.208803650457412,
+        0.20587093895301223,
+        0.20563335856422782,
+        0.2046984387561679,
+        0.20485243061557412
+      ],
+      "verification_tflops": 0.0013566864926386102,
+      "verification_max_error": 0.0
+    },
+    {
+      "case_id": "ops.matmul.noncontiguous.bfloat16.backward.triton",
+      "input_shapes": [
+        [
+          65,
+          37
+        ],
+        [
+          37,
+          29
+        ]
+      ],
+      "seed": 20260998,
+      "baseline_ms": 0.20118867978453636,
+      "verification_ms": 0.184634979814291,
+      "delta": -0.08227948007797259,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.20118867978453636,
+        0.2156881894916296,
+        0.19760273164138198,
+        0.20569924963638186,
+        0.18569038016721606
+      ],
+      "verification_blocks_ms": [
+        0.1852896180935204,
+        0.18644331023097038,
+        0.18209062982350588,
+        0.18345109885558486,
+        0.184634979814291
+      ],
+      "verification_tflops": 0.0015109812901141636,
+      "verification_max_error": 0.006211180124223602
+    },
+    {
+      "case_id": "ops.matmul.noncontiguous.bfloat16.forward.native",
+      "input_shapes": [
+        [
+          65,
+          37
+        ],
+        [
+          37,
+          29
+        ]
+      ],
+      "seed": 20260998,
+      "baseline_ms": 0.06343357032164931,
+      "verification_ms": 0.06437358912080526,
+      "delta": 0.014818948301182466,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.06498183123767376,
+        0.06341408006846905,
+        0.06585953989997506,
+        0.06192392203956842,
+        0.06343357032164931
+      ],
+      "verification_blocks_ms": [
+        0.06938069825991988,
+        0.06565116811543703,
+        0.06437358912080526,
+        0.06378944963216782,
+        0.0640955101698637
+      ],
+      "verification_tflops": 0.0021668824420870677,
+      "verification_max_error": 0.0
+    },
+    {
+      "case_id": "ops.matmul.noncontiguous.bfloat16.forward.triton",
+      "input_shapes": [
+        [
+          65,
+          37
+        ],
+        [
+          37,
+          29
+        ]
+      ],
+      "seed": 20260998,
+      "baseline_ms": 0.09638480143621564,
+      "verification_ms": 0.09901393903419375,
+      "delta": 0.02727751220941199,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.09808494010940194,
+        0.0970243290066719,
+        0.09601803962141275,
+        0.0957781495526433,
+        0.09638480143621564
+      ],
+      "verification_blocks_ms": [
+        0.12137128971517086,
+        0.09747859090566635,
+        0.09901393903419375,
+        0.10855841916054487,
+        0.09855847805738449
+      ],
+      "verification_tflops": 0.0014087915435000331,
+      "verification_max_error": 0.005813953488372093
+    },
+    {
+      "case_id": "ops.matmul.noncontiguous.float16.backward.native",
+      "input_shapes": [
+        [
+          65,
+          37
+        ],
+        [
+          37,
+          29
+        ]
+      ],
+      "seed": 20260995,
+      "baseline_ms": 0.20379042951390147,
+      "verification_ms": 0.20027657970786095,
+      "delta": -0.017242467246484816,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.20834550028666854,
+        0.20379042951390147,
+        0.20387463038787246,
+        0.20283621968701482,
+        0.20286832004785538
+      ],
+      "verification_blocks_ms": [
+        0.2021425892598927,
+        0.20288432016968727,
+        0.20027657970786095,
+        0.1995574403554201,
+        0.19963712897151709
+      ],
+      "verification_tflops": 0.0013929736587620079,
+      "verification_max_error": 1.6430073606729758e-05
+    },
+    {
+      "case_id": "ops.matmul.noncontiguous.float16.backward.triton",
+      "input_shapes": [
+        [
+          65,
+          37
+        ],
+        [
+          37,
+          29
+        ]
+      ],
+      "seed": 20260995,
+      "baseline_ms": 0.18202133011072874,
+      "verification_ms": 0.1797855505719781,
+      "delta": -0.012283063404660122,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.18524222075939178,
+        0.18291654996573925,
+        0.18059216905385256,
+        0.18122800858691335,
+        0.18202133011072874
+      ],
+      "verification_blocks_ms": [
+        0.18630051985383034,
+        0.18095012987032533,
+        0.1797855505719781,
+        0.17786073964089155,
+        0.1786320609971881
+      ],
+      "verification_tflops": 0.0015517376069013337,
+      "verification_max_error": 1.6430073606729758e-05
+    },
+    {
+      "case_id": "ops.matmul.noncontiguous.float16.forward.native",
+      "input_shapes": [
+        [
+          65,
+          37
+        ],
+        [
+          37,
+          29
+        ]
+      ],
+      "seed": 20260995,
+      "baseline_ms": 0.0648455391637981,
+      "verification_ms": 0.06333628902211785,
+      "delta": -0.023274540718489778,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.06733969785273075,
+        0.08453533984720707,
+        0.06435298826545477,
+        0.0648455391637981,
+        0.06441548001021147
+      ],
+      "verification_blocks_ms": [
+        0.06460925797000527,
+        0.06736279930919409,
+        0.06307271076366305,
+        0.06333628902211785,
+        0.0622003898024559
+      ],
+      "verification_tflops": 0.002202370902268813,
+      "verification_max_error": 8.434547908232118e-05
+    },
+    {
+      "case_id": "ops.matmul.noncontiguous.float16.forward.triton",
+      "input_shapes": [
+        [
+          65,
+          37
+        ],
+        [
+          37,
+          29
+        ]
+      ],
+      "seed": 20260995,
+      "baseline_ms": 0.10105215013027191,
+      "verification_ms": 0.09992214851081371,
+      "delta": -0.01118236096907832,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.10105215013027191,
+        0.09918833151459694,
+        0.11053342837840319,
+        0.09893534937873483,
+        0.1029590587131679
+      ],
+      "verification_blocks_ms": [
+        0.10219724150374532,
+        0.09992214851081371,
+        0.10054879123345017,
+        0.09914092952385545,
+        0.09918023133650422
+      ],
+      "verification_tflops": 0.001395986796509927,
+      "verification_max_error": 8.434547908232118e-05
+    },
+    {
+      "case_id": "ops.matmul.noncontiguous.float32.backward.native",
+      "input_shapes": [
+        [
+          65,
+          37
+        ],
+        [
+          37,
+          29
+        ]
+      ],
+      "seed": 20260992,
+      "baseline_ms": 0.20766835892573,
+      "verification_ms": 0.26114559965208173,
+      "delta": 0.2575127044051868,
+      "verdict": "WARN",
+      "baseline_blocks_ms": [
+        0.20985244074836373,
+        0.20454256096854806,
+        0.20766835892573,
+        0.20504052052274346,
+        0.21935262950137258
+      ],
+      "verification_blocks_ms": [
+        0.26114559965208173,
+        0.2360432199202478,
+        0.2988305618055165,
+        0.2764158183708787,
+        0.20421199034899473
+      ],
+      "verification_tflops": 0.0010682929383902262,
+      "verification_max_error": 4.910164610322463e-07
+    },
+    {
+      "case_id": "ops.matmul.noncontiguous.float32.backward.triton",
+      "input_shapes": [
+        [
+          65,
+          37
+        ],
+        [
+          37,
+          29
+        ]
+      ],
+      "seed": 20260992,
+      "baseline_ms": 0.18849279964342713,
+      "verification_ms": 0.18495264928787947,
+      "delta": -0.018781355904546992,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.1860266481526196,
+        0.18849279964342713,
+        0.18711494049057364,
+        0.19697128795087337,
+        0.19275899976491928
+      ],
+      "verification_blocks_ms": [
+        0.1867158804088831,
+        0.18559669144451618,
+        0.18495264928787947,
+        0.18429781077429652,
+        0.18448560032993555
+      ],
+      "verification_tflops": 0.0015083860711060518,
+      "verification_max_error": 0.0008126381933128064
+    },
+    {
+      "case_id": "ops.matmul.noncontiguous.float32.forward.native",
+      "input_shapes": [
+        [
+          65,
+          37
+        ],
+        [
+          37,
+          29
+        ]
+      ],
+      "seed": 20260992,
+      "baseline_ms": 0.0624513695947826,
+      "verification_ms": 0.06082833046093583,
+      "delta": -0.025988847712674734,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.06291243014857173,
+        0.0624513695947826,
+        0.06400611950084567,
+        0.06229097954928874,
+        0.06215830100700259
+      ],
+      "verification_blocks_ms": [
+        0.06082833046093583,
+        0.0618734210729599,
+        0.060266279615461826,
+        0.05986922886222601,
+        0.06125739077106118
+      ],
+      "verification_tflops": 0.0022931748897757594,
+      "verification_max_error": 4.2125641128854845e-07
+    },
+    {
+      "case_id": "ops.matmul.noncontiguous.float32.forward.triton",
+      "input_shapes": [
+        [
+          65,
+          37
+        ],
+        [
+          37,
+          29
+        ]
+      ],
+      "seed": 20260992,
+      "baseline_ms": 0.1018801680766046,
+      "verification_ms": 0.09621650911867619,
+      "delta": -0.05559137823241378,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.10753912152722478,
+        0.10367118986323476,
+        0.1018801680766046,
+        0.09926242055371404,
+        0.09903584141284227
+      ],
+      "verification_blocks_ms": [
+        0.09872766910120845,
+        0.09618072072044015,
+        0.09786644950509071,
+        0.09592344984412193,
+        0.09621650911867619
+      ],
+      "verification_tflops": 0.0014497512046290212,
+      "verification_max_error": 0.0009310702814835341
+    },
+    {
+      "case_id": "ops.matmul.rank_one.bfloat16.backward.native",
+      "input_shapes": [
+        [
+          37,
+          1
+        ],
+        [
+          1,
+          65
+        ]
+      ],
+      "seed": 20261070,
+      "baseline_ms": 0.1849317504093051,
+      "verification_ms": 0.17442567041143775,
+      "delta": -0.056810579982152776,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.18630371894687414,
+        0.19049911992624402,
+        0.1849317504093051,
+        0.1799951191060245,
+        0.17787202959880233
+      ],
+      "verification_blocks_ms": [
+        0.17745046876370907,
+        0.1748832198791206,
+        0.17413179157301784,
+        0.17442567041143775,
+        0.17401639837771654
+      ],
+      "verification_tflops": 5.5152432421834515e-05,
+      "verification_max_error": 0.0
+    },
+    {
+      "case_id": "ops.matmul.rank_one.bfloat16.backward.triton",
+      "input_shapes": [
+        [
+          37,
+          1
+        ],
+        [
+          1,
+          65
+        ]
+      ],
+      "seed": 20261070,
+      "baseline_ms": 0.17445145873352885,
+      "verification_ms": 0.17749676946550608,
+      "delta": 0.017456493365463288,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.1793169998563826,
+        0.1757787400856614,
+        0.17386812018230557,
+        0.17433717846870422,
+        0.17445145873352885
+      ],
+      "verification_blocks_ms": [
+        0.18035928951576352,
+        0.1765344711020589,
+        0.17585561843588948,
+        0.17749676946550608,
+        0.17833247780799866
+      ],
+      "verification_tflops": 5.419816951580918e-05,
+      "verification_max_error": 0.005917159763313609
+    },
+    {
+      "case_id": "ops.matmul.rank_one.bfloat16.forward.native",
+      "input_shapes": [
+        [
+          37,
+          1
+        ],
+        [
+          1,
+          65
+        ]
+      ],
+      "seed": 20261070,
+      "baseline_ms": 0.04243921022862196,
+      "verification_ms": 0.04180955933406949,
+      "delta": -0.014836536569849179,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.04243921022862196,
+        0.04282637033611536,
+        0.04315094090998173,
+        0.04204893950372934,
+        0.04202903946861625
+      ],
+      "verification_blocks_ms": [
+        0.04212734056636691,
+        0.0413949997164309,
+        0.0459487596526742,
+        0.04180955933406949,
+        0.041187419556081295
+      ],
+      "verification_tflops": 0.00011504546033520281,
+      "verification_max_error": 0.0013513513513513514
+    },
+    {
+      "case_id": "ops.matmul.rank_one.bfloat16.forward.triton",
+      "input_shapes": [
+        [
+          37,
+          1
+        ],
+        [
+          1,
+          65
+        ]
+      ],
+      "seed": 20261070,
+      "baseline_ms": 0.09151405887678266,
+      "verification_ms": 0.09539110120385885,
+      "delta": 0.042365537871032144,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.0931767001748085,
+        0.09299783036112785,
+        0.09151405887678266,
+        0.09112110128626227,
+        0.09097872069105506
+      ],
+      "verification_blocks_ms": [
+        0.09556037141010165,
+        0.09579645935446024,
+        0.09539110120385885,
+        0.09401503019034863,
+        0.0942636001855135
+      ],
+      "verification_tflops": 5.042399070035498e-05,
+      "verification_max_error": 0.005405405405405406
+    },
+    {
+      "case_id": "ops.matmul.rank_one.float16.backward.native",
+      "input_shapes": [
+        [
+          37,
+          1
+        ],
+        [
+          1,
+          65
+        ]
+      ],
+      "seed": 20261067,
+      "baseline_ms": 0.16805537976324558,
+      "verification_ms": 0.16911376966163516,
+      "delta": 0.006297863834413553,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.17129536950960755,
+        0.16827356070280075,
+        0.16699209110811353,
+        0.16805537976324558,
+        0.16679459949955344
+      ],
+      "verification_blocks_ms": [
+        0.17146504949778318,
+        0.16922666924074292,
+        0.16840534983202815,
+        0.1685216394253075,
+        0.16911376966163516
+      ],
+      "verification_tflops": 5.68847824706871e-05,
+      "verification_max_error": 0.0
+    },
+    {
+      "case_id": "ops.matmul.rank_one.float16.backward.triton",
+      "input_shapes": [
+        [
+          37,
+          1
+        ],
+        [
+          1,
+          65
+        ]
+      ],
+      "seed": 20261067,
+      "baseline_ms": 0.1810150290839374,
+      "verification_ms": 0.17715769819915295,
+      "delta": -0.02130945095722303,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.17970615066587925,
+        0.1818484510295093,
+        0.18073405139148235,
+        0.18962029833346605,
+        0.1810150290839374
+      ],
+      "verification_blocks_ms": [
+        0.18125219969078898,
+        0.1771955005824566,
+        0.17715769819915295,
+        0.17372603062540293,
+        0.1742796809412539
+      ],
+      "verification_tflops": 5.430190219103895e-05,
+      "verification_max_error": 0.0
+    },
+    {
+      "case_id": "ops.matmul.rank_one.float16.forward.native",
+      "input_shapes": [
+        [
+          37,
+          1
+        ],
+        [
+          1,
+          65
+        ]
+      ],
+      "seed": 20261067,
+      "baseline_ms": 0.04158149007707834,
+      "verification_ms": 0.0398502591997385,
+      "delta": -0.041634652200551514,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.04158149007707834,
+        0.0415372010320425,
+        0.04182676086202264,
+        0.04060857929289341,
+        0.0618187291547656
+      ],
+      "verification_blocks_ms": [
+        0.0398502591997385,
+        0.04051869036629796,
+        0.03864447120577097,
+        0.04041000967845321,
+        0.03943138988688588
+      ],
+      "verification_tflops": 0.00012070184978951311,
+      "verification_max_error": 0.0
+    },
+    {
+      "case_id": "ops.matmul.rank_one.float16.forward.triton",
+      "input_shapes": [
+        [
+          37,
+          1
+        ],
+        [
+          1,
+          65
+        ]
+      ],
+      "seed": 20261067,
+      "baseline_ms": 0.09481834946200252,
+      "verification_ms": 0.09360337164252996,
+      "delta": -0.01281374150010317,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.09481834946200252,
+        0.09252496995031834,
+        0.09312161011621356,
+        0.09829710936173797,
+        0.0980101409368217
+      ],
+      "verification_blocks_ms": [
+        0.0981249287724495,
+        0.09460055967792869,
+        0.09310841094702482,
+        0.09360337164252996,
+        0.0921927997842431
+      ],
+      "verification_tflops": 5.1387037834163985e-05,
+      "verification_max_error": 0.0
+    },
+    {
+      "case_id": "ops.matmul.rank_one.float32.backward.native",
+      "input_shapes": [
+        [
+          37,
+          1
+        ],
+        [
+          1,
+          65
+        ]
+      ],
+      "seed": 20261064,
+      "baseline_ms": 0.1691499794833362,
+      "verification_ms": 0.17084221122786403,
+      "delta": 0.010004327223075649,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.1710735890083015,
+        0.16787159023806453,
+        0.16779200872406363,
+        0.16952743055298924,
+        0.1691499794833362
+      ],
+      "verification_blocks_ms": [
+        0.17651556991040707,
+        0.1713648601435125,
+        0.17084221122786403,
+        0.17070623114705086,
+        0.1699878997169435
+      ],
+      "verification_tflops": 5.630926883268411e-05,
+      "verification_max_error": 6.662905995610249e-07
+    },
+    {
+      "case_id": "ops.matmul.rank_one.float32.backward.triton",
+      "input_shapes": [
+        [
+          37,
+          1
+        ],
+        [
+          1,
+          65
+        ]
+      ],
+      "seed": 20261064,
+      "baseline_ms": 0.17254514852538705,
+      "verification_ms": 0.17514778999611735,
+      "delta": 0.015083828742639804,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.17677733907476068,
+        0.17426607897505164,
+        0.17254514852538705,
+        0.17143084900453687,
+        0.17220058012753725
+      ],
+      "verification_blocks_ms": [
+        0.17691542161628604,
+        0.17585262889042497,
+        0.17514778999611735,
+        0.17503561219200492,
+        0.17508900025859475
+      ],
+      "verification_tflops": 5.492504358869303e-05,
+      "verification_max_error": 0.0009091479613085775
+    },
+    {
+      "case_id": "ops.matmul.rank_one.float32.forward.native",
+      "input_shapes": [
+        [
+          37,
+          1
+        ],
+        [
+          1,
+          65
+        ]
+      ],
+      "seed": 20261064,
+      "baseline_ms": 0.04145090002566576,
+      "verification_ms": 0.03993774065747857,
+      "delta": -0.03650486158926014,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.04206294193863869,
+        0.04145090002566576,
+        0.043014849070459604,
+        0.04093625117093325,
+        0.04052998963743448
+      ],
+      "verification_blocks_ms": [
+        0.03993774065747857,
+        0.04041700158268213,
+        0.039467590395361185,
+        0.03961337963119149,
+        0.040162631776183844
+      ],
+      "verification_tflops": 0.00012043745892519084,
+      "verification_max_error": 2.4899493195715496e-07
+    },
+    {
+      "case_id": "ops.matmul.rank_one.float32.forward.triton",
+      "input_shapes": [
+        [
+          37,
+          1
+        ],
+        [
+          1,
+          65
+        ]
+      ],
+      "seed": 20261064,
+      "baseline_ms": 0.09103420889005065,
+      "verification_ms": 0.09209471987560391,
+      "delta": 0.01164958753949441,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.09697653818875551,
+        0.09818352991715074,
+        0.09074964094907045,
+        0.09103420889005065,
+        0.08930958108976483
+      ],
+      "verification_blocks_ms": [
+        0.09220659965649247,
+        0.09211921133100986,
+        0.09041646961122751,
+        0.09209471987560391,
+        0.08915180107578635
+      ],
+      "verification_tflops": 5.2228835773615065e-05,
+      "verification_max_error": 0.0010024535960595057
+    },
+    {
+      "case_id": "ops.matmul.vector_matrix.bfloat16.backward.native",
+      "input_shapes": [
+        [
+          65
+        ],
+        [
+          65,
+          29
+        ]
+      ],
+      "seed": 20260989,
+      "baseline_ms": 0.1859555603004992,
+      "verification_ms": 0.18308833008632064,
+      "delta": -0.015418900136920821,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.19705358194187284,
+        0.19179299008101225,
+        0.18483486026525497,
+        0.1859555603004992,
+        0.18550998996943235
+      ],
+      "verification_blocks_ms": [
+        0.1874495088122785,
+        0.18414802849292755,
+        0.18284436082467437,
+        0.1828824495896697,
+        0.18308833008632064
+      ],
+      "verification_tflops": 4.118230799551843e-05,
+      "verification_max_error": 0.0015625
+    },
+    {
+      "case_id": "ops.matmul.vector_matrix.bfloat16.backward.triton",
+      "input_shapes": [
+        [
+          65
+        ],
+        [
+          65,
+          29
+        ]
+      ],
+      "seed": 20260989,
+      "baseline_ms": 0.1895856996998191,
+      "verification_ms": 0.19083268009126186,
+      "delta": 0.006577396889202003,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.19445623038336635,
+        0.18958149943500757,
+        0.18714443081989884,
+        0.1895856996998191,
+        0.18989948090165854
+      ],
+      "verification_blocks_ms": [
+        0.19554942147806287,
+        0.19005336100235581,
+        0.1906315004453063,
+        0.19204495940357447,
+        0.19083268009126186
+      ],
+      "verification_tflops": 3.951105228095181e-05,
+      "verification_max_error": 0.004219409282700422
+    },
+    {
+      "case_id": "ops.matmul.vector_matrix.bfloat16.forward.native",
+      "input_shapes": [
+        [
+          65
+        ],
+        [
+          65,
+          29
+        ]
+      ],
+      "seed": 20260989,
+      "baseline_ms": 0.044893871527165174,
+      "verification_ms": 0.046329430770128965,
+      "delta": 0.03197673076814356,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.044893871527165174,
+        0.0465261097997427,
+        0.044628388714045286,
+        0.04580028122290969,
+        0.04480098141357303
+      ],
+      "verification_blocks_ms": [
+        0.046329430770128965,
+        0.04634972894564271,
+        0.04712925059720874,
+        0.04589287098497152,
+        0.04512103972956538
+      ],
+      "verification_tflops": 8.137376042251567e-05,
+      "verification_max_error": 0.0
+    },
+    {
+      "case_id": "ops.matmul.vector_matrix.bfloat16.forward.triton",
+      "input_shapes": [
+        [
+          65
+        ],
+        [
+          65,
+          29
+        ]
+      ],
+      "seed": 20260989,
+      "baseline_ms": 0.09750618832185864,
+      "verification_ms": 0.09665328077971935,
+      "delta": -0.008747214477546006,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.09998754831030965,
+        0.09780367137864232,
+        0.09750618832185864,
+        0.09596792981028557,
+        0.09648008970543742
+      ],
+      "verification_blocks_ms": [
+        0.09854719042778015,
+        0.09775076061487198,
+        0.09559087920933962,
+        0.09665328077971935,
+        0.0963329104706645
+      ],
+      "verification_tflops": 3.900540126094773e-05,
+      "verification_max_error": 0.0037313432835820895
+    },
+    {
+      "case_id": "ops.matmul.vector_matrix.float16.backward.native",
+      "input_shapes": [
+        [
+          65
+        ],
+        [
+          65,
+          29
+        ]
+      ],
+      "seed": 20260986,
+      "baseline_ms": 0.1821975107304752,
+      "verification_ms": 0.18258068012073636,
+      "delta": 0.0021030440466773825,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.1821975107304752,
+        0.18084324896335602,
+        0.18213392002508044,
+        0.18439949955791235,
+        0.19129513995721936
+      ],
+      "verification_blocks_ms": [
+        0.18618942936882377,
+        0.18279355950653553,
+        0.18151358934119344,
+        0.18258068012073636,
+        0.18174896016716957
+      ],
+      "verification_tflops": 4.1296811880720204e-05,
+      "verification_max_error": 0.0
+    },
+    {
+      "case_id": "ops.matmul.vector_matrix.float16.backward.triton",
+      "input_shapes": [
+        [
+          65
+        ],
+        [
+          65,
+          29
+        ]
+      ],
+      "seed": 20260986,
+      "baseline_ms": 0.20223377970978618,
+      "verification_ms": 0.18476857105270028,
+      "delta": -0.08636148066929861,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.2140761399641633,
+        0.21384696010500193,
+        0.20223377970978618,
+        0.19318885868415236,
+        0.19184238044545054
+      ],
+      "verification_blocks_ms": [
+        0.18930872902274132,
+        0.18476857105270028,
+        0.18355228938162327,
+        0.1839045505039394,
+        0.18566787941381335
+      ],
+      "verification_tflops": 4.0807805986925215e-05,
+      "verification_max_error": 0.0
+    },
+    {
+      "case_id": "ops.matmul.vector_matrix.float16.forward.native",
+      "input_shapes": [
+        [
+          65
+        ],
+        [
+          65,
+          29
+        ]
+      ],
+      "seed": 20260986,
+      "baseline_ms": 0.04623563960194588,
+      "verification_ms": 0.04787757992744446,
+      "delta": 0.03551243888122779,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.046464111655950546,
+        0.04592727171257138,
+        0.04650541115552187,
+        0.04623563960194588,
+        0.045904070138931274
+      ],
+      "verification_blocks_ms": [
+        0.04525712924078107,
+        0.04787757992744446,
+        0.05021414952352643,
+        0.048539319541305304,
+        0.044075348414480686
+      ],
+      "verification_tflops": 7.874249295209165e-05,
+      "verification_max_error": 0.0
+    },
+    {
+      "case_id": "ops.matmul.vector_matrix.float16.forward.triton",
+      "input_shapes": [
+        [
+          65
+        ],
+        [
+          65,
+          29
+        ]
+      ],
+      "seed": 20260986,
+      "baseline_ms": 0.09807063033804297,
+      "verification_ms": 0.09957399219274521,
+      "delta": 0.015329378933532256,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.10042250854894519,
+        0.09793645003810525,
+        0.09925513062626123,
+        0.09807063033804297,
+        0.09711422026157379
+      ],
+      "verification_blocks_ms": [
+        0.10015083011239767,
+        0.09957399219274521,
+        0.09835180826485157,
+        0.09993286104872823,
+        0.0976933678612113
+      ],
+      "verification_tflops": 3.786129206010358e-05,
+      "verification_max_error": 0.0
+    },
+    {
+      "case_id": "ops.matmul.vector_matrix.float32.backward.native",
+      "input_shapes": [
+        [
+          65
+        ],
+        [
+          65,
+          29
+        ]
+      ],
+      "seed": 20260983,
+      "baseline_ms": 0.18302074167877436,
+      "verification_ms": 0.18111592158675194,
+      "delta": -0.0104076733300843,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.18465167842805386,
+        0.18252788111567497,
+        0.18302074167877436,
+        0.18319372087717056,
+        0.18291135085746646
+      ],
+      "verification_blocks_ms": [
+        0.1834230893291533,
+        0.1820768299512565,
+        0.1802542107179761,
+        0.18111592158675194,
+        0.1809630310162902
+      ],
+      "verification_tflops": 4.1630796088727335e-05,
+      "verification_max_error": 3.679745832595851e-07
+    },
+    {
+      "case_id": "ops.matmul.vector_matrix.float32.backward.triton",
+      "input_shapes": [
+        [
+          65
+        ],
+        [
+          65,
+          29
+        ]
+      ],
+      "seed": 20260983,
+      "baseline_ms": 0.18696724902838469,
+      "verification_ms": 0.19116744864732027,
+      "delta": 0.022464895005744667,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.19079928984865546,
+        0.18597054993733764,
+        0.18696724902838469,
+        0.18581977114081383,
+        0.18724033143371344
+      ],
+      "verification_blocks_ms": [
+        0.20648686913773417,
+        0.19249191973358393,
+        0.19089497858658433,
+        0.19073748961091042,
+        0.19116744864732027
+      ],
+      "verification_tflops": 3.94418613281299e-05,
+      "verification_max_error": 0.0008886216084752842
+    },
+    {
+      "case_id": "ops.matmul.vector_matrix.float32.forward.native",
+      "input_shapes": [
+        [
+          65
+        ],
+        [
+          65,
+          29
+        ]
+      ],
+      "seed": 20260983,
+      "baseline_ms": 0.045367220882326365,
+      "verification_ms": 0.04576568026095629,
+      "delta": 0.008782979668590318,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.045216530561447144,
+        0.04776239162310958,
+        0.045367220882326365,
+        0.045643390621989965,
+        0.044795379508286715
+      ],
+      "verification_blocks_ms": [
+        0.04386816872283816,
+        0.04576568026095629,
+        0.0433116196654737,
+        0.04656099947169423,
+        0.04652731120586395
+      ],
+      "verification_tflops": 8.237613815644012e-05,
+      "verification_max_error": 4.4508838843397765e-07
+    },
+    {
+      "case_id": "ops.matmul.vector_matrix.float32.forward.triton",
+      "input_shapes": [
+        [
+          65
+        ],
+        [
+          65,
+          29
+        ]
+      ],
+      "seed": 20260983,
+      "baseline_ms": 0.09943669894710183,
+      "verification_ms": 0.09825540939345956,
+      "delta": -0.011879814657470567,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.10036010993644595,
+        0.09989945916458964,
+        0.09943669894710183,
+        0.0974672008305788,
+        0.09719531983137131
+      ],
+      "verification_blocks_ms": [
+        0.10169159155339003,
+        0.09897575015202165,
+        0.09814612101763487,
+        0.09825540939345956,
+        0.09824021952226758
+      ],
+      "verification_tflops": 3.8369388751953566e-05,
+      "verification_max_error": 0.000646379612103244
+    },
+    {
+      "case_id": "ops.matmul.zero_input.bfloat16.backward.native",
+      "input_shapes": [
+        [
+          7,
+          17
+        ],
+        [
+          17,
+          9
+        ]
+      ],
+      "seed": 20261043,
+      "baseline_ms": 0.1971890707500279,
+      "verification_ms": 0.1996742282062769,
+      "delta": 0.012602916818850396,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.19998010015115142,
+        0.19678571028634906,
+        0.1990005001425743,
+        0.1943411398679018,
+        0.1971890707500279
+      ],
+      "verification_blocks_ms": [
+        0.20293741021305323,
+        0.1996742282062769,
+        0.19996120128780603,
+        0.19947624998167157,
+        0.19764711847528815
+      ],
+      "verification_tflops": 2.145494708297728e-05,
+      "verification_max_error": 0.0
+    },
+    {
+      "case_id": "ops.matmul.zero_input.bfloat16.backward.triton",
+      "input_shapes": [
+        [
+          7,
+          17
+        ],
+        [
+          17,
+          9
+        ]
+      ],
+      "seed": 20261043,
+      "baseline_ms": 0.1856001908890903,
+      "verification_ms": 0.2050944115035236,
+      "delta": 0.10503340821498686,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.1878075790591538,
+        0.18535071052610874,
+        0.1856001908890903,
+        0.18573218025267124,
+        0.18511753994971514
+      ],
+      "verification_blocks_ms": [
+        0.18592535983771086,
+        0.21136809838935733,
+        0.1863777101971209,
+        0.21369956899434328,
+        0.2050944115035236
+      ],
+      "verification_tflops": 2.088794116131438e-05,
+      "verification_max_error": 0.0058823529411764705
+    },
+    {
+      "case_id": "ops.matmul.zero_input.bfloat16.forward.native",
+      "input_shapes": [
+        [
+          7,
+          17
+        ],
+        [
+          17,
+          9
+        ]
+      ],
+      "seed": 20261043,
+      "baseline_ms": 0.04111442947760224,
+      "verification_ms": 0.04172937944531441,
+      "delta": 0.014957035170515276,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.04068826790899038,
+        0.04080786136910319,
+        0.04278897074982524,
+        0.041412210557609797,
+        0.04111442947760224
+      ],
+      "verification_blocks_ms": [
+        0.042768470011651516,
+        0.04172937944531441,
+        0.04414113936945796,
+        0.04052759148180485,
+        0.04081706050783396
+      ],
+      "verification_tflops": 5.1330741757304394e-05,
+      "verification_max_error": 0.0
+    },
+    {
+      "case_id": "ops.matmul.zero_input.bfloat16.forward.triton",
+      "input_shapes": [
+        [
+          7,
+          17
+        ],
+        [
+          17,
+          9
+        ]
+      ],
+      "seed": 20261043,
+      "baseline_ms": 0.09515610989183187,
+      "verification_ms": 0.09077154099941254,
+      "delta": -0.046077639127991565,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.09576166048645973,
+        0.09457346983253956,
+        0.09578585857525468,
+        0.09515610989183187,
+        0.09286443935707211
+      ],
+      "verification_blocks_ms": [
+        0.09296243079006672,
+        0.09158775908872485,
+        0.09077154099941254,
+        0.0900306086987257,
+        0.08895072154700756
+      ],
+      "verification_tflops": 2.3597704483323278e-05,
+      "verification_max_error": 0.0
+    },
+    {
+      "case_id": "ops.matmul.zero_input.float16.backward.native",
+      "input_shapes": [
+        [
+          7,
+          17
+        ],
+        [
+          17,
+          9
+        ]
+      ],
+      "seed": 20261040,
+      "baseline_ms": 0.1949674915522337,
+      "verification_ms": 0.19680269993841648,
+      "delta": 0.009412894280845352,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.19832376157864928,
+        0.19475180888548493,
+        0.19479779992252588,
+        0.1949674915522337,
+        0.19536524079740047
+      ],
+      "verification_blocks_ms": [
+        0.20140486070886254,
+        0.19825497176498175,
+        0.19680269993841648,
+        0.19458441995084286,
+        0.1960083795711398
+      ],
+      "verification_tflops": 2.1767994043478824e-05,
+      "verification_max_error": 0.0
+    },
+    {
+      "case_id": "ops.matmul.zero_input.float16.backward.triton",
+      "input_shapes": [
+        [
+          7,
+          17
+        ],
+        [
+          17,
+          9
+        ]
+      ],
+      "seed": 20261040,
+      "baseline_ms": 0.2524012513458729,
+      "verification_ms": 0.18410973018035293,
+      "delta": -0.2705672844384518,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.24557669879868624,
+        0.276568210683763,
+        0.22319206036627293,
+        0.2631409093737602,
+        0.2524012513458729
+      ],
+      "verification_blocks_ms": [
+        0.18590056104585528,
+        0.18429531017318368,
+        0.1821158197708428,
+        0.18410973018035293,
+        0.1808669394813478
+      ],
+      "verification_tflops": 2.3268732162082994e-05,
+      "verification_max_error": 0.0
+    },
+    {
+      "case_id": "ops.matmul.zero_input.float16.forward.native",
+      "input_shapes": [
+        [
+          7,
+          17
+        ],
+        [
+          17,
+          9
+        ]
+      ],
+      "seed": 20261040,
+      "baseline_ms": 0.03880484960973263,
+      "verification_ms": 0.04068627022206783,
+      "delta": 0.04848416193483529,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.04027880961075425,
+        0.038615381345152855,
+        0.038963439874351025,
+        0.038699470460414886,
+        0.03880484960973263
+      ],
+      "verification_blocks_ms": [
+        0.03953739069402218,
+        0.041174329817295074,
+        0.04068627022206783,
+        0.04078106954693794,
+        0.040245719719678164
+      ],
+      "verification_tflops": 5.264675253614671e-05,
+      "verification_max_error": 0.0
+    },
+    {
+      "case_id": "ops.matmul.zero_input.float16.forward.triton",
+      "input_shapes": [
+        [
+          7,
+          17
+        ],
+        [
+          17,
+          9
+        ]
+      ],
+      "seed": 20261040,
+      "baseline_ms": 0.09879107121378183,
+      "verification_ms": 0.09141358081251383,
+      "delta": -0.07467770427656639,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.10639842832461,
+        0.10811425978317857,
+        0.09879107121378183,
+        0.09567276807501912,
+        0.09542268933728337
+      ],
+      "verification_blocks_ms": [
+        0.09954468812793493,
+        0.09637500159442425,
+        0.09099682094529271,
+        0.09141358081251383,
+        0.0901850895024836
+      ],
+      "verification_tflops": 2.3431966902086134e-05,
+      "verification_max_error": 0.0
+    },
+    {
+      "case_id": "ops.matmul.zero_input.float32.backward.native",
+      "input_shapes": [
+        [
+          7,
+          17
+        ],
+        [
+          17,
+          9
+        ]
+      ],
+      "seed": 20261037,
+      "baseline_ms": 0.19701919052749872,
+      "verification_ms": 0.1966873207129538,
+      "delta": -0.0016844542587773903,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.1975993299856782,
+        0.19701919052749872,
+        0.19515266874805093,
+        0.20262924022972584,
+        0.19515096908435225
+      ],
+      "verification_blocks_ms": [
+        0.19775062100961804,
+        0.1966873207129538,
+        0.20313998917117715,
+        0.1941572711803019,
+        0.19449441926553845
+      ],
+      "verification_tflops": 2.178076341917375e-05,
+      "verification_max_error": 2.878281946598199e-07
+    },
+    {
+      "case_id": "ops.matmul.zero_input.float32.backward.triton",
+      "input_shapes": [
+        [
+          7,
+          17
+        ],
+        [
+          17,
+          9
+        ]
+      ],
+      "seed": 20261037,
+      "baseline_ms": 0.18518532859161496,
+      "verification_ms": 0.1893404289148748,
+      "delta": 0.022437524370102713,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.18984477035701275,
+        0.187608499545604,
+        0.18518532859161496,
+        0.1851037284359336,
+        0.18271167064085603
+      ],
+      "verification_blocks_ms": [
+        0.19150962121784687,
+        0.1893404289148748,
+        0.18981338012963533,
+        0.18723852932453156,
+        0.18602935131639242
+      ],
+      "verification_tflops": 2.2625912619676357e-05,
+      "verification_max_error": 0.000973089560505919
+    },
+    {
+      "case_id": "ops.matmul.zero_input.float32.forward.native",
+      "input_shapes": [
+        [
+          7,
+          17
+        ],
+        [
+          17,
+          9
+        ]
+      ],
+      "seed": 20261037,
+      "baseline_ms": 0.040382700972259045,
+      "verification_ms": 0.0453243195079267,
+      "delta": 0.1223696884233254,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.04067357862368226,
+        0.040382700972259045,
+        0.04088585032150149,
+        0.03980256151407957,
+        0.03898103954270482
+      ],
+      "verification_blocks_ms": [
+        0.04052618984133005,
+        0.039504889864474535,
+        0.04681947873905301,
+        0.0453243195079267,
+        0.04549010889604688
+      ],
+      "verification_tflops": 4.725939679304813e-05,
+      "verification_max_error": 0.0
+    },
+    {
+      "case_id": "ops.matmul.zero_input.float32.forward.triton",
+      "input_shapes": [
+        [
+          7,
+          17
+        ],
+        [
+          17,
+          9
+        ]
+      ],
+      "seed": 20261037,
+      "baseline_ms": 0.09650829015299678,
+      "verification_ms": 0.09225660003721714,
+      "delta": -0.044055180223785295,
+      "verdict": "OK",
+      "baseline_blocks_ms": [
+        0.09280564030632377,
+        0.1172199915163219,
+        0.1048555807210505,
+        0.09650829015299678,
+        0.09139027912169695
+      ],
+      "verification_blocks_ms": [
+        0.09517370956018567,
+        0.09225660003721714,
+        0.09206971153616905,
+        0.09182493202388287,
+        0.0962752103805542
+      ],
+      "verification_tflops": 2.321785107120681e-05,
+      "verification_max_error": 0.0
+    }
+  ],
+  "dispatch": {
+    "float32": {
+      "device": "p800-kunlunxin-gems5",
+      "shape": [
+        63,
+        127,
+        65
+      ],
+      "dtype": "float32",
+      "warmup": 20,
+      "iters": 100,
+      "completion_guard": "reshape(-1)[0].item() per call",
+      "isolation": "one process per implementation",
+      "rows": [
+        {
+          "mode": "native",
+          "median_ms": 0.04722,
+          "p20_ms": 0.046306,
+          "p80_ms": 0.048215,
+          "relative_error": 0.0
+        },
+        {
+          "mode": "direct",
+          "median_ms": 0.102595,
+          "p20_ms": 0.099861,
+          "p80_ms": 0.10718,
+          "relative_error": 0.0007483130381369427
+        },
+        {
+          "mode": "a1",
+          "median_ms": 0.138402,
+          "p20_ms": 0.136027,
+          "p80_ms": 0.145906,
+          "relative_error": 0.0007483130381369427
+        }
+      ],
+      "a1_minus_direct_ms": 0.035807
+    },
+    "float16": {
+      "device": "p800-kunlunxin-gems5",
+      "shape": [
+        63,
+        127,
+        65
+      ],
+      "dtype": "float16",
+      "warmup": 20,
+      "iters": 100,
+      "completion_guard": "reshape(-1)[0].item() per call",
+      "isolation": "one process per implementation",
+      "rows": [
+        {
+          "mode": "native",
+          "median_ms": 0.04808,
+          "p20_ms": 0.047315,
+          "p80_ms": 0.048835,
+          "relative_error": 0.0
+        },
+        {
+          "mode": "direct",
+          "median_ms": 0.103445,
+          "p20_ms": 0.10149,
+          "p80_ms": 0.10705,
+          "relative_error": 0.0
+        },
+        {
+          "mode": "a1",
+          "median_ms": 0.135081,
+          "p20_ms": 0.133487,
+          "p80_ms": 0.139717,
+          "relative_error": 0.0
+        }
+      ],
+      "a1_minus_direct_ms": 0.031636
+    },
+    "bfloat16": {
+      "device": "p800-kunlunxin-gems5",
+      "shape": [
+        63,
+        127,
+        65
+      ],
+      "dtype": "bfloat16",
+      "warmup": 20,
+      "iters": 100,
+      "completion_guard": "reshape(-1)[0].item() per call",
+      "isolation": "one process per implementation",
+      "rows": [
+        {
+          "mode": "native",
+          "median_ms": 0.048905,
+          "p20_ms": 0.047525,
+          "p80_ms": 0.049996,
+          "relative_error": 0.0
+        },
+        {
+          "mode": "direct",
+          "median_ms": 0.102405,
+          "p20_ms": 0.10022,
+          "p80_ms": 0.109279,
+          "relative_error": 0.005714285714285714
+        },
+        {
+          "mode": "a1",
+          "median_ms": 0.134142,
+          "p20_ms": 0.131967,
+          "p80_ms": 0.138766,
+          "relative_error": 0.005714285714285714
+        }
+      ],
+      "a1_minus_direct_ms": 0.031737
+    }
+  },
+  "flaggems": {
+    "matrix_tail": [
+      {
+        "case": "matrix_tail",
+        "dtype": "float32",
+        "impl": "flaggems",
+        "direction": "forward",
+        "error": "KeyError: 'Keyword argument SPLIT_K was specified but unrecognised'"
+      },
+      {
+        "case": "matrix_tail",
+        "dtype": "float16",
+        "impl": "flaggems",
+        "direction": "forward",
+        "error": "KeyError: 'Keyword argument SPLIT_K was specified but unrecognised'"
+      },
+      {
+        "case": "matrix_tail",
+        "dtype": "bfloat16",
+        "impl": "flaggems",
+        "direction": "forward",
+        "error": "KeyError: 'Keyword argument SPLIT_K was specified but unrecognised'"
+      }
+    ],
+    "batch_tail": [
+      {
+        "case": "batch_tail",
+        "dtype": "float32",
+        "direction": "forward",
+        "impl": "flaggems",
+        "error": "XCCL /root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/torch_xmlir/libbkcl.so loaded\n\u001b[35mSYMBOL_REWRITE \u001b[0m\u001b[32mtorch success\u001b[0m\npython: /home/4/triton/python/_deps/xtdk/xtdk-llvm19-ubuntu2004_x86_64/include/mlir/IR/Operation.h:1006: mlir::detail::OpResultImpl* mlir::Operation::getOpResultImpl(unsigned int): Assertion `resultNumber < getNumResults() && \"Result number is out of range for operation\"' failed.\n"
+      },
+      {
+        "case": "batch_tail",
+        "dtype": "float16",
+        "direction": "forward",
+        "impl": "flaggems",
+        "error": "XCCL /root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/torch_xmlir/libbkcl.so loaded\n\u001b[35mSYMBOL_REWRITE \u001b[0m\u001b[32mtorch success\u001b[0m\npython: /home/4/triton/python/_deps/xtdk/xtdk-llvm19-ubuntu2004_x86_64/include/mlir/IR/Operation.h:1006: mlir::detail::OpResultImpl* mlir::Operation::getOpResultImpl(unsigned int): Assertion `resultNumber < getNumResults() && \"Result number is out of range for operation\"' failed.\n"
+      },
+      {
+        "case": "batch_tail",
+        "dtype": "bfloat16",
+        "direction": "forward",
+        "impl": "flaggems",
+        "error": "XCCL /root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/torch_xmlir/libbkcl.so loaded\n\u001b[35mSYMBOL_REWRITE \u001b[0m\u001b[32mtorch success\u001b[0m\npython: /home/4/triton/python/_deps/xtdk/xtdk-llvm19-ubuntu2004_x86_64/include/mlir/IR/Operation.h:1006: mlir::detail::OpResultImpl* mlir::Operation::getOpResultImpl(unsigned int): Assertion `resultNumber < getNumResults() && \"Result number is out of range for operation\"' failed.\n"
+      }
+    ]
+  },
+  "targeted_repeats": [
+    {
+      "sample_order_seed": 20261211,
+      "source_sha256": "e22791681eeeb4f7df5b9fa0d31c48a36ae4caed5e192ed9c1e60c2521302b17",
+      "rows": [
+        {
+          "shape_a": [
+            65,
+            37
+          ],
+          "shape_b": [
+            37,
+            29
+          ],
+          "case": "noncontiguous",
+          "dtype": "bfloat16",
+          "seed": 20260998,
+          "impl": "native",
+          "direction": "backward",
+          "latency_ms": 0.21011393051594496,
+          "TFLOPS": 0.0013277558480532493,
+          "max_check_error": 0.0,
+          "block_means_ms": [
+            0.21011393051594496,
+            0.20727869123220444,
+            0.20828880136832595,
+            0.21163186989724636,
+            0.21362248109653592
+          ]
+        },
+        {
+          "shape_a": [
+            37,
+            65
+          ],
+          "shape_b": [
+            65
+          ],
+          "case": "matrix_vector",
+          "dtype": "float32",
+          "seed": 20260974,
+          "impl": "native",
+          "direction": "backward",
+          "latency_ms": 0.18555209040641785,
+          "TFLOPS": 5.184527955965979e-05,
+          "max_check_error": 1.7781925313068578e-07,
+          "block_means_ms": [
+            0.18555209040641785,
+            0.18544489983469248,
+            0.18405362963676453,
+            0.18619332928210497,
+            0.18626152072101831
+          ]
+        },
+        {
+          "shape_a": [
+            65,
+            37
+          ],
+          "shape_b": [
+            37,
+            29
+          ],
+          "case": "noncontiguous",
+          "dtype": "float32",
+          "seed": 20260992,
+          "impl": "native",
+          "direction": "backward",
+          "latency_ms": 0.20354765001684427,
+          "TFLOPS": 0.0013705881643777927,
+          "max_check_error": 4.910164610322463e-07,
+          "block_means_ms": [
+            0.20628689788281918,
+            0.20231517031788826,
+            0.20354765001684427,
+            0.20209878915920854,
+            0.20394081948325038
+          ]
+        },
+        {
+          "shape_a": [
+            65
+          ],
+          "shape_b": [
+            65,
+            29
+          ],
+          "case": "vector_matrix",
+          "dtype": "bfloat16",
+          "seed": 20260989,
+          "impl": "native",
+          "direction": "backward",
+          "latency_ms": 0.18189173890277743,
+          "TFLOPS": 4.145322951709307e-05,
+          "max_check_error": 0.0015625,
+          "block_means_ms": [
+            0.18557138973847032,
+            0.18189173890277743,
+            0.18209032947197556,
+            0.18108632182702422,
+            0.18153027864173055
+          ]
+        },
+        {
+          "shape_a": [
+            65,
+            37
+          ],
+          "shape_b": [
+            37,
+            29
+          ],
+          "case": "noncontiguous",
+          "dtype": "float16",
+          "seed": 20260995,
+          "impl": "native",
+          "direction": "backward",
+          "latency_ms": 0.20290421089157462,
+          "TFLOPS": 0.0013749345012316072,
+          "max_check_error": 1.6430073606729758e-05,
+          "block_means_ms": [
+            0.20491312956437469,
+            0.2024599607102573,
+            0.20290421089157462,
+            0.20276393042877316,
+            0.20302850054576993
+          ]
+        },
+        {
+          "shape_a": [
+            16,
+            127
+          ],
+          "shape_b": [
+            127,
+            11
+          ],
+          "case": "large_input",
+          "dtype": "float32",
+          "seed": 20261046,
+          "impl": "native",
+          "direction": "backward",
+          "latency_ms": 0.19558673026040196,
+          "TFLOPS": 0.0004571271265742988,
+          "max_check_error": 4.838765674425345e-07,
+          "block_means_ms": [
+            0.19701987970620394,
+            0.19576679915189743,
+            0.19509137142449617,
+            0.19558673026040196,
+            0.19521795911714435
+          ]
+        },
+        {
+          "shape_a": [
+            128,
+            256
+          ],
+          "shape_b": [
+            256,
+            192
+          ],
+          "case": "matrix_regular",
+          "dtype": "float16",
+          "seed": 20260941,
+          "impl": "native",
+          "direction": "forward",
+          "latency_ms": 0.04007713869214058,
+          "TFLOPS": 0.31396732428075264,
+          "max_check_error": 0.00011770244821092278,
+          "block_means_ms": [
+            0.03988975193351507,
+            0.0403264001943171,
+            0.039147031493484974,
+            0.04050159826874733,
+            0.04007713869214058
+          ]
+        },
+        {
+          "shape_a": [
+            65
+          ],
+          "shape_b": [
+            65,
+            29
+          ],
+          "case": "vector_matrix",
+          "dtype": "float16",
+          "seed": 20260986,
+          "impl": "native",
+          "direction": "backward",
+          "latency_ms": 0.17848586896434426,
+          "TFLOPS": 4.22442406435338e-05,
+          "max_check_error": 0.0,
+          "block_means_ms": [
+            0.1824503904208541,
+            0.1782558998093009,
+            0.17866906011477113,
+            0.17848586896434426,
+            0.17755226930603385
+          ]
+        },
+        {
+          "shape_a": [
+            7,
+            17
+          ],
+          "shape_b": [
+            17,
+            9
+          ],
+          "case": "zero_input",
+          "dtype": "bfloat16",
+          "seed": 20261043,
+          "impl": "native",
+          "direction": "backward",
+          "latency_ms": 0.1972862589173019,
+          "TFLOPS": 2.171463954717576e-05,
+          "max_check_error": 0.0,
+          "block_means_ms": [
+            0.20015487913042307,
+            0.19718226976692677,
+            0.1972862589173019,
+            0.19713688176125288,
+            0.19755522953346372
+          ]
+        }
+      ]
+    },
+    {
+      "sample_order_seed": 20261212,
+      "source_sha256": "5e217fd2ea38fca68b1bce0074cdef77cc1b1cbd60c79cec3a63144e3b0b0b6e",
+      "rows": [
+        {
+          "shape_a": [
+            7,
+            17
+          ],
+          "shape_b": [
+            17,
+            9
+          ],
+          "case": "zero_input",
+          "dtype": "bfloat16",
+          "seed": 20261043,
+          "impl": "native",
+          "direction": "backward",
+          "latency_ms": 0.19738884177058935,
+          "TFLOPS": 2.170335446306018e-05,
+          "max_check_error": 0.0,
+          "block_means_ms": [
+            0.20157325081527233,
+            0.19675791030749679,
+            0.19752274034544826,
+            0.19738523988053203,
+            0.19738884177058935
+          ]
+        },
+        {
+          "shape_a": [
+            65,
+            37
+          ],
+          "shape_b": [
+            37,
+            29
+          ],
+          "case": "noncontiguous",
+          "dtype": "float16",
+          "seed": 20260995,
+          "impl": "native",
+          "direction": "backward",
+          "latency_ms": 0.20338736940175295,
+          "TFLOPS": 0.0013716682644580953,
+          "max_check_error": 1.6430073606729758e-05,
+          "block_means_ms": [
+            0.20613251021131873,
+            0.20334647968411446,
+            0.20362205104902387,
+            0.20338736940175295,
+            0.20315178902819753
+          ]
+        },
+        {
+          "shape_a": [
+            65,
+            37
+          ],
+          "shape_b": [
+            37,
+            29
+          ],
+          "case": "noncontiguous",
+          "dtype": "bfloat16",
+          "seed": 20260998,
+          "impl": "native",
+          "direction": "backward",
+          "latency_ms": 0.21244659088551998,
+          "TFLOPS": 0.0013131771088307675,
+          "max_check_error": 0.0,
+          "block_means_ms": [
+            0.2193468320183456,
+            0.2144977985881269,
+            0.21244659088551998,
+            0.2121641207486391,
+            0.21026500035077333
+          ]
+        },
+        {
+          "shape_a": [
+            65
+          ],
+          "shape_b": [
+            65,
+            29
+          ],
+          "case": "vector_matrix",
+          "dtype": "bfloat16",
+          "seed": 20260989,
+          "impl": "native",
+          "direction": "backward",
+          "latency_ms": 0.18197382800281048,
+          "TFLOPS": 4.1434529804382355e-05,
+          "max_check_error": 0.0015625,
+          "block_means_ms": [
+            0.18640940776094794,
+            0.18197382800281048,
+            0.18112161895260215,
+            0.18255508039146662,
+            0.18174896016716957
+          ]
+        },
+        {
+          "shape_a": [
+            37,
+            65
+          ],
+          "shape_b": [
+            65
+          ],
+          "case": "matrix_vector",
+          "dtype": "float32",
+          "seed": 20260974,
+          "impl": "native",
+          "direction": "backward",
+          "latency_ms": 0.18424432026222348,
+          "TFLOPS": 5.2213278468006246e-05,
+          "max_check_error": 1.7781925313068578e-07,
+          "block_means_ms": [
+            0.18551360117271543,
+            0.18369416939094663,
+            0.1839721412397921,
+            0.18424432026222348,
+            0.1850230386480689
+          ]
+        },
+        {
+          "shape_a": [
+            128,
+            256
+          ],
+          "shape_b": [
+            256,
+            192
+          ],
+          "case": "matrix_regular",
+          "dtype": "float16",
+          "seed": 20260941,
+          "impl": "native",
+          "direction": "forward",
+          "latency_ms": 0.04052348900586367,
+          "TFLOPS": 0.31050909753055267,
+          "max_check_error": 0.00011770244821092278,
+          "block_means_ms": [
+            0.045372319873422384,
+            0.03946988843381405,
+            0.04052348900586367,
+            0.043886571656912565,
+            0.03973145969212055
+          ]
+        },
+        {
+          "shape_a": [
+            65
+          ],
+          "shape_b": [
+            65,
+            29
+          ],
+          "case": "vector_matrix",
+          "dtype": "float16",
+          "seed": 20260986,
+          "impl": "native",
+          "direction": "backward",
+          "latency_ms": 0.18308673053979874,
+          "TFLOPS": 4.1182667786844234e-05,
+          "max_check_error": 0.0,
+          "block_means_ms": [
+            0.18463918007910252,
+            0.18057616893202066,
+            0.18194163916632533,
+            0.18308673053979874,
+            0.18744800938293338
+          ]
+        },
+        {
+          "shape_a": [
+            16,
+            127
+          ],
+          "shape_b": [
+            127,
+            11
+          ],
+          "case": "large_input",
+          "dtype": "float32",
+          "seed": 20261046,
+          "impl": "native",
+          "direction": "backward",
+          "latency_ms": 0.19596287980675697,
+          "TFLOPS": 0.00045624967385745236,
+          "max_check_error": 4.838765674425345e-07,
+          "block_means_ms": [
+            0.19717446994036436,
+            0.1954655395820737,
+            0.19523975905030966,
+            0.19604737870395184,
+            0.19596287980675697
+          ]
+        },
+        {
+          "shape_a": [
+            65,
+            37
+          ],
+          "shape_b": [
+            37,
+            29
+          ],
+          "case": "noncontiguous",
+          "dtype": "float32",
+          "seed": 20260992,
+          "impl": "native",
+          "direction": "backward",
+          "latency_ms": 0.20310629857704043,
+          "TFLOPS": 0.0013735664622639943,
+          "max_check_error": 4.910164610322463e-07,
+          "block_means_ms": [
+            0.2063462883234024,
+            0.20198470912873745,
+            0.201772830914706,
+            0.20605661906301975,
+            0.20310629857704043
+          ]
+        }
+      ]
+    },
+    {
+      "sample_order_seed": 20261213,
+      "source_sha256": "be69e07159724edc49178a76013a215692be24a2f8ba4c84b4dcbebc985d7397",
+      "rows": [
+        {
+          "shape_a": [
+            37,
+            65
+          ],
+          "shape_b": [
+            65
+          ],
+          "case": "matrix_vector",
+          "dtype": "float32",
+          "seed": 20260974,
+          "impl": "native",
+          "direction": "backward",
+          "latency_ms": 0.18533481052145362,
+          "TFLOPS": 5.190606110602427e-05,
+          "max_check_error": 1.7781925313068578e-07,
+          "block_means_ms": [
+            0.18533481052145362,
+            0.18335120985284448,
+            0.18241548910737038,
+            0.18726222915574908,
+            0.1854323106817901
+          ]
+        },
+        {
+          "shape_a": [
+            128,
+            256
+          ],
+          "shape_b": [
+            256,
+            192
+          ],
+          "case": "matrix_regular",
+          "dtype": "float16",
+          "seed": 20260941,
+          "impl": "native",
+          "direction": "forward",
+          "latency_ms": 0.04147449042648077,
+          "TFLOPS": 0.3033891886460893,
+          "max_check_error": 0.00011770244821092278,
+          "block_means_ms": [
+            0.04147449042648077,
+            0.041455000173300505,
+            0.04207603866234422,
+            0.041537589859217405,
+            0.041132429614663124
+          ]
+        },
+        {
+          "shape_a": [
+            65,
+            37
+          ],
+          "shape_b": [
+            37,
+            29
+          ],
+          "case": "noncontiguous",
+          "dtype": "bfloat16",
+          "seed": 20260998,
+          "impl": "native",
+          "direction": "backward",
+          "latency_ms": 0.2055166708305478,
+          "TFLOPS": 0.0013574567886515834,
+          "max_check_error": 0.0,
+          "block_means_ms": [
+            0.2084362879395485,
+            0.2054293709807098,
+            0.20621049217879772,
+            0.20543336868286133,
+            0.2055166708305478
+          ]
+        },
+        {
+          "shape_a": [
+            7,
+            17
+          ],
+          "shape_b": [
+            17,
+            9
+          ],
+          "case": "zero_input",
+          "dtype": "bfloat16",
+          "seed": 20261043,
+          "impl": "native",
+          "direction": "backward",
+          "latency_ms": 0.20244546001777053,
+          "TFLOPS": 2.1161254985041175e-05,
+          "max_check_error": 0.0,
+          "block_means_ms": [
+            0.20244546001777053,
+            0.19826156087219715,
+            0.21543470909819007,
+            0.19793040119111538,
+            0.2060501091182232
+          ]
+        },
+        {
+          "shape_a": [
+            65
+          ],
+          "shape_b": [
+            65,
+            29
+          ],
+          "case": "vector_matrix",
+          "dtype": "bfloat16",
+          "seed": 20260989,
+          "impl": "native",
+          "direction": "backward",
+          "latency_ms": 0.192171148955822,
+          "TFLOPS": 3.923585845726177e-05,
+          "max_check_error": 0.0015625,
+          "block_means_ms": [
+            0.20886805141344666,
+            0.2024030708707869,
+            0.1919870707206428,
+            0.18186094937846065,
+            0.192171148955822
+          ]
+        },
+        {
+          "shape_a": [
+            16,
+            127
+          ],
+          "shape_b": [
+            127,
+            11
+          ],
+          "case": "large_input",
+          "dtype": "float32",
+          "seed": 20261046,
+          "impl": "native",
+          "direction": "backward",
+          "latency_ms": 0.1949559897184372,
+          "TFLOPS": 0.0004586060686267009,
+          "max_check_error": 4.838765674425345e-07,
+          "block_means_ms": [
+            0.19913227995857596,
+            0.19378879806026816,
+            0.19459882052615285,
+            0.1949559897184372,
+            0.19498447887599468
+          ]
+        },
+        {
+          "shape_a": [
+            65
+          ],
+          "shape_b": [
+            65,
+            29
+          ],
+          "case": "vector_matrix",
+          "dtype": "float16",
+          "seed": 20260986,
+          "impl": "native",
+          "direction": "backward",
+          "latency_ms": 0.18542930018156767,
+          "TFLOPS": 4.06623979738748e-05,
+          "max_check_error": 0.0,
+          "block_means_ms": [
+            0.19091058056801558,
+            0.18807614920660853,
+            0.18542930018156767,
+            0.18330150982365012,
+            0.1849228492937982
+          ]
+        },
+        {
+          "shape_a": [
+            65,
+            37
+          ],
+          "shape_b": [
+            37,
+            29
+          ],
+          "case": "noncontiguous",
+          "dtype": "float16",
+          "seed": 20260995,
+          "impl": "native",
+          "direction": "backward",
+          "latency_ms": 0.20340416114777327,
+          "TFLOPS": 0.001371555028303088,
+          "max_check_error": 1.6430073606729758e-05,
+          "block_means_ms": [
+            0.20669355988502502,
+            0.20383713068440557,
+            0.20334557862952352,
+            0.20340416114777327,
+            0.20303389988839626
+          ]
+        },
+        {
+          "shape_a": [
+            65,
+            37
+          ],
+          "shape_b": [
+            37,
+            29
+          ],
+          "case": "noncontiguous",
+          "dtype": "float32",
+          "seed": 20260992,
+          "impl": "native",
+          "direction": "backward",
+          "latency_ms": 0.20205318927764893,
+          "TFLOPS": 0.0013807255455722753,
+          "max_check_error": 4.910164610322463e-07,
+          "block_means_ms": [
+            0.20507520996034145,
+            0.20256265066564083,
+            0.20205318927764893,
+            0.20143266068771482,
+            0.20192811032757163
+          ]
+        }
+      ]
+    }
+  ],
+  "warn_runtime_diagnostic": {
+    "case": {
+      "name": "noncontiguous",
+      "a_shape": [
+        65,
+        37
+      ],
+      "b_shape": [
+        37,
+        29
+      ],
+      "layout_a": "transpose"
+    },
+    "dtype": "float32",
+    "seed": 20260992,
+    "summary": {
+      "gc=True,autograd_threads=True": {
+        "median_ms": 0.20271714078262448,
+        "min_ms": 0.20200110040605068,
+        "max_ms": 0.2079224307090044
+      },
+      "gc=True,autograd_threads=False": {
+        "median_ms": 0.17518699169158936,
+        "min_ms": 0.1746533391997218,
+        "max_ms": 0.17559124855324626
+      },
+      "gc=False,autograd_threads=True": {
+        "median_ms": 0.20364314084872603,
+        "min_ms": 0.2026863396167755,
+        "max_ms": 0.20664175041019917
+      },
+      "gc=False,autograd_threads=False": {
+        "median_ms": 0.17509181052446365,
+        "min_ms": 0.17444176133722067,
+        "max_ms": 0.1833293098025024
+      }
+    },
+    "rows": [
+      {
+        "gc": true,
+        "threaded": true,
+        "latency_ms": 0.2079224307090044,
+        "voluntary_switches": 198,
+        "involuntary_switches": 120
+      },
+      {
+        "gc": true,
+        "threaded": false,
+        "latency_ms": 0.17544586909934878,
+        "voluntary_switches": 0,
+        "involuntary_switches": 0
+      },
+      {
+        "gc": false,
+        "threaded": true,
+        "latency_ms": 0.20297650946304202,
+        "voluntary_switches": 195,
+        "involuntary_switches": 113
+      },
+      {
+        "gc": false,
+        "threaded": false,
+        "latency_ms": 0.17483962001278996,
+        "voluntary_switches": 0,
+        "involuntary_switches": 0
+      },
+      {
+        "gc": false,
+        "threaded": false,
+        "latency_ms": 0.17530557932332158,
+        "voluntary_switches": 0,
+        "involuntary_switches": 0
+      },
+      {
+        "gc": false,
+        "threaded": true,
+        "latency_ms": 0.20399331115186214,
+        "voluntary_switches": 197,
+        "involuntary_switches": 115
+      },
+      {
+        "gc": true,
+        "threaded": false,
+        "latency_ms": 0.17512809950858355,
+        "voluntary_switches": 0,
+        "involuntary_switches": 1
+      },
+      {
+        "gc": true,
+        "threaded": true,
+        "latency_ms": 0.20200110040605068,
+        "voluntary_switches": 197,
+        "involuntary_switches": 111
+      },
+      {
+        "gc": true,
+        "threaded": true,
+        "latency_ms": 0.2044065692462027,
+        "voluntary_switches": 199,
+        "involuntary_switches": 121
+      },
+      {
+        "gc": true,
+        "threaded": false,
+        "latency_ms": 0.17537557054311037,
+        "voluntary_switches": 1,
+        "involuntary_switches": 1
+      },
+      {
+        "gc": false,
+        "threaded": true,
+        "latency_ms": 0.20497710909694433,
+        "voluntary_switches": 205,
+        "involuntary_switches": 106
+      },
+      {
+        "gc": false,
+        "threaded": false,
+        "latency_ms": 0.17524258000776172,
+        "voluntary_switches": 5,
+        "involuntary_switches": 0
+      },
+      {
+        "gc": false,
+        "threaded": false,
+        "latency_ms": 0.1833293098025024,
+        "voluntary_switches": 22,
+        "involuntary_switches": 0
+      },
+      {
+        "gc": false,
+        "threaded": true,
+        "latency_ms": 0.20664175041019917,
+        "voluntary_switches": 214,
+        "involuntary_switches": 117
+      },
+      {
+        "gc": true,
+        "threaded": false,
+        "latency_ms": 0.17518699169158936,
+        "voluntary_switches": 0,
+        "involuntary_switches": 0
+      },
+      {
+        "gc": true,
+        "threaded": true,
+        "latency_ms": 0.20271714078262448,
+        "voluntary_switches": 196,
+        "involuntary_switches": 118
+      },
+      {
+        "gc": true,
+        "threaded": true,
+        "latency_ms": 0.20288462052121758,
+        "voluntary_switches": 199,
+        "involuntary_switches": 105
+      },
+      {
+        "gc": true,
+        "threaded": false,
+        "latency_ms": 0.17465624026954174,
+        "voluntary_switches": 0,
+        "involuntary_switches": 0
+      },
+      {
+        "gc": false,
+        "threaded": true,
+        "latency_ms": 0.2026863396167755,
+        "voluntary_switches": 200,
+        "involuntary_switches": 121
+      },
+      {
+        "gc": false,
+        "threaded": false,
+        "latency_ms": 0.17502509988844395,
+        "voluntary_switches": 3,
+        "involuntary_switches": 3
+      },
+      {
+        "gc": false,
+        "threaded": false,
+        "latency_ms": 0.17444176133722067,
+        "voluntary_switches": 0,
+        "involuntary_switches": 0
+      },
+      {
+        "gc": false,
+        "threaded": true,
+        "latency_ms": 0.20364314084872603,
+        "voluntary_switches": 199,
+        "involuntary_switches": 129
+      },
+      {
+        "gc": true,
+        "threaded": false,
+        "latency_ms": 0.1746533391997218,
+        "voluntary_switches": 1,
+        "involuntary_switches": 1
+      },
+      {
+        "gc": true,
+        "threaded": true,
+        "latency_ms": 0.2024171594530344,
+        "voluntary_switches": 195,
+        "involuntary_switches": 119
+      },
+      {
+        "gc": true,
+        "threaded": true,
+        "latency_ms": 0.20238606026396155,
+        "voluntary_switches": 196,
+        "involuntary_switches": 114
+      },
+      {
+        "gc": true,
+        "threaded": false,
+        "latency_ms": 0.17559124855324626,
+        "voluntary_switches": 0,
+        "involuntary_switches": 0
+      },
+      {
+        "gc": false,
+        "threaded": true,
+        "latency_ms": 0.2028734190389514,
+        "voluntary_switches": 198,
+        "involuntary_switches": 110
+      },
+      {
+        "gc": false,
+        "threaded": false,
+        "latency_ms": 0.17509181052446365,
+        "voluntary_switches": 4,
+        "involuntary_switches": 4
+      }
+    ]
+  }
+}

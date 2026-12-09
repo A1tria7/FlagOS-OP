@@ -13,33 +13,65 @@ from ops.matmul.script.gen_golden import make_case
 
 SPEC_PATH = Path(__file__).resolve().parents[1] / "goldendata/inputs_spec.yaml"
 # Empty/zero-K shapes remain correctness tests; no GEMM is executed for them.
-NO_GEMM = {"zero_k", "empty_m", "empty_n", "empty_batch"}
+PERF_CASES = {
+    "matrix_tail", "matrix_regular", "batch_tail", "batch_broadcast", "dot",
+    "matrix_vector", "vector_matrix", "noncontiguous", "zero_input",
+    "large_input", "matrix_tiny", "rank_one",
+}
+# Five workload/direction pairs, each with native and Triton records.
+REGRESSION_WORKLOADS = {
+    ("matrix_regular", "float16", "forward"),
+    ("matrix_regular", "float16", "backward"),
+    ("batch_tail", "bfloat16", "forward"),
+    ("batch_broadcast", "bfloat16", "backward"),
+    ("noncontiguous", "float32", "backward"),
+}
 
 
 def workloads():
     """One fixed seed (the first golden seed) per nonempty shape and dtype."""
     spec = yaml.safe_load(SPEC_PATH.read_text())
     for ci, case in enumerate(spec["cases"]):
-        if case["name"] in NO_GEMM:
+        if case["name"] not in PERF_CASES:
             continue
         for di, dtype in enumerate(spec["dtypes"]):
             seed = spec["seed_base"] + (ci * len(spec["dtypes"]) + di) * spec["seeds_per_case"]
             yield case, dtype, seed
 
 
-def _error(actual, expected):
-    got = actual.detach().float().cpu()
-    ref = expected.float()
-    if got.shape != ref.shape or not torch.isfinite(got).all().item():
-        raise AssertionError("invalid shape or nonfinite performance result")
-    scale = ref.abs().max().item() if ref.numel() else 0.0
-    err = (got - ref).abs().max().item() if ref.numel() else 0.0
-    return (err / scale if scale else err), scale == 0
+def flaggems_entry(case):
+    """Find a direct FlagGems 5.0 op with the same forward semantics."""
+    a, b = case["a_shape"], case["b_shape"]
+    if len(a) == len(b) == 2:
+        return "mm"
+    if len(a) == len(b) == 3 and a[0] == b[0]:
+        return "bmm"
+    if len(a) == len(b) == 1:
+        return "dot"
+    if (len(a), len(b)) in ((2, 1), (1, 2)):
+        return "mv"
+    return None
+
+
+def _check_native_dispatch():
+    ops = ("matmul", "matmul_backward", "mm", "bmm", "mv", "dot")
+    keys = ("CUDA", "AutogradCUDA", "Autograd", "CompositeImplicitAutograd",
+            "CompositeExplicitAutograd", "CompositeExplicitAutogradNonFunctional")
+    overrides = torch.library._impls.intersection(
+        f"aten/{op}/{key}" for op in ops for key in keys
+    )
+    if overrides:
+        raise RuntimeError(f"Native Matmul timing requires unmodified ATen dispatch: {sorted(overrides)}")
 
 
 def prepare(case, dtype_name, seed, impl, direction, device):
     """Prepare/check outside timing; backward measures dA+dB without forward."""
-    from ops.matmul.kernel.triton_level import matmul_backward_triton, matmul_triton
+    from ops.matmul.script.check_accuracy import error
+
+    if impl == "triton":
+        from ops.matmul.kernel.triton_level import matmul_backward_triton, matmul_triton
+    elif impl == "native":
+        _check_native_dispatch()
 
     dtype = getattr(torch, dtype_name)
     ca, cb, cg = make_case(case, dtype, seed)
@@ -54,13 +86,15 @@ def prepare(case, dtype_name, seed, impl, direction, device):
             compute = lambda: (torch.matmul(a, b),)
         elif impl == "flaggems":
             from flag_gems import ops
-            if a.ndim == b.ndim == 3 and a.shape[0] == b.shape[0]:
-                fn = ops.bmm
-            elif a.ndim == b.ndim == 2:
-                fn = ops.mm
+            entry = flaggems_entry(case)
+            if entry is None:
+                raise ValueError("no semantically equivalent FlagGems 5.0 forward entry")
+            fn = getattr(ops, entry)
+            if entry == "mv" and a.ndim == 1:
+                # vector @ matrix is matrix.T @ vector with the same 1D output.
+                compute = lambda: (fn(b.transpose(-2, -1), a),)
             else:
-                raise ValueError("no full matmul entry in this FlagGems version")
-            compute = lambda: (fn(a, b),)
+                compute = lambda: (fn(a, b),)
         else:
             raise ValueError(impl)
     elif direction == "backward":
@@ -79,7 +113,7 @@ def prepare(case, dtype_name, seed, impl, direction, device):
     else:
         raise ValueError(direction)
 
-    errors = [_error(got, ref) for got, ref in zip(compute(), expected)]
+    errors = [error(got, ref) for got, ref in zip(compute(), expected)]
     zero_tol = 1e-5 if dtype == torch.float32 else 1e-2
     if not all(e <= (zero_tol if zero else 5e-2) for e, zero in errors):
         raise AssertionError((case["name"], dtype_name, impl, direction, errors))
@@ -100,6 +134,8 @@ def perf_cases(profile):
     result = []
     for case, dtype, seed in workloads():
         for direction in ("forward", "backward"):
+            if (case["name"], dtype, direction) not in REGRESSION_WORKLOADS:
+                continue
             for impl in ("triton", "native"):
                 state = {}
 

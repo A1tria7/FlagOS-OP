@@ -53,8 +53,12 @@ def main() -> int:
     ap.add_argument("--dtype", choices=("all", "bfloat16", "float16", "float32"),
                     default="all")
     ap.add_argument("--output-fill", type=float)
+    ap.add_argument("--golden", type=Path, default=ROOT / "ops/matmul/goldendata")
     args = ap.parse_args()
-    golden = ROOT / "ops/matmul/goldendata/data"
+    if args.repeats < 1:
+        ap.error("--repeats must be positive")
+    golden = args.golden / "data"
+    total_failures = 0
 
     for dtype in ("bfloat16", "float16", "float32"):
         if args.dtype != "all" and dtype != args.dtype:
@@ -80,6 +84,7 @@ def main() -> int:
                     failures += result[0] > 0.05
                     if result[0] > worst[0]:
                         worst = result
+                total_failures += failures
                 print(f"{case} {dtype} seed={seed} strides={a.stride()}/{b.stride()} "
                       f"dot_fail={failures}/{args.repeats} dot_worst={worst[0]:.4g} "
                       f"at={worst[1]} got={worst[2]:.6g} expected={worst[3]:.6g} "
@@ -96,6 +101,7 @@ def main() -> int:
         b[0, :] = right[0, :]
         result = dot_direct(a, b, args.output_fill)
         rel, index, got, want = compare(result, expected)
+        total_failures += rel > 0.05
         print(f"zero_padded_k={k} rel={rel:.4g} at={index} "
               f"got={got:.6g} expected={want:.6g}", flush=True)
 
@@ -103,9 +109,10 @@ def main() -> int:
         a, b = left[:m], right[:, :n]
         expected = (a.float().cpu() @ b.float().cpu()).to(a.dtype)
         rel, index, got, want = compare(dot_direct(a, b, args.output_fill), expected)
+        total_failures += rel > 0.05
         print(f"tile_shape=({m},{n}) rel={rel:.4g} at={index} "
               f"got={got:.6g} expected={want:.6g}", flush=True)
-    return 0
+    return int(total_failures > 0)
 
 
 if __name__ == "__main__":

@@ -12,14 +12,14 @@ from pathlib import Path
 
 OP_DIR = Path(__file__).resolve().parents[1]
 ROOT = OP_DIR.parent.parent
-sys.path.insert(0, str(OP_DIR))
-sys.path.insert(0, str(ROOT))
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
 
 def _run_mode(args):
     import torch
 
-    from common.device import load_profile
+    from ops.matmul._profile import load_profile
 
     profile = load_profile(args.device)
     m, k, n = args.shape
@@ -35,17 +35,17 @@ def _run_mode(args):
     if args._mode == "native":
         fn = torch.matmul
     elif args._mode == "direct":
-        from kernel.triton_level import matmul_triton
+        from ops.matmul.kernel.triton_level import matmul_triton
 
         fn = matmul_triton
     else:
-        from register import dispatch_key_for_profile, register_a1
+        from ops.matmul.register import register_a1
 
-        lib = register_a1(dispatch_key_for_profile(profile), counter=counter)
+        lib = register_a1(profile.dispatch_key, counter=counter, platform=profile.name)
         fn = torch.matmul
 
     output = fn(a, b).float()
-    if args._mode == "a1" and counter.get("forward", 0) != 1:
+    if args._mode == "a1" and counter.get("n", 0) != 1:
         raise AssertionError("A1 matmul was not intercepted")
     error = ((output - native).abs().max().item()
              / max(native.abs().max().item(), 1e-6))
@@ -63,7 +63,7 @@ def _run_mode(args):
         call()
         samples.append((time.perf_counter() - start) * 1000)
     samples.sort()
-    if args._mode == "a1" and counter.get("forward", 0) != 1 + args.warmup + args.iters:
+    if args._mode == "a1" and counter.get("n", 0) != 1 + args.warmup + args.iters:
         raise AssertionError("A1 matmul interception count changed during timing")
     assert args._mode != "a1" or lib is not None
     return {

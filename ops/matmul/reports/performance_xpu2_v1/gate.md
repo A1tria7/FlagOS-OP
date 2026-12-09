@@ -2,7 +2,7 @@
 生成时间: 2026-10-15T13:01:29.492314+00:00
 
 - 阈值: WARN ≥ 20% · FAIL ≥ 30%（仅对 latency_ms 门禁）
-- 基线: /data2/xliu969/code/runtime-team/tyanfeng/FlagOS-OP/perf/baselines/p800-kunlunxin.json（commit `238c973cf738`，更新于 2026-10-14T09:11:47）
+- 基线: perf/baselines/p800-kunlunxin.json（commit `238c973cf738`，更新于 2026-10-14T09:11:47）
 - 环境: 一致（仅提示，不阻断）
 
 | case | 基线 ms | 本次 ms | Δ | 判定 | 附加指标 |

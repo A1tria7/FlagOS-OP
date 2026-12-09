@@ -653,10 +653,11 @@ operators:
             report: ops/native_layer_norm/reports/e2e_vllm_c2_thead-ppu-c2.json
   - name: matmul
     directory: matmul
-    route: A1 · native 委托
+    route: A1 · PPU native 委托 / P800 Triton
     group: dense-compute
     purpose: aten::matmul（台账 41,595 次/285 模型; 公共骨架, PPU 首交付）。
-    key_result: 8 形态×3 dtype 5e-2 rel 内；132 TFLOPS；分形态反向 grad diff=0。
+    key_result: PPU 8 形态×3 dtype 5e-2 rel 内、132 TFLOPS、分形态反向 grad diff=0。
+      P800 Triton 216 组黄金通过，真实引擎 24 次模型前向命中。
     evidence: C2
     evidence_basis: "C1 口径: 三层测试 + mini consumer 双跑（thead-ppu dev 栈,
       2026-11-25/26）。C2-routing-boundary 口径: 真实 vLLM EngineCore
@@ -667,9 +668,11 @@ operators:
       AutogradCUDA 零命中（known-issues #19.3）, 基键直调机制见各 kernel
       <op>_ppu_direct docstring 与 ops/<op>/PLATFORM.md）; tiny-Llama +
       tiny-GPT-2 双 consumer 引擎前向消费, 注入前后 token 逐位一致;
-      逐算子命中与断言见路径。"
+      逐算子命中与断言见路径。p800-kunlunxin-gems5 的 vLLM Gemma3n TP=2
+      实测模型前向命中及输出对拍，待审阅。"
     evidence_paths:
       - ops/matmul/reports/e2e_vllm_c2_thead-ppu-c2.json
+      - ops/matmul/reports/e2e_vllm_c2_p800-kunlunxin-gems5.json
     platforms:
       thead:
         profiles: [thead-ppu, thead-ppu-c2]
@@ -677,7 +680,7 @@ operators:
         evidence:
           - profile: thead-ppu
             level: C1
-            basis: kernel/op/framework 三层测试全绿 + framework_level mini consumer 基线/注入双跑（真机 PPU-ZW810E 卡6, 2026-11-25/26, 探针 probes/thead_dense_p0_probe.json）
+            basis: kernel/op/framework 三层测试全绿 + framework_level mini consumer 基线/注入双跑（真机 PPU-ZW810E 卡6, 2026-11-25/26, 探针 probes/out/thead_dense_p0_probe.json）
           - profile: thead-ppu-c2
             level: C2-routing-boundary
             basis: 真实 vLLM EngineCore 双跑 2026-11-28/30（thead-ppu-c2 锁定栈,
@@ -691,6 +694,19 @@ operators:
             consumer: vllm-enginecore
             status: PASS
             report: ops/matmul/reports/e2e_vllm_c2_thead-ppu-c2.json
+      kunlunxin:
+        profiles: [p800-kunlunxin-gems5]
+        implementation: Triton GEMM + 解析反向，AutogradCUDA / CUDA
+        evidence:
+          - profile: p800-kunlunxin-gems5
+            level: C2
+            basis: 2026-12-09 P800 物理卡 4/5，固定随机权重 Gemma3n TP=2，
+              实际生成窗口两个 worker 共 24 次 CUDA 基键 Triton 命中，
+              三组生成 token 一致且最大 logprob 差 0.004652。
+              同 profile 已完成三层与 216 组黄金。
+            consumer: vllm-enginecore
+            status: complete-pending-review
+            report: ops/matmul/reports/e2e_vllm_c2_p800-kunlunxin-gems5.json
   - name: softmax
     directory: softmax
     route: A1 · native 委托
