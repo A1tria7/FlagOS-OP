@@ -30,6 +30,16 @@ def get_backend(profile_name: str):
     return importlib.import_module(f".{mod_name}", __package__)
 
 
+def backend_fn(backend, name: str):
+    """中性名 → backend 函数（thead 保留 *_ppu 历史命名）。"""
+    candidates = (name, f"{name}_ppu")
+    for candidate in candidates:
+        fn = getattr(backend, candidate, None)
+        if fn is not None:
+            return fn
+    raise AttributeError(f"{backend.__name__} 未提供 {candidates}")
+
+
 def spmm(backend, csr, dense):
     """中性 API: 两个后端模块都暴露 ``spmm`` / ``spmm_backward``。"""
     return backend.spmm(csr, dense)

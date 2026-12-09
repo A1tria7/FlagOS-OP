@@ -59,23 +59,37 @@ def _load_by_path(rel: str, entry: str):
 def perf_cases(profile):
     from common.perf import PerfCase
 
+    # Ascend 组合路径在 fp32 域计算（显存放大 ~2x），采样 shape 缩半；
+    # 派生 GBps 按实际 numel 计算（复审 #72 门禁轮）
+    _base_shape = (16, 32, 4096, 4096)
+    if getattr(profile, "name", None) in ("ascend910", "ascend"):
+        _base_shape = (4, 8, 4096, 4096)
+    _numel = 1
+    for _s in _base_shape:
+        _numel *= _s
+
     def make(fn):
         def _make(p):
             import torch
-            x = torch.randn(16, 32, 4096, 4096, dtype=torch.float16,
+            x = torch.randn(*_base_shape, dtype=torch.float16,
                             device=p.torch_device) * 8
             return lambda: fn(x, -1, False)
         return _make
 
     def bw(t):
-        return {"GBps": 16 * 32 * 4096 * 4096 * 2 * 2 / t / 1e6}
+        return {"GBps": _numel * 2 * 2 / t / 1e6}
 
-    sm_prim = _load_by_path("kernel/thead_ppu.py", "_softmax_ppu")
     sm_ref = _load_by_path("reference.py", "softmax_prim_reference")
+    # native = 各 profile 的交付实现（thead-ppu/p800/ascend910 经
+    # kernel.platform facade 选择; 未知 profile 回落 thead, 行为不变）
+    from kernel import platform as _platform
+    _native_fn = _platform.backend_fn(_platform.get_backend(
+        getattr(profile, "name", None) or "thead-ppu"), "_softmax")
+
 
     return [
         PerfCase("ops._softmax.native", group="ops", level="kernel",
-                 make_fn=make(sm_prim), derived=bw),
+                 make_fn=make(_native_fn), derived=bw),
         PerfCase("ops._softmax.reference", group="ops", level="kernel",
                  make_fn=make(sm_ref), derived=bw),
     ]

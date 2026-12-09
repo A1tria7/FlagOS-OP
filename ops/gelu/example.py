@@ -76,10 +76,18 @@ def perf_cases(profile):
     def bw(t):
         return {"GBps": 8192 * 8192 * 2 * 2 / t / 1e6}
 
-    gelu_triton = _load_by_path("kernel/triton_level.py", "gelu_triton")
     gelu_torch = _load_by_path("kernel/torch_level.py", "gelu_torch")
     gelu_reference = _load_by_path("reference.py", "gelu_reference")
-    gelu_ppu = _load_by_path("kernel/thead_ppu.py", "gelu_ppu")
+    # triton / native 按 profile 选择（thead: 自研 Triton + thead_ppu 委托;
+    # ascend910: FlagGems CANN 修复实现 + 原生 F.gelu; 其余回落 thead）
+    pname = getattr(profile, "name", None) or "thead-ppu"
+    if pname in ("ascend910", "ascend"):
+        from kernel import platform as _platform
+        _asc = _platform.get_backend("ascend910")
+        gelu_triton, gelu_ppu = _asc.gelu_triton, _asc.gelu_native
+    else:
+        gelu_triton = _load_by_path("kernel/triton_level.py", "gelu_triton")
+        gelu_ppu = _load_by_path("kernel/thead_ppu.py", "gelu_ppu")
 
     return [
         PerfCase("ops.gelu.triton", group="ops", level="kernel",

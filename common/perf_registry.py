@@ -35,6 +35,16 @@ PROVIDERS = [
     ("ops.item", ROOT / "ops/item/example.py"),
     ("ops._local_scalar_dense", ROOT / "ops/_local_scalar_dense/example.py"),
     ("ops.result_type", ROOT / "ops/result_type/example.py"),
+    # P0 稠密组 + CSR SpMM（issues #55/#57/#66/#72/#74; example.py 的
+    # perf_cases 按 profile 经 kernel.platform facade 选择交付实现）
+    ("ops.linear", ROOT / "ops/linear/example.py"),
+    ("ops.matmul", ROOT / "ops/matmul/example.py"),
+    ("ops.layer_norm", ROOT / "ops/layer_norm/example.py"),
+    ("ops.native_layer_norm", ROOT / "ops/native_layer_norm/example.py"),
+    ("ops.softmax", ROOT / "ops/softmax/example.py"),
+    ("ops._softmax", ROOT / "ops/_softmax/example.py"),
+    ("ops.gelu", ROOT / "ops/gelu/example.py"),
+    ("ops.spmm", ROOT / "ops/spmm/example.py"),
 ]
 
 _cache: dict[str, object] = {}
@@ -55,15 +65,32 @@ def available_providers() -> list[str]:
     return [pid for pid, _ in PROVIDERS]
 
 
+def _purge_kernel_modules() -> None:
+    """清掉裸名 kernel*/reference* 模块缓存（injection/a1_aten_ops 同款）。
+
+    各算子 example 的 perf_cases 内部 ``from kernel import platform`` 按
+    sys.path[0]（该 provider 的 OP_DIR）解析；不清缓存会让第二个及之后的
+    算子拿到第一个算子的 kernel 包（本批 8 算子接入时实证）。
+    """
+    import sys
+
+    for name in [m for m in list(sys.modules)
+                 if m == "kernel" or m.startswith("kernel.")
+                 or m == "reference" or m.startswith("reference.")]:
+        del sys.modules[name]
+
+
 def load_cases(profile, *, groups: list[str] | None = None,
                pattern: str | None = None) -> list[PerfCase]:
     """加载全部（或按 group / case_id 子串过滤）性能用例。
 
     单个提供者缺失 perf_cases 或导入失败时跳过并提示，不影响其余用例。
+    每个 provider 构建 perf_cases 前清 kernel 模块缓存（跨算子隔离）。
     """
     cases: list[PerfCase] = []
     for pid, path in PROVIDERS:
         try:
+            _purge_kernel_modules()
             mod = _load(pid, path)
             fn = getattr(mod, "perf_cases", None)
             if fn is None:
@@ -72,6 +99,7 @@ def load_cases(profile, *, groups: list[str] | None = None,
             cases.extend(fn(profile))
         except Exception as e:
             print(f"  [perf-registry] {pid}: 加载失败跳过 ({e})")
+    _purge_kernel_modules()
     if groups:
         cases = [c for c in cases if c.group in groups]
     if pattern:

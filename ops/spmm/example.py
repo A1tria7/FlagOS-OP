@@ -64,22 +64,32 @@ def perf_cases(profile):
         def _make(p):
             import torch
             m, k, n, dens = 8192, 64, 64, 0.01
-            dense = torch.rand(m, k, device=p.torch_device) * (torch.rand(
-                m, k, device=p.torch_device) < dens)
+            # native（交付实现）在 profile 设备执行；reference 为 fp64
+            # 判卷标准，NPU 不支持 fp64 组合（index_add Double/Float 不
+            # 匹配）→ 放 CPU 执行（同环境复跑同配置，基线自洽）
+            is_ref = getattr(fn, "__name__", "") == "spmm_reference"
+            dev = ("cpu" if is_ref else p.torch_device)
+            dense = torch.rand(m, k, device=dev) * (torch.rand(
+                m, k, device=dev) < dens)
             a = dense.to_sparse_csr()
-            b = torch.randn(k, n, device=p.torch_device)
+            b = torch.randn(k, n, device=dev)
             return lambda: fn(a, b)
         return _make
 
     def gf(t):
         return {"GFLOPS": 2 * 8192 * 64 * 0.01 * 64 / t / 1e6}
 
-    spmm_ppu = _load_by_path("kernel/thead_ppu.py", "spmm_ppu")
     spmm_reference = _load_by_path("reference.py", "spmm_reference")
+    # native = 各 profile 的交付实现（thead-ppu/p800/ascend910 经
+    # kernel.platform facade 选择; 未知 profile 回落 thead, 行为不变）
+    from kernel import platform as _platform
+    _native_fn = _platform.backend_fn(_platform.get_backend(
+        getattr(profile, "name", None) or "thead-ppu"), "spmm")
+
 
     return [
         PerfCase("ops.spmm.index_add", group="ops", level="kernel",
-                 make_fn=make(spmm_ppu), derived=gf),
+                 make_fn=make(_native_fn), derived=gf),
         PerfCase("ops.spmm.reference", group="ops", level="kernel",
                  make_fn=make(spmm_reference), derived=gf),
     ]

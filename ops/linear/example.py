@@ -75,13 +75,18 @@ def perf_cases(profile):
     def tflops(t):
         return {"TFLOPS": 2 * 4096 ** 3 / t / 1e9}
 
-    linear_ppu = _load_by_path("kernel/thead_ppu.py", "linear_ppu")
     linear_torch = _load_by_path("kernel/torch_level.py", "linear_torch")
     linear_reference = _load_by_path("reference.py", "linear_reference")
+    # native = 各 profile 的交付实现（thead-ppu/p800/ascend910 经
+    # kernel.platform facade 选择; 未知 profile 回落 thead, 行为不变）
+    from kernel import platform as _platform
+    _native_fn = _platform.backend_fn(_platform.get_backend(
+        getattr(profile, "name", None) or "thead-ppu"), "linear")
+
 
     return [
         PerfCase("ops.linear.native", group="ops", level="kernel",
-                 make_fn=make(linear_ppu), derived=tflops),
+                 make_fn=make(_native_fn), derived=tflops),
         PerfCase("ops.linear.torch", group="ops", level="kernel",
                  make_fn=make(linear_torch), derived=tflops),
         PerfCase("ops.linear.reference", group="ops", level="kernel",
