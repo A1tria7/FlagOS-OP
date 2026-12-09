@@ -4,6 +4,7 @@
 
 PPU 历史基准的完整 9 组数据及采集参数见 [原始 JSON](perf_matmul_thead-ppu.json)。
 
+<a id="ppu"></a>
 ## PPU
 
 ### 性能分册: matmul（2026-11-25/26, 真机 卡 6）
@@ -26,6 +27,7 @@ warmup 20 + iters ≤100（known-issues #10 分配器陷阱: 不用长循环）�
 
 对照口径详见 reports/perf_*.json; 复现命令见 README。
 
+<a id="p800"></a>
 ## P800
 
 ### 1. 测试环境

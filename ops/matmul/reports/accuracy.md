@@ -2,6 +2,7 @@
 
 [PPU 主线报告](#ppu) · [P800 Gems 5 报告](#p800)
 
+<a id="ppu"></a>
 ## PPU
 
 ### 精度分册: matmul（2026-11-25/26）
@@ -27,6 +28,7 @@ native: matmul: native @ cuda:6 30 / 30 PASS, worst=7.692e-03
 
 - 非有限值 parity 以官方 CPU ATen 为锚（+inf 行为的平台分化见 PLATFORM.md）。
 
+<a id="p800"></a>
 ## P800
 
 ### 1. 用例覆盖

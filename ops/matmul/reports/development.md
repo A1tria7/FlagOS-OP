@@ -2,6 +2,7 @@
 
 [PPU 主线报告](#ppu) · [P800 Gems 5 报告](#p800)
 
+<a id="ppu"></a>
 ## PPU
 
 ### 开发报告: matmul（issue #55, 2026-11-25/26）
@@ -38,6 +39,7 @@ gen_golden; 真机校验结果见 accuracy.md。
 README / REPORT / PLATFORM / MERGE / reports 四件套 / goldendata（spec+README,
 data 不入库）/ script 三件套 / test 三层 / example 一键 / probes 取证。
 
+<a id="p800"></a>
 ## P800
 
 | 项目 | 内容 |

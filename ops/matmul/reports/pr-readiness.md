@@ -2,10 +2,12 @@
 
 整体状态为 `PARTIAL`。 [总体报告](../REPORT.md)
 
+<a id="ppu"></a>
 ## PPU
 
 整合后 CPU 兼容检查通过。三层测试、统一黄金规格和 CUDA 基键路径的真机回归为 `TODO`，可从仓库根目录运行 `python3 ops/matmul/example.py thead-ppu` 检查三层。主线的引擎记录为 `C2-routing-boundary`。 [PPU 主线报告](../REPORT.md#ppu) · [PPU 测试报告](test-report.md#ppu) · [PPU 引擎记录](e2e_vllm_c2_thead-ppu-c2.json)
 
+<a id="p800"></a>
 ## P800
 
 最新分发和中央门禁采集于 2026-12-09 的干净提交

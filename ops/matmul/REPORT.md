@@ -4,6 +4,7 @@
 
 整合 PR 状态为 `PARTIAL`。各平台的复验和审阅状态见 [PR 验收清单](reports/pr-readiness.md) · [使用入口](README.md) · [平台绑定](PLATFORM.md)
 
+<a id="ppu"></a>
 ## PPU
 
 ### 算子总体报告: matmul（aten::matmul）
@@ -51,6 +52,7 @@
   如实登记为平台边界, 不影响 grad/no_grad 口径拦截。
 - 平台分化与绑定结论逐条见 [PLATFORM.md](PLATFORM.md)。
 
+<a id="p800"></a>
 ## P800
 
 ### 基本信息
@@ -111,6 +113,7 @@
 
 [PR 验收清单](reports/pr-readiness.md#p800) · [历史性能归档](reports/performance_xpu2_v1/README.md)
 
+<a id="交付物清单"></a>
 ## 交付物清单
 
 | 交付物 | 位置 |
