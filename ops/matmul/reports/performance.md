@@ -1,12 +1,20 @@
-# 性能分册: matmul（2026-11-25/26, 真机 卡 6）
+# Matmul 性能分册
 
-## 测量口径
+[PPU 主线报告](#ppu) · [P800 Gems 5 报告](#p800)
+
+PPU 历史基准的完整 9 组数据及采集参数见 [原始 JSON](perf_matmul_thead-ppu.json)。
+
+## PPU
+
+### 性能分册: matmul（2026-11-25/26, 真机 卡 6）
+
+#### 测量口径
 
 warmup 20 + iters ≤100（known-issues #10 分配器陷阱: 不用长循环）·
 计时区段前后 synchronize · 多用例独立口径 · 数字可由
 `script/bench_perf.py` 复现（JSON: reports/perf_*.json）。
 
-## 结果（原始 JSON 为准）
+#### 结果（原始 JSON 为准）
 
 ```
 {"M": 4096, "K": 4096, "N": 4096, "native_impl_ms": 1.0394, "native_impl_TFLOPS": 132.22, "native_direct_ms": 1.0391, "native_direct_TFLOPS": 132.26, "reference_ms": 4.2391, "reference_TFLOPS": 32.42}
@@ -14,208 +22,176 @@ warmup 20 + iters ≤100（known-issues #10 分配器陷阱: 不用长循环）�
 {"M": 4096, "K": 4096, "N": 4096, "native_impl_ms": 4.0248, "native_impl_TFLOPS": 34.15, "native_direct_ms": 4.0248, "native_direct_TFLOPS": 34.15, "reference_ms": 4.0247, "reference_TFLOPS": 34.15}
 ```
 
-## 判读
+#### 判读
 
 对照口径详见 reports/perf_*.json; 复现命令见 README。
 
-## 昆仑芯 P800 横向对照
+## P800
 
-`script/bench_perf.py` 在当前 `p800-kunlunxin-gems5` 环境现场生成同一份
-种子输入，独立进程分别执行 Native `torch.matmul`、直调自研 Triton 和
-语义等价的 FlagGems 前向。CPU FP32 reference 在计时前校验输出和梯度。
-Torch 组合实现用于诊断。Native 子进程关闭 A1 和 FlagGems 接管，计时前
-检查相关 ATen 算子有无 Python 注册覆盖。
+### 1. 测试环境
 
-144 条 Native/Triton 样本覆盖 12 类输入、三种 dtype 和前后向。反向只测
-dA、dB，Native 复用前向图。每块先预热 20 次，再采样 100 次。每次调用
-读回标量，块边界做设备同步，最终取五块均值的中位数。
+| 数据集 | 设备与 profile | 采集身份 |
+|---|---|---|
+| P800 Gems 5 横向、分发和早期完整回归 | 物理 XPU 5 / `/dev/xpu7`，可见 `0,1` 下的 `cuda:1`，CPU 96 用于绑核采样 | 2026-12-09，`1fad187` 上的实验快照。JSON 保留源码或快照指纹 |
+| P800 Gems 5 最终中央门禁及定向诊断 | 相同 profile、物理卡和 CPU 96 | 2026-12-09，干净检出 `b0f581b61aa4d0d55a224c643d80df8793911a68` |
+| P800 Gems 4.2 历史完整轮 | 物理 XPU 2，可见 `1,2` 下的 `cuda:1`，`p800-kunlunxin` | 2026-10-14，`XMLIR_MATMUL_FAST_MODE=0`，采集时工作树身份见归档 |
 
-结果按输入、dtype、方向配对。`speedup_vs_native` 为当轮 `native_ms /
-triton_ms`，大于 1 表示 Triton 更快。有有效 FlagGems 数据时，
-`speedup_vs_flaggems` 为当轮 `flaggems_ms / triton_ms`。失败的路径保留
-错误记录，相应延迟和倍数为 `null`。
+Gems 5 使用 PyTorch 2.9.0+cu129、XMLIR 1.0.0.1、Triton 3.0.0+f69a5406、
+FlagGems 5.0.0。主机驱动 5.0.21.47，固件 1.0.2.51.2.9。物理卡、容器可见号
+和逻辑号按采集记录标注。 [开发环境](development.md) · [Gems 5 实测环境](p800-kunlunxin.md) · [Gems 4.2 归档](performance_xpu2_v1/README.md)
 
-FlagGems 5.0 的前向对照使用 `ops.mm`、`ops.bmm`、`ops.dot` 或
-`ops.mv`，分别匹配二维、同批三维和向量形态。`vector @ matrix` 通过
-`matrix.T @ vector` 调用 `ops.mv`。批广播和反向缺少已验证的等价入口。
+### 2. 计时协议
 
-2026-12-09 在物理 XPU 5（逻辑 `cuda:1`）实测。PyTorch 2.9.0+cu129、
-XMLIR 1.0.0.1、Triton 3.0.0+f69a5406、FlagGems 5.0.0。Native 和 Triton
-各完成 72 条。以同一方向逐项 speedup 的中位数计，Triton 前向为
-**0.456×**，反向为 **1.035×**。例如规则 FP16 前向 `(128,256) @ (256,192)`
-实测 Native 0.04138 ms、Triton 0.09224 ms，speedup 为 0.449×。
+| 试验 | 计时和对照口径 |
+|---|---|
+| P800 横向 | 每个用例和实现独立进程，CPU 固定种子，在计时外准备输入及校验精度。每块预热 20 次、采样 100 次，块边界同步，每次调用读回结果，报告五个块均值的中位数 |
+| P800 分发 | 相同 BF16/FP16/FP32 用例，Native、Triton 直调、A1 各用独立进程。预热 20 次、采样 100 次，每次读回一个值，取单次延迟中位数 |
+| P800 纵向 | 中央门禁按项目默认单块 20+100 采集，固定 case ID、profile 和基线。历史 144 条全量另有五块协议独立复验 |
 
-FlagGems `ops.dot` 三种 dtype 均通过精度校验并完成计时。其余 30 个
-FlagGems 前向尝试遇到编译错误，`mm` 涉及 `SPLIT_K` 或 `uni_sram`，
-`bmm` 和 `mv` 分别触发 MLIR 的结果索引和跨 region 断言。
+P800 Native 对照关闭 A1 和 FlagGems 接管并检查相关 ATen Python 注册。
+反向计时计算并读回 dA、dB，Native 在计时外准备前向图。横向 speedup 按
+`Native / Triton` 或 `FlagGems / Triton` 计算，大于 1 表示 Triton 更快。
+精度代价列为各路径相对同一 CPU 参考的判卷误差。纵向变化率为
+`当前延迟 / 基线延迟 − 1`，正值表示变慢。项目阈值为慢超过 20% 记 WARN，
+慢超过 30% 记 FAIL。 [性能验收口径](../../../docs/acceptance.md#performance) · [门禁规则](../../../docs/performance-regression.md) · [精度定义](accuracy.md)
 
-| `[67] @ [67]` 前向 | Native ms | Triton ms | FlagGems ms | Triton 相对 FlagGems |
-|---|---:|---:|---:|---:|
-| FP32 | 0.03626 | 0.10339 | 0.05428 | 0.525× |
-| FP16 | 0.03649 | 0.10307 | 0.08331 | 0.808× |
-| BF16 | 0.03855 | 0.10333 | 0.07907 | 0.765× |
+### 3. P800 横向性能
 
-最终报告合并本次全量运行与同配置的向量前向补测。向量前向的三条实现
-在补测中配对，原始运行哈希随数据保存。[横向实测 JSON](perf_horizontal_p800-kunlunxin-gems5.json)
+12 类输入 × 3 dtype × 前后向形成 72 个配对用例，Native 和 Triton 各有 72 条
+实测。前向 Native/Triton speedup 中位数为 `0.456×`（0/36 超过 1），反向为
+`1.035×`（19/36 超过 1）。以下为代表性样本，全量延迟、误差、种子和块均值
+见 JSON。向量前向取同配置补测，保留两次采样的来源指纹。 [完整横向数据](perf_horizontal_p800-kunlunxin-gems5.json)
+
+| 用例 / dtype / 方向 | Native ms | Triton ms | FlagGems ms | Native / Triton | FlagGems / Triton | 精度代价（Native / Triton / FlagGems） |
+| --- | --- | --- | --- | --- | --- | --- |
+| `matrix_regular.float16.forward` | 0.041383 | 0.092237 | — | 0.449× | — | 1.177e-04 / 1.177e-04 / — |
+| `dot.float32.forward` | 0.036258 | 0.103393 | 0.054278 | 0.351× | 0.525× | 2.130e-07 / 4.397e-04 / 1.065e-07 |
+| `dot.float16.forward` | 0.036491 | 0.103074 | 0.083313 | 0.354× | 0.808× | 0 / 0 / 0 |
+| `dot.bfloat16.forward` | 0.038553 | 0.103328 | 0.079067 | 0.373× | 0.765× | 0 / 5.780e-03 / 0 |
+| `batch_broadcast.bfloat16.backward` | 0.294450 | 0.332811 | — | 0.885× | — | 5.236e-03 / 6.667e-03 / — |
+| `noncontiguous.float32.backward` | 0.207119 | 0.186303 | — | 1.112× | — | 4.910e-07 / 8.126e-04 / — |
+
+FlagGems 可计时的 3 个样本均为 `dot` 前向。二维 `mm`、同批 `bmm` 与
+`mv`（含向量左乘的转置适配）在其余 30 次尝试遇到编译错误，包括 `SPLIT_K`、`uni_sram`、
+MLIR 结果索引或跨 region 断言。批广播与反向缺少已验证的同语义入口，
+对应表格留空。 [FlagGems 尝试记录](perf_horizontal_p800-kunlunxin-gems5.json)
+
+### 4. P800 分发开销
+
+Gems 5 历史采样形状为 `(63,127) @ (127,65)`，输入开启梯度，计时为前向。
+A1 与直调差值包含注册回调及 Autograd 封装。误差相对同输入 Native 前向。
+[分发采样与 p20/p80](perf_matmul_p800-kunlunxin-gems5.json)
+
+| dtype | Native ms | Triton 直调 ms | A1 ms | A1 − 直调 ms | A1 误差 |
+| --- | --- | --- | --- | --- | --- |
+| float32 | 0.047220 | 0.102595 | 0.138402 | 0.035807 | 7.483e-04 |
+| float16 | 0.048080 | 0.103445 | 0.135081 | 0.031636 | 0 |
+| bfloat16 | 0.048905 | 0.102405 | 0.134142 | 0.031737 | 5.714e-03 |
+
+### 5. P800 最终中央门禁（10 条）
+
+默认采样协议下，最终结果为 **10 OK / 0 WARN / 0 FAIL / 0 NEW**。每条复测记录
+包含完整 Git SHA 和 `git_dirty=false`。冻结基线的 SHA256 随证据保存，基线早期
+采样时的源码快照未带 `.git`，所以其 Git 字段为 `null`。 [最终原始记录](final_validation_p800-kunlunxin-gems5.json) · [入库基线](../../../perf/baselines/p800-kunlunxin-gems5.json)
+
+| case ID | 基线 ms | 当前 ms | 变化率 | 判定 |
+| --- | --- | --- | --- | --- |
+| `ops.matmul.batch_broadcast.bfloat16.backward.native` | 0.298680 | 0.297692 | -0.33% | OK |
+| `ops.matmul.batch_broadcast.bfloat16.backward.triton` | 0.348307 | 0.329329 | -5.45% | OK |
+| `ops.matmul.batch_tail.bfloat16.forward.native` | 0.085587 | 0.085806 | +0.26% | OK |
+| `ops.matmul.batch_tail.bfloat16.forward.triton` | 0.100750 | 0.099506 | -1.23% | OK |
+| `ops.matmul.matrix_regular.float16.backward.native` | 0.224758 | 0.218136 | -2.95% | OK |
+| `ops.matmul.matrix_regular.float16.backward.triton` | 0.186274 | 0.184730 | -0.83% | OK |
+| `ops.matmul.matrix_regular.float16.forward.native` | 0.042663 | 0.043273 | +1.43% | OK |
+| `ops.matmul.matrix_regular.float16.forward.triton` | 0.103123 | 0.100846 | -2.21% | OK |
+| `ops.matmul.noncontiguous.float32.backward.native` | 0.208746 | 0.227830 | +9.14% | OK |
+| `ops.matmul.noncontiguous.float32.backward.triton` | 0.187834 | 0.190353 | +1.34% | OK |
+
+### 6. P800 Gems 5 历史完整回归（144 条）
+
+同环境的完整矩阵为 12 类输入 × 3 dtype × 前后向 × 两实现。早期双轮单块结果
+为 131 OK / 3 WARN / 10 FAIL，其中 9 个 FAIL 来自 Native。之后每例取五块，
+同一 CPU 96 绑核、每项线程参数为 1，并按种子 20261209 和 20261210 分别打乱
+两轮用例，复验为 **143 OK / 1 WARN / 0 FAIL**。五块复验轮的 Native/Triton
+逐项 speedup 中位数为前向 0.451×、反向 1.004×。全量 JSON 保存 144 个
+case ID 的基线、当前值、变化率、判定、块均值和源码指纹。
+[完整 144 条复验](perf_matmul_p800-kunlunxin-gems5.json)
+
+唯一 WARN 如下。这里的“当前”指该历史复验轮。
+
+| case ID | 基线 ms | 当前 ms | 变化率 | 判定 |
+| --- | --- | --- | --- | --- |
+| `ops.matmul.noncontiguous.float32.backward.native` | 0.207668 | 0.261146 | +25.75% | WARN |
+
+### 7. 历史异常及遗留问题
+
+#### Gems 4.2 的 4 FAIL / 4 WARN
+
+原归档在物理 XPU 2 分别采集 144 条基线与复验，全部 8 个超阈值项来自
+PyTorch/XMLIR Native。原完整判定仍为 136 OK / 4 WARN / 4 FAIL。以下“当前”
+指 4.2 原复验轮，同 case 在 Gems 5 的诊断轮及三次定向复测均为 OK，
+4.2 逐项根因和修复待确认。 [旧栈判定](performance_xpu2_v1/gate.md) · [旧栈追加复核](performance_xpu2_v1/README.md)
+
+| case ID | 基线 ms | 当前 ms | 变化率 | 判定 | Gems 5 五块基线 → 复验 ms（同 profile） |
+| --- | --- | --- | --- | --- | --- |
+| `ops.matmul.large_input.float32.backward.native` | 0.193877 | 0.246784 | +27.29% | WARN | 0.198857 → 0.223322 |
+| `ops.matmul.matrix_regular.float16.forward.native` | 0.041121 | 0.056796 | +38.12% | FAIL | 0.039993 → 0.041937 |
+| `ops.matmul.matrix_vector.float32.backward.native` | 0.150817 | 0.221842 | +47.09% | FAIL | 0.185248 → 0.184930 |
+| `ops.matmul.noncontiguous.bfloat16.backward.native` | 0.195719 | 0.266999 | +36.42% | FAIL | 0.206729 → 0.205633 |
+| `ops.matmul.noncontiguous.float16.backward.native` | 0.165623 | 0.234561 | +41.62% | FAIL | 0.203790 → 0.200277 |
+| `ops.matmul.vector_matrix.bfloat16.backward.native` | 0.167057 | 0.210679 | +26.11% | WARN | 0.185956 → 0.183088 |
+| `ops.matmul.vector_matrix.float16.backward.native` | 0.204462 | 0.251251 | +22.88% | WARN | 0.182198 → 0.182581 |
+| `ops.matmul.zero_input.bfloat16.backward.native` | 0.178073 | 0.228168 | +28.13% | WARN | 0.197189 → 0.199674 |
+
+#### Gems 5 的非连续 Native FP32 反向 WARN
+
+`noncontiguous.float32.backward.native` 的输入为转置 `(65,37)` 和连续
+`(37,29)`。历史五块复验的块均值范围为 `0.204212–0.298831 ms`，独立进程
+三次定向复测分别为 `0.203548 / 0.203106 / 0.202053 ms`，各次精度通过。
+早期交替诊断中，GC 开启时，autograd 多线程开启与关闭的七块中位数为
+`0.202717 / 0.175187 ms`。仅关闭 GC 为 `0.203643 ms`。
+[历史诊断与块数据](perf_matmul_p800-kunlunxin-gems5.json)
+
+在最终源码上，以相同种子、CPU 绑核及独立进程做九块定向采样。单线程
+autograd 的中位延迟比默认组低 `13.3%`，两组最大判卷误差同为 `4.91e-7`。
+开关作用域为 Native 反向的对照采样，退出采样区间恢复。历史 WARN 的
+触发条件待确认，冻结中央门禁中的同用例本次为 `+9.14%`、OK。
+[最终诊断原始数据](final_validation_p800-kunlunxin-gems5.json)
+
+| 采样方式 | 块均值中位数 ms | 最小块均值 ms | 最大块均值 ms | 最大判卷误差 |
+| --- | --- | --- | --- | --- |
+| 默认 | 0.205687 | 0.204835 | 0.210242 | 4.910e-07 |
+| 单线程 autograd | 0.178329 | 0.177104 | 0.183271 | 4.910e-07 |
+
+### 8. 复现命令
+
+以下从仓库根目录执行。先按报告确认目标环境及卡号，结果写入独立目录。
+中央复验使用只含本轮记录的工作树。
 
 ```bash
+# P800 横向
 ulimit -c 0
-CUDA_VISIBLE_DEVICES=0,1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 \
-OPENBLAS_NUM_THREADS=1 python ops/matmul/script/bench_perf.py \
-    --profile p800-kunlunxin-gems5 --cpu-affinity 96 --blocks 5 \
-    --order-seed 20261212 \
-    --json-out ops/matmul/reports/perf_horizontal_p800-kunlunxin-gems5.json
-```
-
-## 昆仑芯 P800 纵向回归
-
-`perf_run.py` 采样当前延迟，`perf_compare.py` 用完整 `case_id` 比较同一
-实现的历史延迟。中央基线有下列五组，每组分别保留 Native、Triton 两条。
-
-| 用例 | dtype | 方向 | 覆盖路径 |
-|---|---|---|---|
-| `matrix_regular` | FP16 | 前向 | 规则二维 GEMM |
-| `matrix_regular` | FP16 | 反向 | 双输入梯度 |
-| `batch_tail` | BF16 | 前向 | 同批矩阵和非整倍数尾块 |
-| `batch_broadcast` | BF16 | 反向 | 批维广播与梯度归约 |
-| `noncontiguous` | FP32 | 反向 | 转置视图及历史 Native 波动项 |
-
-在独立测试工作树使用同一张卡和 CPU 亲和配置运行。先确认
-`results/perf/runs/p800-kunlunxin-gems5/` 只含当轮记录，再读取门禁结果。
-
-```bash
 export CUDA_VISIBLE_DEVICES=0,1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 export FLAGOS_A1_ATEN_INJECT=0 FLAGOS_TEMPLATES_A1_INJECT=0 USE_FLAGGEMS=0
-taskset -c 96 python scripts/perf_run.py --device p800-kunlunxin-gems5 --pattern ops.matmul.
-python scripts/perf_compare.py --device p800-kunlunxin-gems5
-```
+python3 ops/matmul/script/bench_perf.py --profile p800-kunlunxin-gems5 \
+  --cpu-affinity 96 --blocks 5 --order-seed 20261212 --json-out /path/to/p800-horizontal.json
 
-采集中央基线时，`perf_run.py` 使用相同配置和 `--update-baseline`。
-[Gems 5 中央基线](../../../perf/baselines/p800-kunlunxin-gems5.json)
+# P800 分发
+for dtype in float32 float16 bfloat16; do
+  python3 ops/matmul/script/bench_dispatch.py --device p800-kunlunxin-gems5 \
+    --shape 63 127 65 --dtype "$dtype" --json-out "/path/to/dispatch-$dtype.json"
+done
 
-### 最终源码复测
+# P800 中央门禁
+taskset -c 96 python3 scripts/perf_run.py --device p800-kunlunxin-gems5 --pattern ops.matmul.
+python3 scripts/perf_compare.py --device p800-kunlunxin-gems5
 
-在干净 Git 检出 `b0f581b61aa4d0d55a224c643d80df8793911a68` 上，用
-物理 XPU 5、逻辑 `cuda:1`、CPU 96 对照入库基线重新采样。10 条记录均由
-主线 `perf_run.py` 写入同一完整 SHA，`git_dirty=false`。主线
-`perf_compare.py` 判定 **10 OK / 0 WARN / 0 FAIL / 0 NEW**。
-目标 Native 反向为 `0.227830 ms`，比冻结基线 `0.208746 ms` 慢 `9.14%`。
-[最终门禁原始记录](final_validation_p800-kunlunxin-gems5.json)
-
-### 中央基线初次采集
-
-2026-12-09 在 P800 物理 XPU 5、逻辑 `cuda:1`、CPU 96 上，用主线
-`perf_run.py` 分别采样基线和验证轮。每轮均成功记录 10 条，默认门禁为
-**10 OK / 0 WARN / 0 FAIL / 0 NEW**。这两轮使用主线每用例 20 次预热、
-100 次采样的口径。
-
-| 用例 | Native 基线 → 复验 ms | Triton 基线 → 复验 ms |
-|---|---:|---:|
-| `matrix_regular.float16.forward` | 0.043 → 0.042 | 0.103 → 0.095 |
-| `matrix_regular.float16.backward` | 0.225 → 0.202 | 0.186 → 0.193 |
-| `batch_tail.bfloat16.forward` | 0.086 → 0.085 | 0.101 → 0.103 |
-| `batch_broadcast.bfloat16.backward` | 0.299 → 0.296 | 0.348 → 0.348 |
-| `noncontiguous.float32.backward` | 0.209 → 0.213 | 0.188 → 0.183 |
-
-采集源码来自合并基础 `1fad18715c2f` 上的工作树快照。快照未携带
-`.git`，中央脚本记录的 `git_commit` 和 `git_dirty` 为 `null`。
-计时入口 `script/perf_common.py` 的 SHA256 为
-`2d8a4d39e58b10586fb153df7dd78a5f1920d3d5c3996a1af3a0a80bd577bbb2`，
-P800 kernel 的 SHA256 为
-`e3e255bf73a14d1440faf692de823750268881eb0b85929660cab9587b42cb04`。
-中央基线采集后，`perf_common.py` 增加了横向实验中 FlagGems 的
-`dot`/`mv` 适配。Native 和 Triton 的计时路径沿用采集时的实现。
-
-## 昆仑芯 P800 历史全量复测
-
-2026-12-09 · `p800-kunlunxin-gems5` · 物理 XPU 5，`CUDA_VISIBLE_DEVICES=0,1`
-下的 `cuda:1`。12 类输入 × 3 dtype × 前后向 × Native/Triton，共 144 条
-同口径对照。每条用例独立进程，输入和 CPU 参考在计时前准备。反向计时计算
-dA、dB，Native 复用前向图。计时块两端做设备同步，每次调用读回标量以等待完成。
-
-初始两轮每条采集一块，结果为 131 OK、3 WARN、10 FAIL、0 NEW。
-首轮逐用例 Triton/Native 延迟比的中位数是前向 2.34 倍、反向 0.96 倍。
-十个 FAIL 中九个为 Native，一个为 Triton FP16 前向。两轮全部 144 条均
-先通过同一份数值检查。后续使用同一 CPU 核、五块均值取中位数、两轮独立
-打乱用例顺序的口径重复采集，用于检验初始门禁中的波动。
-
-### 五块采样的独立复验
-
-本次全量复验使用 `p800-kunlunxin-gems5`。同一节点 NUMA 1 的逻辑 CPU 96
-用于两轮，Torch intra/inter-op、OMP、MKL 和 OpenBLAS 均为 1。每进程 5
-块，每块 20 预热和 100 次完成调用，取块均值的中位数。两轮各有 144 条
-有效结果，用种子 20261209 和 20261210 分别打乱用例次序。项目默认阈值
-下为 **143 OK / 1 WARN / 0 FAIL / 0 NEW**。第二轮逐项 Triton/Native
-延迟比的中位数为前向 2.22 倍、反向 1.00 倍。
-
-| 原 PR 异常用例（Native） | 类型 | 方向 | 新基线 ms | 独立验证 ms | 新环境判定 |
-|---|---|---|---:|---:|---|
-| matrix_regular | FP16 | 前向 | 0.039993 | 0.041937 | OK（+4.9%） |
-| matrix_vector | FP32 | 反向 | 0.185248 | 0.184930 | OK（−0.2%） |
-| noncontiguous | BF16 | 反向 | 0.206729 | 0.205633 | OK（−0.5%） |
-| noncontiguous | FP16 | 反向 | 0.203790 | 0.200277 | OK（−1.7%） |
-| large_input | FP32 | 反向 | 0.198857 | 0.223322 | OK（+12.3%） |
-| vector_matrix | BF16 | 反向 | 0.185956 | 0.183088 | OK（−1.5%） |
-| vector_matrix | FP16 | 反向 | 0.182198 | 0.182581 | OK（+0.2%） |
-| zero_input | BF16 | 反向 | 0.197189 | 0.199674 | OK（+1.3%） |
-
-以上八项在 Gems 5 的完整验证及三次定向复测均落在 OK 范围。Gems 4.2
-的原门禁保留 4 FAIL / 4 WARN，逐项根因和旧栈修复仍待确认。全量初始值、
-复验值、每块测量和原始数据哈希收录在算子报告内。
-[全量复验数据](perf_matmul_p800-kunlunxin-gems5.json) ·
-[旧栈原始基线](performance_xpu2_v1/baseline.json)
-
-### 历史 Native 反向 WARN 与采样缓解
-
-`noncontiguous.float32.backward.native` 的输入为转置视图 `(65,37)`
-与连续 `(37,29)`，测 dA 和 dB。完整验证的中位耗时由 0.207668 ms
-升至 0.261146 ms（+25.8%）。第二轮五块分布为 0.204–0.299 ms，
-足以触发单次回归告警。新开独立进程三次复测为 0.203548、0.203106、
-0.202053 ms。每轮数值通过。原门禁中的 WARN 保留。
-
-对同一原生反向图交替试验，GC 开启且 autograd 多线程开启时的七块中位数
-为 0.202717 ms，关闭 autograd 多线程后为 0.175187 ms。单独关闭 GC 的
-中位数为 0.203643 ms。实验定位到 autograd 调度配置会影响该短用例的
-绝对耗时，未再触发完整轮中的 +25.8%。告警的具体触发条件仍待剖析。
-
-最终源码复测中，使用相同转置输入、固定种子和绑核配置，各启动独立进程
-采集 9 块。默认使用 autograd 多线程。`--native-backward-single-thread`
-仅在 Native 反向横向采样过程中关闭 autograd 多线程，在采样范围退出后
-恢复。两次的最大数值误差均为 `4.91e-7`。
-
-| 采样方式 | 块均值中位数 ms | 最小至最大 ms |
-|---|---:|---:|
-| 默认 | 0.205687 | 0.204835–0.210242 |
-| 单线程 autograd | 0.178329 | 0.177104–0.183271 |
-
-单线程样本的中位延迟下降 `13.3%`。历史全量 WARN 仍可追溯，触发条件
-待确认。中央门禁采用原来的采样方式及冻结基线，单线程结果作为调度波动
-缓解证据单独留档。[最终采样数据](final_validation_p800-kunlunxin-gems5.json)
-
-定向复验可用如下命令。增加 `--native-backward-single-thread` 可采集单线程组。
-
-```bash
-CUDA_VISIBLE_DEVICES=0,1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 \
-python ops/matmul/script/bench_perf.py --profile p800-kunlunxin-gems5 \
+# P800 Native 反向诊断。保留默认组，并用单线程开关另采一组。
+python3 ops/matmul/script/bench_perf.py --profile p800-kunlunxin-gems5 \
   --cpu-affinity 96 --blocks 9 --pattern noncontiguous.float32.backward.native \
   --impl native --json-out /path/to/native-backward.json
 ```
 
-### 历史 A1 分发开销与 FlagGems 探针
-
-二维 `(63,127) @ (127,65)`，输入需要梯度，三条路径分别为 Native、直接
-Triton 和 A1。每条路径预热 20 次、采样 100 次，表中为中位延迟。
-
-| dtype | Native ms | 直接 Triton ms | A1 ms | A1 − 直调 ms |
-|---|---:|---:|---:|---:|
-| FP32 | 0.047220 | 0.102595 | 0.138402 | 0.035807 |
-| FP16 | 0.048080 | 0.103445 | 0.135081 | 0.031636 |
-| BF16 | 0.048905 | 0.102405 | 0.134142 | 0.031737 |
-
-这一差值包含注册 wrapper 与 Autograd 包装。FlagGems 5.0 的
-`ops.mm` 在三种 dtype 均报不认识 `SPLIT_K`。同批 3D 的 `ops.bmm`
-在三种 dtype 的独立子进程中均触发 MLIR `getOpResultImpl` 断言，
-因此这两条对照路径缺少有效延迟。详细数据来自 `script/bench_dispatch.py`
-及 `script/bench_perf.py --impl flaggems`。
-
-[C2 与功能实测](p800-kunlunxin.md) · [历史 4 FAIL / 4 WARN](performance_xpu2_v1/gate.md)
+单线程诊断追加 `--native-backward-single-thread`，结果写入另一文件。
+Gems 5 历史 144 条完整对比可直接用归档中每条的双轮延迟按原阈值复核。
+4.2 的原始基线与采集身份见 [XPU 2 归档](performance_xpu2_v1/README.md)。

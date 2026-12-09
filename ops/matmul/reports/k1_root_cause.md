@@ -1,8 +1,8 @@
 # P800 BF16 K=1 dot 根因与修复
 
-日期：2026-10-14。设备为物理 XPU 2（`CUDA_VISIBLE_DEVICES=1,2`、逻辑
-`cuda:1`），个人容器 `tyanfeng-flagos-p800-lock`；PyTorch `2.9.0+cu129`、
-Triton `3.0.0+03c4c9be`。源码、测试和结果均位于个人工作区。
+历史专项采集于 2026-10-14。设备为物理 XPU 2（`CUDA_VISIBLE_DEVICES=1,2`、
+逻辑 `cuda:1`），PyTorch `2.9.0+cu129`、Triton `3.0.0+03c4c9be`。
+动态 K 修复在专项回归中的状态为 `PASS`。新环境的 K=1 覆盖另见 [精度分册](accuracy.md)。
 
 ## 1. 结论
 
@@ -96,10 +96,11 @@ DMA 清零/转换指令，但从实际输出可知，它没有补足无效 K 元
 
 ## 5. 修复选择与回归
 
-在 [`kernel/triton_level.py`](../kernel/triton_level.py) 中禁止 K 专门化后，
-K=1 不再被前端折叠掉；最终 TTXIR 的 DS 掩码为 `[32,Kvalid]` 和
+修复现位于 `kernel/backends/p800_kunlunxin.py` 的 `_matmul_kernel`。
+禁止 K 专门化后，K=1 作为运行时参数传入，最终 TTXIR 的 DS 掩码为 `[32,Kvalid]` 和
 `[Kvalid,32]`，MMA 为 `[32,32,Kvalid]`，本例 Kvalid=1。
-因此无效的 31 个 K 项不再参与计算。数学、广播和反向公式没有改变。
+MMA 只规约有效 K 项。旧的 `kernel/triton_level.py` 负责转出兼容符号，
+探针通过该入口取得 kernel。 [P800 生产源码](../kernel/backends/p800_kunlunxin.py) · [兼容入口](../kernel/triton_level.py)
 
 该选项也应用于其他 dtype/K，避免新增第二份 dot kernel；其他厂商仍需
 分别测试。保留已有的昆仑芯矩阵维零 stride 实化，与本次修复分开处理。

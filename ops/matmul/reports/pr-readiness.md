@@ -1,120 +1,30 @@
-# matmul：PR 自查与合并后回归
+# Matmul PR 验收清单
 
-<!-- tyf-2026-10-23-fix; tyf <tyanfeng@mail.ustc.edu.cn> -->
+整体状态为 `PARTIAL`。 [总体报告](../REPORT.md)
 
-## 2026-12-09 · 主线整合复验
+## PPU
 
-| 项目 | 结果 |
-|---|---|
-| 主线基准 | 官方 main `dd4aece`，基于集成分支 `1fad187` |
-| P800 精度、三层与分发 | `p800-kunlunxin-gems5` 的 216 组黄金与三层已实测。最终源码独立记录三种模式的 CUDA、AutogradCUDA 回调和 Triton launch |
-| 仓库检查 | CPU 单测、包化导入扫描、算子索引、环境索引与 evidence check 已复核 |
-| PPU 回归 | 整合后的兼容路径和 CPU 分形态/反向回归通过。整合后的 PPU 三层和基键真机回归待平头哥侧验证 |
-| P800 真实引擎 | TP=2 原生/注入验证完成，模型前向命中 24 次，最终源码匹配 9 项 C2 哈希，C2 待维护者审阅 |
-| P800 当前性能门禁 | 在干净 Git 检出 `b0f581b61aa4d0d55a224c643d80df8793911a68` 对照冻结的 Gems 5 中央基线复验，10 OK / 0 WARN / 0 FAIL / 0 NEW |
-| 历史性能异常 | Gems 4.2 原判定 4 FAIL / 4 WARN，旧环境异常的逐项根因待确认。Gems 5 历史全量中的 Native 反向 WARN 保留，最终同口径门禁该项为 OK，单线程采样缓解已实测 |
-| 原生边界 | 207/216 黄金通过，空批维在 XMLIR BMM 报错 |
-| 合并协调 | 公共复用范围及三个 PR 的承接顺序见 [MERGE.md](../MERGE.md)。待维护者确认承接安排 |
+整合后 CPU 兼容检查通过。三层测试、统一黄金规格和 CUDA 基键路径的真机回归为 `TODO`，可从仓库根目录运行 `python3 ops/matmul/example.py thead-ppu` 检查三层。主线的引擎记录为 `C2-routing-boundary`。 [PPU 主线报告](../REPORT.md#ppu) · [PPU 测试报告](test-report.md#ppu) · [PPU 引擎记录](e2e_vllm_c2_thead-ppu-c2.json)
 
-Matmul 专项 CPU 回归由 `python3 ops/matmul/example.py cpu` 运行。
-性能复验使用主线的门禁脚本和独立的 Gems 5 基线。
-[CPU 回归范围](test-report.md) · [性能复现](performance.md)
-[最终实测和源码 SHA](final_validation_p800-kunlunxin-gems5.json)
+## P800
 
-## 2026-10-23 · 原 PR 的历史记录
+最新分发和中央门禁采集于 2026-12-09 的干净提交
+`b0f581b61aa4d0d55a224c643d80df8793911a68`。 [实测记录](final_validation_p800-kunlunxin-gems5.json)
 
-日期：2026-10-23。开发者：陶焱烽；Git 作者身份：
-`A1tria7 <a1tria1003@gmail.com>`。
-
-状态：**PARTIAL**。本阶段目标是 A1 功能、正确性、C1 最小消费者和初始
-性能记录。性能门禁仍保留 `4 FAIL / 4 WARN`，不声明完整交付验收通过。
-本次不扩展 C2 真实引擎、不升级到 FlagGems 5.0，也不调整性能基线。
-
-## 自查范围
-
-| 项目 | 状态 | 证据 / 范围 |
+| 检查项 | 状态 | 本轮证据或待办 |
 |---|---|---|
-| 核心八件 | PASS | README、REPORT、包入口、reference、register、example、kernel、test 齐全 |
-| 算子目录 | PASS | 已登记 `ops/catalog.yaml`，生成 `ops/README.md`，目录一致性检查通过 |
-| 包化导入 | PASS | 按 CI 扫描全部 17 个算子；屏蔽 Triton、FlagGems、torch_npu、torch_mlu 后仍全部通过 |
-| 包模式 / 脚本模式回归 | PASS | 两种入口的 torch backend 广播前向、双输入梯度及缺少 Triton 的错误信息通过 |
-| 仓库单元测试 | PASS | `tests/unit`：49 passed；本机临时环境，仅 CPU 检查 |
-| 环境 / 镜像索引 | PASS | `build_env_index.py --check`、`build_base_image_index.py --check` |
-| 文档 / 语法 / 配置 / 基线结构 | PASS | 按 CI 脚本检查提交文件与本次新增文件快照，均 0 错误 |
-| intake 契约 | PASS | `intake_validate.py --validate-only`：2 case，0 错误 |
-| 目标设备功能回归 | PASS | XPU 2：黄金直调/A1 各 144/144；三级及 FlagGems 共存通过 |
-| 性能对照 | PASS | native/Triton 前后向及三 dtype 记录、报告、144 条基线齐全 |
-| 性能门禁 | PARTIAL | 历史完整复测 136 OK / 4 WARN / 4 FAIL；自研 72 条全部 OK |
-| 多平台文档 | 不适用 | 当前只登记昆仑芯实测；其他平台正式适配时补 PLATFORM / MERGE |
-| 署名 | 已标注，提交时复核 | 改动标记格式 `tyf-2026-10-23-fix` 与本人邮箱；Git 作者保持 `A1tria7` |
+| 三层、双哨兵和黄金 | `PASS` | Gems 5 下，Triton 直调、A1 Triton 和 Torch 组合各通过 216/216。Native 对照 207/216，9 项为空批维原生错误。 [精度分册](accuracy.md#p800) |
+| 逐键分发 | `PASS` | 双键配置下 grad、no_grad、inference_mode 和 K=0 边界已实测，分别记录注册命中和 Triton launch。 [分发记录](p800-kunlunxin.md) |
+| 性能 | `PASS`（中央门禁） | 冻结基线复测 10 OK / 0 WARN / 0 FAIL / 0 NEW。完整历史复验为 143 OK / 1 WARN / 0 FAIL，Native 波动的触发条件待确认。 [性能分册](performance.md#p800) |
+| C2 | `PARTIAL` | 真实 Gemma3n TP=2 双跑及重复基线证据完成，24 次生成窗口模型前向命中。9 项源码哈希已复核，待维护者审阅。 [C2 原始记录](e2e_vllm_c2_p800-kunlunxin-gems5.json) |
 
-`ops/test_packaging.py` 完整脚本依赖 Ascend NPU，并包含固定路径；本次
-包化 PASS 指 `.github/workflows/ci.yml` 的 CPU 导入扫描，不声称跑过 NPU
-双算子消费段。仓库单元测试通过也不能替代 P800 的设备实测。
+Gems 4.2 历史完整轮保留 **4 FAIL / 4 WARN** 的原始判定及采样。原 PR 自查、
+旧源码指纹及测试记录可从历史提交追溯。 [XPU 2 历史归档](performance_xpu2_v1/README.md) · [原 PR 历史提交](https://github.com/A1tria7/FlagOS-OP/blob/4df994d31962c3135a6dcb22a9fbc313761e90ac/ops/matmul/reports/pr-readiness.md)
 
-## 本次改动
+## 公共交付与集成
 
-1. `register.py` 在选择 backend 时才加载具体实现。查看 `register_a1`
-   导出不再要求安装 Triton；每次注册的前后向函数绑定在该注册闭包中。
-   显式区分包与脚本路径，保留真实缺失依赖异常。
-2. 登记 matmul 的 P800 范围，明确 `PARTIAL` 和未闭合的性能门禁。
-3. 补齐 C1 消费者字段和历史源码身份，按新规范区分历史证据与本次回归。
-
-## P800 回归范围与身份
-
-| 字段 | 值 |
-|---|---|
-| consumer_type | `MatmulConsumer`：两次 matmul + FlagGems GELU，含双输入及权重反向 |
-| 证据等级 | C1 最小消费者 |
-| 引擎 / 版本 | PyTorch eager 2.9.0+cu129；FlagGems 4.2.1rc0 |
-| 编译器 | Triton 3.0.0+03c4c9be，`XMLIR_MATMUL_FAST_MODE=0` |
-| profile | `p800-kunlunxin`，物理 XPU 2，`CUDA_VISIBLE_DEVICES=1,2` → `cuda:1` |
-| 测试日期 | 2026-10-23 |
-| 基础 commit | `ab601cf` 加本次未提交改动；不是纯净 commit 的测试结果 |
-| 运行隔离 | 个人容器、UID 1030、独立源码目录和 Triton 缓存；逐测试进程执行 |
-
-环境核对采用个人容器 root 身份，只读检查全部版本与锁一致。普通 UID 查询
-部分厂商包元数据返回空值，历史试验使用过带空值处理的环境检查脚本。
-当前复用主线检查脚本。功能测试使用普通 UID，验证实际运行能力。
-
-下表记录 2026-10-23 的源码指纹，路径相对于 `ops/matmul/`。
-
-| 文件 | SHA256 |
-|---|---|
-| `register.py` | `848ed851f06e4b1de82ecd2c9c6d4f7f86f999063e3b7caf7e9fd32ffee06e07` |
-| `kernel/triton_level.py` | `fe160e9251b71bafda052098427dbe4398679badc1e86e1d173adad40a5d6228` |
-| `test/framework_level.py` | `e7cff6e41979849638f45e1a2f2882deb1e823a54e827a53a2f4a0e46b6f4881` |
-
-| 本次执行 | 结果 |
-|---|---|
-| CPU 黄金重建 | 144 组前向和双输入梯度 |
-| kernel | 144 组；哨兵及零 stride 反向 PASS |
-| K=1/2 SRAM 残留 | 36/36 PASS |
-| Triton 黄金 | 144 pass / 0 fail，最坏相对误差 `7.75e-3` |
-| A1 黄金 | 144 pass / 0 fail，144 次命中，最坏相对误差 `7.75e-3` |
-| A1 op | 15 次命中，最坏原生相对误差 `1.087e-2` |
-| C1 framework | 2 次命中；输出及三个梯度误差 `[0.001719, 0.003446, 0.003509, 0.002811]` |
-| 一键三级 | kernel / op / framework 全部 PASS |
-| FlagGems 共存 | 排除其既有 `copy_` 问题后 15 次命中，最坏相对误差 `1.087e-2` |
-
-全部测试为独立进程、退出码 0。C1 功能结果可以标记 PASS；性能没有在本轮
-重新采集，仍采用历史门禁结论。历史试验的环境脚本在普通 UID 下返回退出码 1，
-报告 XMLIR 元数据不可读。
-
-## 复现入口
-
-CPU 环境需 PyTorch、PyYAML、pytest；目标设备使用锁定的厂商运行时。
-
-```bash
-python3 scripts/build_ops_index.py --check
-python3 -m pytest tests/unit -q
-python3 scripts/check_env.py --device p800-kunlunxin
-python3 ops/matmul/script/gen_golden.py
-CUDA_VISIBLE_DEVICES=1,2 XMLIR_MATMUL_FAST_MODE=0 python3 ops/matmul/example.py p800-kunlunxin
-CUDA_VISIBLE_DEVICES=1,2 XMLIR_MATMUL_FAST_MODE=0 python3 ops/matmul/script/check_accuracy.py --impl triton --device p800-kunlunxin
-CUDA_VISIBLE_DEVICES=1,2 XMLIR_MATMUL_FAST_MODE=0 python3 ops/matmul/script/check_accuracy.py --impl a1-triton --device p800-kunlunxin
-CUDA_VISIBLE_DEVICES=1,2 XMLIR_MATMUL_FAST_MODE=0 python3 ops/matmul/test/op_level.py p800-kunlunxin --with-flaggems
-```
-
-运行设备测试前确认目标卡空闲，并为本轮设置独立 `TRITON_CACHE_DIR`。
-性能遗留保持 [性能报告](performance.md) 的原始结论，待后续性能阶段处理。
+| 检查项 | 状态 | 本轮证据或待办 |
+|---|---|---|
+| 核心交付物及平台入口 | `PASS` | 公共入口、两个 backend、三层测试、黄金规格和交付报告齐备。 [交付物清单](../REPORT.md#交付物清单) |
+| 本地仓库检查 | `PASS`（已有复核） | 255 项 CPU 单测、Matmul CPU 兼容、包化导入、算子索引、环境索引和 evidence check。正式 PR 的门禁结果以 GitHub 检查为准 |
+| 公共模块交接 | `TODO` | #35、#53、#58 的承接顺序及平台职责待维护者与下游作者确认。 [MERGE.md](../MERGE.md) |
