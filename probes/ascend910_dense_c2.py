@@ -164,6 +164,38 @@ def _probe_eval(probe) -> dict:
     return out
 
 
+def _decide_status(runs, verdicts) -> tuple:
+    """汇总判定（纯函数；复审 #72：两次运行 c2_ok 都必须为真）。"""
+    present = [r for r in runs if "skipped" not in r]
+    all_present = bool(runs) and len(present) == len(runs)
+    token_ok = all_present and all(r.get("output_match") for r in present)
+    evidence_ok = all_present and all(
+        r.get("evidence", {}).get("complete")
+        and r.get("expected_ops_present") for r in present)
+    probe_ok = all_present and all(
+        r.get("probe_eval", {}).get("all_pass") for r in present)
+    c2_ok = all_present and all(r.get("c2_ok") for r in present)
+    summary = {
+        "tokens_match_all": bool(token_ok),
+        "evidence_complete": bool(evidence_ok),
+        "probe_pass": bool(probe_ok),
+        "runs_c2_ok": bool(c2_ok),
+        "generation_consumed": [op for op, v in verdicts.items()
+                                if v["verdict"] == "PASS-generation"],
+        "routing_boundary": [op for op, v in verdicts.items()
+                             if v["verdict"].startswith("routing-boundary")],
+    }
+    reasons = [reason for reason, cond in (
+        ("tokens mismatch", token_ok),
+        ("evidence incomplete/missing model/expected ops missing",
+         evidence_ok),
+        ("directed probe out of tolerance/missing", probe_ok),
+        ("one or both runs c2_ok=false", c2_ok),
+    ) if not cond]
+    ok = not reasons
+    return summary, ("PASS" if ok else "FAIL"), reasons
+
+
 def _run_one(profile, model_path: str) -> dict:
     os.environ["FLAGOS_MODEL_PATH"] = model_path
     from _aten_harness import run_real_vllm
@@ -303,25 +335,11 @@ def main() -> int:
                              if v["verdict"].startswith("routing-boundary")],
     }
     runs = list(payload["runs"].values())
-    evidence_ok = all(r.get("evidence", {}).get("complete")
-                      and r.get("expected_ops_present")
-                      for r in runs if "skipped" not in r) and all(
-        "skipped" not in r for r in runs)
-    probe_ok = all(r.get("probe_eval", {}).get("all_pass")
-                   for r in runs if "skipped" not in r) and all(
-        "skipped" not in r for r in runs)
-    token_ok = bool(payload["summary"]["tokens_match_all"])
-    payload["summary"]["evidence_complete"] = bool(evidence_ok)
-    payload["summary"]["probe_pass"] = bool(probe_ok)
-    payload["ok"] = bool(token_ok and evidence_ok and probe_ok)
-    payload["status"] = "PASS" if payload["ok"] else "FAIL"
-    payload["failure_reasons"] = [
-        reason for reason, cond in (
-            ("tokens mismatch", token_ok),
-            ("evidence incomplete/missing model/expected ops missing",
-             evidence_ok),
-            ("directed probe out of tolerance/missing", probe_ok),
-        ) if not cond]
+    summary, status, reasons = _decide_status(runs, verdicts)
+    payload["summary"] = summary
+    payload["ok"] = status == "PASS"
+    payload["status"] = status
+    payload["failure_reasons"] = reasons
 
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)

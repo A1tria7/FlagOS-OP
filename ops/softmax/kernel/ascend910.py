@@ -2,12 +2,15 @@
 
 台账结论:
   - 公开入口 ``aten::softmax.int`` 原生可用（fp16/bf16/fp32; dtype 参数、
-    任意 dim），底层路由到 ``aten::_softmax``（half_to_float 语义）;
-  - 生产实现按原生 SoftMax.cpp 语义表达: dtype=None 半精度输入在 fp32
-    域计算后 cast 回输入 dtype；显式 dtype 先在目标 dtype 域计算;
-    内部调用 ``aten::_softmax``（不同算子名, 无递归；同进程若注册
-    ops._softmax 则落入其实现——族行为, 双入口分别计数）;
-  - 与 ops/_softmax 的入口关系与 half_to_float 边界见 PLATFORM.md。
+    任意 dim），原生底层路由到 ``aten::_softmax``（half_to_float 语义）;
+  - Ascend 生产实现按原生 SoftMax.cpp 语义**直接组合**（max/exp/sum，
+    始终 fp32 归约后 cast）：dtype=None 半精度输入在 fp32 域计算后 cast
+    回输入 dtype；显式 dtype **先 cast 输入到该 dtype** 再归约（与原生
+    先量化一致）。本实现不调用 ``aten::_softmax``，因此单独注册
+    ops/_softmax 时公开入口**不会**消费其 Python 注册面（双入口独立
+    计数，平台记录见 PLATFORM.md）；
+  - 标量 softmax 恒为 1；空张量先校验 dim（非法 dim 报越界，合法空维
+    返回空张量）；长维 fp16 由 fp32 归约避免溢出。
 """
 from __future__ import annotations
 

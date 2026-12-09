@@ -37,7 +37,8 @@ ops-sparse arch22 实现与固定图 Preprocess 缓存插件**原提交/仓库�
 - 反向: d_vals / dB 同式组合；`need_vals/need_dense` 按 autograd 需求
   跳过半边（训练通常只需 dB）。
 - 注册: 双键 `AutogradPrivateUse1 + PrivateUse1`；非 CSR 输入按
-  `PrivateUse1` 原生回退（COO/稠密行为不因注册破坏）；混 dtype 显式报错。
+  **`CompositeImplicitAutograd`** 原生组合回退（绕开本文件注册，避免
+  同键递归；原生结果/错误保持、交付计数不增）；混 dtype 显式报错。
 - 边界: inference_mode 下 CSR 张量的 dispatch 走 `SparseCsrPrivateUse1`
   而非 `PrivateUse1`，未命中交付实现（真机报原生 `addmm` 缺失）——
   训练/grad 口径不受影响，如实登记；C2 推理非本算子验收范围。

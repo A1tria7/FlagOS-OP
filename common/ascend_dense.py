@@ -209,6 +209,21 @@ def native_layer_norm(input: torch.Tensor, normalized_shape, weight, bias,
 
 # ── softmax 家族 ────────────────────────────────────────────────────────
 
+def _validate_softmax_dim(x: torch.Tensor, dim: int) -> None:
+    """dim 校验（原生 SoftMax.cpp 口径；在空输入快捷路径之前执行）。"""
+    ndim = x.dim()
+    if ndim == 0:
+        if dim not in (0, -1):
+            raise IndexError(
+                "Dimension out of range (expected to be in range of "
+                "[-1, 0], but got %d)" % dim)
+        return
+    if dim < -ndim or dim >= ndim:
+        raise IndexError(
+            "Dimension out of range (expected to be in range of "
+            "[%d, %d], but got %d)" % (-ndim, ndim - 1, dim))
+
+
 def _softmax_compose(x: torch.Tensor, dim: int, output_dtype):
     """数值稳定的 softmax 组合，**始终 fp32 归约**后按约定 cast。
 
@@ -218,7 +233,14 @@ def _softmax_compose(x: torch.Tensor, dim: int, output_dtype):
     累加、最后 cast，故本实现对齐：空维直接返回空张量；非 fp32 输入
     统一升 fp32 计算，再按 ``output_dtype``（half_to_float/dtype 参数）
     返回。
+
+    标量（0 维）softmax 恒为 1；空张量先校验 dim（非法 dim 报越界，
+    合法空维返回空张量）。显式 dtype 的“先转 dtype 再归约”在
+    ``softmax()`` 调用方完成。
     """
+    _validate_softmax_dim(x, dim)
+    if x.dim() == 0:
+        return torch.ones_like(x, dtype=output_dtype)
     if x.numel() == 0 or x.shape[dim] == 0:
         return torch.empty_like(x, dtype=output_dtype)
     xf = x.float()
@@ -228,11 +250,16 @@ def _softmax_compose(x: torch.Tensor, dim: int, output_dtype):
 
 
 def softmax(self: torch.Tensor, dim: int, dtype=None) -> torch.Tensor:
-    """aten::softmax.int —— dtype 参数语义与原生一致。"""
+    """aten::softmax.int —— dtype 参数语义与原生一致。
+
+    显式 dtype 时**先把输入 cast 到该 dtype**，再升 FP32 归约、最后
+    返回该 dtype（原生 SoftMax.cpp 口径）。复审 #72 反例：fp32
+    ``[10000., 10001.]`` + dtype=fp16 原生先量化成两个 10000 →
+    ``[0.5, 0.5]``；若先归约再 cast 会得到 ``[0.269, 0.731]``。
+    """
     validate("softmax", [("self", self)])
     if dtype is not None:
-        out = _softmax_compose(self, dim, dtype)
-        return out
+        return _softmax_compose(self.to(dtype), dim, dtype)
     if self.dtype in (torch.float16, torch.bfloat16):
         out = _softmax_compose(self, dim, torch.float32)
         return out.to(self.dtype)

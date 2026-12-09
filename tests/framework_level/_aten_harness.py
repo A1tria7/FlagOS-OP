@@ -237,6 +237,14 @@ def run_real_vllm(profile) -> dict:
                 })
             except (OSError, ValueError):
                 continue
+        # 计数文件清单必须在临时目录释放前采集（复审 #72：此前在
+        # TemporaryDirectory 退出后 glob，真机 JSON 的清单恒为空）。
+        baseline_count_files = sorted(
+            os.path.basename(p) for p in
+            glob.glob(str(Path(count_dir_base) / "*")))
+        injected_count_files = sorted(
+            os.path.basename(p) for p in
+            glob.glob(str(Path(count_dir_inj) / "*")))
 
     match = base["output_token_ids"] == inj["output_token_ids"]
     probe = None
@@ -284,12 +292,8 @@ def run_real_vllm(profile) -> dict:
         "worker_identity_complete": _identity_complete(runner_pid,
                                                        worker_pids),
         "baseline_counts_empty": not baseline_counts,
-        "baseline_count_files": sorted(
-            os.path.basename(p) for p in
-            glob.glob(str(Path(count_dir_base) / "*"))),
-        "injected_count_files": sorted(
-            os.path.basename(p) for p in
-            glob.glob(str(Path(count_dir_inj) / "*"))),
+        "baseline_count_files": baseline_count_files,
+        "injected_count_files": injected_count_files,
         "probe_baseline_present": bool(probe and
                                        probe.get("baseline")),
         "probe_injected_present": bool(probe and

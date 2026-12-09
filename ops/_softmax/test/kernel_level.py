@@ -86,6 +86,16 @@ def run(profile):
     x_empty = torch.zeros(2, 0, dtype=torch.float16, device=dev)
     assert _softmax_ppu(x_empty, -1, False).shape == (2, 0), (
         "空维度未返回空张量")
+    # 复审 #72 新反例: 标量；空张量非法 dim
+    scalar = torch.tensor(1.0, device=dev)
+    for d in (0, -1):
+        assert _softmax_ppu(scalar, d, False).item() == 1.0
+    try:
+        _softmax_ppu(torch.empty(0, device=dev), 5, False)
+    except IndexError:
+        pass
+    else:  # pragma: no cover
+        raise AssertionError("空张量非法 dim 未报越界")
 
     # 2) 哨兵: 确定性 + 输入敏感
     x = torch.randn(64, 1024, dtype=torch.float16, device=dev) * 8

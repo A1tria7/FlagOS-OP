@@ -90,6 +90,22 @@ def run(profile):
     assert abs(got_long_f32.sum().item() - 1.0) < 1e-5
     x_empty = torch.zeros(2, 0, dtype=torch.float16, device=dev)
     assert softmax_ppu(x_empty, -1).shape == (2, 0), "空维度未返回空张量"
+    # 复审 #72 新反例: 显式 dtype 先 cast 再归约；标量；空张量非法 dim
+    x_exp = torch.tensor([10000.0, 10001.0], dtype=torch.float32,
+                         device=dev)
+    got_exp = softmax_ppu(x_exp, 0, torch.float16)
+    ref_exp = torch.ops.aten.softmax.int(x_exp, 0, torch.float16)
+    assert got_exp.dtype == torch.float16
+    assert torch.equal(got_exp, ref_exp), "显式 dtype 先 cast 语义不一致"
+    scalar = torch.tensor(1.0, device=dev)
+    for d in (0, -1):
+        assert softmax_ppu(scalar, d).item() == 1.0
+    try:
+        softmax_ppu(torch.empty(0, device=dev), 5)
+    except IndexError:
+        pass
+    else:  # pragma: no cover
+        raise AssertionError("空张量非法 dim 未报越界")
 
     # 2) 哨兵: 确定性 + 输入敏感
     x = torch.randn(64, 1024, dtype=torch.float16, device=dev) * 8

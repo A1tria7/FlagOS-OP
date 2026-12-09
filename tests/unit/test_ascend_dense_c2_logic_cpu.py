@@ -1,5 +1,6 @@
 # C2 采集器纯函数回归（issue #72 复审第 2 点）。
-from probes.ascend910_dense_c2 import PROBE_TOL, _probe_eval, _stage_split
+from probes.ascend910_dense_c2 import (PROBE_TOL, _decide_status,
+                                       _probe_eval, _stage_split)
 
 
 def test_missing_window_not_counted_as_generation():
@@ -41,3 +42,25 @@ def test_probe_eval_missing_and_tolerance():
     assert not empty["all_pass"]
     assert not empty["complete"]
     assert all(not v["ok"] for v in empty["ops"].values())
+
+
+def _run(c2_ok=True):
+    return {
+        "output_match": True,
+        "evidence": {"complete": True},
+        "expected_ops_present": True,
+        "probe_eval": {"all_pass": True},
+        "c2_ok": c2_ok,
+    }
+
+
+def test_summary_requires_both_runs_c2_ok():
+    verdicts = {"linear": {"verdict": "routing-boundary-no-hit"}}
+    summary, status, reasons = _decide_status(
+        [_run(c2_ok=False), _run(c2_ok=False)], verdicts)
+    assert status == "FAIL"
+    assert summary["runs_c2_ok"] is False
+    assert any("c2_ok" in r for r in reasons)
+    summary, status, reasons = _decide_status(
+        [_run(True), _run(True)], verdicts)
+    assert status == "PASS" and not reasons

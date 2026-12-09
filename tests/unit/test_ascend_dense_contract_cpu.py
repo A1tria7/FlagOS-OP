@@ -2,6 +2,7 @@
 #
 # 设备校验在 NPU 上生效；这里 monkeypatch 掉 validate，在 CPU 上验证
 # 与设备无关的数值/形状契约（复审给出的复现口径）。
+import pytest
 import torch
 
 import common.ascend_dense as A
@@ -30,6 +31,36 @@ def test_softmax_half_to_float_true_long_dim(monkeypatch):
     assert got.dtype == torch.float32
     assert got.sum().item() == 1.0
     assert got[0].item() == torch.softmax(x.float(), -1)[0].item()
+
+
+def test_softmax_explicit_dtype_casts_input_first(monkeypatch):
+    _cpu(monkeypatch)
+    x = torch.tensor([10000.0, 10001.0])
+    got = A.softmax(x, 0, torch.float16)
+    ref = torch.ops.aten.softmax.int(x, 0, torch.float16)
+    assert got.dtype == torch.float16
+    assert torch.equal(got, ref)
+    assert torch.equal(got, torch.tensor([0.5, 0.5], dtype=torch.float16))
+
+
+def test_softmax_scalar(monkeypatch):
+    _cpu(monkeypatch)
+    x = torch.tensor(1.0)
+    for dim in (0, -1):
+        assert A.softmax(x, dim).item() == 1.0
+        assert A.softmax_private(x, dim, False).item() == 1.0
+        assert A.softmax_private(x, dim, True).item() == 1.0
+
+
+def test_softmax_empty_dim_validation(monkeypatch):
+    _cpu(monkeypatch)
+    x = torch.empty(0)
+    with pytest.raises(IndexError):
+        A.softmax(x, 5)
+    with pytest.raises(IndexError):
+        A.softmax_private(x, 5, False)
+    assert A.softmax(x, 0).shape == (0,)
+    assert A.softmax_private(x, 0, False).shape == (0,)
 
 
 def test_softmax_empty_dim(monkeypatch):

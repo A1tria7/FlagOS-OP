@@ -14,9 +14,10 @@
   回放。证据 `probes/ascend910_dense_p0_report.md` + `probes/out/*`。
 - **Ascend 910 attention 四入口探针（issue #73，2026-12-08）**：安装版
   schema、原生 NPU 调度/原始错误、FlagGems 5.3.5 启用后结果（efficient
-  SDPA fp16/fp32 四返回值与自然对数 LSE 对拍通过、bf16 缺口；flash 两
-  入口设备假设错误；`_efficient_attention_forward` 无实现）与实际模型
-  路由（F.sdpa/vLLM-Ascend → CANN `npu_fusion_attention`）落盘。
+  SDPA **fp16/bf16/fp32 + causal fp16** 四返回值与自然对数 LSE 对拍通过，
+  rel≤5e-2；bf16 output 2.249e-3 / LSE 1.016e-7；flash 两入口设备假设
+  错误；`_efficient_attention_forward` 无实现）与实际模型路由
+  （F.sdpa/vLLM-Ascend → CANN `npu_fusion_attention`）落盘。
 - **Ascend 910 CSR SpMM 交付与训练步闭环（issue #74，2026-12-08）**：
   `kernel/ascend910.py` index_add 组合（searchsorted 行展开 + fp32 累加
   分块），原生 SparseCsrnpu 缺口真机复现；三层/黄金/性能全绿；Gowalla
