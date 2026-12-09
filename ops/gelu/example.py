@@ -71,13 +71,18 @@ def _select_impls(profile):
     """
     pname = getattr(profile, "name", None)
     if pname in ("ascend910", "ascend"):
-        from kernel import platform as _platform
-        _asc = _platform.get_backend("ascend910")
+        _asc = _load_platform().get_backend("ascend910")
         return _asc.gelu_triton, _asc.gelu_native
     if pname in ("thead-ppu", "thead", "ppu", "thead-ppu-zw810e"):
         return (_load_by_path("kernel/triton_level.py", "gelu_triton"),
                 _load_by_path("kernel/thead_ppu.py", "gelu_ppu"))
     return None
+
+
+def _load_platform():
+    """按本算子目录解析 kernel.platform（测试可 monkeypatch 注入替身）。"""
+    from kernel import platform as _platform
+    return _platform
 
 
 def perf_cases(profile):
