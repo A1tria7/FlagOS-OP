@@ -93,6 +93,24 @@ def _run_p800(profile, registration=None):
     check(native, expected)
     counter = {"n": 0}
     observations = {}
+
+    def snapshot():
+        return {
+            "dispatch_hits": dict(counter.get("dispatch_hits", {})),
+            "execution_hits": dict(counter.get("execution_hits", {})),
+        }
+
+    def delta(before):
+        result = {}
+        for field in ("dispatch_hits", "execution_hits"):
+            current = counter.get(field, {})
+            result[field] = {
+                key: current.get(key, 0) - before[field].get(key, 0)
+                for key in set(current) | set(before[field])
+                if current.get(key, 0) - before[field].get(key, 0)
+            }
+        return result
+
     for label, key, pair in (("AutogradCUDA", "AutogradCUDA", False),
                               ("CUDA", "CUDA", False),
                               ("AutogradCUDA+CUDA", "AutogradCUDA", True)):
@@ -108,10 +126,10 @@ def _run_p800(profile, registration=None):
                 with mode:
                     left = a.detach().requires_grad_(name == "grad")
                     right = b.detach().requires_grad_(name == "grad")
-                    before = counter["n"]
+                    before = snapshot()
                     output = torch.ops.aten.matmul.default(left, right)
-                    hits[name] = counter["n"] - before
-                    if hits[name]:
+                    hits[name] = delta(before)
+                    if hits[name]["dispatch_hits"]:
                         assert torch.equal(output.detach(), matmul_p800(a, b))
                     check(output, expected)
                     if name == "grad":
@@ -125,7 +143,7 @@ def _run_p800(profile, registration=None):
                             for grad, gold in zip(grads, expected_grad):
                                 check(grad, gold)
             if pair:
-                assert all(hits.values()), hits
+                assert all(item["dispatch_hits"] for item in hits.values()), hits
                 for need_left in (False, True):
                     left = a.detach().requires_grad_(need_left)
                     right = b.detach().requires_grad_(not need_left)
@@ -143,7 +161,9 @@ def _run_p800(profile, registration=None):
         before = counter["n"]
         assert torch.equal(native, torch.matmul(a, b)), "native changed after registration cleanup"
         assert counter["n"] == before
-    return {"ok": True, "dispatch_hits": observations, "counter_after_cleanup": counter["n"]}
+    return {"ok": True, "dispatch_hits": observations,
+            "execution_hits": counter.get("execution_hits", {}),
+            "counter_after_cleanup": counter["n"]}
 
 
 def run(profile):

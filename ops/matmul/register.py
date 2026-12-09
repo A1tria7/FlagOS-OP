@@ -36,6 +36,23 @@ def _bump() -> None:
             json.dump(counts, f)
 
 
+def _record_dispatch(counter: dict | None, key: str) -> None:
+    """Record the dispatch key that entered this registration callback."""
+    if counter is None:
+        return
+    hits = counter.setdefault("dispatch_hits", {})
+    hits[key] = hits.get(key, 0) + 1
+
+
+def _record_execution(counter: dict | None, key: str, implementation: str) -> None:
+    """Record a backend call after input guards selected its implementation."""
+    if counter is None:
+        return
+    hits = counter.setdefault("execution_hits", {})
+    route = f"{key}:{implementation}"
+    hits[route] = hits.get(route, 0) + 1
+
+
 def _backend_for(dispatch_key: str, platform=None):
     if platform is not None:
         return backends.backend_name(platform)
@@ -168,6 +185,7 @@ def register_a1(dispatch_key: str = "AutogradCUDA",
     def make_impl(key):
         def aten_impl(self, other):
             _bump()
+            _record_dispatch(counter, key)
             if counter is not None:
                 hits = counter.get("n", counter.get("forward", 0)) + 1
                 counter["n"] = hits
@@ -175,13 +193,15 @@ def register_a1(dispatch_key: str = "AutogradCUDA",
                     dict.__setitem__(counter, "forward", hits)
             if supports is not None and not supports(self, other):
                 return _matmul_route(self, other)
+            implementation = chosen or ("native" if name == "thead_ppu" else "triton")
+            _record_execution(counter, key, implementation)
             if hit_log and (hit_marker is None or os.path.exists(hit_marker)):
                 with open(hit_log, "a", encoding="utf-8") as log:
                     log.write(f"{os.getpid()} {tuple(self.shape)} {tuple(other.shape)}\n")
             if (key == "CUDA" and trace_file
                     and (trace_marker is None or os.path.exists(trace_marker))):
                 return _trace_call(trace_file, key,
-                                   chosen or ("native" if name == "thead_ppu" else "triton"),
+                                   implementation,
                                    forward, self, other)
             if key == "CUDA" or backward is None:
                 return forward(self, other)

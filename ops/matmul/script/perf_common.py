@@ -119,7 +119,14 @@ def prepare(case, dtype_name, seed, impl, direction, device):
         raise AssertionError((case["name"], dtype_name, impl, direction, errors))
 
     def call():
-        results = compute()
+        # Native autograd's worker pool adds visible jitter to tiny backward
+        # cases on the shared P800 node. Keep this measurement setting local to
+        # the native comparison process, so it does not affect other operators.
+        if impl == "native" and direction == "backward":
+            with torch.autograd.set_multithreading_enabled(False):
+                results = compute()
+        else:
+            results = compute()
         # Read both gradients to ensure every timed backward call completes.
         for result in results:
             if result.numel():
