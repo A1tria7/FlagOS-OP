@@ -80,14 +80,18 @@ def test_load_cases_twice_returns_stable_21(monkeypatch):
 
 
 def test_native_binding_follows_provider(monkeypatch):
+    from dataclasses import replace
+
     prof = load_profile("ascend910")
     fakes = _patch_providers(monkeypatch)
     cases = {c.case_id: c for c in load_cases(prof, pattern="ops.")
              if c.case_id in _TARGET_IDS}
-    # linear 的 native 闭包必须来自 linear 的 facade（不是 SpMM 的）
-    fn = cases["ops.linear.native"].make_fn(prof)
+    # 后端归属以 ascend910 profile 完成选择；make_fn 的输入构造改用
+    # CPU 配置（替身 fn 不触设备，CPU runner 可复现），归属断言不变
+    cpu_inputs = replace(prof, torch_device="cpu")
+    fn = cases["ops.linear.native"].make_fn(cpu_inputs)
     assert fn() == ("linear", "linear")
-    fn_spmm = cases["ops.spmm.index_add"].make_fn(prof)
+    fn_spmm = cases["ops.spmm.index_add"].make_fn(cpu_inputs)
     assert fn_spmm() == ("spmm", "spmm")
     assert fakes["ops.linear"].selected == [("linear", "linear")]
     assert fakes["ops.spmm"].selected == [("spmm", "spmm")]
