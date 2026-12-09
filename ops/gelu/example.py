@@ -61,6 +61,25 @@ def _load_by_path(rel: str, entry: str):
     return getattr(mod, entry)
 
 
+def _select_impls(profile):
+    """(triton_case_fn, native_case_fn) 按已支持平台显式选择。
+
+    - thead-ppu: 自研 Triton（kernel/triton_level.py）+ thead_ppu 委托
+    - ascend910: FlagGems CANN 修复实现（ascend910.gelu_triton）+ 原生
+      F.gelu（ascend910.gelu_native）
+    其余平台返回 None（perf 用例跳过）。
+    """
+    pname = getattr(profile, "name", None)
+    if pname in ("ascend910", "ascend"):
+        from kernel import platform as _platform
+        _asc = _platform.get_backend("ascend910")
+        return _asc.gelu_triton, _asc.gelu_native
+    if pname in ("thead-ppu", "thead", "ppu", "thead-ppu-zw810e"):
+        return (_load_by_path("kernel/triton_level.py", "gelu_triton"),
+                _load_by_path("kernel/thead_ppu.py", "gelu_ppu"))
+    return None
+
+
 def perf_cases(profile):
     """性能回归用例——挂入 common/perf_registry.py 的 PROVIDERS。"""
     from common.perf import PerfCase
@@ -78,16 +97,13 @@ def perf_cases(profile):
 
     gelu_torch = _load_by_path("kernel/torch_level.py", "gelu_torch")
     gelu_reference = _load_by_path("reference.py", "gelu_reference")
-    # triton / native 按 profile 选择（thead: 自研 Triton + thead_ppu 委托;
-    # ascend910: FlagGems CANN 修复实现 + 原生 F.gelu; 其余回落 thead）
-    pname = getattr(profile, "name", None) or "thead-ppu"
-    if pname in ("ascend910", "ascend"):
-        from kernel import platform as _platform
-        _asc = _platform.get_backend("ascend910")
-        gelu_triton, gelu_ppu = _asc.gelu_triton, _asc.gelu_native
-    else:
-        gelu_triton = _load_by_path("kernel/triton_level.py", "gelu_triton")
-        gelu_ppu = _load_by_path("kernel/thead_ppu.py", "gelu_ppu")
+    impls = _select_impls(profile)
+    if impls is None:
+        # 复审 #78 门禁轮问题 2: 仅已支持平台提供 perf 用例；p800 等
+        # 其他平台不回落 thead（避免 P800 选到 PPU 实现），直接跳过
+        return []
+
+    gelu_triton, gelu_ppu = impls
 
     return [
         PerfCase("ops.gelu.triton", group="ops", level="kernel",

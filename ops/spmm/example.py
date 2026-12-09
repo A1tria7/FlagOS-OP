@@ -57,6 +57,13 @@ def _load_by_path(rel: str, entry: str):
     return getattr(mod, entry)
 
 
+def _ref_device(p):
+    """fp64 reference 执行设备：仅 NPU profile 回退 CPU（fp64 组合不可用）"""
+    if str(getattr(p, "torch_device", "")).startswith("npu"):
+        return "cpu"
+    return p.torch_device
+
+
 def perf_cases(profile):
     from common.perf import PerfCase
 
@@ -65,10 +72,11 @@ def perf_cases(profile):
             import torch
             m, k, n, dens = 8192, 64, 64, 0.01
             # native（交付实现）在 profile 设备执行；reference 为 fp64
-            # 判卷标准，NPU 不支持 fp64 组合（index_add Double/Float 不
-            # 匹配）→ 放 CPU 执行（同环境复跑同配置，基线自洽）
+            # 判卷标准——仅 NPU 不支持 fp64 组合（index_add Double/Float
+            # 不匹配）时放 CPU（同环境复跑同配置，基线自洽）；
+            # thead/p800 继续在原配置设备执行（复审 #78 门禁轮问题 3）
             is_ref = getattr(fn, "__name__", "") == "spmm_reference"
-            dev = ("cpu" if is_ref else p.torch_device)
+            dev = _ref_device(p) if is_ref else p.torch_device
             dense = torch.rand(m, k, device=dev) * (torch.rand(
                 m, k, device=dev) < dens)
             a = dense.to_sparse_csr()

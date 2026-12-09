@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import importlib.util
+import sys
 from pathlib import Path
 
 from common.perf import PerfCase
@@ -65,6 +66,17 @@ def available_providers() -> list[str]:
     return [pid for pid, _ in PROVIDERS]
 
 
+def sys_path_entries() -> list[str]:
+    return [str(p) for p in sys.path]
+
+
+def sys_path_move_to_front(op_dir: Path) -> None:
+    """把 op_dir 移到 sys.path[0]（存在则先移除再插入，避免重复堆积）。"""
+    target = str(op_dir)
+    sys.path[:] = [p for p in sys.path if str(p) != target]
+    sys.path.insert(0, target)
+
+
 def _purge_kernel_modules() -> None:
     """清掉裸名 kernel*/reference* 模块缓存（injection/a1_aten_ops 同款）。
 
@@ -91,6 +103,16 @@ def load_cases(profile, *, groups: list[str] | None = None,
     for pid, path in PROVIDERS:
         try:
             _purge_kernel_modules()
+            # 缓存命中也要恢复该 provider 的导入路径：_load 命中 _cache 时
+            # 模块顶层（含 sys.path.insert(OP_DIR)）不会再次执行，第二个
+            # 算子起 `from kernel import platform` 会解析到更早插入的
+            # OP_DIR（复审 #78 门禁轮问题 1：第二次 load_cases 时 linear
+            # 取到 SpMM 的 backend）。
+            op_dir = path.parent
+            if str(op_dir) in sys_path_entries():
+                sys_path_move_to_front(op_dir)
+            else:
+                sys.path.insert(0, str(op_dir))
             mod = _load(pid, path)
             fn = getattr(mod, "perf_cases", None)
             if fn is None:
