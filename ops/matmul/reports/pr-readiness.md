@@ -7,18 +7,19 @@
 | 项目 | 结果 |
 |---|---|
 | 主线基准 | 官方 main `dd4aece`，基于集成分支 `1fad187` |
-| P800 精度、三层与分发 | `p800-kunlunxin-gems5` 的 216 组黄金、三层、三种执行模式已实测 |
+| P800 精度、三层与分发 | `p800-kunlunxin-gems5` 的 216 组黄金与三层已实测。最终源码独立记录三种模式的 CUDA、AutogradCUDA 回调和 Triton launch |
 | 仓库检查 | CPU 单测、包化导入扫描、算子索引、环境索引与 evidence check 已复核 |
 | PPU 回归 | 整合后的兼容路径和 CPU 分形态/反向回归通过。整合后的 PPU 三层和基键真机回归待平头哥侧验证 |
-| P800 真实引擎 | TP=2 原生/注入验证完成，模型前向命中 24 次，C2 待维护者审阅 |
-| P800 当前性能门禁 | Gems 5 中央基线 10 条，独立复验 10 OK / 0 WARN / 0 FAIL |
-| 历史性能异常 | Gems 4.2 原判定 4 FAIL / 4 WARN。八项在 Gems 5 同栈全量及定向复测中落入 OK。旧环境异常的逐项根因与修复待确认。Gems 5 全量复测另有一项 Native 反向波动待跟踪 |
+| P800 真实引擎 | TP=2 原生/注入验证完成，模型前向命中 24 次，最终源码匹配 9 项 C2 哈希，C2 待维护者审阅 |
+| P800 当前性能门禁 | 在干净 Git 检出 `b0f581b61aa4d0d55a224c643d80df8793911a68` 对照冻结的 Gems 5 中央基线复验，10 OK / 0 WARN / 0 FAIL / 0 NEW |
+| 历史性能异常 | Gems 4.2 原判定 4 FAIL / 4 WARN，旧环境异常的逐项根因待确认。Gems 5 历史全量中的 Native 反向 WARN 保留，最终同口径门禁该项为 OK，单线程采样缓解已实测 |
 | 原生边界 | 207/216 黄金通过，空批维在 XMLIR BMM 报错 |
 | 合并协调 | 公共复用范围及三个 PR 的承接顺序见 [MERGE.md](../MERGE.md)。待维护者确认承接安排 |
 
 Matmul 专项 CPU 回归由 `python3 ops/matmul/example.py cpu` 运行。
 性能复验使用主线的门禁脚本和独立的 Gems 5 基线。
 [CPU 回归范围](test-report.md) · [性能复现](performance.md)
+[最终实测和源码 SHA](final_validation_p800-kunlunxin-gems5.json)
 
 ## 2026-10-23 · 原 PR 的历史记录
 

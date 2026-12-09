@@ -1,0 +1,493 @@
+{
+  "profile": "p800-kunlunxin-gems5",
+  "git_commit": "b0f581b61aa4d0d55a224c643d80df8793911a68",
+  "git_dirty": false,
+  "device": {
+    "model": "P800",
+    "physical_xpu": 5,
+    "logical_device": "cuda:1",
+    "node": "/dev/xpu7",
+    "CUDA_VISIBLE_DEVICES": "0,1",
+    "cpu_affinity": [
+      96
+    ]
+  },
+  "software": {
+    "torch": "2.9.0+cu129",
+    "xmlir": "1.0.0.1",
+    "triton": "3.0.0+f69a5406",
+    "flag-gems": "5.0.0"
+  },
+  "source_sha256": {
+    "ops/matmul/register.py": "3f6489d6d9dfcb80f99bc031d1704c03c9e91c46e33c7a60fdb4ae6b58a21933",
+    "ops/matmul/kernel/backends/p800_kunlunxin.py": "e3e255bf73a14d1440faf692de823750268881eb0b85929660cab9587b42cb04",
+    "ops/matmul/kernel/_shape.py": "632456c3de9a5e9275511ca840c6fa79db086eb9507bd8f602dad6b7f4c86767",
+    "ops/matmul/test/op_level.py": "e44a6101cc6ae6f31cf0ed3dc8530509a6c3212b1821434b03ac2dc3b77df816",
+    "ops/matmul/script/bench_perf.py": "ff6990a4872b24b55e349c742ceb66243fa665c5b9613937be379302b4672e51",
+    "ops/matmul/script/perf_common.py": "70c45d5f33b7e76c4e81b8989b86196828c780a0b9be185c91e3011034bcbc6b",
+    "ops/matmul/goldendata/inputs_spec.yaml": "6ac6e18331a48f00a33128ecb92da2e59993d2da90b39bfb2df5026de7f2a668",
+    "scripts/perf_run.py": "3e914b9703223a1d4c9173e5a9221df2042155e2dbe1c09f5b977637412179ec",
+    "scripts/perf_compare.py": "2521969aa8b58f1801c203e40987982870ca76ce191950cb6353a1fa3acd0ec0"
+  },
+  "dispatch": {
+    "AutogradCUDA": {
+      "grad": {
+        "registration_hits": {
+          "CUDA": 0,
+          "AutogradCUDA": 1
+        },
+        "triton_launches": 1,
+        "output_error": 0.004048582995951417,
+        "gradient_errors": [
+          0.00398406374501992,
+          0.0031847133757961785
+        ]
+      },
+      "no_grad": {
+        "registration_hits": {
+          "CUDA": 0,
+          "AutogradCUDA": 1
+        },
+        "triton_launches": 1,
+        "output_error": 0.004048582995951417
+      },
+      "inference_mode": {
+        "registration_hits": {
+          "CUDA": 0,
+          "AutogradCUDA": 0
+        },
+        "triton_launches": 0,
+        "output_error": 0.0010121457489878543
+      }
+    },
+    "CUDA": {
+      "grad": {
+        "registration_hits": {
+          "CUDA": 1,
+          "AutogradCUDA": 0
+        },
+        "triton_launches": 1,
+        "output_error": 0.004048582995951417,
+        "gradient_error": "Could not run 'aten::matmul_backward' with arguments from the 'CPU' backend"
+      },
+      "no_grad": {
+        "registration_hits": {
+          "CUDA": 1,
+          "AutogradCUDA": 0
+        },
+        "triton_launches": 1,
+        "output_error": 0.004048582995951417
+      },
+      "inference_mode": {
+        "registration_hits": {
+          "CUDA": 1,
+          "AutogradCUDA": 0
+        },
+        "triton_launches": 1,
+        "output_error": 0.004048582995951417
+      }
+    },
+    "AutogradCUDA+CUDA": {
+      "grad": {
+        "registration_hits": {
+          "CUDA": 0,
+          "AutogradCUDA": 1
+        },
+        "triton_launches": 1,
+        "output_error": 0.004048582995951417,
+        "gradient_errors": [
+          0.00398406374501992,
+          0.0031847133757961785
+        ]
+      },
+      "no_grad": {
+        "registration_hits": {
+          "CUDA": 0,
+          "AutogradCUDA": 1
+        },
+        "triton_launches": 1,
+        "output_error": 0.004048582995951417
+      },
+      "inference_mode": {
+        "registration_hits": {
+          "CUDA": 1,
+          "AutogradCUDA": 0
+        },
+        "triton_launches": 1,
+        "output_error": 0.004048582995951417
+      },
+      "zero_k_inference": {
+        "registration_hits": {
+          "CUDA": 1,
+          "AutogradCUDA": 0
+        },
+        "triton_launches": 0,
+        "output_error": 0.0
+      }
+    }
+  },
+  "central_gate": {
+    "baseline_path": "perf/baselines/p800-kunlunxin-gems5.json",
+    "baseline_sha256": "cb0f90186744df9d901e0ef1f9bb66d82fe20580caefa3f364402a63a9fb8e87",
+    "warn_threshold": 0.2,
+    "fail_threshold": 0.3,
+    "summary": {
+      "OK": 10,
+      "WARN": 0,
+      "FAIL": 0,
+      "NEW": 0
+    },
+    "verification_records": [
+      {
+        "schema": 1,
+        "case_id": "ops.matmul.batch_broadcast.bfloat16.backward.native",
+        "group": "ops",
+        "level": "kernel",
+        "device": "p800-kunlunxin-gems5",
+        "metrics": {
+          "latency_ms": 0.297692,
+          "GFLOPS": 8.128,
+          "max_check_error": 0.005
+        },
+        "warmup": 20,
+        "iters": 100,
+        "timestamp": "2026-12-09T07:47:07.651335+00:00",
+        "git_commit": "b0f581b61aa4d0d55a224c643d80df8793911a68",
+        "git_dirty": false,
+        "env_fingerprint": {
+          "torch": "2.9.0+cu129",
+          "triton": "3.0.0",
+          "flag_gems": "5.0.0",
+          "vllm_fl": "unknown",
+          "vllm": "0.20.2"
+        },
+        "baseline_ms": 0.29868,
+        "delta": -0.00330788804071247,
+        "verdict": "OK"
+      },
+      {
+        "schema": 1,
+        "case_id": "ops.matmul.batch_broadcast.bfloat16.backward.triton",
+        "group": "ops",
+        "level": "kernel",
+        "device": "p800-kunlunxin-gems5",
+        "metrics": {
+          "latency_ms": 0.329329,
+          "GFLOPS": 7.347,
+          "max_check_error": 0.007
+        },
+        "warmup": 20,
+        "iters": 100,
+        "timestamp": "2026-12-09T07:47:01.460742+00:00",
+        "git_commit": "b0f581b61aa4d0d55a224c643d80df8793911a68",
+        "git_dirty": false,
+        "env_fingerprint": {
+          "torch": "2.9.0+cu129",
+          "triton": "3.0.0",
+          "flag_gems": "5.0.0",
+          "vllm_fl": "unknown",
+          "vllm": "0.20.2"
+        },
+        "baseline_ms": 0.348307,
+        "delta": -0.054486415719465886,
+        "verdict": "OK"
+      },
+      {
+        "schema": 1,
+        "case_id": "ops.matmul.batch_tail.bfloat16.forward.native",
+        "group": "ops",
+        "level": "kernel",
+        "device": "p800-kunlunxin-gems5",
+        "metrics": {
+          "latency_ms": 0.085806,
+          "GFLOPS": 4.7,
+          "max_check_error": 0.0
+        },
+        "warmup": 20,
+        "iters": 100,
+        "timestamp": "2026-12-09T07:46:53.487995+00:00",
+        "git_commit": "b0f581b61aa4d0d55a224c643d80df8793911a68",
+        "git_dirty": false,
+        "env_fingerprint": {
+          "torch": "2.9.0+cu129",
+          "triton": "3.0.0",
+          "flag_gems": "5.0.0",
+          "vllm_fl": "unknown",
+          "vllm": "0.20.2"
+        },
+        "baseline_ms": 0.085587,
+        "delta": 0.002558799817729218,
+        "verdict": "OK"
+      },
+      {
+        "schema": 1,
+        "case_id": "ops.matmul.batch_tail.bfloat16.forward.triton",
+        "group": "ops",
+        "level": "kernel",
+        "device": "p800-kunlunxin-gems5",
+        "metrics": {
+          "latency_ms": 0.099506,
+          "GFLOPS": 4.053,
+          "max_check_error": 0.004
+        },
+        "warmup": 20,
+        "iters": 100,
+        "timestamp": "2026-12-09T07:46:47.318041+00:00",
+        "git_commit": "b0f581b61aa4d0d55a224c643d80df8793911a68",
+        "git_dirty": false,
+        "env_fingerprint": {
+          "torch": "2.9.0+cu129",
+          "triton": "3.0.0",
+          "flag_gems": "5.0.0",
+          "vllm_fl": "unknown",
+          "vllm": "0.20.2"
+        },
+        "baseline_ms": 0.10075,
+        "delta": -0.012347394540943024,
+        "verdict": "OK"
+      },
+      {
+        "schema": 1,
+        "case_id": "ops.matmul.matrix_regular.float16.backward.native",
+        "group": "ops",
+        "level": "kernel",
+        "device": "p800-kunlunxin-gems5",
+        "metrics": {
+          "latency_ms": 0.218136,
+          "GFLOPS": 115.367,
+          "max_check_error": 0.0
+        },
+        "warmup": 20,
+        "iters": 100,
+        "timestamp": "2026-12-09T07:46:39.823629+00:00",
+        "git_commit": "b0f581b61aa4d0d55a224c643d80df8793911a68",
+        "git_dirty": false,
+        "env_fingerprint": {
+          "torch": "2.9.0+cu129",
+          "triton": "3.0.0",
+          "flag_gems": "5.0.0",
+          "vllm_fl": "unknown",
+          "vllm": "0.20.2"
+        },
+        "baseline_ms": 0.224758,
+        "delta": -0.029462799989321886,
+        "verdict": "OK"
+      },
+      {
+        "schema": 1,
+        "case_id": "ops.matmul.matrix_regular.float16.backward.triton",
+        "group": "ops",
+        "level": "kernel",
+        "device": "p800-kunlunxin-gems5",
+        "metrics": {
+          "latency_ms": 0.18473,
+          "GFLOPS": 136.23,
+          "max_check_error": 0.0
+        },
+        "warmup": 20,
+        "iters": 100,
+        "timestamp": "2026-12-09T07:46:33.466184+00:00",
+        "git_commit": "b0f581b61aa4d0d55a224c643d80df8793911a68",
+        "git_dirty": false,
+        "env_fingerprint": {
+          "torch": "2.9.0+cu129",
+          "triton": "3.0.0",
+          "flag_gems": "5.0.0",
+          "vllm_fl": "unknown",
+          "vllm": "0.20.2"
+        },
+        "baseline_ms": 0.186274,
+        "delta": -0.008288864790577222,
+        "verdict": "OK"
+      },
+      {
+        "schema": 1,
+        "case_id": "ops.matmul.matrix_regular.float16.forward.native",
+        "group": "ops",
+        "level": "kernel",
+        "device": "p800-kunlunxin-gems5",
+        "metrics": {
+          "latency_ms": 0.043273,
+          "GFLOPS": 290.781,
+          "max_check_error": 0.0
+        },
+        "warmup": 20,
+        "iters": 100,
+        "timestamp": "2026-12-09T07:46:24.720369+00:00",
+        "git_commit": "b0f581b61aa4d0d55a224c643d80df8793911a68",
+        "git_dirty": false,
+        "env_fingerprint": {
+          "torch": "2.9.0+cu129",
+          "triton": "3.0.0",
+          "flag_gems": "5.0.0",
+          "vllm_fl": "unknown",
+          "vllm": "0.20.2"
+        },
+        "baseline_ms": 0.042663,
+        "delta": 0.014298103743290325,
+        "verdict": "OK"
+      },
+      {
+        "schema": 1,
+        "case_id": "ops.matmul.matrix_regular.float16.forward.triton",
+        "group": "ops",
+        "level": "kernel",
+        "device": "p800-kunlunxin-gems5",
+        "metrics": {
+          "latency_ms": 0.100846,
+          "GFLOPS": 124.773,
+          "max_check_error": 0.0
+        },
+        "warmup": 20,
+        "iters": 100,
+        "timestamp": "2026-12-09T07:46:18.572874+00:00",
+        "git_commit": "b0f581b61aa4d0d55a224c643d80df8793911a68",
+        "git_dirty": false,
+        "env_fingerprint": {
+          "torch": "2.9.0+cu129",
+          "triton": "3.0.0",
+          "flag_gems": "5.0.0",
+          "vllm_fl": "unknown",
+          "vllm": "0.20.2"
+        },
+        "baseline_ms": 0.103123,
+        "delta": -0.022080428226486815,
+        "verdict": "OK"
+      },
+      {
+        "schema": 1,
+        "case_id": "ops.matmul.noncontiguous.float32.backward.native",
+        "group": "ops",
+        "level": "kernel",
+        "device": "p800-kunlunxin-gems5",
+        "metrics": {
+          "latency_ms": 0.22783,
+          "GFLOPS": 1.225,
+          "max_check_error": 0.0
+        },
+        "warmup": 20,
+        "iters": 100,
+        "timestamp": "2026-12-09T07:47:22.483671+00:00",
+        "git_commit": "b0f581b61aa4d0d55a224c643d80df8793911a68",
+        "git_dirty": false,
+        "env_fingerprint": {
+          "torch": "2.9.0+cu129",
+          "triton": "3.0.0",
+          "flag_gems": "5.0.0",
+          "vllm_fl": "unknown",
+          "vllm": "0.20.2"
+        },
+        "baseline_ms": 0.208746,
+        "delta": 0.09142211108236808,
+        "verdict": "OK"
+      },
+      {
+        "schema": 1,
+        "case_id": "ops.matmul.noncontiguous.float32.backward.triton",
+        "group": "ops",
+        "level": "kernel",
+        "device": "p800-kunlunxin-gems5",
+        "metrics": {
+          "latency_ms": 0.190353,
+          "GFLOPS": 1.466,
+          "max_check_error": 0.001
+        },
+        "warmup": 20,
+        "iters": 100,
+        "timestamp": "2026-12-09T07:47:16.302785+00:00",
+        "git_commit": "b0f581b61aa4d0d55a224c643d80df8793911a68",
+        "git_dirty": false,
+        "env_fingerprint": {
+          "torch": "2.9.0+cu129",
+          "triton": "3.0.0",
+          "flag_gems": "5.0.0",
+          "vllm_fl": "unknown",
+          "vllm": "0.20.2"
+        },
+        "baseline_ms": 0.187834,
+        "delta": 0.013410777601499113,
+        "verdict": "OK"
+      }
+    ]
+  },
+  "warn_diagnostic": [
+    {
+      "native_backward_single_thread": false,
+      "warmup": 20,
+      "iters": 100,
+      "case": "noncontiguous",
+      "dtype": "float32",
+      "direction": "backward",
+      "impl": "native",
+      "shape_a": [
+        65,
+        37
+      ],
+      "shape_b": [
+        37,
+        29
+      ],
+      "seed": 20260992,
+      "latency_ms": 0.20568653009831905,
+      "TFLOPS": 0.0013563357788506925,
+      "max_check_error": 4.910164610322463e-07,
+      "block_means_ms": [
+        0.21024180110543966,
+        0.2049218094907701,
+        0.20512768998742104,
+        0.20704080117866397,
+        0.20671623991802335,
+        0.2066743397153914,
+        0.20568653009831905,
+        0.20483491010963917,
+        0.20486260997131467
+      ]
+    },
+    {
+      "native_backward_single_thread": true,
+      "warmup": 20,
+      "iters": 100,
+      "case": "noncontiguous",
+      "dtype": "float32",
+      "direction": "backward",
+      "impl": "native",
+      "shape_a": [
+        65,
+        37
+      ],
+      "shape_b": [
+        37,
+        29
+      ],
+      "seed": 20260992,
+      "latency_ms": 0.1783292694017291,
+      "TFLOPS": 0.0015644094821671208,
+      "max_check_error": 4.910164610322463e-07,
+      "block_means_ms": [
+        0.18327060854062438,
+        0.1785665494389832,
+        0.1779416110366583,
+        0.17817409941926599,
+        0.1783292694017291,
+        0.17799220979213715,
+        0.17710378859192133,
+        0.17863604938611388,
+        0.1795676490291953
+      ]
+    }
+  ],
+  "c2_source_hash_check": {
+    "evidence": "e2e_vllm_c2_p800-kunlunxin-gems5.json",
+    "matched_files": [
+      "injection/a1_aten_ops.py",
+      "injection/sitecustomize.py",
+      "ops/matmul/kernel/_shape.py",
+      "ops/matmul/kernel/backends/p800_kunlunxin.py",
+      "ops/matmul/kernel/triton_level.py",
+      "ops/matmul/register.py",
+      "ops/matmul/test/prepare_c2_model.py",
+      "ops/matmul/test/real_model.py",
+      "ops/matmul/test/real_model_runner.py"
+    ]
+  }
+}

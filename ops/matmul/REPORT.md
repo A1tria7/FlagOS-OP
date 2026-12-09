@@ -64,6 +64,7 @@
 三组 token 一致，3072 个 logprob 的最大绝对差为 0.004652。
 [结构化结果](reports/e2e_vllm_c2_p800-kunlunxin-gems5.json) · [运行条件与命令](reports/p800-kunlunxin.md)
 
-`p800-kunlunxin-gems5` 的中央基线覆盖 10 条代表性用例，独立复测为
-**10 OK / 0 WARN / 0 FAIL**。完整横向实验与历史全量复验收录在性能分册。
-[性能结果与复现](reports/performance.md)
+`p800-kunlunxin-gems5` 的中央基线覆盖 10 条代表性用例。干净 Git 检出
+`b0f581b61aa4d0d55a224c643d80df8793911a68` 独立复测为
+**10 OK / 0 WARN / 0 FAIL / 0 NEW**。完整横向实验与历史全量复验收录在性能分册。
+[性能结果与复现](reports/performance.md) · [逐键分发与最终门禁数据](reports/final_validation_p800-kunlunxin-gems5.json)

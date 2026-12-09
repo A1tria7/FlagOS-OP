@@ -93,6 +93,17 @@ python scripts/perf_compare.py --device p800-kunlunxin-gems5
 采集中央基线时，`perf_run.py` 使用相同配置和 `--update-baseline`。
 [Gems 5 中央基线](../../../perf/baselines/p800-kunlunxin-gems5.json)
 
+### 最终源码复测
+
+在干净 Git 检出 `b0f581b61aa4d0d55a224c643d80df8793911a68` 上，用
+物理 XPU 5、逻辑 `cuda:1`、CPU 96 对照入库基线重新采样。10 条记录均由
+主线 `perf_run.py` 写入同一完整 SHA，`git_dirty=false`。主线
+`perf_compare.py` 判定 **10 OK / 0 WARN / 0 FAIL / 0 NEW**。
+目标 Native 反向为 `0.227830 ms`，比冻结基线 `0.208746 ms` 慢 `9.14%`。
+[最终门禁原始记录](final_validation_p800-kunlunxin-gems5.json)
+
+### 中央基线初次采集
+
 2026-12-09 在 P800 物理 XPU 5、逻辑 `cuda:1`、CPU 96 上，用主线
 `perf_run.py` 分别采样基线和验证轮。每轮均成功记录 10 条，默认门禁为
 **10 OK / 0 WARN / 0 FAIL / 0 NEW**。这两轮使用主线每用例 20 次预热、
@@ -154,7 +165,7 @@ dA、dB，Native 复用前向图。计时块两端做设备同步，每次调用
 [全量复验数据](perf_matmul_p800-kunlunxin-gems5.json) ·
 [旧栈原始基线](performance_xpu2_v1/baseline.json)
 
-### 唯一 WARN 与后续跟踪
+### 历史 Native 反向 WARN 与采样缓解
 
 `noncontiguous.float32.backward.native` 的输入为转置视图 `(65,37)`
 与连续 `(37,29)`，测 dA 和 dB。完整验证的中位耗时由 0.207668 ms
@@ -167,14 +178,28 @@ dA、dB，Native 复用前向图。计时块两端做设备同步，每次调用
 中位数为 0.203643 ms。实验定位到 autograd 调度配置会影响该短用例的
 绝对耗时，未再触发完整轮中的 +25.8%。告警的具体触发条件仍待剖析。
 
-待登记 issue《P800 Gems5 非连续 FP32 native Matmul 反向延迟波动》。
-影响当前为该输入的 Native 回归判定。后续在完整轮保留慢块的 autograd
-worker 调度和 XMLIR BMM 时间线，区分反向执行、设备同步与标量读回时段。
-在冻结基线下重跑，记下实际偏差和命中路径。
+最终源码复测中，使用相同转置输入、固定种子和绑核配置，各启动独立进程
+采集 9 块。默认使用 autograd 多线程。`--native-backward-single-thread`
+仅在 Native 反向横向采样过程中关闭 autograd 多线程，在采样范围退出后
+恢复。两次的最大数值误差均为 `4.91e-7`。
 
-定向复测使用 `bench_perf.py --pattern noncontiguous.float32.backward.native`，
-分别使用种子 20261211、20261212、20261213。完整轮的 CPU 96 与逻辑卡 1
-按该节点记录。
+| 采样方式 | 块均值中位数 ms | 最小至最大 ms |
+|---|---:|---:|
+| 默认 | 0.205687 | 0.204835–0.210242 |
+| 单线程 autograd | 0.178329 | 0.177104–0.183271 |
+
+单线程样本的中位延迟下降 `13.3%`。历史全量 WARN 仍可追溯，触发条件
+待确认。中央门禁采用原来的采样方式及冻结基线，单线程结果作为调度波动
+缓解证据单独留档。[最终采样数据](final_validation_p800-kunlunxin-gems5.json)
+
+定向复验可用如下命令。增加 `--native-backward-single-thread` 可采集单线程组。
+
+```bash
+CUDA_VISIBLE_DEVICES=0,1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 \
+python ops/matmul/script/bench_perf.py --profile p800-kunlunxin-gems5 \
+  --cpu-affinity 96 --blocks 9 --pattern noncontiguous.float32.backward.native \
+  --impl native --json-out /path/to/native-backward.json
+```
 
 ### 历史 A1 分发开销与 FlagGems 探针
 
