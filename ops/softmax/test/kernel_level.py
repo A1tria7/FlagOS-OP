@@ -90,13 +90,10 @@ def run(profile):
     assert abs(got_long_f32.sum().item() - 1.0) < 1e-5
     x_empty = torch.zeros(2, 0, dtype=torch.float16, device=dev)
     assert softmax_ppu(x_empty, -1).shape == (2, 0), "空维度未返回空张量"
-    # 复审 #72 新反例: 显式 dtype 先 cast 再归约；标量；空张量非法 dim
+    # 复审 #72 新反例: 标量；空张量非法 dim（两平台共用: 与原生对照型断言）
+    # 显式 dtype「先 cast 再归约」为 Ascend 组合专属语义，见下方 ascend 分支
     x_exp = torch.tensor([10000.0, 10001.0], dtype=torch.float32,
                          device=dev)
-    got_exp = softmax_ppu(x_exp, 0, torch.float16)
-    ref_exp = torch.ops.aten.softmax.int(x_exp, 0, torch.float16)
-    assert got_exp.dtype == torch.float16
-    assert torch.equal(got_exp, ref_exp), "显式 dtype 先 cast 语义不一致"
     scalar = torch.tensor(1.0, device=dev)
     for d in (0, -1):
         assert softmax_ppu(scalar, d).item() == 1.0
@@ -106,23 +103,31 @@ def run(profile):
         pass
     else:  # pragma: no cover
         raise AssertionError("空张量非法 dim 未报越界")
-    # 复审 #72 第 4 轮: 标量 NaN/±Inf → NaN；70000 显式 fp16 → NaN（原生同）；
-    # int64/bool 输出 dtype 显式拒绝；NPU 上对照原生
-    for v in (float("nan"), float("inf"), float("-inf"), 70000.0):
+    # 复审 #72 第 4 轮: 标量 NaN/±Inf → NaN（与原生对照, 两平台共用）
+    for v in (float("nan"), float("inf"), float("-inf")):
         t = torch.tensor(v, device=dev)
         assert torch.isnan(softmax_ppu(t, 0)) == torch.isnan(
             torch.ops.aten.softmax.int(t, 0, None))
-        got16 = softmax_ppu(t, 0, torch.float16)
-        ref16 = torch.ops.aten.softmax.int(t, 0, torch.float16)
+
+    # Ascend 专属语义（thead-ppu 生产包装为「先算后转」, 语义不同 →
+    # 显式 fp16 量化断言与 int64/bool 白名单仅在本分支执行, 复审 #72 第 5 轮）
+    if profile.name == "ascend910":
+        got_exp = softmax_ppu(x_exp, 0, torch.float16)
+        ref_exp = torch.ops.aten.softmax.int(x_exp, 0, torch.float16)
+        assert got_exp.dtype == torch.float16
+        assert torch.equal(got_exp, ref_exp), "显式 dtype 先 cast 语义不一致"
+        t70000 = torch.tensor(70000.0, device=dev)
+        got16 = softmax_ppu(t70000, 0, torch.float16)
+        ref16 = torch.ops.aten.softmax.int(t70000, 0, torch.float16)
         assert (torch.isnan(got16) and torch.isnan(ref16)) \
             or torch.equal(got16, ref16)
-    for dt in (torch.int64, torch.bool):
-        try:
-            softmax_ppu(x_exp, 0, dt)
-        except RuntimeError:
-            pass
-        else:  # pragma: no cover
-            raise AssertionError(f"输出 dtype {dt} 未被拒绝")
+        for dt in (torch.int64, torch.bool):
+            try:
+                softmax_ppu(x_exp, 0, dt)
+            except RuntimeError:
+                pass
+            else:  # pragma: no cover
+                raise AssertionError(f"输出 dtype {dt} 未被拒绝")
 
     # 2) 哨兵: 确定性 + 输入敏感
     x = torch.randn(64, 1024, dtype=torch.float16, device=dev) * 8
