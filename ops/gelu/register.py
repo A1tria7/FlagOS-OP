@@ -25,6 +25,21 @@ _COUNT_BASE = os.environ.get("A1_GELU_COUNT_FILE")
 COUNT_FILE = f"{_COUNT_BASE}.{os.getpid()}" if _COUNT_BASE else None
 
 _LIB = None
+_KERNEL = None
+
+
+def _kernel():
+    if _KERNEL is not None:
+        return _KERNEL
+    return None
+
+
+try:
+    from .kernel import ascend910 as _ascend
+    from .kernel import thead_ppu as _thead
+except ImportError:
+    from kernel import ascend910 as _ascend
+    from kernel import thead_ppu as _thead
 
 
 def _bump() -> None:
@@ -42,7 +57,7 @@ def _bump() -> None:
 
 
 # ── 平台选择（thead-ppu 首平台; 第二平台出现时按 embedding 范式扩表）──
-_BACKENDS = {"thead-ppu": "thead_ppu"}
+_BACKENDS = {"thead-ppu": _thead, "ascend910": _ascend}
 
 
 def _backend_for(dispatch_key: str | None, platform=None):
@@ -52,18 +67,18 @@ def _backend_for(dispatch_key: str | None, platform=None):
                 f"未知 platform={platform!r}; 已支持: {list(_BACKENDS)}"
                 "（新平台接入见 ops/sdpa/PLATFORM.md §5 范式）")
         return _BACKENDS[platform]
-    # dispatch_key 推断: PPU 经 CUDA 兼容层; AutogradCUDA/CUDA 均视为 PPU 候选,
-    # 由 _probe_ok 的设备名校验兜底。
     if dispatch_key in ("AutogradCUDA", "CUDA"):
-        return "thead_ppu"
+        return _thead
+    if dispatch_key in ("AutogradPrivateUse1", "PrivateUse1"):
+        return _ascend
     raise RuntimeError(
-        f"未知 dispatch_key={dispatch_key!r}; 已支持: AutogradCUDA/CUDA"
-        "（或显式传 platform）")
+        f"未知 dispatch_key={dispatch_key!r}; 已支持: AutogradCUDA/CUDA/"
+        "AutogradPrivateUse1/PrivateUse1（或显式传 platform）")
 
 
-def _probe_ok(backend: str) -> bool:
-    if backend != "thead_ppu":
-        return False
+def _probe_ok(backend) -> bool:
+    if backend is _ascend:
+        return _ascend._has_ascend_stack()
     if not torch.cuda.is_available():
         return False
     try:
@@ -82,6 +97,8 @@ class _GeluFn(torch.autograd.Function):
     def forward(ctx, x, approximate):
         ctx.approximate = approximate
         ctx.save_for_backward(x)
+        if _KERNEL is _ascend:
+            return _ascend.gelu_ppu(x, approximate)
         # 包态优先、脚本态 fallback（多算子同进程, type_as 同款）
         try:
             from .kernel.triton_level import gelu_triton
@@ -92,6 +109,10 @@ class _GeluFn(torch.autograd.Function):
     @staticmethod
     def backward(ctx, grad_out):
         (x,) = ctx.saved_tensors
+        if _KERNEL is _ascend:
+            grad_x = _ascend.gelu_backward_ppu(
+                grad_out.contiguous(), x.contiguous(), ctx.approximate)
+            return grad_x, None
         try:
             from .kernel.triton_level import gelu_backward_triton
         except ImportError:
@@ -107,6 +128,8 @@ def gelu_aten(self, approximate="none"):
     if torch.is_grad_enabled() and isinstance(self, torch.Tensor) \
             and self.requires_grad:
         return _GeluFn.apply(self, approximate)
+    if _KERNEL is _ascend:
+        return _ascend.gelu_ppu(self, approximate)
     try:
         from .kernel.triton_level import gelu_triton
     except ImportError:
@@ -128,12 +151,13 @@ def register_a1(dispatch_key: str = "AutogradCUDA",
     真机逐位一致实证 2026-11-28 卡10）, 无需独立直调 impl; 其余六个
     委托型算子的基键直调差异见各自 kernel.<op>_ppu_direct。
     """
-    global _LIB
+    global _LIB, _KERNEL
     backend = _backend_for(dispatch_key, platform)
     if not _probe_ok(backend):
         raise RuntimeError(
-            f"register_a1 backend={backend!r}, dispatch_key={dispatch_key!r} "
-            f"需要可用的 PPU 设备（thead-ppu）")
+            f"register_a1 backend={getattr(backend, '__name__', backend)!r}, "
+            f"dispatch_key={dispatch_key!r} 需要可用的目标设备")
+    _KERNEL = backend
     # 基键（C2 注入）标记: kernel 层路由关闭（回退的 CUDA redispatch 会
     # 重入自身——评审 2026-11-30 第 4 点; 见 kernel/triton_level.py 头注）
     if dispatch_key == "CUDA":
@@ -148,7 +172,11 @@ def register_a1(dispatch_key: str = "AutogradCUDA",
             counter["n"] = counter.get("n", 0) + 1
             return gelu_aten(*args, **kwargs)
     _LIB = torch.library.Library("aten", "IMPL")
-    _LIB.impl("gelu", fn, dispatch_key)
+    if backend is _ascend:
+        for key in ("AutogradPrivateUse1", "PrivateUse1"):
+            _LIB.impl("gelu", fn, key)
+    else:
+        _LIB.impl("gelu", fn, dispatch_key)
     return _LIB
 
 

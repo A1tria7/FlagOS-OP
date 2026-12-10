@@ -84,7 +84,11 @@ def run(profile):
         hits_i = reg.CALL_COUNT["gelu"] - before_i
     assert_close(oi, gelu_reference(xi), xi.dtype,
                  "inference_mode 结果不一致")
-    note = f"inference_mode 命中 {hits_i}（known-issues #19.3 边界）"
+    if profile.name == "ascend910":
+        note = (f"inference_mode 命中 {hits_i}"
+                "（双键注册: AutogradPrivateUse1 + PrivateUse1 基键）")
+    else:
+        note = f"inference_mode 命中 {hits_i}（known-issues #19.3 边界）"
 
     return {"ok": True,
             "registered": f"aten::gelu@{profile.dispatch_key}",

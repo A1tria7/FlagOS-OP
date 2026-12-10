@@ -24,6 +24,37 @@ _COUNT_BASE = os.environ.get("A1_MATMUL_COUNT_FILE")
 COUNT_FILE = f"{_COUNT_BASE}.{os.getpid()}" if _COUNT_BASE else None
 
 _LIB = None
+_KERNEL = None          # 注册时绑定的平台 backend 模块（中性 API）
+
+
+def _kernel():
+    if _KERNEL is not None:
+        return _KERNEL
+    try:
+        from .kernel import thead_ppu as _m
+    except ImportError:
+        from kernel import thead_ppu as _m
+    return _m
+
+
+def _kfn(name):
+    mod = _kernel()
+    candidates = [name, f"{name}_ppu"]
+    if "_direct" in name:
+        candidates.append(name.replace("_direct", "_ppu_direct", 1))
+    for candidate in candidates:
+        fn = getattr(mod, candidate, None)
+        if fn is not None:
+            return fn
+    raise AttributeError(f"{mod.__name__} 未提供 {candidates}")
+
+
+try:  # 包态: ops.matmul.kernel.*
+    from .kernel import ascend910 as _ascend
+    from .kernel import thead_ppu as _thead
+except ImportError:
+    from kernel import ascend910 as _ascend
+    from kernel import thead_ppu as _thead
 
 
 def _bump() -> None:
@@ -40,7 +71,7 @@ def _bump() -> None:
             json.dump(counts, f)
 
 
-_BACKENDS = {"thead-ppu": "thead_ppu"}
+_BACKENDS = {"thead-ppu": _thead, "ascend910": _ascend}
 
 
 def _backend_for(dispatch_key: str | None, platform=None):
@@ -51,15 +82,17 @@ def _backend_for(dispatch_key: str | None, platform=None):
                 "（新平台接入见 ops/matmul/MERGE.md 与 PR #35/#53 合并流程）")
         return _BACKENDS[platform]
     if dispatch_key in ("AutogradCUDA", "CUDA"):
-        return "thead_ppu"
+        return _thead
+    if dispatch_key in ("AutogradPrivateUse1", "PrivateUse1"):
+        return _ascend
     raise RuntimeError(
-        f"未知 dispatch_key={dispatch_key!r}; 已支持: AutogradCUDA/CUDA"
-        "（或显式传 platform）")
+        f"未知 dispatch_key={dispatch_key!r}; 已支持: AutogradCUDA/CUDA/"
+        "AutogradPrivateUse1/PrivateUse1（或显式传 platform）")
 
 
-def _probe_ok(backend: str) -> bool:
-    if backend != "thead_ppu":
-        return False
+def _probe_ok(backend) -> bool:
+    if backend is _ascend:
+        return _ascend._has_ascend_stack()
     if not torch.cuda.is_available():
         return False
     try:
@@ -86,12 +119,8 @@ class _MatmulFn(torch.autograd.Function):
 
     @staticmethod
     def forward(ctx, a, b):
-        try:
-            from .kernel.thead_ppu import matmul_ppu
-        except ImportError:
-            from kernel.thead_ppu import matmul_ppu
         ctx.save_for_backward(a, b)
-        return matmul_ppu(a, b)
+        return _kfn("matmul")(a, b)
 
     @staticmethod
     def backward(ctx, g):
@@ -137,11 +166,7 @@ def matmul_direct_aten(self, other):
     kernel.matmul_ppu_direct docstring; autocast 覆盖边界与 linear
     基键口径同——仅用于 C2 注入子进程, 生产注册仍 AutogradCUDA）。"""
     _bump()
-    try:
-        from .kernel.thead_ppu import matmul_ppu_direct
-    except ImportError:
-        from kernel.thead_ppu import matmul_ppu_direct
-    return matmul_ppu_direct(self, other)
+    return _kfn("matmul_direct")(self, other)
 
 
 def matmul_aten(self, other):
@@ -150,11 +175,7 @@ def matmul_aten(self, other):
     if torch.is_grad_enabled() and isinstance(self, torch.Tensor) \
             and (self.requires_grad or other.requires_grad):
         return _MatmulFn.apply(self, other)
-    try:
-        from .kernel.thead_ppu import matmul_ppu
-    except ImportError:
-        from kernel.thead_ppu import matmul_ppu
-    return matmul_ppu(self, other)
+    return _kfn("matmul")(self, other)
 
 
 def register_a1(dispatch_key: str = "AutogradCUDA",
@@ -162,11 +183,13 @@ def register_a1(dispatch_key: str = "AutogradCUDA",
                 platform=None) -> torch.library.Library:
     """注册 matmul 到 aten；Library 必须保持引用（thead 范式:
     AutogradCUDA + 分形态自带反向, 理由同 ops/native_layer_norm/register.py）。"""
-    global _LIB
+    global _LIB, _KERNEL
     backend = _backend_for(dispatch_key, platform)
     if not _probe_ok(backend):
         raise RuntimeError(
-            f"register_a1 backend={backend!r} 需要可用的 PPU 设备（thead-ppu）")
+            f"register_a1 backend={getattr(backend, '__name__', backend)!r}, "
+            f"dispatch_key={dispatch_key!r} 需要可用的目标设备")
+    _KERNEL = backend
     # 基键 CUDA → 直调 impl（C2 注入口径; 其余键 → 生产 impl）
     base_fn = matmul_direct_aten if dispatch_key == "CUDA" else matmul_aten
     fn = base_fn
@@ -175,7 +198,12 @@ def register_a1(dispatch_key: str = "AutogradCUDA",
             counter["n"] = counter.get("n", 0) + 1
             return base_fn(*args, **kwargs)
     _LIB = torch.library.Library("aten", "IMPL")
-    _LIB.impl("matmul", fn, dispatch_key)
+    if backend is _ascend:
+        # Ascend 双键（grad/no_grad + inference_mode）
+        for key in ("AutogradPrivateUse1", "PrivateUse1"):
+            _LIB.impl("matmul", fn, key)
+    else:
+        _LIB.impl("matmul", fn, dispatch_key)
     return _LIB
 
 

@@ -19,6 +19,8 @@ def _sync(dev):
     import torch
     if isinstance(dev, str) and dev.startswith("cuda"):
         torch.cuda.synchronize(torch.device(dev))
+    elif isinstance(dev, str) and dev.startswith("npu"):
+        torch.npu.synchronize(torch.device(dev))
 
 
 def _bench(fn, dev, warmup=20, iters=100):
@@ -36,7 +38,9 @@ def _bench(fn, dev, warmup=20, iters=100):
 def run(profile):
     import torch
 
-    from kernel.thead_ppu import _softmax_ppu
+    from kernel import platform as _platform
+    _softmax_ppu = _platform.backend_fn(
+        _platform.get_backend(profile.name), "_softmax")
 
     dev = profile.torch_device
     dts = (torch.float32, torch.float16, torch.bfloat16)
@@ -69,6 +73,35 @@ def run(profile):
     got = _softmax_ppu(x32, -1, True)
     assert _abserr(got, softmax_prim_reference(x32, -1, True)) < 2e-5
 
+    # 1c) 长维度（65,536 个 fp16 零）与空维度回归（issue #72 复审第 1 点）
+    x_long = torch.zeros(65536, dtype=torch.float16, device=dev)
+    got_long = _softmax_ppu(x_long, -1, False)
+    assert got_long.dtype == torch.float16
+    assert abs(got_long.sum().item() - 1.0) < 1e-3, "长维度行和≠1"
+    ref_long = torch.softmax(x_long.float(), -1).to(torch.float16)
+    assert _abserr(got_long, ref_long) < 1e-3, "长维度与原生偏差"
+    got_long_f32 = _softmax_ppu(x_long, -1, True)
+    assert got_long_f32.dtype == torch.float32
+    assert abs(got_long_f32.sum().item() - 1.0) < 1e-5
+    x_empty = torch.zeros(2, 0, dtype=torch.float16, device=dev)
+    assert _softmax_ppu(x_empty, -1, False).shape == (2, 0), (
+        "空维度未返回空张量")
+    # 复审 #72 新反例: 标量；空张量非法 dim
+    scalar = torch.tensor(1.0, device=dev)
+    for d in (0, -1):
+        assert _softmax_ppu(scalar, d, False).item() == 1.0
+    try:
+        _softmax_ppu(torch.empty(0, device=dev), 5, False)
+    except IndexError:
+        pass
+    else:  # pragma: no cover
+        raise AssertionError("空张量非法 dim 未报越界")
+    # 复审 #72 第 4 轮: 标量 NaN/±Inf → NaN（NPU 对照原生）
+    for v in (float("nan"), float("inf"), float("-inf")):
+        t = torch.tensor(v, device=dev)
+        assert torch.isnan(_softmax_ppu(t, 0, False)) == torch.isnan(
+            torch.ops.aten._softmax(t, 0, False))
+
     # 2) 哨兵: 确定性 + 输入敏感
     x = torch.randn(64, 1024, dtype=torch.float16, device=dev) * 8
     o1 = _softmax_ppu(x, -1, False)
@@ -77,7 +110,10 @@ def run(profile):
         "输出不随输入变化（疑似静默 no-op）"
 
     # 3) 性能: 短采样, attention scores 形态
-    x = torch.randn(16, 32, 4096, 4096, dtype=torch.float16, device=dev) * 8
+    #    (Ascend fp32 组合路径显存放大, 按 profile 缩小采样 shape)
+    perf_shape = ((4, 8, 4096, 4096) if str(dev).startswith("npu")
+                  else (16, 32, 4096, 4096))
+    x = torch.randn(*perf_shape, dtype=torch.float16, device=dev) * 8
     t_ms = _bench(lambda: _softmax_ppu(x, -1, False), dev)
     bytes_ = x.numel() * x.element_size() * 2
 
@@ -94,7 +130,9 @@ def perf_cases(profile):
         import torch
         x = torch.randn(16, 32, 4096, 4096, dtype=torch.float16,
                         device=p.torch_device) * 8
-        from kernel.thead_ppu import _softmax_ppu
+        from kernel import platform as _platform
+        _softmax_ppu = _platform.backend_fn(
+            _platform.get_backend(p.name), "_softmax")
         return lambda: _softmax_ppu(x, -1, False)
 
     def bw(t):

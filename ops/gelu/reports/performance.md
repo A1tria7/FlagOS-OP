@@ -21,3 +21,13 @@ warmup 20 + iters ≤100（known-issues #10 分配器陷阱: 不用长循环）�
 fp32 同形状为 0.993×。1×5000、128×5120 等小形状受 launch 开销主导
 （约 0.147–0.149×），4096×4096 全 dtype 慢于 native（0.458–0.906×）；
 这些目标形状应走 native。
+
+
+## Ascend 910（2026-12-08, issue #72）
+
+- 1024×1024 fp16: A1 0.122ms vs 原生 fused 0.019ms（约 6.3x；FlagGems 点式 kernel）。
+- 口径: warmup 10 + iters 30 + `torch.npu.synchronize`（短采样; 共享卡绝对
+  延迟有扰动）。
+- 明细: `reports/perf_gelu_ascend910.json`（rows 含 native/reference 对照）。
+- 说明: 归约族/gelu 的 A1 组合路径慢于厂商 fused kernel, 精度达标；
+  后续优化方向为厂商 fused 或 FlagGems kernel 替换。

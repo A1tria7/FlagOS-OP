@@ -23,6 +23,8 @@ def _sync(dev):
     import torch
     if isinstance(dev, str) and dev.startswith("cuda"):
         torch.cuda.synchronize(torch.device(dev))
+    elif isinstance(dev, str) and dev.startswith("npu"):
+        torch.npu.synchronize(torch.device(dev))
 
 
 def _bench(fn, dev, warmup=20, iters=100):
@@ -40,7 +42,9 @@ def _bench(fn, dev, warmup=20, iters=100):
 def run(profile):
     import torch
 
-    from kernel.thead_ppu import native_layer_norm_ppu
+    from kernel import platform as _platform
+    native_layer_norm_ppu = _platform.backend_fn(
+        _platform.get_backend(profile.name), "native_layer_norm")
     from kernel.torch_level import native_layer_norm_torch
 
     dev = profile.torch_device
@@ -89,6 +93,29 @@ def run(profile):
             assert _abserr(out_t, ref_out) < tol[dt], \
                 f"torch 级 {shape}/{nshape} {dt}"
 
+    # 1c) normalized_shape / weight / bias 形状校验（issue #72 复审第 1 点）
+    bad_x = torch.randn(2, 3, dtype=torch.float32, device=dev)
+    try:
+        native_layer_norm_ppu(bad_x, (2,), None, None, 1e-5)
+    except RuntimeError:
+        pass
+    else:  # pragma: no cover
+        raise AssertionError("normalized_shape=(2,) 未被拒绝")
+    try:
+        native_layer_norm_ppu(bad_x, (3,), torch.randn(4, device=dev),
+                              None, 1e-5)
+    except RuntimeError:
+        pass
+    else:  # pragma: no cover
+        raise AssertionError("weight 形状不匹配未被拒绝")
+    try:
+        native_layer_norm_ppu(bad_x, (3,), None,
+                              torch.randn(2, device=dev), 1e-5)
+    except RuntimeError:
+        pass
+    else:  # pragma: no cover
+        raise AssertionError("bias 形状不匹配未被拒绝")
+
     # 2) 哨兵: 确定性 + 输入敏感
     x = torch.randn(32, 1024, dtype=torch.float16, device=dev)
     w = torch.randn(1024, dtype=torch.float16, device=dev)
@@ -124,7 +151,9 @@ def perf_cases(profile):
                         device=p.torch_device)
         w = torch.randn(4096, dtype=torch.float16, device=p.torch_device)
         b = torch.randn(4096, dtype=torch.float16, device=p.torch_device)
-        from kernel.thead_ppu import native_layer_norm_ppu
+        from kernel import platform as _platform
+        native_layer_norm_ppu = _platform.backend_fn(
+            _platform.get_backend(p.name), "native_layer_norm")
         return lambda: native_layer_norm_ppu(x, (4096,), w, b, 1e-5)
 
     def bw(t):

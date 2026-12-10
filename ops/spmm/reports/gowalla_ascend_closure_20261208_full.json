@@ -1,0 +1,118 @@
+{
+ "meta": {
+  "csr_shape": [
+   16384,
+   16384
+  ],
+  "nnz": 5368709,
+  "feature_width": 64,
+  "values_dtype": "torch.float32",
+  "index_dtype": "torch.int64",
+  "seed": 20261201,
+  "commit": "86f67b4385cf92340be9297c835038efa5739871",
+  "git_dirty": true,
+  "source_sha256": {
+   "closure": "ac90f460bca98ac6f195216bd1ca0d00f360397fe9a393ff933227eac365d331",
+   "spmm_ascend_backend": "fc5681fa9f108455da75768dd82cbdd8980814cabfa9e42312daadcd3aeae7ef",
+   "spmm_platform": "ad7fb679172f5b134cf61484330abd735664e3f60b279f82301a9144acd0d4f4",
+   "spmm_register": "364b7047587ec20700aace83ce56391c4c465cbf3ecb03280b6356119cb70f8d"
+  },
+  "device": "Ascend910_9382",
+  "torch": "2.10.0+cpu",
+  "collected_at": "2026-12-08T12:40:29Z",
+  "args": {
+   "device": "npu:0",
+   "steps": 10,
+   "warmup": 3,
+   "seed": 20261201,
+   "n": 16384,
+   "m": 16384,
+   "feature": 64,
+   "grad_mutate": null
+  },
+  "chunk_env": "0",
+  "chunk_elems_effective": 0,
+  "command": "/usr/local/python3.11.15/bin/python3 ops/spmm/research/gowalla/minimal_train_closure.py --device npu:0 --n 16384 --m 16384 --feature 64 --steps 10 --warmup 3 --out ops/spmm/reports/gowalla_ascend_closure_20261208_full.json"
+ },
+ "A_单次参数更新同起点对照": {
+  "loss_baseline": 327.9954833984375,
+  "loss_injected": 327.9954833984375,
+  "loss_abs_err": 0.0,
+  "loss_rel_err": 0.0,
+  "dW_max_abs_err": 1.0162591934204102e-05,
+  "dW_max_abs_ref_scale": 0.001000046730041504,
+  "dW_rel_err": 0.01016211705805221,
+  "grad_max_abs_err": 1.6298145055770874e-09,
+  "grad_rel_err": 3.4466734136119377e-07,
+  "grad_mutate": null,
+  "tolerance": "GEMM 档 rel 0.05",
+  "update_ok": true,
+  "failures": [],
+  "nan_inf": {
+   "loss_finite": true,
+   "dW_finite": true,
+   "grad_finite": true
+  }
+ },
+ "B_稳态性能与计数分段": {
+  "baseline": {
+   "mode": "baseline",
+   "warmup": 3,
+   "steps": 10,
+   "step_ms": [
+    680.7,
+    684.756,
+    701.277,
+    731.089,
+    711.461,
+    705.378,
+    673.004,
+    674.954,
+    682.99,
+    677.082
+   ],
+   "step_ms_mean": 692.269,
+   "peak_mb": 2752.05,
+   "delivery_hits_warmup_delta": 0,
+   "delivery_hits_timed_delta": 0
+  },
+  "injected": {
+   "mode": "injected",
+   "warmup": 3,
+   "steps": 10,
+   "step_ms": [
+    75.406,
+    75.336,
+    75.404,
+    75.323,
+    75.408,
+    75.329,
+    75.369,
+    75.395,
+    75.504,
+    75.349
+   ],
+   "step_ms_mean": 75.382,
+   "peak_mb": 2755.97,
+   "delivery_hits_warmup_delta": 3,
+   "delivery_hits_timed_delta": 10
+  },
+  "slowdown_x": 0.109,
+  "phase_deltas": {
+   "baseline_update": 0,
+   "injected_update": 1,
+   "injected_warmup": 3,
+   "injected_timed": 10
+  },
+  "phase_assert": {
+   "baseline_update_delta_0": true,
+   "baseline_timing_delta_0": true,
+   "injected_update_delta_1": true,
+   "injected_warmup_delta_3": true,
+   "injected_timed_delta_steps": true
+  },
+  "note": "计时基线 = CSR index_add 参考（与 injected 同布局同实现域, 非 COO）; 按实测报告"
+ },
+ "status": "PASS",
+ "date": "2026-12-08"
+}

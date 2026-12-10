@@ -59,6 +59,14 @@ def _load_by_path(rel: str, entry: str):
     return getattr(mod, entry)
 
 
+
+def _load_platform():
+    """按本算子目录解析 kernel.platform（registry 每 provider 前把该
+    OP_DIR 移到 sys.path[0]；测试经 monkeypatch 本函数注入替身 facade）。"""
+    from kernel import platform as _platform
+    return _platform
+
+
 def perf_cases(profile):
     from common.perf import PerfCase
 
@@ -77,14 +85,19 @@ def perf_cases(profile):
     def bw(t):
         return {"GBps": 4096 * 4096 * 2 * 2 / t / 1e6}
 
-    nln_ppu = _load_by_path("kernel/thead_ppu.py", "native_layer_norm_ppu")
     nln_torch = _load_by_path("kernel/torch_level.py",
                               "native_layer_norm_torch")
     nln_ref = _load_by_path("reference.py", "native_layer_norm_reference")
+    # native = 各 profile 的交付实现（thead-ppu/p800/ascend910 经
+    # kernel.platform facade 选择; 未知 profile 回落 thead, 行为不变）
+    _platform = _load_platform()
+    _native_fn = _platform.backend_fn(_platform.get_backend(
+        getattr(profile, "name", None) or "thead-ppu"), "native_layer_norm")
+
 
     return [
         PerfCase("ops.native_layer_norm.native", group="ops", level="kernel",
-                 make_fn=make(nln_ppu), derived=bw),
+                 make_fn=make(_native_fn), derived=bw),
         PerfCase("ops.native_layer_norm.torch", group="ops", level="kernel",
                  make_fn=make(nln_torch), derived=bw),
         PerfCase("ops.native_layer_norm.reference", group="ops",

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import importlib.util
+import sys
 from pathlib import Path
 
 from common.perf import PerfCase
@@ -35,6 +36,16 @@ PROVIDERS = [
     ("ops.item", ROOT / "ops/item/example.py"),
     ("ops._local_scalar_dense", ROOT / "ops/_local_scalar_dense/example.py"),
     ("ops.result_type", ROOT / "ops/result_type/example.py"),
+    # P0 稠密组 + CSR SpMM（issues #55/#57/#66/#72/#74; example.py 的
+    # perf_cases 按 profile 经 kernel.platform facade 选择交付实现）
+    ("ops.linear", ROOT / "ops/linear/example.py"),
+    ("ops.matmul", ROOT / "ops/matmul/example.py"),
+    ("ops.layer_norm", ROOT / "ops/layer_norm/example.py"),
+    ("ops.native_layer_norm", ROOT / "ops/native_layer_norm/example.py"),
+    ("ops.softmax", ROOT / "ops/softmax/example.py"),
+    ("ops._softmax", ROOT / "ops/_softmax/example.py"),
+    ("ops.gelu", ROOT / "ops/gelu/example.py"),
+    ("ops.spmm", ROOT / "ops/spmm/example.py"),
 ]
 
 _cache: dict[str, object] = {}
@@ -55,15 +66,53 @@ def available_providers() -> list[str]:
     return [pid for pid, _ in PROVIDERS]
 
 
+def sys_path_entries() -> list[str]:
+    return [str(p) for p in sys.path]
+
+
+def sys_path_move_to_front(op_dir: Path) -> None:
+    """把 op_dir 移到 sys.path[0]（存在则先移除再插入，避免重复堆积）。"""
+    target = str(op_dir)
+    sys.path[:] = [p for p in sys.path if str(p) != target]
+    sys.path.insert(0, target)
+
+
+def _purge_kernel_modules() -> None:
+    """清掉裸名 kernel*/reference* 模块缓存（injection/a1_aten_ops 同款）。
+
+    各算子 example 的 perf_cases 内部 ``from kernel import platform`` 按
+    sys.path[0]（该 provider 的 OP_DIR）解析；不清缓存会让第二个及之后的
+    算子拿到第一个算子的 kernel 包（本批 8 算子接入时实证）。
+    """
+    import sys
+
+    for name in [m for m in list(sys.modules)
+                 if m == "kernel" or m.startswith("kernel.")
+                 or m == "reference" or m.startswith("reference.")]:
+        del sys.modules[name]
+
+
 def load_cases(profile, *, groups: list[str] | None = None,
                pattern: str | None = None) -> list[PerfCase]:
     """加载全部（或按 group / case_id 子串过滤）性能用例。
 
     单个提供者缺失 perf_cases 或导入失败时跳过并提示，不影响其余用例。
+    每个 provider 构建 perf_cases 前清 kernel 模块缓存（跨算子隔离）。
     """
     cases: list[PerfCase] = []
     for pid, path in PROVIDERS:
         try:
+            _purge_kernel_modules()
+            # 缓存命中也要恢复该 provider 的导入路径：_load 命中 _cache 时
+            # 模块顶层（含 sys.path.insert(OP_DIR)）不会再次执行，第二个
+            # 算子起 `from kernel import platform` 会解析到更早插入的
+            # OP_DIR（复审 #78 门禁轮问题 1：第二次 load_cases 时 linear
+            # 取到 SpMM 的 backend）。
+            op_dir = path.parent
+            if str(op_dir) in sys_path_entries():
+                sys_path_move_to_front(op_dir)
+            else:
+                sys.path.insert(0, str(op_dir))
             mod = _load(pid, path)
             fn = getattr(mod, "perf_cases", None)
             if fn is None:
@@ -72,6 +121,7 @@ def load_cases(profile, *, groups: list[str] | None = None,
             cases.extend(fn(profile))
         except Exception as e:
             print(f"  [perf-registry] {pid}: 加载失败跳过 ({e})")
+    _purge_kernel_modules()
     if groups:
         cases = [c for c in cases if c.group in groups]
     if pattern:

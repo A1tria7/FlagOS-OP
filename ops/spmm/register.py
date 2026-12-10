@@ -51,14 +51,17 @@ def _bump() -> None:
 
 try:  # 包态: ops.spmm.kernel.*
     from .kernel import platform as _platform_mod
+    from .kernel import ascend910 as _ascend
     from .kernel import p800_kunlunxin as _p800
     from .kernel import thead_ppu as _thead
 except ImportError:  # 脚本态: OP_DIR 在 sys.path（injection 同款）
     from kernel import platform as _platform_mod
+    from kernel import ascend910 as _ascend
     from kernel import p800_kunlunxin as _p800
     from kernel import thead_ppu as _thead
 
-_BACKENDS = {"thead-ppu": _thead, "p800-kunlunxin": _p800}
+_BACKENDS = {"thead-ppu": _thead, "p800-kunlunxin": _p800,
+             "ascend910": _ascend}
 
 # AutogradCUDA/CUDA 双候选（XMLIR 伪装 CUDA / PPU CUDA 兼容层）进程级缓存——
 # 栈身份进程内不变（T1 教训: 无缓存的 find_spec 路由 80-100µs/调用）。
@@ -93,12 +96,16 @@ def _backend_for(dispatch_key: str | None, platform=None):
         return _BACKENDS[platform]
     if dispatch_key in ("AutogradCUDA", "CUDA"):
         return _cuda_backend()
+    if dispatch_key in ("AutogradPrivateUse1", "PrivateUse1"):
+        return _ascend
     raise RuntimeError(
-        f"未知 dispatch_key={dispatch_key!r}; 已支持: AutogradCUDA/CUDA"
-        "（或显式传 platform）")
+        f"未知 dispatch_key={dispatch_key!r}; 已支持: AutogradCUDA/CUDA/"
+        "AutogradPrivateUse1/PrivateUse1（或显式传 platform）")
 
 
 def _probe_ok(backend) -> bool:
+    if backend is _ascend:
+        return _ascend._has_ascend_stack()
     if not torch.cuda.is_available():
         return False
     if backend is _p800:
@@ -130,25 +137,31 @@ class _SparseMmFn(torch.autograd.Function):
         grad_out = grad_out.contiguous()
         if _KERNEL is not None:
             d_vals, dB = _platform_mod.spmm_backward(
-                _KERNEL, csr, dense, grad_out)
+                _KERNEL, csr, dense, grad_out,
+                need_vals=ctx.needs_input_grad[0],
+                need_dense=ctx.needs_input_grad[1])
         else:
             d_vals, dB = _thead.spmm_backward_ppu(csr, dense, grad_out)
         # dA: CSR values 张量（稀疏结构常量, autograd 语义）
         dA = torch.sparse_csr_tensor(
             csr.crow_indices(), csr.col_indices(), d_vals, csr.shape,
-            device=csr.device) if ctx.needs_input_grad[0] else None
+            device=csr.device) if (ctx.needs_input_grad[0]
+                                   and d_vals is not None) else None
         return dA, (dB if ctx.needs_input_grad[1] else None)
 
 
-def _native_fallback_keyset(t: torch.Tensor):
-    """非 CSR 输入的原生回退键集（按输入设备取后端键）。
+def _native_fallback_keyset(t: torch.Tensor | None = None):
+    """非 CSR 输入的原生回退键集（复审 #74 第 1 点修订）。
 
-    生产注册在 AutogradCUDA——后端键 redispatch 直达原生 kernel, 无回环
-    （评审 2026-11-30 第 1 点: 非 CSR 输入必须继续走原生路径, 注册前
-    可运行的 COO × dense 不因注册而破坏）。"""
-    backend = {"cuda": "CUDA", "cpu": "CPU"}.get(
-        t.device.type, "CUDA")
-    return torch._C.DispatchKeySet(getattr(torch._C.DispatchKey, backend))
+    旧实现按输入设备 redispatch 到后端键（CPU/CUDA/PrivateUse1）；当本
+    文件也在同一键注册了 ``_sparse_mm`` 时（Ascend 双键即如此），非 CSR
+    输入会重入本实现并递归。现统一改用 **CompositeImplicitAutograd**：
+    强制走 ATen 原生组合实现（``addmm`` 等），绕开本文件在
+    CUDA/PrivateUse1 上的 Python 注册；注册前可运行的 COO × dense 保持
+    原生结果，原生不可用的设备（P800/Ascend）保持原生错误，计数不增加。
+    """
+    return torch._C.DispatchKeySet(
+        torch._C.DispatchKey.CompositeImplicitAutograd)
 
 
 def _sparse_mm_aten(self, dense, counter=None):
@@ -218,7 +231,11 @@ def register_a1(dispatch_key: str = "AutogradCUDA",
         def fn(self, dense):
             return _sparse_mm_aten(self, dense, counter=counter)
     _LIB = torch.library.Library("aten", "IMPL")
-    _LIB.impl("_sparse_mm", fn, dispatch_key)
+    if backend is _ascend:
+        for key in ("AutogradPrivateUse1", "PrivateUse1"):
+            _LIB.impl("_sparse_mm", fn, key)
+    else:
+        _LIB.impl("_sparse_mm", fn, dispatch_key)
     return _LIB
 
 
