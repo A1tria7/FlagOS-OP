@@ -38,6 +38,8 @@ revision `74197bf7d4b5dc8cdd3b2b89b15ac3561936dda6`，读取时间 2026-10-16。
 | 昆仑芯 | 昆仑芯 P800 算子运行时基座<br>`kunlun-operator-runtime` / `v2` | `flagrt/kunlun-operator-runtime:2.0.0-xpu3.6-py310-torch2.9-flagtree0.6.1-flaggems73c5aff1-x86_64` | 外部可复现构建 | 内部构建 | 版本对齐；未声明同镜像实例 |
 | 平头哥 | 平头哥 PPU 运行时基座<br>`thead-ppu-runtime` / `v1` | `harbor.baai.ac.cn/flagtree/flagtree-ppu-py312-torch2.10.0-sdk2.1.0-cu130-ubuntu24.04:202607-3.6-base` | 登记式基座 | 公开 registry | 版本对齐；未声明同镜像实例 |
 | 寒武纪 | 寒武纪 MLU590 运行时基座<br>`cambricon-mlu-runtime` / `v1` | `harbor.baai.ac.cn/flagos-runtime/flagos-runtime-cambricon-neuware4.4.3:2.2.0` | 登记式基座 | 公开 registry | 未接入 FlagOS-OP 环境锁 |
+| 壁仞 | Biren166M torch-level matmul compatibility runtime<br>`birensupa-pytorch` / `26.05.rc1` | `birensupa-pytorch:26.05.rc1-py310-pt2.8.0-br1xx` | 外部可复现构建 | 离线发布 | 版本对齐；未声明同镜像实例 |
+| 壁仞 | Biren166M real-vLLM EngineCore verification<br>`birensupa-smartinfer-vllm` / `26.07.09` | `birensupa-smartinfer-vllm:26.07.09-py310-pt2.8.0-vllm0.21.0-c066s001t001b24145-br1xx` | 登记式基座 | 离线发布 | 版本对齐；未声明同镜像实例 |
 
 ### 平台说明
 
@@ -86,6 +88,20 @@ revision `74197bf7d4b5dc8cdd3b2b89b15ac3561936dda6`，读取时间 2026-10-16。
 - 该镜像线为 Neuware 4.4.3；FlagOS-OP 当前 cambricon/mlu590 环境为 Neuware 4.7.6 或 torch_mlu 1.33+，不能视为同一运行环境。
 - 关联环境锁：未登记。
 
+<a id="biren-br166-operator-runtime-v1"></a>
+#### Biren166M torch-level matmul compatibility runtime
+
+- 2026-11-24 baseline and 2026-12-09 final C1/performance runs measured torch 2.8.0+cpu and torch_br 1.11.0.20800+br1xx.
+- Triton and FlagGems are absent from this C1 runtime.
+- 关联环境锁：`biren`。
+
+<a id="biren-br166-vllm-runtime-v1"></a>
+#### Biren166M real-vLLM EngineCore verification
+
+- Contains vLLM 0.21.0 and torch_br 1.8.7.20800+br1xx.
+- Engine baseline/injected generation infrastructure was exercised, but vendor SUPARMSNorm and dummy-sampler initialization paths currently block valid matmul C2 evidence.
+- 关联环境锁：`biren-c2-vllm`。
+
 <a id="coverage"></a>
 ## 平台覆盖
 
@@ -96,7 +112,7 @@ revision `74197bf7d4b5dc8cdd3b2b89b15ac3561936dda6`，读取时间 2026-10-16。
 | 昆仑芯 | `kunlun-operator-runtime` | 部分交付 |
 | 平头哥 | `thead-ppu-runtime` | 部分交付 |
 | 燧原 GCU | 未登记 | 规划中 |
-| 壁仞 | 未登记 | 规划中 |
+| 壁仞 | `birensupa-pytorch` · `birensupa-smartinfer-vllm` | 部分交付 |
 
 <a id="extend"></a>
 ## 平台方扩展方式

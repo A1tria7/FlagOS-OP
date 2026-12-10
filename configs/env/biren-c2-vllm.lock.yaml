@@ -1,0 +1,39 @@
+name: biren-c2-vllm
+schema: 1
+description: Biren166M real-vLLM EngineCore verification environment
+collected_at: "2026-12-09"
+hardware_collected_at: "2026-12-09"
+family: biren
+scope:
+  - ops/matmul real-vLLM C2 baseline/injected verification
+hardware:
+  model: Biren166M
+  count: 1
+  memory_per_device: 65024 MiB
+  driver: "1.12.0"
+  firmware: "1.12.0"
+  runtime: "SUPA 1.12"
+  monitoring: "brsmi"
+  visible_device: "0"
+system:
+  os: Linux
+  kernel: "5.15.0-119-generic"
+  platform: x86_64
+python: "3.10.12"
+packages:
+  torch: "2.8.0+cpu"
+  torch-br: "1.8.7.20800+br1xx"
+  vllm: "0.21.0"
+  transformers: "4.57.5"
+  flag_gems: "(未安装)"
+  vllm-plugin-fl: "(未安装)"
+notes: |-
+  Image: birensupa-smartinfer-vllm:26.07.09-py310-pt2.8.0-vllm0.21.0-c066s001t001b24145-br1xx.
+  Device type is supa; both torch_br and br_generator must be loaded.
+  C2 must use an isolated container and a fixed tiny model/weight/input manifest.
+base_images:
+  - image_id: biren-br166-vllm-runtime-v1
+    relation: version-aligned
+evidence:
+  - path: ops/matmul/reports/biren.md
+    note: C2 尝试记录；厂商运行时阻塞，真实生成阶段 matmul 命中仍为 PENDING

@@ -28,7 +28,11 @@ def test_catalog_models_six_incremental_platform_families():
         for name, meta in catalog["platform_families"].items()
         if meta["status"] == "planned"
     }
-    assert set(planned) == {"enflame", "biren"}
+    assert set(planned) == {"enflame"}
+    assert catalog["platform_families"]["biren"]["status"] == "partial"
+    assert catalog["platform_families"]["biren"]["current_profiles"] == [
+        "biren", "biren-c2-vllm",
+    ]
     assert all(not meta["current_profiles"] for meta in planned.values())
 
     thead = catalog["platform_families"]["thead"]

@@ -1,17 +1,4 @@
-# 注册: 路线 A1（torch 算子替换 · aten 宿主）。
-#
-# matmul 是标准 aten 公开算子，宿主决定交付路径 = A1。
-# thead-ppu 算子本地注册 key = **AutogradCUDA**（ops/sdpa/PLATFORM.md §3c
-# 先例; known-issues #19.3 inference_mode 零命中为平台边界）。
-#
-# ⚠️ 公共目录冲突登记（issue #55 明确排除项条款）: ops/matmul 公共骨架
-# 在 main 落地; PR #35（昆仑芯 P800）/ PR #53（寒武纪 MLU590）在途,
-# 其平台范围与 perf 注册须在合入时按 MERGE.md 七步流程合并, PPU 范围
-# 由本目录 PLATFORM.md 单独登记, 不互相推广。
-#
-# autograd: 委托原生——原生 autograd 节点随后端键 redispatch 自动建立。
-#
-# 调用计数: pid 分片文件（docs/testing.md「pid 分片」）。
+"""A1 registration of aten::matmul for the PPU and P800 backends."""
 from __future__ import annotations
 
 import json
@@ -19,42 +6,20 @@ import os
 
 import torch
 
+if __package__:
+    from .kernel import backends
+    from .kernel._shape import _matmul_route, matmul_backward
+    from .kernel.torch_level import matmul_backward_torch, matmul_torch
+else:
+    from kernel import backends
+    from kernel._shape import _matmul_route, matmul_backward
+    from kernel.torch_level import matmul_backward_torch, matmul_torch
+
 CALL_COUNT = {"matmul": 0}
 _COUNT_BASE = os.environ.get("A1_MATMUL_COUNT_FILE")
 COUNT_FILE = f"{_COUNT_BASE}.{os.getpid()}" if _COUNT_BASE else None
 
 _LIB = None
-_KERNEL = None          # 注册时绑定的平台 backend 模块（中性 API）
-
-
-def _kernel():
-    if _KERNEL is not None:
-        return _KERNEL
-    try:
-        from .kernel import thead_ppu as _m
-    except ImportError:
-        from kernel import thead_ppu as _m
-    return _m
-
-
-def _kfn(name):
-    mod = _kernel()
-    candidates = [name, f"{name}_ppu"]
-    if "_direct" in name:
-        candidates.append(name.replace("_direct", "_ppu_direct", 1))
-    for candidate in candidates:
-        fn = getattr(mod, candidate, None)
-        if fn is not None:
-            return fn
-    raise AttributeError(f"{mod.__name__} 未提供 {candidates}")
-
-
-try:  # 包态: ops.matmul.kernel.*
-    from .kernel import ascend910 as _ascend
-    from .kernel import thead_ppu as _thead
-except ImportError:
-    from kernel import ascend910 as _ascend
-    from kernel import thead_ppu as _thead
 
 
 def _bump() -> None:
@@ -71,140 +36,223 @@ def _bump() -> None:
             json.dump(counts, f)
 
 
-_BACKENDS = {"thead-ppu": _thead, "ascend910": _ascend}
-
-
-def _backend_for(dispatch_key: str | None, platform=None):
+def _backend_for(dispatch_key: str, platform=None):
     if platform is not None:
-        if platform not in _BACKENDS:
-            raise RuntimeError(
-                f"未知 platform={platform!r}; 已支持: {list(_BACKENDS)}"
-                "（新平台接入见 ops/matmul/MERGE.md 与 PR #35/#53 合并流程）")
-        return _BACKENDS[platform]
-    if dispatch_key in ("AutogradCUDA", "CUDA"):
-        return _thead
-    if dispatch_key in ("AutogradPrivateUse1", "PrivateUse1"):
-        return _ascend
-    raise RuntimeError(
-        f"未知 dispatch_key={dispatch_key!r}; 已支持: AutogradCUDA/CUDA/"
-        "AutogradPrivateUse1/PrivateUse1（或显式传 platform）")
+        return backends.backend_name(platform)
+    detected = backends.detect_platform()
+    if detected is not None:
+        return backends.backend_name(detected)
+    raise RuntimeError(f"no matmul backend for {dispatch_key!r}; supply a supported platform")
 
 
-def _probe_ok(backend) -> bool:
-    if backend is _ascend:
-        return _ascend._has_ascend_stack()
-    if not torch.cuda.is_available():
-        return False
-    try:
-        return any(
-            "PPU" in torch.cuda.get_device_name(i)
-            for i in range(torch.cuda.device_count())
-        )
-    except Exception:
-        return False
+def _probe_ok(backend: str) -> bool:
+    return backends.probe_ok(backend)
+
+
+def dispatch_key_for_profile(profile) -> str:
+    return "AutogradCUDA" if profile.vendor == "kunlunxin" else profile.dispatch_key
+
+
+def _matmul_backward(g, a, b, need_a, need_b):
+    return matmul_backward(a, b, g, torch.matmul, need_a, need_b)
+
+
+def _ppu_backward(a, b, g, need_a, need_b):
+    return _matmul_backward(g, a, b, need_a, need_b)
 
 
 class _MatmulFn(torch.autograd.Function):
-    """原生 forward（CUDA redispatch 下探厂商 GEMM）+ 分形态组合反向。
-
-    反向覆盖（aten::matmul 导数公式的主形态; backward 内调用走
-    no_grad, 且 aten::mm/matmul 与本注册不同名无递归）:
-      - 2D @ 2D:            dA = g @ Bᵀ;       dB = Aᵀ @ g
-      - ND(...) @ 2D:       dA = (g @ Bᵀ);     dB = A2ᵀ @ g2（reshape 2D）
-      - 2D @ ND(广播批维):  dA = Aᵀ @ g2;      dB = g @ Aᵀ（批广播后逐批）
-      - ND @ ND 同批:       dA = g @ Bᵀ;       dB = Aᵀ @ g（逐批）
-      - 含广播批维: 先 expand 侧对批维求和还原。
-      - 1D 形态 reshape 为 2D 处理后还原。
-    """
-
     @staticmethod
-    def forward(ctx, a, b):
+    def forward(ctx, a, b, forward, backward):
         ctx.save_for_backward(a, b)
-        return _kfn("matmul")(a, b)
+        ctx.backward_impl = backward
+        return forward(a, b)
 
     @staticmethod
     def backward(ctx, g):
         a, b = ctx.saved_tensors
+        if torch.is_grad_enabled() and ctx.backward_impl is not _ppu_backward:
+            raise RuntimeError("matmul A1 does not support higher-order gradients")
         with torch.no_grad():
-            da, db = _matmul_backward(g, a, b,
-                                      ctx.needs_input_grad[0],
-                                      ctx.needs_input_grad[1])
-        return da, db
+            da, db = ctx.backward_impl(a, b, g, *ctx.needs_input_grad[:2])
+        return da, db, None, None
 
 
-def _matmul_backward(g, a, b, need_a, need_b):
-    """按 aten::matmul 导数公式分形态组合（与 torch native 语义一致）。"""
-    # 1D 形态先升维。M/N 被压缩到 batch 维的部分通过 sum_to_size 还原，
-    # 广播批维在同一处归约，因此一维、三维和广播混合形态共用一套逻辑。
-    a1d = a.dim() == 1
-    b1d = b.dim() == 1
-    a2 = a.reshape(1, -1) if a1d else a
-    b2 = b.reshape(-1, 1) if b1d else b
-    if a1d and b1d:          # (K)@(K) -> ()
-        g2 = g.reshape(1, 1)
-    elif a1d:                # (K)@(K,N) -> (N)
-        g2 = g.reshape(*b2.shape[:-2], 1, b2.shape[-1])
-    elif b1d:                # (M,K)@(K) -> (M)
-        g2 = g.reshape(*a2.shape[:-2], a2.shape[-2], 1)
-    else:
-        g2 = g
-
-    da = db = None
-    if need_a:
-        da = torch.matmul(g2, b2.transpose(-1, -2)).sum_to_size(a2.shape)
-        if a1d:
-            da = da.reshape(-1)
-    if need_b:
-        db = torch.matmul(a2.transpose(-1, -2), g2).sum_to_size(b2.shape)
-        if b1d:
-            db = db.reshape(-1)
-    return da, db
+def _apply(a, b, forward, backward):
+    if torch.is_grad_enabled() and (a.requires_grad or b.requires_grad):
+        return _MatmulFn.apply(a, b, forward, backward)
+    return forward(a, b)
 
 
 def matmul_direct_aten(self, other):
-    """CUDA **基键**直调 impl（C2 注入专用; 与生产 impl 的区别见
-    kernel.matmul_ppu_direct docstring; autocast 覆盖边界与 linear
-    基键口径同——仅用于 C2 注入子进程, 生产注册仍 AutogradCUDA）。"""
+    """Original PPU CUDA direct entry, used for C2 and legacy callers."""
     _bump()
-    return _kfn("matmul_direct")(self, other)
+    return backends.load_backend("thead_ppu").matmul_ppu_direct(self, other)
 
 
 def matmul_aten(self, other):
-    """aten::matmul(Tensor self, Tensor other) -> Tensor"""
+    """Original PPU AutogradCUDA entry."""
     _bump()
-    if torch.is_grad_enabled() and isinstance(self, torch.Tensor) \
-            and (self.requires_grad or other.requires_grad):
-        return _MatmulFn.apply(self, other)
-    return _kfn("matmul")(self, other)
+    return _apply(self, other, backends.load_backend("thead_ppu").matmul_ppu,
+                  _ppu_backward)
+
+
+def _implementation(dispatch_key, name, impl):
+    if impl == "backend":
+        impl = "torch" if name is None else None
+    if dispatch_key == "AutogradCPU" and name is None:
+        if impl == "triton":
+            backends.load_backend("p800_kunlunxin")
+        if impl != "torch":
+            raise ValueError("AutogradCPU requires the torch composition")
+        return matmul_torch, matmul_backward_torch, None
+    if dispatch_key not in (
+        "AutogradCUDA", "CUDA", "AutogradPrivateUse1", "PrivateUse1",
+    ):
+        raise ValueError(f"unsupported matmul dispatch key {dispatch_key!r}")
+    if not _probe_ok(name):
+        raise RuntimeError(f"register_a1 requires a usable {name} stack")
+    module = backends.load_backend(name)
+    if name == "thead_ppu":
+        if impl not in (None, "native"):
+            raise ValueError("thead-ppu supports the native implementation")
+        if dispatch_key == "CUDA":
+            return module.matmul_ppu_direct, None, None
+        return module.matmul_ppu, _ppu_backward, None
+    if name == "ascend910":
+        if impl not in (None, "native"):
+            raise ValueError("ascend910 supports the native composition")
+        if dispatch_key == "PrivateUse1":
+            return module.matmul_ascend_direct, None, module.supports
+        return module.matmul_ascend, module.matmul_backward_ascend, module.supports
+    if name == "p800_kunlunxin":
+        if impl in (None, "triton"):
+            return module.matmul_p800, module.matmul_backward_p800, module.supports
+        if impl == "native":
+            return _matmul_route, None, None
+        if impl == "torch":
+            return matmul_torch, matmul_backward_torch, module.supports
+        raise ValueError(f"unsupported P800 matmul implementation {impl!r}")
+    if name == "mlu590":
+        if impl in (None, "triton"):
+            return module.matmul_mlu, module.matmul_backward_mlu, module.supports
+        if impl == "native":
+            return _matmul_route, None, None
+        if impl == "torch":
+            return matmul_torch, matmul_backward_torch, module.supports
+        raise ValueError(f"unsupported MLU matmul implementation {impl!r}")
+    if name == "biren":
+        if impl not in (None, "native"):
+            raise ValueError("biren supports the vendor-native implementation")
+        return module.matmul_biren, module.matmul_backward_biren, module.supports
+    raise ValueError(f"unsupported matmul backend {name!r}")
+
+
+def direct_implementation(profile, impl=None):
+    """Return ``(forward, backward, supports)`` for direct platform tests."""
+    if profile.vendor == "cpu":
+        return _implementation("AutogradCPU", None, impl or "torch")
+    name = backends.backend_name(profile.name)
+    if not _probe_ok(name):
+        raise RuntimeError(f"direct implementation requires a usable {name} stack")
+    return _implementation(dispatch_key_for_profile(profile), name, impl)
+
+
+def _trace_call(path, key, implementation, forward, a, b):
+    """Record a successful inference operation with its actual model frame."""
+    import time
+    import traceback
+
+    with open(path.replace("{pid}", str(os.getpid())), "a", encoding="utf-8") as log:
+        record = {
+            "pid": os.getpid(), "op": "aten::matmul", "dispatch_key": key,
+            "backend": implementation,
+            "inference": torch.is_inference_mode_enabled(),
+            "inputs": [{"shape": list(t.shape), "stride": list(t.stride()),
+                        "dtype": str(t.dtype), "device": str(t.device)} for t in (a, b)],
+            "stack": [{"file": f.filename, "function": f.name}
+                      for f in traceback.extract_stack(limit=32)[:-1]],
+            "started_at": time.time(),
+        }
+        result = forward(a, b)
+        record["finished_at"] = time.time()
+        record["output_shape"] = list(result.shape)
+        log.write(json.dumps(record) + "\n")
+    return result
 
 
 def register_a1(dispatch_key: str = "AutogradCUDA",
-                counter: dict | None = None,
-                platform=None) -> torch.library.Library:
-    """注册 matmul 到 aten；Library 必须保持引用（thead 范式:
-    AutogradCUDA + 分形态自带反向, 理由同 ops/native_layer_norm/register.py）。"""
-    global _LIB, _KERNEL
-    backend = _backend_for(dispatch_key, platform)
-    if not _probe_ok(backend):
-        raise RuntimeError(
-            f"register_a1 backend={getattr(backend, '__name__', backend)!r}, "
-            f"dispatch_key={dispatch_key!r} 需要可用的目标设备")
-    _KERNEL = backend
-    # 基键 CUDA → 直调 impl（C2 注入口径; 其余键 → 生产 impl）
-    base_fn = matmul_direct_aten if dispatch_key == "CUDA" else matmul_aten
-    fn = base_fn
-    if counter is not None:
-        def fn(*args, **kwargs):
-            counter["n"] = counter.get("n", 0) + 1
-            return base_fn(*args, **kwargs)
-    _LIB = torch.library.Library("aten", "IMPL")
-    if backend is _ascend:
-        # Ascend 双键（grad/no_grad + inference_mode）
-        for key in ("AutogradPrivateUse1", "PrivateUse1"):
-            _LIB.impl("matmul", fn, key)
-    else:
-        _LIB.impl("matmul", fn, dispatch_key)
-    return _LIB
+                counter: dict | None = None, platform=None, *,
+                impl: str | None = None, backend: str | None = None,
+                hit_log: str | None = None, hit_marker: str | None = None,
+                include_inference: bool = True,
+                ) -> torch.library.Library:
+    """Register an explicit platform/implementation and retain its Library."""
+    if impl is not None and backend is not None and impl != backend:
+        raise ValueError("conflicting matmul impl and legacy backend")
+    chosen = impl or backend
+    name = None if dispatch_key == "AutogradCPU" and platform is None else _backend_for(
+        dispatch_key, platform)
+    forward, backward, supports = _implementation(dispatch_key, name, chosen)
+    count_legacy = counter is not None and (backend is not None or "forward" in counter)
+    trace_file = os.environ.get("MATMUL_A1_TRACE_FILE")
+    trace_marker = os.environ.get("MATMUL_A1_TRACE_MARKER")
+
+    def make_impl(key):
+        def aten_impl(self, other):
+            _bump()
+            if counter is not None:
+                hits = counter.get("n", counter.get("forward", 0)) + 1
+                counter["n"] = hits
+                if count_legacy:
+                    dict.__setitem__(counter, "forward", hits)
+            if supports is not None and not supports(self, other):
+                return _matmul_route(self, other)
+            if hit_log and (hit_marker is None or os.path.exists(hit_marker)):
+                with open(hit_log, "a", encoding="utf-8") as log:
+                    log.write(f"{os.getpid()} {tuple(self.shape)} {tuple(other.shape)}\n")
+            trace_inference = (
+                backward is None or not torch.is_grad_enabled()
+                or not (self.requires_grad or other.requires_grad)
+            )
+            if (trace_file and trace_inference
+                    and (trace_marker is None or os.path.exists(trace_marker))):
+                default_impl = {
+                    "ascend910": "native",
+                    "thead_ppu": "native",
+                    "p800_kunlunxin": "triton",
+                    "mlu590": "triton",
+                    "biren": "native",
+                }[name]
+                return _trace_call(trace_file, key,
+                                   chosen or default_impl,
+                                   forward, self, other)
+            if key == "CUDA" or backward is None:
+                return forward(self, other)
+            return _apply(self, other, forward, backward)
+        return aten_impl
+
+    global _LIB
+    lib = torch.library.Library("aten", "IMPL")
+    try:
+        lib.impl("matmul", make_impl(dispatch_key), dispatch_key)
+        inference_key = {
+            "ascend910": "PrivateUse1",
+            "p800_kunlunxin": "CUDA",
+            "mlu590": "PrivateUse1",
+            "biren": "PrivateUse1",
+        }.get(name)
+        if (dispatch_key == "AutogradCUDA" and inference_key
+                and include_inference):
+            lib.impl("matmul", make_impl(inference_key), inference_key)
+        if (dispatch_key == "AutogradPrivateUse1" and inference_key
+                and include_inference):
+            lib.impl("matmul", make_impl(inference_key), inference_key)
+    except Exception:
+        lib._destroy()
+        raise
+    _LIB = lib
+    return lib
 
 
 register = register_a1

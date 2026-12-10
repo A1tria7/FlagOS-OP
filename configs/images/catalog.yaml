@@ -1,7 +1,7 @@
 # FlagOS-OP 的基座镜像索引。
 # 本文件登记外部协作基座线索；FlagOS-OP 不构建、不分发这些镜像。
 schema: 1
-updated: "2026-10-26"
+updated: "2026-12-09"
 source:
   repository: FlagRT/runtime-team
   revision: "74197bf7d4b5dc8cdd3b2b89b15ac3561936dda6"
@@ -105,3 +105,33 @@ images:
     notes:
       - 外部源标记为 FlagOS 官方运行时镜像并按 digest 锁定。
       - 该镜像线为 Neuware 4.4.3；FlagOS-OP 当前 cambricon/mlu590 环境为 Neuware 4.7.6 或 torch_mlu 1.33+，不能视为同一运行环境。
+
+  - id: biren-br166-operator-runtime-v1
+    family: biren
+    series: birensupa-pytorch
+    version: 26.05.rc1
+    use: Biren166M torch-level matmul compatibility runtime
+    registry_reference: birensupa-pytorch:26.05.rc1-py310-pt2.8.0-br1xx
+    status: functional-repro
+    distribution: offline-release
+    current: true
+    related_profiles: [biren]
+    flagos_op_relation: version-aligned
+    notes:
+      - 2026-11-24 baseline and 2026-12-09 final C1/performance runs measured torch 2.8.0+cpu and torch_br 1.11.0.20800+br1xx.
+      - Triton and FlagGems are absent from this C1 runtime.
+
+  - id: biren-br166-vllm-runtime-v1
+    family: biren
+    series: birensupa-smartinfer-vllm
+    version: 26.07.09
+    use: Biren166M real-vLLM EngineCore verification
+    registry_reference: birensupa-smartinfer-vllm:26.07.09-py310-pt2.8.0-vllm0.21.0-c066s001t001b24145-br1xx
+    status: registered
+    distribution: offline-release
+    current: true
+    related_profiles: [biren-c2-vllm]
+    flagos_op_relation: version-aligned
+    notes:
+      - Contains vLLM 0.21.0 and torch_br 1.8.7.20800+br1xx.
+      - Engine baseline/injected generation infrastructure was exercised, but vendor SUPARMSNorm and dummy-sampler initialization paths currently block valid matmul C2 evidence.

@@ -2,6 +2,7 @@
 # 复制自 _template.yaml；vendor 与 flag_gems DeviceDetector().vendor_name 一致。
 name: cambricon
 vendor: cambricon
+perf_implementations: [backend]
 
 auto_detect:
   module: torch_mlu                # 可 import 即识别

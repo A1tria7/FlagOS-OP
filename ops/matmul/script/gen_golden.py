@@ -1,77 +1,90 @@
 #!/usr/bin/env python3
-"""Generate deterministic CPU golden data for matmul (issue #55)."""
+"""Generate deterministic CPU forward and backward matmul golden cases."""
 from __future__ import annotations
 
 import argparse
 import hashlib
-import importlib.util
-import itertools
 import json
+import sys
 from pathlib import Path
 
 import torch
 import yaml
 
 HERE = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(HERE.parent.parent))
+from ops.matmul.reference import matmul_backward_reference, matmul_reference  # noqa: E402
 
 
-def _load(name, path):
-    spec = importlib.util.spec_from_file_location(name, HERE / path)
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return mod
+def _input(shape, generator, layout, dtype, scale):
+    shape = tuple(shape)
+    if layout == "transpose":
+        base = shape[:-2] + (shape[-1], shape[-2])
+        return (torch.randn(base, generator=generator).to(dtype) * scale
+                ).transpose(-2, -1)
+    if layout == "expand_rows":
+        return _input(shape[:-2] + (1, shape[-1]), generator,
+                      "contiguous", dtype, scale).expand(shape)
+    if layout != "contiguous":
+        raise ValueError(f"unknown layout: {layout}")
+    return torch.randn(shape, generator=generator).to(dtype) * scale
 
 
-def _sha(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+def make_case(case, dtype, seed):
+    generator = torch.Generator().manual_seed(seed)
+    scale = case.get("scale", 0.25)
+    a = _input(case["a_shape"], generator,
+               case.get("layout_a", "contiguous"), dtype, scale)
+    b = _input(case["b_shape"], generator,
+               case.get("layout_b", "contiguous"), dtype, scale)
+    if case.get("special") == "zeros_a":
+        a.zero_()
+    output_shape = torch.matmul(a.float(), b.float()).shape
+    grad_output = _input(output_shape, generator,
+                         case.get("layout_grad", "contiguous"), dtype, 1.0)
+    return a, b, grad_output
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--device", default="cpu")
-    ap.add_argument("--out", default=str(HERE / "goldendata"))
+    ap.add_argument("--device", choices=("cpu",), default="cpu")
+    ap.add_argument("--out", type=Path, default=HERE / "goldendata")
     args = ap.parse_args()
-    assert args.device == "cpu", "golden authority is CPU"
-
-    ref_mod = _load("ref_mod", "reference.py")
     spec = yaml.safe_load((HERE / "goldendata/inputs_spec.yaml").read_text())
-    out_dir = Path(args.out) / "data"
-    out_dir.mkdir(parents=True, exist_ok=True)
-    for old in out_dir.glob("*.pt"):
-        old.unlink()
-    index = {"op": spec["op"], "device": "cpu", "files": []}
+    data_dir = args.out / "data"
+    data_dir.mkdir(parents=True, exist_ok=True)
+    index = {"op": "matmul", "device": "cpu", "files": []}
+    filenames = set()
     count = 0
 
-    case = spec["cases"]["basic"]
-    for dtype_name, si, seed_no in itertools.product(
-            case["dtypes"], range(len(case["self_shapes"])),
-            range(case["seeds_per_case"])):
-        dtype = getattr(torch, dtype_name)
-        sshape = case["self_shapes"][si]
-        # other 的 K 必须匹配 self 的末维（N 固定 96; 3D/4D self 走广播）
-        oshape = [sshape[-1], case["other_shape_last2"][1]]
-        seed = spec["seed_base"] + count
-        g = torch.Generator().manual_seed(seed)
-        a = (torch.randn(*sshape, generator=g) * spec["scale"]).to(dtype)
-        b = (torch.randn(*oshape, generator=g) * spec["scale"]).to(dtype)
-        expected = ref_mod.matmul_reference(a, b)
-        official = torch.matmul(a, b)
-        rel = ((expected.float() - official.float()).abs()
-               / official.float().abs().clamp_min(1.0)).max().item()
-        assert rel < 5e-2, "ref vs official " + dtype_name
-        name = f"{count:05d}_basic_{dtype_name}_{si}.pt"
-        path = out_dir / name
-        torch.save({"self": a, "other": b, "expected": expected}, path)
-        index["files"].append({
-            "file": name, "sha256": _sha(path), "case": "basic",
-            "dtype": dtype_name, "shape": list(sshape),
-        })
-        count += 1
+    for case in spec["cases"]:
+        for dtype_name in spec["dtypes"]:
+            dtype = getattr(torch, dtype_name)
+            for seed_no in range(spec["seeds_per_case"]):
+                seed = spec["seed_base"] + count
+                a, b, grad_output = make_case(case, dtype, seed)
+                expected = matmul_reference(a, b)
+                grad_a, grad_b = matmul_backward_reference(a, b, grad_output)
 
+                name = f"{case['name']}_{dtype_name}_s{seed_no}.pt"
+                if name in filenames:
+                    raise ValueError(f"duplicate golden filename: {name}")
+                filenames.add(name)
+                path = data_dir / name
+                torch.save({
+                    "inputs": [a, b], "expected": expected,
+                    "grad_output": grad_output,
+                    "grad_a": grad_a, "grad_b": grad_b,
+                    "dtype": dtype_name, "seed": seed, "case": case["name"],
+                }, path)
+                index["files"].append({
+                    "file": f"data/{name}",
+                    "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+                })
+                count += 1
 
-    (out_dir / "index.json").write_text(
-        json.dumps(index, indent=2, ensure_ascii=False))
-    print("matmul golden:", count, "cases ->", out_dir)
+    (args.out / "index.json").write_text(json.dumps(index, indent=2) + "\n")
+    print(f"[gen-golden] {count} forward/backward cases -> {data_dir}")
     return 0
 
 

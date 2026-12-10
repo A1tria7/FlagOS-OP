@@ -24,6 +24,13 @@
   形态 16384×64 训练步 PASS（loss_rel=0 / dW_rel 1.38e-2 / grad_rel
   8.4e-7；75.2ms vs 历史回退 693.1ms；分块峰值 646.5MB），并登记
   ops-sparse 原件、910C 历史报告与真实训练链缺件。
+- **matmul 多平台后端整理（2026-12-09）**：将 thead-ppu、P800、MLU590
+  与 Biren166M 实现收拢到 `ops/matmul/kernel/backends/`，统一
+  `platform` / `impl` 选择、公共 shape/反向规则和多设备同步入口。
+  Biren 在 FP32/BF16 支持范围内完成统一黄金 144/144、A1 144/144、
+  kernel/op/framework 三层和三种执行模式复验，FP16/Triton/FlagGems 边界
+  单列；MLU590 保留兼容性历史证据并明确锁定环境与新后端真机复跑仍待完成。
+   `REPORT.md` 新增 Ascend910、P800、MLU590、Biren166M 平台结果总览及各平台独立验收口径。
 - **逐 profile 证据记录公共模块（issue #41 整改，PR #46）**：新增
   `scripts/evidence_schema.py`，把「等级 / 实验判定 verdict / 维护者审阅
   状态 review」三轴语义与路径解析、`redecide` 派生更正核验集中在一处，

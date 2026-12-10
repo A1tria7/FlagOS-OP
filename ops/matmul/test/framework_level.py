@@ -9,11 +9,8 @@ from pathlib import Path
 
 OP_DIR = Path(__file__).resolve().parents[1]
 ROOT = OP_DIR.parent.parent
-sys.path.insert(0, str(OP_DIR))
-sys.path.insert(0, str(ROOT))
-
-_CALLS = {"n": 0}
-
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
 def _build_model(dev, dtype):
     import torch
@@ -54,47 +51,72 @@ def _autoregressive(model, x, steps):
 def run(profile):
     import torch
 
-    from register import register_a1
+    if profile.vendor == "biren":
+        from ops.matmul.test.biren_framework import run as run_biren
+
+        return run_biren(profile)
+
+    from ops.matmul.register import register_a1
+    from ops.matmul.script.check_accuracy import error
 
     dev = profile.torch_device
     dtype = torch.bfloat16
     generator = torch.Generator(device="cpu").manual_seed(19)
-    x = torch.randn(2, 64, 128, generator=generator).to(dev).to(dtype)
+    x_cpu = torch.randn(2, 64, 128, generator=generator).to(dtype)
 
-    model = _build_model(dev, dtype)
+    if profile.vendor == "biren":
+        reference_model = _build_model("cpu", dtype)
+        with torch.no_grad():
+            base_out = reference_model(x_cpu)
+        base_cont = _autoregressive(reference_model, x_cpu, 4)
+        loss = reference_model(x_cpu).float().pow(2).mean()
+        loss.backward()
+        base_gq = reference_model.q.weight.grad.detach().clone()
+        model = _build_model(dev, dtype)
+        model.load_state_dict(reference_model.state_dict())
+        x = x_cpu.to(dev)
+    else:
+        x = x_cpu.to(dev)
+        model = _build_model(dev, dtype)
+        with torch.no_grad():
+            base_out = model(x)
+        base_cont = _autoregressive(model, x, 4)
+        loss = model(x).float().pow(2).mean()
+        loss.backward()
+        base_gq = model.q.weight.grad.detach().clone()
+        model.zero_grad(set_to_none=True)
 
-    with torch.no_grad():
-        base_out = model(x)
-    base_cont = _autoregressive(model, x, 4)
-    loss = model(x).float().pow(2).mean()
-    loss.backward()
-    base_gq = model.q.weight.grad.detach().clone()
-    model.zero_grad(set_to_none=True)
+    counter = {"n": 0}
+    lib = register_a1(profile.dispatch_key, counter=counter, platform=profile.name)
+    try:
+        with torch.no_grad():
+            inj_out = model(x)
+        inj_cont = _autoregressive(model, x, 4)
+        loss = model(x).float().pow(2).mean()
+        loss.backward()
+        inj_gq = model.q.weight.grad.detach()
+    finally:
+        lib._destroy()
 
-    _CALLS["n"] = 0
-    lib = register_a1(profile.dispatch_key, counter=_CALLS)
-    with torch.no_grad():
-        inj_out = model(x)
-    inj_cont = _autoregressive(model, x, 4)
-
-    out_diff = (inj_out.float() - base_out.float()).abs().max().item()
-    assert out_diff == 0.0, f"attention 输出 diff={out_diff}"
-    assert torch.equal(inj_cont, base_cont), "自回归续写不一致"
-    assert _CALLS["n"] > 0, "A1 计数为 0（matmul 未被消费）"
-
-    loss = model(x).float().pow(2).mean()
-    loss.backward()
-    g_diff = (model.q.weight.grad.float() - base_gq.float()).abs().max().item()
-    assert g_diff < 1e-2, f"grad diff={g_diff}"
-
-    return {"ok": True,
-            "consumer": "mini-attention (QK^T/AV via matmul, bf16)",
-            "out_diff": out_diff,
-            "continuation_match": True,
-            "grad_max_diff": g_diff,
-            "matmul_calls": _CALLS["n"]}
+    if profile.vendor == "thead":
+        out_diff = (inj_out.float() - base_out.float()).abs().max().item()
+        grad_diff = (inj_gq.float() - base_gq.float()).abs().max().item()
+        assert out_diff == 0.0 and torch.equal(inj_cont, base_cont)
+        assert grad_diff < 1e-2
+        differences = {"out_diff": out_diff, "continuation_match": True,
+                       "grad_max_diff": grad_diff}
+    else:
+        differences = {
+            "out_rel": error(inj_out, base_out)[0],
+            "continuation_rel": error(inj_cont[:, x.shape[1]:], base_cont[:, x.shape[1]:])[0],
+            "grad_rel": error(inj_gq, base_gq)[0],
+        }
+        assert all(value <= 5e-2 for value in differences.values()), differences
+    assert counter["n"] > 0, "mini-attention never called the registered matmul"
+    return {"ok": True, "consumer": "mini-attention (QK^T/AV via matmul, bf16)",
+            **differences, "matmul_calls": counter["n"]}
 
 
 if __name__ == "__main__":
-    from _profile import load_profile
+    from ops.matmul._profile import load_profile
     print(run(load_profile(sys.argv[1] if len(sys.argv) > 1 else "thead-ppu")))

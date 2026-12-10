@@ -1,4 +1,6 @@
-# 平台绑定清单（Platform Binding）— thead-ppu
+# 平台绑定清单（Platform Binding）— Matmul
+
+## thead-ppu
 
 > 环境锁定: flagos-ppu-wt-dev 基座: torch 2.10.0 / triton 3.6.0 / flagtree 0.6.1+ppu3.6（wheel 损坏在册）/ python 3.12.3; 无 flag_gems
 > 用卡 6（物理卡号口径, sdpa PLATFORM §3c-2）;
@@ -32,19 +34,66 @@
 - **边界**: dot/mv/mm/bmm 均非本批交付集——基键直调无族内交叉计数;
   生产注册仍 AutogradCUDA。
 
+## ascend910 / ascend910-c2-vllm
 
----
+| 绑定项 | 实现与边界 |
+|---|---|
+| 后端 | `kernel/backends/ascend910.py`，复用 `common/ascend_dense.py` |
+| runtime | `torch_npu`，设备 `npu:0` |
+| 注册 key | `AutogradPrivateUse1` + `PrivateUse1` 双键 |
+| 输入 | Ascend NPU 上的 FP32/FP16/BF16，dot/mv/mm/bmm 组合 |
+| 精度 | 30/30，最坏相对误差 `7.353e-3` |
+| 三层 | kernel/op/framework 通过，三种执行模式命中 |
+| C2 | `C2-routing-boundary`；双模型 token 一致，生成窗口无自然 matmul 消费点 |
+| 证据 | [探针报告](../../probes/ascend910_dense_p0_report.md) · [性能](reports/perf_matmul_ascend910.json) |
 
-## Ascend 910（issue #72, 2026-12-08）
 
-- 环境: Ascend910_9382 / CANN 9.0.0 / torch 2.10.0+cpu / torch_npu 2.10.0 /
-  FlagGems 5.3.5 / triton-ascend 3.5.1; C2 profile `ascend910-c2-vllm`
-  （采集时物理 chip 2，其他卡被租户占用）。
-- 实现: 分形态 dot/mv/mm/bmm 组合（`kernel/ascend910.py`，公共分解在 `common/ascend_dense.py`）。
-- 注册: 双键 **`AutogradPrivateUse1` + `PrivateUse1`**——grad/no_grad 走
-  Autograd 键、inference_mode 走基键（`items.dispatch` 真机三口径表）。
-- 边界: 非 NPU / 其他 dtype 显式报错; 归约族/gelu 组合路径比厂商 fused
-  kernel 慢（见性能分册），精度达标。
-- 证据: [probes/ascend910_dense_p0_report.md](../../probes/ascend910_dense_p0_report.md)
-  · `probes/out/ascend910_dense_p0_probe.json` · `probes/out/ascend910_dense_c2.json`
-  · `reports/perf_matmul_ascend910.json`；C2-routing-boundary：引擎内定向探针逐位一致；生成窗口 0（注意力走 vendor fused）。
+## p800-kunlunxin-gems5
+
+| 绑定项 | 实现与边界 |
+|---|---|
+| 后端 | `kernel/backends/p800_kunlunxin.py`，XMLIR 与 FlagGems vendor 守卫 |
+| 生产注册 | `AutogradCUDA` 处理有梯度和普通 no_grad，配套 `CUDA` 覆盖 inference_mode |
+| 基键直调 | `CUDA` 可单独注册供推理和公共 C2 注入，计算直接调用 Triton |
+| 输入 | 同设备、同 dtype 的 strided FP32/FP16/BF16，向量、矩阵、批维广播 |
+| 反向 | 显式一阶反向，按输入形状归约广播维，支持其中一侧需要梯度 |
+| 特殊形态 | K=0 与空输出直接构造，矩阵轴零 stride 实化，非连续输入通过 stride 参数计算 |
+| 编译 | 保留动态 K 的 BF16 K=1 修复和原 32³ tile |
+| 回退 | 注册入口遇到不适用的输入，交给不同名的 ATen 分形态组合，计为入口命中。C2 kernel 日志只记录已完成的计算 |
+| 精度边界 | Triton 自定义反向支持一阶梯度，各软件 profile 分别实测登记 |
+
+[实测记录](reports/p800-kunlunxin.md) · [K=1 根因](reports/k1_root_cause.md)
+
+## mlu590
+
+| 绑定项 | 实现与边界 |
+|---|---|
+| 后端 | `kernel/backends/mlu590.py` 复用公共 Triton dot |
+| runtime | `torch_mlu`，profile 设备 `mlu:0` |
+| 注册 key | `AutogradPrivateUse1`；推理注册 `PrivateUse1` |
+| 输入 | 同设备、同 dtype 的 FP32/FP16/BF16，含向量、广播、零 K、空 shape |
+| 精度 | 兼容性环境直调/A1 各 144/144，A1 命中 144 次 |
+| 三层 | kernel/op/framework 兼容性通过 |
+| 性能 | 144/144 初始记录；锁定环境和独立复跑待完成 |
+| 限制 | 当前共享容器版本低于 `configs/env/mlu590.lock.yaml` |
+
+[平台记录](reports/cambricon.md) · [原始证据](reports/cambricon_evidence/)
+
+## biren / biren-c2-vllm
+
+| 绑定项 | 实现与边界 |
+|---|---|
+| 后端 | `kernel/backends/biren.py` 封装 SUPA 二维 matmul |
+| runtime | `torch_br` + `br_generator`，设备 `supa:0` |
+| 注册 key | `AutogradPrivateUse1`；推理注册 `PrivateUse1` |
+| 输入 | FP32/BF16；向量、批量、广播、非连续、零 K、空 shape |
+| 反向 | 公共形状规则 + Biren 零 stride 梯度连续化 |
+| 精度 | 统一黄金支持 dtype 直调/A1 各 144/144，A1 命中 144 次 |
+| 三层 | kernel 48/48，op 三模式各 1，framework 两次 matmul 命中 |
+| 性能 | 独立复跑 48/48；最终 0 FAIL / 13 WARN / 0 NEW |
+| FP16 | BR10x 明确不支持 |
+| Triton | 3.6 已安装，但无可用 Biren driver |
+| FlagGems | 未安装 |
+| C2 | vLLM EngineCore 已启动并完成过 Llama baseline/injected 逐位生成；目标模型 matmul 注入受 vendor runtime 阻塞，仍为 PENDING |
+
+[平台记录](reports/biren.md) · [原始证据](reports/biren_evidence/)

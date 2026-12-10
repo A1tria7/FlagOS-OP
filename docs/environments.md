@@ -113,6 +113,71 @@ python3 scripts/build_env_index.py --check
 
 备注：vLLM 为空壳安装，真实 vLLM 框架级与应用级入口不可用；ops/sdpa 使用 kernel 层、op 层、黄金与性能对照收口，并包含 mini-decoder 应用验证。共享 8 卡服务器的绝对延迟存在 ±15µs 级扰动。
 
+<a id="biren-c2-vllm"></a>
+### Biren166M real-vLLM EngineCore verification environment
+
+| 项 | 声明 |
+|---|---|
+| profile | [`biren-c2-vllm`](../configs/devices/biren-c2-vllm.yaml) |
+| 平台家族 | `biren` |
+| 硬件 | Biren166M ×1 · 65024 MiB/卡 · 驱动: 1.12.0 · 固件: 1.12.0 · 运行时: SUPA 1.12 · 监控工具: brsmi · 可见设备: 0 |
+| 系统 / 内核 | Linux / 5.15.0-119-generic |
+| Python | `3.10.12` |
+| 声明采集时间 | 软件栈 2026-12-09 · 硬件快照 2026-12-09 |
+| 环境锁 | [`biren-c2-vllm.lock.yaml`](../configs/env/biren-c2-vllm.lock.yaml) |
+| 基座镜像 | [`biren-br166-vllm-runtime-v1`](base-images.md#biren-br166-vllm-runtime-v1)（版本对齐） |
+
+适用范围：
+
+- ops/matmul real-vLLM C2 baseline/injected verification
+
+| 软件包 / 组件 | 锁定版本 |
+|---|---|
+| `torch` | `2.8.0+cpu` |
+| `torch-br` | `1.8.7.20800+br1xx` |
+| `vllm` | `0.21.0` |
+| `transformers` | `4.57.5` |
+| `flag_gems` | `(未安装)` |
+| `vllm-plugin-fl` | `(未安装)` |
+
+证据入口：
+
+- [ops/matmul/reports/biren.md](../ops/matmul/reports/biren.md)：C2 尝试记录；厂商运行时阻塞，真实生成阶段 matmul 命中仍为 PENDING
+
+备注：Image: birensupa-smartinfer-vllm:26.07.09-py310-pt2.8.0-vllm0.21.0-c066s001t001b24145-br1xx. Device type is supa; both torch_br and br_generator must be loaded. C2 must use an isolated container and a fixed tiny model/weight/input manifest.
+
+<a id="biren"></a>
+### Biren166M torch-level SUPA compatibility environment
+
+| 项 | 声明 |
+|---|---|
+| profile | [`biren`](../configs/devices/biren.yaml) |
+| 平台家族 | `biren` |
+| 硬件 | Biren166M ×1 · 65024 MiB/卡 · 驱动: 1.12.0 · 固件: 1.12.0 · 运行时: SUPA 1.12 · 监控工具: brsmi · 可见设备: 0 |
+| 系统 / 内核 | Linux / 5.15.0-119-generic |
+| Python | `3.10.12` |
+| 声明采集时间 | 软件栈 2026-12-09 · 硬件快照 2026-12-09 |
+| 环境锁 | [`biren.lock.yaml`](../configs/env/biren.lock.yaml) |
+| 基座镜像 | [`biren-br166-operator-runtime-v1`](base-images.md#biren-br166-operator-runtime-v1)（版本对齐） |
+
+适用范围：
+
+- ops/matmul FP32/BF16 torch-level kernel, A1 and three-layer tests
+
+| 软件包 / 组件 | 锁定版本 |
+|---|---|
+| `torch` | `2.8.0+cpu` |
+| `torch-br` | `1.11.0.20800+br1xx` |
+| `triton` | `(未安装)` |
+| `flag_gems` | `(未安装)` |
+| `vllm` | `(未安装)` |
+
+证据入口：
+
+- [ops/matmul/reports/biren.md](../ops/matmul/reports/biren.md)：Biren166M FP32/BF16 精度、三层、执行模式和性能边界
+
+备注：Image: birensupa-pytorch:26.05.rc1-py310-pt2.8.0-br1xx. Device type is supa; both torch_br and br_generator must be imported. BR10x matmul supports FP32/BF16 but not FP16. This lock covers the torch-level compatibility environment only. The 2026-12-09 final C1 and performance rerun used torch_br 1.11.0. A separate vLLM C2 profile covers the torch_br 1.8.7 real-engine verification environment.
+
 <a id="cambricon"></a>
 ### Cambricon MLU 本地实测版本（v26.08.0 容器）
 

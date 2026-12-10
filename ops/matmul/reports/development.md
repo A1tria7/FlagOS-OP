@@ -5,7 +5,10 @@
 docs/acceptance.md 参考实现约定）; 判卷口径见 accuracy.md。
 
 ## 2. 实现选型
-原生委托（分形态组合反向: 2D/ND/广播/1D 全覆盖）。选型依据（真机探针 probes/thead_dense_p0_probe.py, 卡6）:
+原生委托（分形态组合反向覆盖 2D/ND/广播/1D）。选型依据如下，取自卡 6 的
+真机探针。[探针脚本](../../../probes/thead_dense_p0_probe.py) ·
+[原始记录](../../../probes/out/thead_dense_p0_probe.json)
+
 - 原生可用性与精度取证 → 复用/自研裁定;
 - redispatch 键口径: **后端键 CUDA** 与直调逐位一致;
   CompositeExplicitAutograd 落 ATen 组合分解, 半精度分化（bf16 LN 差 0.031 实证）;
@@ -31,3 +34,31 @@ gen_golden; 真机校验结果见 accuracy.md。
 ## 7. 交付物
 README / REPORT / PLATFORM / MERGE / reports 四件套 / goldendata（spec+README,
 data 不入库）/ script 三件套 / test 三层 / example 一键 / probes 取证。
+
+## 昆仑芯后端合入
+
+同一 A1 入口按显式平台或探测到的软件栈选定 backend。PPU 生产委托与
+CUDA 基键直调仍使用各自原有路由。P800 复用 PR #35 的动态 K Triton
+kernel，使用公共 shape 处理与显式一阶反向。PPU 和 P800 共享 CPU
+黄金规格并维护各自的实测结果。
+
+[平台接口](../PLATFORM.md) · [昆仑芯实测](p800-kunlunxin.md)
+
+## MLU590 / Biren166M 后端迁移
+
+多平台重构把设备差异收敛在 `kernel/backends/`：
+
+| 平台 | backend | 计算原语 | 注册键 |
+|---|---|---|---|
+| P800 | `p800_kunlunxin.py` | Triton dot | `AutogradCUDA` + 推理 `CUDA` |
+| MLU590 | `mlu590.py` | Triton dot | `AutogradPrivateUse1` + `PrivateUse1` |
+| Biren166M | `biren.py` | SUPA vendor 2-D matmul | `AutogradPrivateUse1` + `PrivateUse1` |
+| thead-ppu | `thead_ppu.py` | native 委托 | `AutogradCUDA` |
+
+公共 `_shape.py` 统一向量升降维、批维广播、梯度归约和零 stride 连续化。
+`register_a1` 同时保留主线 `platform=`、旧 `backend=` 和新的 `impl=`
+调用，避免破坏 P800/PPU 已有入口。
+
+壁仞最初 7-shape smoke 已扩展到统一 24-shape 规格，支持 FP32/BF16
+144/144；C2 工具链路已建立，但当前 `torch_br 1.8` vLLM 镜像存在
+`SUPARMSNorm`/dummy sampler/设备初始化问题，目标模型 matmul 消费尚未通过。

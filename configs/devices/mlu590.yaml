@@ -1,6 +1,7 @@
 # 设备 Profile: Cambricon MLU590 (本机实测 case)
 name: mlu590
 vendor: cambricon                 # 与 flag_gems DeviceDetector().vendor_name 一致
+perf_implementations: [backend]
 
 auto_detect:
   module: torch_mlu               # 可 import 即认定为该设备

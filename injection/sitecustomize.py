@@ -190,3 +190,7 @@ if os.environ.get("FLAGOS_C2_SDPA_MATH_INJECT") == "1" or \
             pass
     except Exception:
         pass
+
+# Biren torch_br 1.8.7 hangs in the vendor dummy sampler warm-up used during
+# vLLM engine initialization. The test uses greedy decoding, so skipping only
+# this profiling-only sampler call keeps the model/generation path unchanged.

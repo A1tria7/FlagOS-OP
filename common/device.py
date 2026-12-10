@@ -1,6 +1,7 @@
 # 设备 Profile 加载与自动探测
 from __future__ import annotations
 
+import importlib
 import importlib.util
 import os
 from dataclasses import dataclass, field
@@ -104,6 +105,15 @@ def load_profile(name: str) -> DeviceProfile:
     )
 
 
+def load_runtime(profile: DeviceProfile) -> None:
+    """Import modules required to expose a profile's torch device type."""
+    auto = profile.raw.get("auto_detect", {})
+    names = [auto.get("module"), *auto.get("runtime_modules", [])]
+    for name in dict.fromkeys(names):
+        if name:
+            importlib.import_module(name)
+
+
 def detect_profile() -> DeviceProfile:
     """按 flag_gems vendor 探测 + auto_detect.module 探测当前设备。
 
@@ -123,11 +133,10 @@ def detect_profile() -> DeviceProfile:
     ]
 
     # 路径1: 模块可导入
-    import importlib
     for p in profiles:
         if p.auto_detect_module and p.auto_detect_module != "torch_cuda_vendor_probe":
             try:
-                importlib.import_module(p.auto_detect_module)
+                load_runtime(p)
                 return p
             except ImportError:
                 continue

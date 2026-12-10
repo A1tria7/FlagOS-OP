@@ -1,4 +1,4 @@
-# 测试报告: matmul（2026-11-25/26, 真机 卡 6）
+# 测试报告: matmul（多平台，更新至 2026-12-09）
 
 ## 范围矩阵
 
@@ -25,16 +25,62 @@
   `(2,3,4)@(4,)/(4,)@(2,4,5)/(3,4)@(2,4,5)` 输入/权重梯度最大误差
   `4.7684e-7`。
 
-
-## 平台: ascend910（issue #72, 2026-12-08）
+## 华为昇腾910（2026-12-08）
 
 | 层级 | 结果 |
 |---|---|
-| kernel | ✅ `test/kernel_level.py ascend910`（真机同步） |
-| op | ✅ `test/op_level.py ascend910`（双键拦截，inference_mode 命中 1） |
-| framework | ✅ `test/framework_level.py ascend910`（mini consumer 容差对拍） |
-| 黄金 | ✅ 30/30 PASS, worst_rel 7.353e-03 |
-| 性能 | 2D fp16 0.066ms ≈ 原生 0.065ms；广播 0.081ms vs 0.025ms（bmm 展开开销）；明细 `perf_matmul_ascend910.json` |
-| C2 | C2-routing-boundary：引擎内定向探针逐位一致；生成窗口 0（注意力走 vendor fused） |
+| kernel | PASS，真机同步 |
+| op | PASS，双键拦截，inference_mode 命中共计 1 次 |
+| framework | PASS，mini consumer 容差对拍 |
+| 黄金 | 30/30，最坏相对误差 `7.353e-3` |
+| 性能 | 2D FP16 `0.066 ms`，原生 `0.065 ms` |
+| C2 | C2-routing-boundary；引擎定向探针一致，生成窗口无自然 matmul 命中 |
 
-环境/命令/原始 JSON: [probes/ascend910_dense_p0_report.md](../../../probes/ascend910_dense_p0_report.md)。
+原始记录见 [昇腾910 探针报告](../../../probes/ascend910_dense_p0_report.md)。
+
+## 昆仑芯 P800 复测（p800-kunlunxin-gems5）
+
+三层、Triton/A1 黄金、独立分发进程和 FlagGems GELU 共存均通过。
+CUDA 单独注册在 grad 下能够拦截前向，反向在原生
+`aten::matmul_backward` 抛出错误。双键策略覆盖训练反向和推理。
+
+[昆仑芯复测和 C2](p800-kunlunxin.md)
+
+## CPU 兼容回归
+
+`python3 ops/matmul/example.py cpu` 在独立进程检查包化和旧脚本入口、
+无厂商依赖时的惰性导入、Torch 组合的批广播前向与双输入梯度，以及 A1
+注册和注销。后端选择测试覆盖 P800、PPU 的共享 CUDA key、显式 profile
+和未探测到受支持后端的情况。
+
+## 寒武纪 MLU590
+
+| 层 | 结果 |
+|---|---|
+| kernel | 兼容性环境 144/144 |
+| A1 黄金 | 144/144，A1 命中 144 次 |
+| A1 op | 15 次 `AutogradPrivateUse1` 命中，覆盖三种执行模式 |
+| framework | 输出/三个梯度通过，命中 2 次 |
+| 性能 | 144/144 初始记录，0 跳过 |
+
+详见 [cambricon.md](cambricon.md)。
+
+## 壁仞 Biren166M
+
+2026-12-09 在新 `kernel/backends/biren.py` 结构上复跑：
+
+| 层 | 结果 |
+|---|---|
+| kernel | 统一 shape/dtype 子集 48 项通过，排除 0 失败；确定性/输入敏感哨兵通过 |
+| A1 黄金 | FP32/BF16 144/144，A1 命中 144 次 |
+| A1 op | `grad`、`no_grad`、`inference_mode` 各 1 次命中；CPU 隔离通过 |
+| framework | 两次 matmul 命中；CPU 对照输出与三梯度最大误差 `9.45e-5` |
+| smoke | 直调 14/14；三种模式各 14/14 命中 |
+
+边界：
+
+- FP16 由 BR10x SDK 拒绝；
+- 原生一维 matmul 不支持；
+- Triton 3.6 已安装但没有可用 Biren backend；
+- FlagGems 未安装；
+- vLLM C2 厂商运行时阻塞，不计作通过。

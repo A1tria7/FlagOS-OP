@@ -1,0 +1,5711 @@
+{
+  "op": "matmul",
+  "profile": "p800-kunlunxin-gems5",
+  "device": "cuda:1",
+  "visible_devices": "0,1",
+  "software": {
+    "torch": "2.9.0+cu129",
+    "xmlir": "1.0.0.1",
+    "triton": "3.0.0+f69a5406",
+    "flag-gems": "5.0.0"
+  },
+  "method": "median of block means; 20 warmup + 100 synchronized completed calls per block",
+  "blocks": 5,
+  "order_seed": 20261212,
+  "cpu_affinity": 96,
+  "rows": [
+    {
+      "case": "batch_broadcast",
+      "dtype": "bfloat16",
+      "direction": "backward",
+      "impl": "native",
+      "shape_a": [
+        2,
+        1,
+        33,
+        65
+      ],
+      "shape_b": [
+        1,
+        3,
+        65,
+        47
+      ],
+      "seed": 20260962,
+      "latency_ms": 0.2944498788565397,
+      "TFLOPS": 0.008217221923799279,
+      "max_check_error": 0.005235602094240838,
+      "block_means_ms": [
+        0.2958350395783782,
+        0.2935357578098774,
+        0.29506091959774494,
+        0.29328439151868224,
+        0.2944498788565397
+      ]
+    },
+    {
+      "case": "batch_broadcast",
+      "dtype": "bfloat16",
+      "direction": "backward",
+      "impl": "triton",
+      "shape_a": [
+        2,
+        1,
+        33,
+        65
+      ],
+      "shape_b": [
+        1,
+        3,
+        65,
+        47
+      ],
+      "seed": 20260962,
+      "latency_ms": 0.332810680847615,
+      "TFLOPS": 0.007270079174856323,
+      "max_check_error": 0.006666666666666667,
+      "block_means_ms": [
+        0.3373892302624881,
+        0.33292256062850356,
+        0.332810680847615,
+        0.3306786809116602,
+        0.3310938412323594
+      ]
+    },
+    {
+      "case": "batch_broadcast",
+      "dtype": "bfloat16",
+      "direction": "forward",
+      "impl": "native",
+      "shape_a": [
+        2,
+        1,
+        33,
+        65
+      ],
+      "shape_b": [
+        1,
+        3,
+        65,
+        47
+      ],
+      "seed": 20260962,
+      "latency_ms": 0.11774932965636253,
+      "TFLOPS": 0.010274198617780667,
+      "max_check_error": 0.0,
+      "block_means_ms": [
+        0.1187116396613419,
+        0.11749416124075651,
+        0.11774932965636253,
+        0.11807720875367522,
+        0.11733567109331489
+      ]
+    },
+    {
+      "case": "batch_broadcast",
+      "dtype": "bfloat16",
+      "direction": "forward",
+      "impl": "triton",
+      "shape_a": [
+        2,
+        1,
+        33,
+        65
+      ],
+      "shape_b": [
+        1,
+        3,
+        65,
+        47
+      ],
+      "seed": 20260962,
+      "latency_ms": 0.1480786013416946,
+      "TFLOPS": 0.00816985026221585,
+      "max_check_error": 0.007462686567164179,
+      "block_means_ms": [
+        0.15588345006108284,
+        0.1477563288062811,
+        0.1480786013416946,
+        0.14630537014454603,
+        0.14879473019391298
+      ]
+    },
+    {
+      "case": "batch_broadcast",
+      "dtype": "float16",
+      "direction": "backward",
+      "impl": "native",
+      "shape_a": [
+        2,
+        1,
+        33,
+        65
+      ],
+      "shape_b": [
+        1,
+        3,
+        65,
+        47
+      ],
+      "seed": 20260959,
+      "latency_ms": 0.2189980586990714,
+      "TFLOPS": 0.011048317114649653,
+      "max_check_error": 0.0007776049766718507,
+      "block_means_ms": [
+        0.22083627991378307,
+        0.21789585938677192,
+        0.2184779103845358,
+        0.2189980586990714,
+        0.22276120027527213
+      ]
+    },
+    {
+      "case": "batch_broadcast",
+      "dtype": "float16",
+      "direction": "backward",
+      "impl": "triton",
+      "shape_a": [
+        2,
+        1,
+        33,
+        65
+      ],
+      "shape_b": [
+        1,
+        3,
+        65,
+        47
+      ],
+      "seed": 20260959,
+      "latency_ms": 0.33392895944416523,
+      "TFLOPS": 0.007245732757133224,
+      "max_check_error": 0.0007776049766718507,
+      "block_means_ms": [
+        0.3368576802313328,
+        0.33062978181988,
+        0.3354011196643114,
+        0.3301049303263426,
+        0.33392895944416523
+      ]
+    },
+    {
+      "case": "batch_broadcast",
+      "dtype": "float16",
+      "direction": "forward",
+      "impl": "native",
+      "shape_a": [
+        2,
+        1,
+        33,
+        65
+      ],
+      "shape_b": [
+        1,
+        3,
+        65,
+        47
+      ],
+      "seed": 20260959,
+      "latency_ms": 0.07863461039960384,
+      "TFLOPS": 0.015384828561522252,
+      "max_check_error": 0.00022706630336058128,
+      "block_means_ms": [
+        0.07904886966571212,
+        0.07859361823648214,
+        0.07845662999898195,
+        0.07951072882860899,
+        0.07863461039960384
+      ]
+    },
+    {
+      "case": "batch_broadcast",
+      "dtype": "float16",
+      "direction": "forward",
+      "impl": "triton",
+      "shape_a": [
+        2,
+        1,
+        33,
+        65
+      ],
+      "shape_b": [
+        1,
+        3,
+        65,
+        47
+      ],
+      "seed": 20260959,
+      "latency_ms": 0.153080930467695,
+      "TFLOPS": 0.007902878538194557,
+      "max_check_error": 0.00022706630336058128,
+      "block_means_ms": [
+        0.16040621092543006,
+        0.15365037135779858,
+        0.153080930467695,
+        0.14951437013223767,
+        0.1528056408278644
+      ]
+    },
+    {
+      "case": "batch_broadcast",
+      "dtype": "float32",
+      "direction": "backward",
+      "impl": "native",
+      "shape_a": [
+        2,
+        1,
+        33,
+        65
+      ],
+      "shape_b": [
+        1,
+        3,
+        65,
+        47
+      ],
+      "seed": 20260956,
+      "latency_ms": 0.216880370862782,
+      "TFLOPS": 0.01115619634167276,
+      "max_check_error": 3.8906211382956406e-07,
+      "block_means_ms": [
+        0.2188971685245633,
+        0.216880370862782,
+        0.21796196000650525,
+        0.21624592831358314,
+        0.21633021999150515
+      ]
+    },
+    {
+      "case": "batch_broadcast",
+      "dtype": "float32",
+      "direction": "backward",
+      "impl": "triton",
+      "shape_a": [
+        2,
+        1,
+        33,
+        65
+      ],
+      "shape_b": [
+        1,
+        3,
+        65,
+        47
+      ],
+      "seed": 20260956,
+      "latency_ms": 0.3255925700068474,
+      "TFLOPS": 0.007431250657682745,
+      "max_check_error": 0.0007881346906960401,
+      "block_means_ms": [
+        0.33329103142023087,
+        0.3242021007463336,
+        0.3255925700068474,
+        0.3477272391319275,
+        0.3230552119202912
+      ]
+    },
+    {
+      "case": "batch_broadcast",
+      "dtype": "float32",
+      "direction": "forward",
+      "impl": "native",
+      "shape_a": [
+        2,
+        1,
+        33,
+        65
+      ],
+      "shape_b": [
+        1,
+        3,
+        65,
+        47
+      ],
+      "seed": 20260956,
+      "latency_ms": 0.123478879686445,
+      "TFLOPS": 0.009797464984068888,
+      "max_check_error": 4.3722422082271606e-07,
+      "block_means_ms": [
+        0.123478879686445,
+        0.11852745898067951,
+        0.12891744961962104,
+        0.11916899122297764,
+        0.13161968905478716
+      ]
+    },
+    {
+      "case": "batch_broadcast",
+      "dtype": "float32",
+      "direction": "forward",
+      "impl": "triton",
+      "shape_a": [
+        2,
+        1,
+        33,
+        65
+      ],
+      "shape_b": [
+        1,
+        3,
+        65,
+        47
+      ],
+      "seed": 20260956,
+      "latency_ms": 0.14888223027810454,
+      "TFLOPS": 0.008125751459661717,
+      "max_check_error": 0.0008300847573726206,
+      "block_means_ms": [
+        0.1549402391538024,
+        0.1482641906477511,
+        0.14888223027810454,
+        0.14725997811183333,
+        0.15354848001152277
+      ]
+    },
+    {
+      "case": "batch_tail",
+      "dtype": "bfloat16",
+      "direction": "backward",
+      "impl": "native",
+      "shape_a": [
+        2,
+        33,
+        65
+      ],
+      "shape_b": [
+        2,
+        65,
+        47
+      ],
+      "seed": 20260953,
+      "latency_ms": 0.26747778058052063,
+      "TFLOPS": 0.003015278496215905,
+      "max_check_error": 3.532127097800926e-08,
+      "block_means_ms": [
+        0.2696468704380095,
+        0.26595653034746647,
+        0.26747778058052063,
+        0.26762387016788125,
+        0.26587523985654116
+      ]
+    },
+    {
+      "case": "batch_tail",
+      "dtype": "bfloat16",
+      "direction": "backward",
+      "impl": "triton",
+      "shape_a": [
+        2,
+        33,
+        65
+      ],
+      "shape_b": [
+        2,
+        65,
+        47
+      ],
+      "seed": 20260953,
+      "latency_ms": 0.20188792143017054,
+      "TFLOPS": 0.003994889809586558,
+      "max_check_error": 0.005376344086021506,
+      "block_means_ms": [
+        0.202603240031749,
+        0.19525444833561778,
+        0.21913754055276513,
+        0.19286748953163624,
+        0.20188792143017054
+      ]
+    },
+    {
+      "case": "batch_tail",
+      "dtype": "bfloat16",
+      "direction": "forward",
+      "impl": "flaggems",
+      "shape_a": [
+        2,
+        33,
+        65
+      ],
+      "shape_b": [
+        2,
+        65,
+        47
+      ],
+      "seed": 20260953,
+      "error": "XCCL /root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/torch_xmlir/libbkcl.so loaded\n\u001b[35mSYMBOL_REWRITE \u001b[0m\u001b[32mtorch success\u001b[0m\npython: /home/4/triton/python/_deps/xtdk/xtdk-llvm19-ubuntu2004_x86_64/include/mlir/IR/Operation.h:1006: mlir::detail::OpResultImpl* mlir::Operation::getOpResultImpl(unsigned int): Assertion `resultNumber < getNumResults() && \"Result number is out of range for operation\"' failed."
+    },
+    {
+      "case": "batch_tail",
+      "dtype": "bfloat16",
+      "direction": "forward",
+      "impl": "native",
+      "shape_a": [
+        2,
+        33,
+        65
+      ],
+      "shape_b": [
+        2,
+        65,
+        47
+      ],
+      "seed": 20260953,
+      "latency_ms": 0.08500009076669812,
+      "TFLOPS": 0.004744230228022201,
+      "max_check_error": 0.0,
+      "block_means_ms": [
+        0.08592149941250682,
+        0.08500009076669812,
+        0.0847304193302989,
+        0.08504228899255395,
+        0.0844865501858294
+      ]
+    },
+    {
+      "case": "batch_tail",
+      "dtype": "bfloat16",
+      "direction": "forward",
+      "impl": "triton",
+      "shape_a": [
+        2,
+        33,
+        65
+      ],
+      "shape_b": [
+        2,
+        65,
+        47
+      ],
+      "seed": 20260953,
+      "latency_ms": 0.09844949003309011,
+      "TFLOPS": 0.0040961106031576116,
+      "max_check_error": 0.004273504273504274,
+      "block_means_ms": [
+        0.0996859697625041,
+        0.09923052042722702,
+        0.09844949003309011,
+        0.0970771280117333,
+        0.09719461901113391
+      ]
+    },
+    {
+      "case": "batch_tail",
+      "dtype": "float16",
+      "direction": "backward",
+      "impl": "native",
+      "shape_a": [
+        2,
+        33,
+        65
+      ],
+      "shape_b": [
+        2,
+        65,
+        47
+      ],
+      "seed": 20260950,
+      "latency_ms": 0.17903282074257731,
+      "TFLOPS": 0.004504872328184207,
+      "max_check_error": 4.029658284977434e-05,
+      "block_means_ms": [
+        0.1798521401360631,
+        0.1793947909027338,
+        0.1783766783773899,
+        0.17801271984353662,
+        0.17903282074257731
+      ]
+    },
+    {
+      "case": "batch_tail",
+      "dtype": "float16",
+      "direction": "backward",
+      "impl": "triton",
+      "shape_a": [
+        2,
+        33,
+        65
+      ],
+      "shape_b": [
+        2,
+        65,
+        47
+      ],
+      "seed": 20260950,
+      "latency_ms": 0.2064906689338386,
+      "TFLOPS": 0.0039058423519293065,
+      "max_check_error": 4.029658284977434e-05,
+      "block_means_ms": [
+        0.2064906689338386,
+        0.20409580087289214,
+        0.22786120884120464,
+        0.21324082044884562,
+        0.20508740097284317
+      ]
+    },
+    {
+      "case": "batch_tail",
+      "dtype": "float16",
+      "direction": "forward",
+      "impl": "flaggems",
+      "shape_a": [
+        2,
+        33,
+        65
+      ],
+      "shape_b": [
+        2,
+        65,
+        47
+      ],
+      "seed": 20260950,
+      "error": "XCCL /root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/torch_xmlir/libbkcl.so loaded\n\u001b[35mSYMBOL_REWRITE \u001b[0m\u001b[32mtorch success\u001b[0m\npython: /home/4/triton/python/_deps/xtdk/xtdk-llvm19-ubuntu2004_x86_64/include/mlir/IR/Operation.h:1006: mlir::detail::OpResultImpl* mlir::Operation::getOpResultImpl(unsigned int): Assertion `resultNumber < getNumResults() && \"Result number is out of range for operation\"' failed."
+    },
+    {
+      "case": "batch_tail",
+      "dtype": "float16",
+      "direction": "forward",
+      "impl": "native",
+      "shape_a": [
+        2,
+        33,
+        65
+      ],
+      "shape_b": [
+        2,
+        65,
+        47
+      ],
+      "seed": 20260950,
+      "latency_ms": 0.04248389974236488,
+      "TFLOPS": 0.00949206646389549,
+      "max_check_error": 0.0,
+      "block_means_ms": [
+        0.04338670987635851,
+        0.042388110887259245,
+        0.042250321712344885,
+        0.04321082029491663,
+        0.04248389974236488
+      ]
+    },
+    {
+      "case": "batch_tail",
+      "dtype": "float16",
+      "direction": "forward",
+      "impl": "triton",
+      "shape_a": [
+        2,
+        33,
+        65
+      ],
+      "shape_b": [
+        2,
+        65,
+        47
+      ],
+      "seed": 20260950,
+      "latency_ms": 0.10270098922774196,
+      "TFLOPS": 0.003926544457188831,
+      "max_check_error": 0.0,
+      "block_means_ms": [
+        0.10765000944957137,
+        0.10840154020115733,
+        0.10270098922774196,
+        0.10115322889760137,
+        0.10125922970473766
+      ]
+    },
+    {
+      "case": "batch_tail",
+      "dtype": "float32",
+      "direction": "backward",
+      "impl": "native",
+      "shape_a": [
+        2,
+        33,
+        65
+      ],
+      "shape_b": [
+        2,
+        65,
+        47
+      ],
+      "seed": 20260947,
+      "latency_ms": 0.17950576962903142,
+      "TFLOPS": 0.004493003214697572,
+      "max_check_error": 4.2216758060318967e-07,
+      "block_means_ms": [
+        0.18087093019858003,
+        0.17950576962903142,
+        0.1796381501480937,
+        0.17819820204749703,
+        0.17875134013593197
+      ]
+    },
+    {
+      "case": "batch_tail",
+      "dtype": "float32",
+      "direction": "backward",
+      "impl": "triton",
+      "shape_a": [
+        2,
+        33,
+        65
+      ],
+      "shape_b": [
+        2,
+        65,
+        47
+      ],
+      "seed": 20260947,
+      "latency_ms": 0.21101833088323474,
+      "TFLOPS": 0.003822037624050212,
+      "max_check_error": 0.0007835673306654777,
+      "block_means_ms": [
+        0.21101833088323474,
+        0.21265457849949598,
+        0.22286389023065567,
+        0.19814166938886046,
+        0.19280808977782726
+      ]
+    },
+    {
+      "case": "batch_tail",
+      "dtype": "float32",
+      "direction": "forward",
+      "impl": "flaggems",
+      "shape_a": [
+        2,
+        33,
+        65
+      ],
+      "shape_b": [
+        2,
+        65,
+        47
+      ],
+      "seed": 20260947,
+      "error": "XCCL /root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/torch_xmlir/libbkcl.so loaded\n\u001b[35mSYMBOL_REWRITE \u001b[0m\u001b[32mtorch success\u001b[0m\npython: /home/4/triton/python/_deps/xtdk/xtdk-llvm19-ubuntu2004_x86_64/include/mlir/IR/Operation.h:1006: mlir::detail::OpResultImpl* mlir::Operation::getOpResultImpl(unsigned int): Assertion `resultNumber < getNumResults() && \"Result number is out of range for operation\"' failed."
+    },
+    {
+      "case": "batch_tail",
+      "dtype": "float32",
+      "direction": "forward",
+      "impl": "native",
+      "shape_a": [
+        2,
+        33,
+        65
+      ],
+      "shape_b": [
+        2,
+        65,
+        47
+      ],
+      "seed": 20260947,
+      "latency_ms": 0.042138840071856976,
+      "TFLOPS": 0.009569793551800277,
+      "max_check_error": 4.352415046298815e-07,
+      "block_means_ms": [
+        0.04315442871302366,
+        0.042796870693564415,
+        0.042138840071856976,
+        0.042033938225358725,
+        0.04199144896119833
+      ]
+    },
+    {
+      "case": "batch_tail",
+      "dtype": "float32",
+      "direction": "forward",
+      "impl": "triton",
+      "shape_a": [
+        2,
+        33,
+        65
+      ],
+      "shape_b": [
+        2,
+        65,
+        47
+      ],
+      "seed": 20260947,
+      "latency_ms": 0.09990874910727143,
+      "TFLOPS": 0.00403628314440232,
+      "max_check_error": 0.000684261822635978,
+      "block_means_ms": [
+        0.10708235902711749,
+        0.09990874910727143,
+        0.10062599088996649,
+        0.09848239133134484,
+        0.0995008903555572
+      ]
+    },
+    {
+      "case": "dot",
+      "dtype": "bfloat16",
+      "direction": "backward",
+      "impl": "native",
+      "shape_a": [
+        67
+      ],
+      "shape_b": [
+        67
+      ],
+      "seed": 20260971,
+      "latency_ms": 0.14576793182641268,
+      "TFLOPS": 1.8385388105742422e-06,
+      "max_check_error": 0.0,
+      "block_means_ms": [
+        0.14542106073349714,
+        0.14529336942359805,
+        0.14576793182641268,
+        0.15077973948791623,
+        0.15171635895967484
+      ]
+    },
+    {
+      "case": "dot",
+      "dtype": "bfloat16",
+      "direction": "backward",
+      "impl": "triton",
+      "shape_a": [
+        67
+      ],
+      "shape_b": [
+        67
+      ],
+      "seed": 20260971,
+      "latency_ms": 0.1938633807003498,
+      "TFLOPS": 1.3824168289639056e-06,
+      "max_check_error": 0.004098360655737705,
+      "block_means_ms": [
+        0.19806547090411186,
+        0.1938633807003498,
+        0.2209638594649732,
+        0.19123304169625044,
+        0.19289887975901365
+      ]
+    },
+    {
+      "case": "dot",
+      "dtype": "bfloat16",
+      "direction": "forward",
+      "impl": "flaggems",
+      "shape_a": [
+        67
+      ],
+      "shape_b": [
+        67
+      ],
+      "seed": 20260971,
+      "latency_ms": 0.07906717015430331,
+      "TFLOPS": 1.6947615519626248e-06,
+      "max_check_error": 0.0,
+      "block_means_ms": [
+        0.08352013071998954,
+        0.07906717015430331,
+        0.07982268929481506,
+        0.07836032891646028,
+        0.07859550882130861
+      ]
+    },
+    {
+      "case": "dot",
+      "dtype": "bfloat16",
+      "direction": "forward",
+      "impl": "native",
+      "shape_a": [
+        67
+      ],
+      "shape_b": [
+        67
+      ],
+      "seed": 20260971,
+      "latency_ms": 0.03855268005281687,
+      "TFLOPS": 3.4757635478628477e-06,
+      "max_check_error": 0.0,
+      "block_means_ms": [
+        0.04328832030296326,
+        0.03768055932596326,
+        0.037363090086728334,
+        0.039050031919032335,
+        0.03855268005281687
+      ]
+    },
+    {
+      "case": "dot",
+      "dtype": "bfloat16",
+      "direction": "forward",
+      "impl": "triton",
+      "shape_a": [
+        67
+      ],
+      "shape_b": [
+        67
+      ],
+      "seed": 20260971,
+      "latency_ms": 0.10332773206755519,
+      "TFLOPS": 1.296844490038661e-06,
+      "max_check_error": 0.005780346820809248,
+      "block_means_ms": [
+        0.10713845025748014,
+        0.10414195014163852,
+        0.10332773206755519,
+        0.10252219857648015,
+        0.10317244101315737
+      ]
+    },
+    {
+      "case": "dot",
+      "dtype": "float16",
+      "direction": "backward",
+      "impl": "native",
+      "shape_a": [
+        67
+      ],
+      "shape_b": [
+        67
+      ],
+      "seed": 20260968,
+      "latency_ms": 0.1465919497422874,
+      "TFLOPS": 1.8282040758114703e-06,
+      "max_check_error": 0.0,
+      "block_means_ms": [
+        0.1538929482921958,
+        0.1491026091389358,
+        0.1454272586852312,
+        0.14554864959791303,
+        0.1465919497422874
+      ]
+    },
+    {
+      "case": "dot",
+      "dtype": "float16",
+      "direction": "backward",
+      "impl": "triton",
+      "shape_a": [
+        67
+      ],
+      "shape_b": [
+        67
+      ],
+      "seed": 20260968,
+      "latency_ms": 0.19802308874204755,
+      "TFLOPS": 1.3533775364402433e-06,
+      "max_check_error": 0.0,
+      "block_means_ms": [
+        0.19889030838385224,
+        0.19559011096134782,
+        0.22047891980037093,
+        0.19567351089790463,
+        0.19802308874204755
+      ]
+    },
+    {
+      "case": "dot",
+      "dtype": "float16",
+      "direction": "forward",
+      "impl": "flaggems",
+      "shape_a": [
+        67
+      ],
+      "shape_b": [
+        67
+      ],
+      "seed": 20260968,
+      "latency_ms": 0.08331306045874953,
+      "TFLOPS": 1.6083912805765538e-06,
+      "max_check_error": 0.0,
+      "block_means_ms": [
+        0.07912005996331573,
+        0.08484589867293835,
+        0.08436575066298246,
+        0.08331306045874953,
+        0.07695426931604743
+      ]
+    },
+    {
+      "case": "dot",
+      "dtype": "float16",
+      "direction": "forward",
+      "impl": "native",
+      "shape_a": [
+        67
+      ],
+      "shape_b": [
+        67
+      ],
+      "seed": 20260968,
+      "latency_ms": 0.036490680649876595,
+      "TFLOPS": 3.672170472393015e-06,
+      "max_check_error": 0.0,
+      "block_means_ms": [
+        0.03712301841005683,
+        0.03680843859910965,
+        0.03637619083747268,
+        0.036490680649876595,
+        0.03602182026952505
+      ]
+    },
+    {
+      "case": "dot",
+      "dtype": "float16",
+      "direction": "forward",
+      "impl": "triton",
+      "shape_a": [
+        67
+      ],
+      "shape_b": [
+        67
+      ],
+      "seed": 20260968,
+      "latency_ms": 0.10307434946298599,
+      "TFLOPS": 1.3000324590757607e-06,
+      "max_check_error": 0.0,
+      "block_means_ms": [
+        0.10307434946298599,
+        0.1069668703712523,
+        0.10613345075398684,
+        0.10187895968556404,
+        0.10058277985081077
+      ]
+    },
+    {
+      "case": "dot",
+      "dtype": "float32",
+      "direction": "backward",
+      "impl": "native",
+      "shape_a": [
+        67
+      ],
+      "shape_b": [
+        67
+      ],
+      "seed": 20260965,
+      "latency_ms": 0.14935557032004,
+      "TFLOPS": 1.7943756595467316e-06,
+      "max_check_error": 0.0,
+      "block_means_ms": [
+        0.14935557032004,
+        0.14745485968887806,
+        0.14802020974457264,
+        0.15418331837281585,
+        0.15468715922906995
+      ]
+    },
+    {
+      "case": "dot",
+      "dtype": "float32",
+      "direction": "backward",
+      "impl": "triton",
+      "shape_a": [
+        67
+      ],
+      "shape_b": [
+        67
+      ],
+      "seed": 20260965,
+      "latency_ms": 0.19624884938821197,
+      "TFLOPS": 1.3656131021173668e-06,
+      "max_check_error": 0.0012247106663943845,
+      "block_means_ms": [
+        0.20158024039119482,
+        0.19624884938821197,
+        0.2234090305864811,
+        0.19489998929202557,
+        0.19300277112051845
+      ]
+    },
+    {
+      "case": "dot",
+      "dtype": "float32",
+      "direction": "forward",
+      "impl": "flaggems",
+      "shape_a": [
+        67
+      ],
+      "shape_b": [
+        67
+      ],
+      "seed": 20260965,
+      "latency_ms": 0.05427815951406956,
+      "TFLOPS": 2.4687646228178677e-06,
+      "max_check_error": 1.0652444091446119e-07,
+      "block_means_ms": [
+        0.05506627960130572,
+        0.056825310457497835,
+        0.05415076855570078,
+        0.05427815951406956,
+        0.0539235002361238
+      ]
+    },
+    {
+      "case": "dot",
+      "dtype": "float32",
+      "direction": "forward",
+      "impl": "native",
+      "shape_a": [
+        67
+      ],
+      "shape_b": [
+        67
+      ],
+      "seed": 20260965,
+      "latency_ms": 0.03625820158049464,
+      "TFLOPS": 3.6957155666564073e-06,
+      "max_check_error": 2.1304888182892239e-07,
+      "block_means_ms": [
+        0.03743917914107442,
+        0.036456279922276735,
+        0.03625820158049464,
+        0.03580874064937234,
+        0.03595642978325486
+      ]
+    },
+    {
+      "case": "dot",
+      "dtype": "float32",
+      "direction": "forward",
+      "impl": "triton",
+      "shape_a": [
+        67
+      ],
+      "shape_b": [
+        67
+      ],
+      "seed": 20260965,
+      "latency_ms": 0.1033926079981029,
+      "TFLOPS": 1.2960307568840772e-06,
+      "max_check_error": 0.0004397328920948958,
+      "block_means_ms": [
+        0.1058460702188313,
+        0.10291155893355608,
+        0.10421703103929758,
+        0.10259590111672878,
+        0.1033926079981029
+      ]
+    },
+    {
+      "case": "large_input",
+      "dtype": "bfloat16",
+      "direction": "backward",
+      "impl": "native",
+      "shape_a": [
+        16,
+        127
+      ],
+      "shape_b": [
+        127,
+        11
+      ],
+      "seed": 20261052,
+      "latency_ms": 0.23756516864523292,
+      "TFLOPS": 0.00037635146814606106,
+      "max_check_error": 2.7997778096330277e-07,
+      "block_means_ms": [
+        0.28093598084524274,
+        0.21376347169280052,
+        0.2794032311066985,
+        0.20254264818504453,
+        0.23756516864523292
+      ]
+    },
+    {
+      "case": "large_input",
+      "dtype": "bfloat16",
+      "direction": "backward",
+      "impl": "triton",
+      "shape_a": [
+        16,
+        127
+      ],
+      "shape_b": [
+        127,
+        11
+      ],
+      "seed": 20261052,
+      "latency_ms": 0.22519345860928297,
+      "TFLOPS": 0.00039702751825986834,
+      "max_check_error": 0.005263157894736842,
+      "block_means_ms": [
+        0.24882707977667448,
+        0.21976899122819304,
+        0.27536461828276515,
+        0.22519345860928297,
+        0.22440743865445256
+      ]
+    },
+    {
+      "case": "large_input",
+      "dtype": "bfloat16",
+      "direction": "forward",
+      "impl": "flaggems",
+      "shape_a": [
+        16,
+        127
+      ],
+      "shape_b": [
+        127,
+        11
+      ],
+      "seed": 20261052,
+      "error": "OutOfResources: out of resource: uni_sram PassManager::run failed, Required: 0, Hardware limit: 0. Reducing block sizes or `num_stages` may help."
+    },
+    {
+      "case": "large_input",
+      "dtype": "bfloat16",
+      "direction": "forward",
+      "impl": "native",
+      "shape_a": [
+        16,
+        127
+      ],
+      "shape_b": [
+        127,
+        11
+      ],
+      "seed": 20261052,
+      "latency_ms": 0.04339440958574414,
+      "TFLOPS": 0.001030178781708464,
+      "max_check_error": 0.0,
+      "block_means_ms": [
+        0.0480018719099462,
+        0.04579127999022603,
+        0.04339440958574414,
+        0.04232581937685609,
+        0.042413510382175446
+      ]
+    },
+    {
+      "case": "large_input",
+      "dtype": "bfloat16",
+      "direction": "forward",
+      "impl": "triton",
+      "shape_a": [
+        16,
+        127
+      ],
+      "shape_b": [
+        127,
+        11
+      ],
+      "seed": 20261052,
+      "latency_ms": 0.09376684902235866,
+      "TFLOPS": 0.00047675698251671393,
+      "max_check_error": 0.004484304932735426,
+      "block_means_ms": [
+        0.09798554936423898,
+        0.09456627070903778,
+        0.09376684902235866,
+        0.09152645943686366,
+        0.09354326874017715
+      ]
+    },
+    {
+      "case": "large_input",
+      "dtype": "float16",
+      "direction": "backward",
+      "impl": "native",
+      "shape_a": [
+        16,
+        127
+      ],
+      "shape_b": [
+        127,
+        11
+      ],
+      "seed": 20261049,
+      "latency_ms": 0.19998820032924414,
+      "TFLOPS": 0.0004470663761802247,
+      "max_check_error": 4.335460599334073e-06,
+      "block_means_ms": [
+        0.2010654890909791,
+        0.1988698006607592,
+        0.19998820032924414,
+        0.19952514208853245,
+        0.20065702963620424
+      ]
+    },
+    {
+      "case": "large_input",
+      "dtype": "float16",
+      "direction": "backward",
+      "impl": "triton",
+      "shape_a": [
+        16,
+        127
+      ],
+      "shape_b": [
+        127,
+        11
+      ],
+      "seed": 20261049,
+      "latency_ms": 0.193660999648273,
+      "TFLOPS": 0.0004616727175961229,
+      "max_check_error": 4.335460599334073e-06,
+      "block_means_ms": [
+        0.193660999648273,
+        0.19124943995848298,
+        0.2166150906123221,
+        0.2035551518201828,
+        0.18620792077854276
+      ]
+    },
+    {
+      "case": "large_input",
+      "dtype": "float16",
+      "direction": "forward",
+      "impl": "flaggems",
+      "shape_a": [
+        16,
+        127
+      ],
+      "shape_b": [
+        127,
+        11
+      ],
+      "seed": 20261049,
+      "error": "OutOfResources: out of resource: uni_sram PassManager::run failed, Required: 0, Hardware limit: 0. Reducing block sizes or `num_stages` may help."
+    },
+    {
+      "case": "large_input",
+      "dtype": "float16",
+      "direction": "forward",
+      "impl": "native",
+      "shape_a": [
+        16,
+        127
+      ],
+      "shape_b": [
+        127,
+        11
+      ],
+      "seed": 20261049,
+      "latency_ms": 0.04171987064182758,
+      "TFLOPS": 0.001071527771113954,
+      "max_check_error": 0.0,
+      "block_means_ms": [
+        0.04215923137962818,
+        0.041521990206092596,
+        0.04171987064182758,
+        0.04060167819261551,
+        0.042477999813854694
+      ]
+    },
+    {
+      "case": "large_input",
+      "dtype": "float16",
+      "direction": "forward",
+      "impl": "triton",
+      "shape_a": [
+        16,
+        127
+      ],
+      "shape_b": [
+        127,
+        11
+      ],
+      "seed": 20261049,
+      "latency_ms": 0.09144308045506477,
+      "TFLOPS": 0.0004888724196246603,
+      "max_check_error": 0.0,
+      "block_means_ms": [
+        0.09587174048647285,
+        0.09161536116153002,
+        0.09144308045506477,
+        0.08916950086131692,
+        0.09012959897518158
+      ]
+    },
+    {
+      "case": "large_input",
+      "dtype": "float32",
+      "direction": "backward",
+      "impl": "native",
+      "shape_a": [
+        16,
+        127
+      ],
+      "shape_b": [
+        127,
+        11
+      ],
+      "seed": 20261046,
+      "latency_ms": 0.2018279116600752,
+      "TFLOPS": 0.0004429912555929515,
+      "max_check_error": 4.838765674425345e-07,
+      "block_means_ms": [
+        0.20597980823367834,
+        0.2018279116600752,
+        0.2074292697943747,
+        0.1977186999283731,
+        0.19797529093921185
+      ]
+    },
+    {
+      "case": "large_input",
+      "dtype": "float32",
+      "direction": "backward",
+      "impl": "triton",
+      "shape_a": [
+        16,
+        127
+      ],
+      "shape_b": [
+        127,
+        11
+      ],
+      "seed": 20261046,
+      "latency_ms": 0.19084207946434617,
+      "TFLOPS": 0.0004684920655389501,
+      "max_check_error": 0.0007597466954557095,
+      "block_means_ms": [
+        0.1939347805455327,
+        0.1883066212758422,
+        0.21220431197434664,
+        0.18566928105428815,
+        0.19084207946434617
+      ]
+    },
+    {
+      "case": "large_input",
+      "dtype": "float32",
+      "direction": "forward",
+      "impl": "flaggems",
+      "shape_a": [
+        16,
+        127
+      ],
+      "shape_b": [
+        127,
+        11
+      ],
+      "seed": 20261046,
+      "error": "KeyError: 'Keyword argument SPLIT_K was specified but unrecognised'"
+    },
+    {
+      "case": "large_input",
+      "dtype": "float32",
+      "direction": "forward",
+      "impl": "native",
+      "shape_a": [
+        16,
+        127
+      ],
+      "shape_b": [
+        127,
+        11
+      ],
+      "seed": 20261046,
+      "latency_ms": 0.04181046038866043,
+      "TFLOPS": 0.0010692061169487704,
+      "max_check_error": 3.7665823789232094e-07,
+      "block_means_ms": [
+        0.04234601045027375,
+        0.04162357887253165,
+        0.04191165091469884,
+        0.04181046038866043,
+        0.04160118056461215
+      ]
+    },
+    {
+      "case": "large_input",
+      "dtype": "float32",
+      "direction": "forward",
+      "impl": "triton",
+      "shape_a": [
+        16,
+        127
+      ],
+      "shape_b": [
+        127,
+        11
+      ],
+      "seed": 20261046,
+      "latency_ms": 0.09340667864307761,
+      "TFLOPS": 0.0004785953279724396,
+      "max_check_error": 0.000688907917105055,
+      "block_means_ms": [
+        0.09809182956814766,
+        0.09337448049336672,
+        0.09248276939615607,
+        0.09340667864307761,
+        0.09368715109303594
+      ]
+    },
+    {
+      "case": "matrix_regular",
+      "dtype": "bfloat16",
+      "direction": "backward",
+      "impl": "native",
+      "shape_a": [
+        128,
+        256
+      ],
+      "shape_b": [
+        256,
+        192
+      ],
+      "seed": 20260944,
+      "latency_ms": 0.2029394102282822,
+      "TFLOPS": 0.12400658882220808,
+      "max_check_error": 2.20941742081448e-06,
+      "block_means_ms": [
+        0.20523199113085866,
+        0.20278203068301082,
+        0.20355986198410392,
+        0.20266772946342826,
+        0.2029394102282822
+      ]
+    },
+    {
+      "case": "matrix_regular",
+      "dtype": "bfloat16",
+      "direction": "backward",
+      "impl": "triton",
+      "shape_a": [
+        128,
+        256
+      ],
+      "shape_b": [
+        256,
+        192
+      ],
+      "seed": 20260944,
+      "latency_ms": 0.18908814992755651,
+      "TFLOPS": 0.13309043432727824,
+      "max_check_error": 0.004651162790697674,
+      "block_means_ms": [
+        0.19765961915254593,
+        0.1870419504120946,
+        0.21514232968911529,
+        0.18355848034843802,
+        0.18908814992755651
+      ]
+    },
+    {
+      "case": "matrix_regular",
+      "dtype": "bfloat16",
+      "direction": "forward",
+      "impl": "flaggems",
+      "shape_a": [
+        128,
+        256
+      ],
+      "shape_b": [
+        256,
+        192
+      ],
+      "seed": 20260944,
+      "error": "KeyError: 'Keyword argument SPLIT_K was specified but unrecognised'"
+    },
+    {
+      "case": "matrix_regular",
+      "dtype": "bfloat16",
+      "direction": "forward",
+      "impl": "native",
+      "shape_a": [
+        128,
+        256
+      ],
+      "shape_b": [
+        256,
+        192
+      ],
+      "seed": 20260944,
+      "latency_ms": 0.04743762081488967,
+      "TFLOPS": 0.2652517513283569,
+      "max_check_error": 0.0004734848484848485,
+      "block_means_ms": [
+        0.045623891055583954,
+        0.04743762081488967,
+        0.05018165102228522,
+        0.05001177079975605,
+        0.04475028021261096
+      ]
+    },
+    {
+      "case": "matrix_regular",
+      "dtype": "bfloat16",
+      "direction": "forward",
+      "impl": "triton",
+      "shape_a": [
+        128,
+        256
+      ],
+      "shape_b": [
+        256,
+        192
+      ],
+      "seed": 20260944,
+      "latency_ms": 0.09912963025271893,
+      "TFLOPS": 0.12693391438988927,
+      "max_check_error": 0.003787878787878788,
+      "block_means_ms": [
+        0.09916763054206967,
+        0.09453557897359133,
+        0.09946199832484126,
+        0.09912963025271893,
+        0.09682055097073317
+      ]
+    },
+    {
+      "case": "matrix_regular",
+      "dtype": "float16",
+      "direction": "backward",
+      "impl": "native",
+      "shape_a": [
+        128,
+        256
+      ],
+      "shape_b": [
+        256,
+        192
+      ],
+      "seed": 20260941,
+      "latency_ms": 0.20569524029269814,
+      "TFLOPS": 0.12234519361843176,
+      "max_check_error": 0.0002810567734682406,
+      "block_means_ms": [
+        0.22694309009239078,
+        0.20569524029269814,
+        0.20452244905754924,
+        0.20187700167298317,
+        0.22415065905079246
+      ]
+    },
+    {
+      "case": "matrix_regular",
+      "dtype": "float16",
+      "direction": "backward",
+      "impl": "triton",
+      "shape_a": [
+        128,
+        256
+      ],
+      "shape_b": [
+        256,
+        192
+      ],
+      "seed": 20260941,
+      "latency_ms": 0.19077016972005367,
+      "TFLOPS": 0.1319169765216945,
+      "max_check_error": 0.0002810567734682406,
+      "block_means_ms": [
+        0.1916611986234784,
+        0.19077798118814826,
+        0.18851628992706537,
+        0.1878661592490971,
+        0.19077016972005367
+      ]
+    },
+    {
+      "case": "matrix_regular",
+      "dtype": "float16",
+      "direction": "forward",
+      "impl": "flaggems",
+      "shape_a": [
+        128,
+        256
+      ],
+      "shape_b": [
+        256,
+        192
+      ],
+      "seed": 20260941,
+      "error": "KeyError: 'Keyword argument SPLIT_K was specified but unrecognised'"
+    },
+    {
+      "case": "matrix_regular",
+      "dtype": "float16",
+      "direction": "forward",
+      "impl": "native",
+      "shape_a": [
+        128,
+        256
+      ],
+      "shape_b": [
+        256,
+        192
+      ],
+      "seed": 20260941,
+      "latency_ms": 0.04138290183618665,
+      "TFLOPS": 0.30406064924613535,
+      "max_check_error": 0.00011770244821092278,
+      "block_means_ms": [
+        0.04207033896818757,
+        0.04138290183618665,
+        0.04104133928194642,
+        0.040941841434687376,
+        0.046090849209576845
+      ]
+    },
+    {
+      "case": "matrix_regular",
+      "dtype": "float16",
+      "direction": "forward",
+      "impl": "triton",
+      "shape_a": [
+        128,
+        256
+      ],
+      "shape_b": [
+        256,
+        192
+      ],
+      "seed": 20260941,
+      "latency_ms": 0.092237398494035,
+      "TFLOPS": 0.1364187651152557,
+      "max_check_error": 0.00011770244821092278,
+      "block_means_ms": [
+        0.09622011100873351,
+        0.09239537874236703,
+        0.09222449036315084,
+        0.092237398494035,
+        0.0912385992705822
+      ]
+    },
+    {
+      "case": "matrix_regular",
+      "dtype": "float32",
+      "direction": "backward",
+      "impl": "native",
+      "shape_a": [
+        128,
+        256
+      ],
+      "shape_b": [
+        256,
+        192
+      ],
+      "seed": 20260938,
+      "latency_ms": 0.2018522098660469,
+      "TFLOPS": 0.12467450327494822,
+      "max_check_error": 5.777880552719758e-07,
+      "block_means_ms": [
+        0.2034957497380674,
+        0.19991850014775991,
+        0.20171522861346602,
+        0.20212977891787887,
+        0.2018522098660469
+      ]
+    },
+    {
+      "case": "matrix_regular",
+      "dtype": "float32",
+      "direction": "backward",
+      "impl": "triton",
+      "shape_a": [
+        128,
+        256
+      ],
+      "shape_b": [
+        256,
+        192
+      ],
+      "seed": 20260938,
+      "latency_ms": 0.19200157141312957,
+      "TFLOPS": 0.13107092725741668,
+      "max_check_error": 0.0008332219571028502,
+      "block_means_ms": [
+        0.20011208020150661,
+        0.19164690049365163,
+        0.2201284491457045,
+        0.1892109401524067,
+        0.19200157141312957
+      ]
+    },
+    {
+      "case": "matrix_regular",
+      "dtype": "float32",
+      "direction": "forward",
+      "impl": "flaggems",
+      "shape_a": [
+        128,
+        256
+      ],
+      "shape_b": [
+        256,
+        192
+      ],
+      "seed": 20260938,
+      "error": "KeyError: 'Keyword argument SPLIT_K was specified but unrecognised'"
+    },
+    {
+      "case": "matrix_regular",
+      "dtype": "float32",
+      "direction": "forward",
+      "impl": "native",
+      "shape_a": [
+        128,
+        256
+      ],
+      "shape_b": [
+        256,
+        192
+      ],
+      "seed": 20260938,
+      "latency_ms": 0.04260909045115113,
+      "TFLOPS": 0.29531050456065433,
+      "max_check_error": 4.212070306886487e-07,
+      "block_means_ms": [
+        0.04260909045115113,
+        0.041993141639977694,
+        0.04500925075262785,
+        0.04287396091967821,
+        0.041643581353127956
+      ]
+    },
+    {
+      "case": "matrix_regular",
+      "dtype": "float32",
+      "direction": "forward",
+      "impl": "triton",
+      "shape_a": [
+        128,
+        256
+      ],
+      "shape_b": [
+        256,
+        192
+      ],
+      "seed": 20260938,
+      "latency_ms": 0.0928316405043006,
+      "TFLOPS": 0.13554550939361104,
+      "max_check_error": 0.0008715516771472887,
+      "block_means_ms": [
+        0.09320589946582913,
+        0.0936777493916452,
+        0.0928316405043006,
+        0.09216320002451539,
+        0.09206640999764204
+      ]
+    },
+    {
+      "case": "matrix_tail",
+      "dtype": "bfloat16",
+      "direction": "backward",
+      "impl": "native",
+      "shape_a": [
+        63,
+        127
+      ],
+      "shape_b": [
+        127,
+        65
+      ],
+      "seed": 20260935,
+      "latency_ms": 0.20264083053916693,
+      "TFLOPS": 0.010265749476376736,
+      "max_check_error": 0.0,
+      "block_means_ms": [
+        0.20308499922975898,
+        0.20165262976661325,
+        0.20110089099034667,
+        0.20264083053916693,
+        0.20392471924424171
+      ]
+    },
+    {
+      "case": "matrix_tail",
+      "dtype": "bfloat16",
+      "direction": "backward",
+      "impl": "triton",
+      "shape_a": [
+        63,
+        127
+      ],
+      "shape_b": [
+        127,
+        65
+      ],
+      "seed": 20260935,
+      "latency_ms": 0.18917982932180166,
+      "TFLOPS": 0.01099620402163173,
+      "max_check_error": 0.007462686567164179,
+      "block_means_ms": [
+        0.19494059029966593,
+        0.18917982932180166,
+        0.2128972508944571,
+        0.18704644870012999,
+        0.18854389898478985
+      ]
+    },
+    {
+      "case": "matrix_tail",
+      "dtype": "bfloat16",
+      "direction": "forward",
+      "impl": "flaggems",
+      "shape_a": [
+        63,
+        127
+      ],
+      "shape_b": [
+        127,
+        65
+      ],
+      "seed": 20260935,
+      "error": "KeyError: 'Keyword argument SPLIT_K was specified but unrecognised'"
+    },
+    {
+      "case": "matrix_tail",
+      "dtype": "bfloat16",
+      "direction": "forward",
+      "impl": "native",
+      "shape_a": [
+        63,
+        127
+      ],
+      "shape_b": [
+        127,
+        65
+      ],
+      "seed": 20260935,
+      "latency_ms": 0.04352969117462635,
+      "TFLOPS": 0.02389472500108837,
+      "max_check_error": 0.0,
+      "block_means_ms": [
+        0.04614434903487563,
+        0.04352969117462635,
+        0.044951760210096836,
+        0.04344370914623141,
+        0.04311304073780775
+      ]
+    },
+    {
+      "case": "matrix_tail",
+      "dtype": "bfloat16",
+      "direction": "forward",
+      "impl": "triton",
+      "shape_a": [
+        63,
+        127
+      ],
+      "shape_b": [
+        127,
+        65
+      ],
+      "seed": 20260935,
+      "latency_ms": 0.09321680059656501,
+      "TFLOPS": 0.011158181715564354,
+      "max_check_error": 0.00546448087431694,
+      "block_means_ms": [
+        0.09529100032523274,
+        0.09341258089989424,
+        0.09321680059656501,
+        0.09082542965188622,
+        0.09154435945674777
+      ]
+    },
+    {
+      "case": "matrix_tail",
+      "dtype": "float16",
+      "direction": "backward",
+      "impl": "native",
+      "shape_a": [
+        63,
+        127
+      ],
+      "shape_b": [
+        127,
+        65
+      ],
+      "seed": 20260932,
+      "latency_ms": 0.2003980497829616,
+      "TFLOPS": 0.01038063994261919,
+      "max_check_error": 0.00012531328320802005,
+      "block_means_ms": [
+        0.20284502068534493,
+        0.2003980497829616,
+        0.1985521405003965,
+        0.20570684922859073,
+        0.19698167918249965
+      ]
+    },
+    {
+      "case": "matrix_tail",
+      "dtype": "float16",
+      "direction": "backward",
+      "impl": "triton",
+      "shape_a": [
+        63,
+        127
+      ],
+      "shape_b": [
+        127,
+        65
+      ],
+      "seed": 20260932,
+      "latency_ms": 0.19253260921686888,
+      "TFLOPS": 0.010804715151690453,
+      "max_check_error": 0.00012531328320802005,
+      "block_means_ms": [
+        0.1929660700261593,
+        0.19094537012279034,
+        0.21203614072874188,
+        0.18498953897505999,
+        0.19253260921686888
+      ]
+    },
+    {
+      "case": "matrix_tail",
+      "dtype": "float16",
+      "direction": "forward",
+      "impl": "flaggems",
+      "shape_a": [
+        63,
+        127
+      ],
+      "shape_b": [
+        127,
+        65
+      ],
+      "seed": 20260932,
+      "error": "KeyError: 'Keyword argument SPLIT_K was specified but unrecognised'"
+    },
+    {
+      "case": "matrix_tail",
+      "dtype": "float16",
+      "direction": "forward",
+      "impl": "native",
+      "shape_a": [
+        63,
+        127
+      ],
+      "shape_b": [
+        127,
+        65
+      ],
+      "seed": 20260932,
+      "latency_ms": 0.04105024039745331,
+      "TFLOPS": 0.025337975854205427,
+      "max_check_error": 9.005763688760806e-05,
+      "block_means_ms": [
+        0.04136121133342385,
+        0.04105024039745331,
+        0.04046099027618766,
+        0.042013549245893955,
+        0.04006633069366217
+      ]
+    },
+    {
+      "case": "matrix_tail",
+      "dtype": "float16",
+      "direction": "forward",
+      "impl": "triton",
+      "shape_a": [
+        63,
+        127
+      ],
+      "shape_b": [
+        127,
+        65
+      ],
+      "seed": 20260932,
+      "latency_ms": 0.09264996042475104,
+      "TFLOPS": 0.0112264484003183,
+      "max_check_error": 9.005763688760806e-05,
+      "block_means_ms": [
+        0.09927181992679834,
+        0.09242858039215207,
+        0.0929371197707951,
+        0.09264996042475104,
+        0.09183203801512718
+      ]
+    },
+    {
+      "case": "matrix_tail",
+      "dtype": "float32",
+      "direction": "backward",
+      "impl": "native",
+      "shape_a": [
+        63,
+        127
+      ],
+      "shape_b": [
+        127,
+        65
+      ],
+      "seed": 20260929,
+      "latency_ms": 0.199046079069376,
+      "TFLOPS": 0.01045114784338425,
+      "max_check_error": 4.664215543661547e-07,
+      "block_means_ms": [
+        0.2032092702575028,
+        0.199046079069376,
+        0.19852072931826115,
+        0.19856543047353625,
+        0.20067872013896704
+      ]
+    },
+    {
+      "case": "matrix_tail",
+      "dtype": "float32",
+      "direction": "backward",
+      "impl": "triton",
+      "shape_a": [
+        63,
+        127
+      ],
+      "shape_b": [
+        127,
+        65
+      ],
+      "seed": 20260929,
+      "latency_ms": 0.18535661045461893,
+      "TFLOPS": 0.011223014894898029,
+      "max_check_error": 0.0008748132824060059,
+      "block_means_ms": [
+        0.19071309128776193,
+        0.18535661045461893,
+        0.21078064804896712,
+        0.18334591062739491,
+        0.18416351871564984
+      ]
+    },
+    {
+      "case": "matrix_tail",
+      "dtype": "float32",
+      "direction": "forward",
+      "impl": "flaggems",
+      "shape_a": [
+        63,
+        127
+      ],
+      "shape_b": [
+        127,
+        65
+      ],
+      "seed": 20260929,
+      "error": "KeyError: 'Keyword argument SPLIT_K was specified but unrecognised'"
+    },
+    {
+      "case": "matrix_tail",
+      "dtype": "float32",
+      "direction": "forward",
+      "impl": "native",
+      "shape_a": [
+        63,
+        127
+      ],
+      "shape_b": [
+        127,
+        65
+      ],
+      "seed": 20260929,
+      "latency_ms": 0.04224742064252496,
+      "TFLOPS": 0.024619964584371264,
+      "max_check_error": 4.371751271098187e-07,
+      "block_means_ms": [
+        0.04224742064252496,
+        0.042317218612879515,
+        0.04399294964969158,
+        0.04177727038040757,
+        0.04170107888057828
+      ]
+    },
+    {
+      "case": "matrix_tail",
+      "dtype": "float32",
+      "direction": "forward",
+      "impl": "triton",
+      "shape_a": [
+        63,
+        127
+      ],
+      "shape_b": [
+        127,
+        65
+      ],
+      "seed": 20260929,
+      "latency_ms": 0.09221988962963223,
+      "TFLOPS": 0.01127880334900969,
+      "max_check_error": 0.0008317371839350381,
+      "block_means_ms": [
+        0.09468886069953442,
+        0.092778739053756,
+        0.09149905992671847,
+        0.09125928860157728,
+        0.09221988962963223
+      ]
+    },
+    {
+      "case": "matrix_tiny",
+      "dtype": "bfloat16",
+      "direction": "backward",
+      "impl": "native",
+      "shape_a": [
+        2,
+        2
+      ],
+      "shape_b": [
+        2,
+        2
+      ],
+      "seed": 20261061,
+      "latency_ms": 0.2005268493667245,
+      "TFLOPS": 1.595796278705713e-07,
+      "max_check_error": 0.0,
+      "block_means_ms": [
+        0.20729328971356153,
+        0.2005268493667245,
+        0.199835910461843,
+        0.19906478002667427,
+        0.20095241023227572
+      ]
+    },
+    {
+      "case": "matrix_tiny",
+      "dtype": "bfloat16",
+      "direction": "backward",
+      "impl": "triton",
+      "shape_a": [
+        2,
+        2
+      ],
+      "shape_b": [
+        2,
+        2
+      ],
+      "seed": 20261061,
+      "latency_ms": 0.18640050198882818,
+      "TFLOPS": 1.7167335741358629e-07,
+      "max_check_error": 0.006172839506172839,
+      "block_means_ms": [
+        0.19037571037188172,
+        0.18668606877326965,
+        0.18640050198882818,
+        0.18544009188190103,
+        0.18628851044923067
+      ]
+    },
+    {
+      "case": "matrix_tiny",
+      "dtype": "bfloat16",
+      "direction": "forward",
+      "impl": "flaggems",
+      "shape_a": [
+        2,
+        2
+      ],
+      "shape_b": [
+        2,
+        2
+      ],
+      "seed": 20261061,
+      "error": "KeyError: 'Keyword argument SPLIT_K was specified but unrecognised'"
+    },
+    {
+      "case": "matrix_tiny",
+      "dtype": "bfloat16",
+      "direction": "forward",
+      "impl": "native",
+      "shape_a": [
+        2,
+        2
+      ],
+      "shape_b": [
+        2,
+        2
+      ],
+      "seed": 20261061,
+      "latency_ms": 0.045901271514594555,
+      "TFLOPS": 3.4857422184726876e-07,
+      "max_check_error": 0.0,
+      "block_means_ms": [
+        0.04476688103750348,
+        0.04451361019164324,
+        0.04604595946148038,
+        0.05386569770053029,
+        0.045901271514594555
+      ]
+    },
+    {
+      "case": "matrix_tiny",
+      "dtype": "bfloat16",
+      "direction": "forward",
+      "impl": "triton",
+      "shape_a": [
+        2,
+        2
+      ],
+      "shape_b": [
+        2,
+        2
+      ],
+      "seed": 20261061,
+      "latency_ms": 0.09163264883682132,
+      "TFLOPS": 1.7461025303865953e-07,
+      "max_check_error": 0.0,
+      "block_means_ms": [
+        0.09322209050878882,
+        0.09343898156657815,
+        0.09142736904323101,
+        0.0915074604563415,
+        0.09163264883682132
+      ]
+    },
+    {
+      "case": "matrix_tiny",
+      "dtype": "float16",
+      "direction": "backward",
+      "impl": "native",
+      "shape_a": [
+        2,
+        2
+      ],
+      "shape_b": [
+        2,
+        2
+      ],
+      "seed": 20261058,
+      "latency_ms": 0.19984520971775055,
+      "TFLOPS": 1.6012392814015853e-07,
+      "max_check_error": 0.0,
+      "block_means_ms": [
+        0.202330460306257,
+        0.1992830610834062,
+        0.19902079133316875,
+        0.19984520971775055,
+        0.20015218062326312
+      ]
+    },
+    {
+      "case": "matrix_tiny",
+      "dtype": "float16",
+      "direction": "backward",
+      "impl": "triton",
+      "shape_a": [
+        2,
+        2
+      ],
+      "shape_b": [
+        2,
+        2
+      ],
+      "seed": 20261058,
+      "latency_ms": 0.19273317884653807,
+      "TFLOPS": 1.660326477854635e-07,
+      "max_check_error": 0.0,
+      "block_means_ms": [
+        0.19620405044406652,
+        0.19304936053231359,
+        0.19248331896960735,
+        0.1922734291292727,
+        0.19273317884653807
+      ]
+    },
+    {
+      "case": "matrix_tiny",
+      "dtype": "float16",
+      "direction": "forward",
+      "impl": "flaggems",
+      "shape_a": [
+        2,
+        2
+      ],
+      "shape_b": [
+        2,
+        2
+      ],
+      "seed": 20261058,
+      "error": "KeyError: 'Keyword argument SPLIT_K was specified but unrecognised'"
+    },
+    {
+      "case": "matrix_tiny",
+      "dtype": "float16",
+      "direction": "forward",
+      "impl": "native",
+      "shape_a": [
+        2,
+        2
+      ],
+      "shape_b": [
+        2,
+        2
+      ],
+      "seed": 20261058,
+      "latency_ms": 0.04106303909793496,
+      "TFLOPS": 3.896448083601448e-07,
+      "max_check_error": 0.0,
+      "block_means_ms": [
+        0.04106303909793496,
+        0.04078697180375457,
+        0.042388809379190207,
+        0.0419370480813086,
+        0.040732568595558405
+      ]
+    },
+    {
+      "case": "matrix_tiny",
+      "dtype": "float16",
+      "direction": "forward",
+      "impl": "triton",
+      "shape_a": [
+        2,
+        2
+      ],
+      "shape_b": [
+        2,
+        2
+      ],
+      "seed": 20261058,
+      "latency_ms": 0.09339688112959266,
+      "TFLOPS": 1.7131193040374906e-07,
+      "max_check_error": 0.0,
+      "block_means_ms": [
+        0.09621861856430769,
+        0.09480814915150404,
+        0.09327410021796823,
+        0.09277384961023927,
+        0.09339688112959266
+      ]
+    },
+    {
+      "case": "matrix_tiny",
+      "dtype": "float32",
+      "direction": "backward",
+      "impl": "native",
+      "shape_a": [
+        2,
+        2
+      ],
+      "shape_b": [
+        2,
+        2
+      ],
+      "seed": 20261055,
+      "latency_ms": 0.19901148974895477,
+      "TFLOPS": 1.6079473622536442e-07,
+      "max_check_error": 2.0111166483856164e-07,
+      "block_means_ms": [
+        0.20409910008311272,
+        0.1988575980067253,
+        0.1991832791827619,
+        0.19901148974895477,
+        0.1972212688997388
+      ]
+    },
+    {
+      "case": "matrix_tiny",
+      "dtype": "float32",
+      "direction": "backward",
+      "impl": "triton",
+      "shape_a": [
+        2,
+        2
+      ],
+      "shape_b": [
+        2,
+        2
+      ],
+      "seed": 20261055,
+      "latency_ms": 0.190011749509722,
+      "TFLOPS": 1.684106381977327e-07,
+      "max_check_error": 0.0014934552230911587,
+      "block_means_ms": [
+        0.19885951187461615,
+        0.190011749509722,
+        0.21677677985280752,
+        0.18795455107465386,
+        0.18656308995559812
+      ]
+    },
+    {
+      "case": "matrix_tiny",
+      "dtype": "float32",
+      "direction": "forward",
+      "impl": "flaggems",
+      "shape_a": [
+        2,
+        2
+      ],
+      "shape_b": [
+        2,
+        2
+      ],
+      "seed": 20261055,
+      "error": "KeyError: 'Keyword argument SPLIT_K was specified but unrecognised'"
+    },
+    {
+      "case": "matrix_tiny",
+      "dtype": "float32",
+      "direction": "forward",
+      "impl": "native",
+      "shape_a": [
+        2,
+        2
+      ],
+      "shape_b": [
+        2,
+        2
+      ],
+      "seed": 20261055,
+      "latency_ms": 0.04206513985991478,
+      "TFLOPS": 3.80362458160918e-07,
+      "max_check_error": 1.3028659010939775e-07,
+      "block_means_ms": [
+        0.04206513985991478,
+        0.04380726953968406,
+        0.04148269072175026,
+        0.04184406017884612,
+        0.04243130097165704
+      ]
+    },
+    {
+      "case": "matrix_tiny",
+      "dtype": "float32",
+      "direction": "forward",
+      "impl": "triton",
+      "shape_a": [
+        2,
+        2
+      ],
+      "shape_b": [
+        2,
+        2
+      ],
+      "seed": 20261055,
+      "latency_ms": 0.09210549993440509,
+      "TFLOPS": 1.7371383914527085e-07,
+      "max_check_error": 0.0007395718287559963,
+      "block_means_ms": [
+        0.09630491025745869,
+        0.09603762999176979,
+        0.09173244936391711,
+        0.09112359955906868,
+        0.09210549993440509
+      ]
+    },
+    {
+      "case": "matrix_vector",
+      "dtype": "bfloat16",
+      "direction": "backward",
+      "impl": "native",
+      "shape_a": [
+        37,
+        65
+      ],
+      "shape_b": [
+        65
+      ],
+      "seed": 20260980,
+      "latency_ms": 0.18225119914859533,
+      "TFLOPS": 5.2784289184053604e-05,
+      "max_check_error": 0.005405405405405406,
+      "block_means_ms": [
+        0.18275994807481766,
+        0.181424580514431,
+        0.18198023084551096,
+        0.18276835093274713,
+        0.18225119914859533
+      ]
+    },
+    {
+      "case": "matrix_vector",
+      "dtype": "bfloat16",
+      "direction": "backward",
+      "impl": "triton",
+      "shape_a": [
+        37,
+        65
+      ],
+      "shape_b": [
+        65
+      ],
+      "seed": 20260980,
+      "latency_ms": 0.19316804828122258,
+      "TFLOPS": 4.980119686250999e-05,
+      "max_check_error": 0.005405405405405406,
+      "block_means_ms": [
+        0.2021429897285998,
+        0.19316804828122258,
+        0.2180747501552105,
+        0.18896695924922824,
+        0.192397132050246
+      ]
+    },
+    {
+      "case": "matrix_vector",
+      "dtype": "bfloat16",
+      "direction": "forward",
+      "impl": "flaggems",
+      "shape_a": [
+        37,
+        65
+      ],
+      "shape_b": [
+        65
+      ],
+      "seed": 20260980,
+      "error": "XCCL /root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/torch_xmlir/libbkcl.so loaded\n\u001b[35mSYMBOL_REWRITE \u001b[0m\u001b[32mtorch success\u001b[0m\npython: /home/4/triton/third_party/xpu/lib/Analysis/Utility.cpp:198: mlir::sortOpTreeBwd(llvm::SetVector<mlir::Operation*, llvm::SmallVector<mlir::Operation*, 0>, llvm::DenseSet<mlir::Operation*, llvm::DenseMapInfo<mlir::Operation*, void> >, 0>&)::<lambda(mlir::Operation*, mlir::Operation*)>: Assertion `region == block2->getParent() && \"Operations are in different regions!\"' failed."
+    },
+    {
+      "case": "matrix_vector",
+      "dtype": "bfloat16",
+      "direction": "forward",
+      "impl": "native",
+      "shape_a": [
+        37,
+        65
+      ],
+      "shape_b": [
+        65
+      ],
+      "seed": 20260980,
+      "latency_ms": 0.04562248941510916,
+      "TFLOPS": 0.00010543045900531317,
+      "max_check_error": 0.007042253521126761,
+      "block_means_ms": [
+        0.04562248941510916,
+        0.045786681585013866,
+        0.04573777783662081,
+        0.04553809994831681,
+        0.04511674866080284
+      ]
+    },
+    {
+      "case": "matrix_vector",
+      "dtype": "bfloat16",
+      "direction": "forward",
+      "impl": "triton",
+      "shape_a": [
+        37,
+        65
+      ],
+      "shape_b": [
+        65
+      ],
+      "seed": 20260980,
+      "latency_ms": 0.13298175996169448,
+      "TFLOPS": 3.617037405269358e-05,
+      "max_check_error": 0.007042253521126761,
+      "block_means_ms": [
+        0.13558871112763882,
+        0.14083350077271461,
+        0.10157729033380747,
+        0.10046690003946424,
+        0.13298175996169448
+      ]
+    },
+    {
+      "case": "matrix_vector",
+      "dtype": "float16",
+      "direction": "backward",
+      "impl": "native",
+      "shape_a": [
+        37,
+        65
+      ],
+      "shape_b": [
+        65
+      ],
+      "seed": 20260977,
+      "latency_ms": 0.19349141046404839,
+      "TFLOPS": 4.971796927278816e-05,
+      "max_check_error": 0.00013054830287206266,
+      "block_means_ms": [
+        0.19349141046404839,
+        0.19708796869963408,
+        0.19576449878513813,
+        0.18941250862553716,
+        0.18981166882440448
+      ]
+    },
+    {
+      "case": "matrix_vector",
+      "dtype": "float16",
+      "direction": "backward",
+      "impl": "triton",
+      "shape_a": [
+        37,
+        65
+      ],
+      "shape_b": [
+        65
+      ],
+      "seed": 20260977,
+      "latency_ms": 0.19829995930194855,
+      "TFLOPS": 4.8512364974073254e-05,
+      "max_check_error": 0.0,
+      "block_means_ms": [
+        0.1997175207361579,
+        0.1972318603657186,
+        0.22378019988536835,
+        0.19829995930194855,
+        0.19342313054949045
+      ]
+    },
+    {
+      "case": "matrix_vector",
+      "dtype": "float16",
+      "direction": "forward",
+      "impl": "flaggems",
+      "shape_a": [
+        37,
+        65
+      ],
+      "shape_b": [
+        65
+      ],
+      "seed": 20260977,
+      "error": "XCCL /root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/torch_xmlir/libbkcl.so loaded\n\u001b[35mSYMBOL_REWRITE \u001b[0m\u001b[32mtorch success\u001b[0m\npython: /home/4/triton/third_party/xpu/lib/Analysis/Utility.cpp:198: mlir::sortOpTreeBwd(llvm::SetVector<mlir::Operation*, llvm::SmallVector<mlir::Operation*, 0>, llvm::DenseSet<mlir::Operation*, llvm::DenseMapInfo<mlir::Operation*, void> >, 0>&)::<lambda(mlir::Operation*, mlir::Operation*)>: Assertion `region == block2->getParent() && \"Operations are in different regions!\"' failed."
+    },
+    {
+      "case": "matrix_vector",
+      "dtype": "float16",
+      "direction": "forward",
+      "impl": "native",
+      "shape_a": [
+        37,
+        65
+      ],
+      "shape_b": [
+        65
+      ],
+      "seed": 20260977,
+      "latency_ms": 0.043709869496524334,
+      "TFLOPS": 0.00011004379686794708,
+      "max_check_error": 7.584951456310679e-05,
+      "block_means_ms": [
+        0.044397811871021986,
+        0.04369708010926843,
+        0.0437767687253654,
+        0.04363758955150843,
+        0.043709869496524334
+      ]
+    },
+    {
+      "case": "matrix_vector",
+      "dtype": "float16",
+      "direction": "forward",
+      "impl": "triton",
+      "shape_a": [
+        37,
+        65
+      ],
+      "shape_b": [
+        65
+      ],
+      "seed": 20260977,
+      "latency_ms": 0.10120382998138666,
+      "TFLOPS": 4.7527845545812363e-05,
+      "max_check_error": 0.0,
+      "block_means_ms": [
+        0.10341670829802752,
+        0.10120382998138666,
+        0.10605006013065577,
+        0.10033902013674378,
+        0.10086905909702182
+      ]
+    },
+    {
+      "case": "matrix_vector",
+      "dtype": "float32",
+      "direction": "backward",
+      "impl": "native",
+      "shape_a": [
+        37,
+        65
+      ],
+      "shape_b": [
+        65
+      ],
+      "seed": 20260974,
+      "latency_ms": 0.18944221083074808,
+      "TFLOPS": 5.078065737205064e-05,
+      "max_check_error": 1.7781925313068578e-07,
+      "block_means_ms": [
+        0.19103045808151364,
+        0.1901047513820231,
+        0.18843041034415364,
+        0.18944221083074808,
+        0.18925003008916974
+      ]
+    },
+    {
+      "case": "matrix_vector",
+      "dtype": "float32",
+      "direction": "backward",
+      "impl": "triton",
+      "shape_a": [
+        37,
+        65
+      ],
+      "shape_b": [
+        65
+      ],
+      "seed": 20260974,
+      "latency_ms": 0.19456370966508985,
+      "TFLOPS": 4.944395857048205e-05,
+      "max_check_error": 0.0011789590993106635,
+      "block_means_ms": [
+        0.20594581961631775,
+        0.19425773993134499,
+        0.19480318995192647,
+        0.19456370966508985,
+        0.19367779837921262
+      ]
+    },
+    {
+      "case": "matrix_vector",
+      "dtype": "float32",
+      "direction": "forward",
+      "impl": "flaggems",
+      "shape_a": [
+        37,
+        65
+      ],
+      "shape_b": [
+        65
+      ],
+      "seed": 20260974,
+      "error": "XCCL /root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/torch_xmlir/libbkcl.so loaded\n\u001b[35mSYMBOL_REWRITE \u001b[0m\u001b[32mtorch success\u001b[0m\npython: /home/4/triton/third_party/xpu/lib/Analysis/Utility.cpp:198: mlir::sortOpTreeBwd(llvm::SetVector<mlir::Operation*, llvm::SmallVector<mlir::Operation*, 0>, llvm::DenseSet<mlir::Operation*, llvm::DenseMapInfo<mlir::Operation*, void> >, 0>&)::<lambda(mlir::Operation*, mlir::Operation*)>: Assertion `region == block2->getParent() && \"Operations are in different regions!\"' failed."
+    },
+    {
+      "case": "matrix_vector",
+      "dtype": "float32",
+      "direction": "forward",
+      "impl": "native",
+      "shape_a": [
+        37,
+        65
+      ],
+      "shape_b": [
+        65
+      ],
+      "seed": 20260974,
+      "latency_ms": 0.04403133876621723,
+      "TFLOPS": 0.00010924037594083882,
+      "max_check_error": 1.2808806720678415e-07,
+      "block_means_ms": [
+        0.04506695084273815,
+        0.04399674944579601,
+        0.04402955062687397,
+        0.04422202007845044,
+        0.04403133876621723
+      ]
+    },
+    {
+      "case": "matrix_vector",
+      "dtype": "float32",
+      "direction": "forward",
+      "impl": "triton",
+      "shape_a": [
+        37,
+        65
+      ],
+      "shape_b": [
+        65
+      ],
+      "seed": 20260974,
+      "latency_ms": 0.10313934180885553,
+      "TFLOPS": 4.6635938485182514e-05,
+      "max_check_error": 0.0009303036321228733,
+      "block_means_ms": [
+        0.10594027116894722,
+        0.10363839101046324,
+        0.10313934180885553,
+        0.10304974857717752,
+        0.10236102156341076
+      ]
+    },
+    {
+      "case": "noncontiguous",
+      "dtype": "bfloat16",
+      "direction": "backward",
+      "impl": "native",
+      "shape_a": [
+        65,
+        37
+      ],
+      "shape_b": [
+        37,
+        29
+      ],
+      "seed": 20260998,
+      "latency_ms": 0.20770304836332798,
+      "TFLOPS": 0.0013431675760097158,
+      "max_check_error": 0.0,
+      "block_means_ms": [
+        0.21147318882867694,
+        0.2077629417181015,
+        0.20718219922855496,
+        0.20770304836332798,
+        0.20730349002406
+      ]
+    },
+    {
+      "case": "noncontiguous",
+      "dtype": "bfloat16",
+      "direction": "backward",
+      "impl": "triton",
+      "shape_a": [
+        65,
+        37
+      ],
+      "shape_b": [
+        37,
+        29
+      ],
+      "seed": 20260998,
+      "latency_ms": 0.18914483953267336,
+      "TFLOPS": 0.0014749543296517392,
+      "max_check_error": 0.006211180124223602,
+      "block_means_ms": [
+        0.1930231717415154,
+        0.18723011948168278,
+        0.21319752093404531,
+        0.18692075973376632,
+        0.18914483953267336
+      ]
+    },
+    {
+      "case": "noncontiguous",
+      "dtype": "bfloat16",
+      "direction": "forward",
+      "impl": "flaggems",
+      "shape_a": [
+        65,
+        37
+      ],
+      "shape_b": [
+        37,
+        29
+      ],
+      "seed": 20260998,
+      "error": "KeyError: 'Keyword argument SPLIT_K was specified but unrecognised'"
+    },
+    {
+      "case": "noncontiguous",
+      "dtype": "bfloat16",
+      "direction": "forward",
+      "impl": "native",
+      "shape_a": [
+        65,
+        37
+      ],
+      "shape_b": [
+        37,
+        29
+      ],
+      "seed": 20260998,
+      "latency_ms": 0.06583534879609942,
+      "TFLOPS": 0.0021187705776727715,
+      "max_check_error": 0.0,
+      "block_means_ms": [
+        0.06751919165253639,
+        0.06612211931496859,
+        0.06533769192174077,
+        0.06583534879609942,
+        0.06502042058855295
+      ]
+    },
+    {
+      "case": "noncontiguous",
+      "dtype": "bfloat16",
+      "direction": "forward",
+      "impl": "triton",
+      "shape_a": [
+        65,
+        37
+      ],
+      "shape_b": [
+        37,
+        29
+      ],
+      "seed": 20260998,
+      "latency_ms": 0.09863588027656078,
+      "TFLOPS": 0.001414191261931157,
+      "max_check_error": 0.005813953488372093,
+      "block_means_ms": [
+        0.10047759860754013,
+        0.09813043056055903,
+        0.09863588027656078,
+        0.0995207903906703,
+        0.09748898912221193
+      ]
+    },
+    {
+      "case": "noncontiguous",
+      "dtype": "float16",
+      "direction": "backward",
+      "impl": "native",
+      "shape_a": [
+        65,
+        37
+      ],
+      "shape_b": [
+        37,
+        29
+      ],
+      "seed": 20260995,
+      "latency_ms": 0.20700431196019053,
+      "TFLOPS": 0.0013477013950011403,
+      "max_check_error": 1.6430073606729758e-05,
+      "block_means_ms": [
+        0.20972085185348988,
+        0.20700431196019053,
+        0.20675573963671923,
+        0.2076031593605876,
+        0.20634239073842764
+      ]
+    },
+    {
+      "case": "noncontiguous",
+      "dtype": "float16",
+      "direction": "backward",
+      "impl": "triton",
+      "shape_a": [
+        65,
+        37
+      ],
+      "shape_b": [
+        37,
+        29
+      ],
+      "seed": 20260995,
+      "latency_ms": 0.1854069996625185,
+      "TFLOPS": 0.0015046896854369303,
+      "max_check_error": 1.6430073606729758e-05,
+      "block_means_ms": [
+        0.18591344822198153,
+        0.1854069996625185,
+        0.20966146839782596,
+        0.18337690038606524,
+        0.18298002891242504
+      ]
+    },
+    {
+      "case": "noncontiguous",
+      "dtype": "float16",
+      "direction": "forward",
+      "impl": "flaggems",
+      "shape_a": [
+        65,
+        37
+      ],
+      "shape_b": [
+        37,
+        29
+      ],
+      "seed": 20260995,
+      "error": "KeyError: 'Keyword argument SPLIT_K was specified but unrecognised'"
+    },
+    {
+      "case": "noncontiguous",
+      "dtype": "float16",
+      "direction": "forward",
+      "impl": "native",
+      "shape_a": [
+        65,
+        37
+      ],
+      "shape_b": [
+        37,
+        29
+      ],
+      "seed": 20260995,
+      "latency_ms": 0.06414100993424654,
+      "TFLOPS": 0.0021747396890538,
+      "max_check_error": 8.434547908232118e-05,
+      "block_means_ms": [
+        0.06499303039163351,
+        0.0654922821559012,
+        0.06414100993424654,
+        0.06406732136383653,
+        0.06396831944584846
+      ]
+    },
+    {
+      "case": "noncontiguous",
+      "dtype": "float16",
+      "direction": "forward",
+      "impl": "triton",
+      "shape_a": [
+        65,
+        37
+      ],
+      "shape_b": [
+        37,
+        29
+      ],
+      "seed": 20260995,
+      "latency_ms": 0.09835379896685481,
+      "TFLOPS": 0.0014182472000599394,
+      "max_check_error": 8.434547908232118e-05,
+      "block_means_ms": [
+        0.10198215022683144,
+        0.09817701997235417,
+        0.09828391019254923,
+        0.09881806094199419,
+        0.09835379896685481
+      ]
+    },
+    {
+      "case": "noncontiguous",
+      "dtype": "float32",
+      "direction": "backward",
+      "impl": "native",
+      "shape_a": [
+        65,
+        37
+      ],
+      "shape_b": [
+        37,
+        29
+      ],
+      "seed": 20260992,
+      "latency_ms": 0.20711870165541768,
+      "TFLOPS": 0.0013469570722982687,
+      "max_check_error": 4.910164610322463e-07,
+      "block_means_ms": [
+        0.2110657189041376,
+        0.21251128055155277,
+        0.20711870165541768,
+        0.20628958009183407,
+        0.2064856607466936
+      ]
+    },
+    {
+      "case": "noncontiguous",
+      "dtype": "float32",
+      "direction": "backward",
+      "impl": "triton",
+      "shape_a": [
+        65,
+        37
+      ],
+      "shape_b": [
+        37,
+        29
+      ],
+      "seed": 20260992,
+      "latency_ms": 0.18630251055583358,
+      "TFLOPS": 0.0014974570077862241,
+      "max_check_error": 0.0008126381933128064,
+      "block_means_ms": [
+        0.18847340950742364,
+        0.18630251055583358,
+        0.18659238005056977,
+        0.1857481710612774,
+        0.1851569302380085
+      ]
+    },
+    {
+      "case": "noncontiguous",
+      "dtype": "float32",
+      "direction": "forward",
+      "impl": "flaggems",
+      "shape_a": [
+        65,
+        37
+      ],
+      "shape_b": [
+        37,
+        29
+      ],
+      "seed": 20260992,
+      "error": "KeyError: 'Keyword argument SPLIT_K was specified but unrecognised'"
+    },
+    {
+      "case": "noncontiguous",
+      "dtype": "float32",
+      "direction": "forward",
+      "impl": "native",
+      "shape_a": [
+        65,
+        37
+      ],
+      "shape_b": [
+        37,
+        29
+      ],
+      "seed": 20260992,
+      "latency_ms": 0.06533479085192084,
+      "TFLOPS": 0.00213500339070725,
+      "max_check_error": 4.2125641128854845e-07,
+      "block_means_ms": [
+        0.06688744062557817,
+        0.06608861964195967,
+        0.06533479085192084,
+        0.06496991962194443,
+        0.06520149996504188
+      ]
+    },
+    {
+      "case": "noncontiguous",
+      "dtype": "float32",
+      "direction": "forward",
+      "impl": "triton",
+      "shape_a": [
+        65,
+        37
+      ],
+      "shape_b": [
+        37,
+        29
+      ],
+      "seed": 20260992,
+      "latency_ms": 0.09892324917018414,
+      "TFLOPS": 0.001410083081278762,
+      "max_check_error": 0.0009310702814835341,
+      "block_means_ms": [
+        0.10063148103654385,
+        0.10610675904899836,
+        0.09759167907759547,
+        0.09892324917018414,
+        0.09850489208474755
+      ]
+    },
+    {
+      "case": "rank_one",
+      "dtype": "bfloat16",
+      "direction": "backward",
+      "impl": "native",
+      "shape_a": [
+        37,
+        1
+      ],
+      "shape_b": [
+        1,
+        65
+      ],
+      "seed": 20261070,
+      "latency_ms": 0.17494641011580825,
+      "TFLOPS": 5.4988267513645495e-05,
+      "max_check_error": 0.0,
+      "block_means_ms": [
+        0.17930720001459122,
+        0.17494641011580825,
+        0.17471163999289274,
+        0.17402280122041702,
+        0.17496851040050387
+      ]
+    },
+    {
+      "case": "rank_one",
+      "dtype": "bfloat16",
+      "direction": "backward",
+      "impl": "triton",
+      "shape_a": [
+        37,
+        1
+      ],
+      "shape_b": [
+        1,
+        65
+      ],
+      "seed": 20261070,
+      "latency_ms": 0.18117191037163138,
+      "TFLOPS": 5.309873909408386e-05,
+      "max_check_error": 0.005917159763313609,
+      "block_means_ms": [
+        0.1828975393436849,
+        0.18117191037163138,
+        0.2057849313132465,
+        0.17980113858357072,
+        0.17876584781333804
+      ]
+    },
+    {
+      "case": "rank_one",
+      "dtype": "bfloat16",
+      "direction": "forward",
+      "impl": "flaggems",
+      "shape_a": [
+        37,
+        1
+      ],
+      "shape_b": [
+        1,
+        65
+      ],
+      "seed": 20261070,
+      "error": "KeyError: 'Keyword argument SPLIT_K was specified but unrecognised'"
+    },
+    {
+      "case": "rank_one",
+      "dtype": "bfloat16",
+      "direction": "forward",
+      "impl": "native",
+      "shape_a": [
+        37,
+        1
+      ],
+      "shape_b": [
+        1,
+        65
+      ],
+      "seed": 20261070,
+      "latency_ms": 0.043474999256432056,
+      "TFLOPS": 0.00011063829976462548,
+      "max_check_error": 0.0013513513513513514,
+      "block_means_ms": [
+        0.043474999256432056,
+        0.042646280489861965,
+        0.044655788224190474,
+        0.04370928043499589,
+        0.04254200030118227
+      ]
+    },
+    {
+      "case": "rank_one",
+      "dtype": "bfloat16",
+      "direction": "forward",
+      "impl": "triton",
+      "shape_a": [
+        37,
+        1
+      ],
+      "shape_b": [
+        1,
+        65
+      ],
+      "seed": 20261070,
+      "latency_ms": 0.09858068078756332,
+      "TFLOPS": 4.8792521633780566e-05,
+      "max_check_error": 0.005405405405405406,
+      "block_means_ms": [
+        0.09499022969976068,
+        0.09313951013609767,
+        0.11070891050621867,
+        0.11074941139668226,
+        0.09858068078756332
+      ]
+    },
+    {
+      "case": "rank_one",
+      "dtype": "float16",
+      "direction": "backward",
+      "impl": "native",
+      "shape_a": [
+        37,
+        1
+      ],
+      "shape_b": [
+        1,
+        65
+      ],
+      "seed": 20261067,
+      "latency_ms": 0.17178691923618317,
+      "TFLOPS": 5.599960720393289e-05,
+      "max_check_error": 0.0,
+      "block_means_ms": [
+        0.17620519967749715,
+        0.17190640792250633,
+        0.17178691923618317,
+        0.17120197881013155,
+        0.17065903171896935
+      ]
+    },
+    {
+      "case": "rank_one",
+      "dtype": "float16",
+      "direction": "backward",
+      "impl": "triton",
+      "shape_a": [
+        37,
+        1
+      ],
+      "shape_b": [
+        1,
+        65
+      ],
+      "seed": 20261067,
+      "latency_ms": 0.18419611966237426,
+      "TFLOPS": 5.222694168385935e-05,
+      "max_check_error": 0.0,
+      "block_means_ms": [
+        0.18419611966237426,
+        0.18398813903331757,
+        0.20827180007472634,
+        0.1881453418172896,
+        0.17978874035179615
+      ]
+    },
+    {
+      "case": "rank_one",
+      "dtype": "float16",
+      "direction": "forward",
+      "impl": "flaggems",
+      "shape_a": [
+        37,
+        1
+      ],
+      "shape_b": [
+        1,
+        65
+      ],
+      "seed": 20261067,
+      "error": "KeyError: 'Keyword argument SPLIT_K was specified but unrecognised'"
+    },
+    {
+      "case": "rank_one",
+      "dtype": "float16",
+      "direction": "forward",
+      "impl": "native",
+      "shape_a": [
+        37,
+        1
+      ],
+      "shape_b": [
+        1,
+        65
+      ],
+      "seed": 20261067,
+      "latency_ms": 0.046999258920550346,
+      "TFLOPS": 0.00010234203922515118,
+      "max_check_error": 0.0,
+      "block_means_ms": [
+        0.048392030876129866,
+        0.0501067703589797,
+        0.046999258920550346,
+        0.042951160576194525,
+        0.0410300400108099
+      ]
+    },
+    {
+      "case": "rank_one",
+      "dtype": "float16",
+      "direction": "forward",
+      "impl": "triton",
+      "shape_a": [
+        37,
+        1
+      ],
+      "shape_b": [
+        1,
+        65
+      ],
+      "seed": 20261067,
+      "latency_ms": 0.09240347892045975,
+      "TFLOPS": 5.205431717717483e-05,
+      "max_check_error": 0.0,
+      "block_means_ms": [
+        0.09553258074447513,
+        0.09239927865564823,
+        0.09240347892045975,
+        0.09261345956474543,
+        0.09095482062548399
+      ]
+    },
+    {
+      "case": "rank_one",
+      "dtype": "float32",
+      "direction": "backward",
+      "impl": "native",
+      "shape_a": [
+        37,
+        1
+      ],
+      "shape_b": [
+        1,
+        65
+      ],
+      "seed": 20261064,
+      "latency_ms": 0.2400963194668293,
+      "TFLOPS": 4.0067253098101153e-05,
+      "max_check_error": 6.662905995610249e-07,
+      "block_means_ms": [
+        0.25084768887609243,
+        0.17322287894785404,
+        0.2308425190858543,
+        0.2400963194668293,
+        0.24588765809312463
+      ]
+    },
+    {
+      "case": "rank_one",
+      "dtype": "float32",
+      "direction": "backward",
+      "impl": "triton",
+      "shape_a": [
+        37,
+        1
+      ],
+      "shape_b": [
+        1,
+        65
+      ],
+      "seed": 20261064,
+      "latency_ms": 0.18207711167633533,
+      "TFLOPS": 5.283475727086853e-05,
+      "max_check_error": 0.0009091479613085775,
+      "block_means_ms": [
+        0.18410251941531897,
+        0.17941537080332637,
+        0.20174772012978792,
+        0.1755388593301177,
+        0.18207711167633533
+      ]
+    },
+    {
+      "case": "rank_one",
+      "dtype": "float32",
+      "direction": "forward",
+      "impl": "flaggems",
+      "shape_a": [
+        37,
+        1
+      ],
+      "shape_b": [
+        1,
+        65
+      ],
+      "seed": 20261064,
+      "error": "KeyError: 'Keyword argument SPLIT_K was specified but unrecognised'"
+    },
+    {
+      "case": "rank_one",
+      "dtype": "float32",
+      "direction": "forward",
+      "impl": "native",
+      "shape_a": [
+        37,
+        1
+      ],
+      "shape_b": [
+        1,
+        65
+      ],
+      "seed": 20261064,
+      "latency_ms": 0.04173757042735815,
+      "TFLOPS": 0.00011524389059424361,
+      "max_check_error": 2.4899493195715496e-07,
+      "block_means_ms": [
+        0.04210534039884806,
+        0.04144320031628013,
+        0.04173757042735815,
+        0.041137130465358496,
+        0.04205823875963688
+      ]
+    },
+    {
+      "case": "rank_one",
+      "dtype": "float32",
+      "direction": "forward",
+      "impl": "triton",
+      "shape_a": [
+        37,
+        1
+      ],
+      "shape_b": [
+        1,
+        65
+      ],
+      "seed": 20261064,
+      "latency_ms": 0.10454881004989147,
+      "TFLOPS": 4.600721899851975e-05,
+      "max_check_error": 0.0010024535960595057,
+      "block_means_ms": [
+        0.12257486814633013,
+        0.10848402976989746,
+        0.10454881004989147,
+        0.09792264085263014,
+        0.09427680168300867
+      ]
+    },
+    {
+      "case": "vector_matrix",
+      "dtype": "bfloat16",
+      "direction": "backward",
+      "impl": "native",
+      "shape_a": [
+        65
+      ],
+      "shape_b": [
+        65,
+        29
+      ],
+      "seed": 20260989,
+      "latency_ms": 0.18562617944553494,
+      "TFLOPS": 4.061927052812252e-05,
+      "max_check_error": 0.0015625,
+      "block_means_ms": [
+        0.18898885929957032,
+        0.18555839080363512,
+        0.18469637027010322,
+        0.18588044913485646,
+        0.18562617944553494
+      ]
+    },
+    {
+      "case": "vector_matrix",
+      "dtype": "bfloat16",
+      "direction": "backward",
+      "impl": "triton",
+      "shape_a": [
+        65
+      ],
+      "shape_b": [
+        65,
+        29
+      ],
+      "seed": 20260989,
+      "latency_ms": 0.19502087961882353,
+      "TFLOPS": 3.866252687782582e-05,
+      "max_check_error": 0.004219409282700422,
+      "block_means_ms": [
+        0.19671231973916292,
+        0.19502087961882353,
+        0.2196371997706592,
+        0.1914936094544828,
+        0.18983247922733426
+      ]
+    },
+    {
+      "case": "vector_matrix",
+      "dtype": "bfloat16",
+      "direction": "forward",
+      "impl": "flaggems",
+      "shape_a": [
+        65
+      ],
+      "shape_b": [
+        65,
+        29
+      ],
+      "seed": 20260989,
+      "error": "XCCL /root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/torch_xmlir/libbkcl.so loaded\n\u001b[35mSYMBOL_REWRITE \u001b[0m\u001b[32mtorch success\u001b[0m\npython: /home/4/triton/third_party/xpu/lib/Analysis/Utility.cpp:198: mlir::sortOpTreeBwd(llvm::SetVector<mlir::Operation*, llvm::SmallVector<mlir::Operation*, 0>, llvm::DenseSet<mlir::Operation*, llvm::DenseMapInfo<mlir::Operation*, void> >, 0>&)::<lambda(mlir::Operation*, mlir::Operation*)>: Assertion `region == block2->getParent() && \"Operations are in different regions!\"' failed."
+    },
+    {
+      "case": "vector_matrix",
+      "dtype": "bfloat16",
+      "direction": "forward",
+      "impl": "native",
+      "shape_a": [
+        65
+      ],
+      "shape_b": [
+        65,
+        29
+      ],
+      "seed": 20260989,
+      "latency_ms": 0.045641991309821606,
+      "TFLOPS": 8.259937596519242e-05,
+      "max_check_error": 0.0,
+      "block_means_ms": [
+        0.046859681606292725,
+        0.046759580727666616,
+        0.045641991309821606,
+        0.045622698962688446,
+        0.045448418240994215
+      ]
+    },
+    {
+      "case": "vector_matrix",
+      "dtype": "bfloat16",
+      "direction": "forward",
+      "impl": "triton",
+      "shape_a": [
+        65
+      ],
+      "shape_b": [
+        65,
+        29
+      ],
+      "seed": 20260989,
+      "latency_ms": 0.0985297909937799,
+      "TFLOPS": 3.826253929877916e-05,
+      "max_check_error": 0.0037313432835820895,
+      "block_means_ms": [
+        0.09896575007587671,
+        0.09893464855849743,
+        0.0985297909937799,
+        0.09662256808951497,
+        0.09756308048963547
+      ]
+    },
+    {
+      "case": "vector_matrix",
+      "dtype": "float16",
+      "direction": "backward",
+      "impl": "native",
+      "shape_a": [
+        65
+      ],
+      "shape_b": [
+        65,
+        29
+      ],
+      "seed": 20260986,
+      "latency_ms": 0.18179494887590408,
+      "TFLOPS": 4.147529976284938e-05,
+      "max_check_error": 0.0,
+      "block_means_ms": [
+        0.18503132974728942,
+        0.18239458091557026,
+        0.18139648018404841,
+        0.1799910212866962,
+        0.18179494887590408
+      ]
+    },
+    {
+      "case": "vector_matrix",
+      "dtype": "float16",
+      "direction": "backward",
+      "impl": "triton",
+      "shape_a": [
+        65
+      ],
+      "shape_b": [
+        65,
+        29
+      ],
+      "seed": 20260986,
+      "latency_ms": 0.1929901703260839,
+      "TFLOPS": 3.906934735204448e-05,
+      "max_check_error": 0.0,
+      "block_means_ms": [
+        0.1935348194092512,
+        0.1929901703260839,
+        0.18989316886290908,
+        0.18962169997394085,
+        0.20558926044031978
+      ]
+    },
+    {
+      "case": "vector_matrix",
+      "dtype": "float16",
+      "direction": "forward",
+      "impl": "flaggems",
+      "shape_a": [
+        65
+      ],
+      "shape_b": [
+        65,
+        29
+      ],
+      "seed": 20260986,
+      "error": "XCCL /root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/torch_xmlir/libbkcl.so loaded\n\u001b[35mSYMBOL_REWRITE \u001b[0m\u001b[32mtorch success\u001b[0m\npython: /home/4/triton/third_party/xpu/lib/Analysis/Utility.cpp:198: mlir::sortOpTreeBwd(llvm::SetVector<mlir::Operation*, llvm::SmallVector<mlir::Operation*, 0>, llvm::DenseSet<mlir::Operation*, llvm::DenseMapInfo<mlir::Operation*, void> >, 0>&)::<lambda(mlir::Operation*, mlir::Operation*)>: Assertion `region == block2->getParent() && \"Operations are in different regions!\"' failed."
+    },
+    {
+      "case": "vector_matrix",
+      "dtype": "float16",
+      "direction": "forward",
+      "impl": "native",
+      "shape_a": [
+        65
+      ],
+      "shape_b": [
+        65,
+        29
+      ],
+      "seed": 20260986,
+      "latency_ms": 0.04482907010242343,
+      "TFLOPS": 8.409721618999623e-05,
+      "max_check_error": 0.0,
+      "block_means_ms": [
+        0.045071851927787066,
+        0.04427362931892276,
+        0.045850868336856365,
+        0.04482907010242343,
+        0.044420009944587946
+      ]
+    },
+    {
+      "case": "vector_matrix",
+      "dtype": "float16",
+      "direction": "forward",
+      "impl": "triton",
+      "shape_a": [
+        65
+      ],
+      "shape_b": [
+        65,
+        29
+      ],
+      "seed": 20260986,
+      "latency_ms": 0.10010553058236837,
+      "TFLOPS": 3.7660256911559804e-05,
+      "max_check_error": 0.0,
+      "block_means_ms": [
+        0.1031716400757432,
+        0.10125621920451522,
+        0.10010553058236837,
+        0.09967607911676168,
+        0.09879235876724124
+      ]
+    },
+    {
+      "case": "vector_matrix",
+      "dtype": "float32",
+      "direction": "backward",
+      "impl": "native",
+      "shape_a": [
+        65
+      ],
+      "shape_b": [
+        65,
+        29
+      ],
+      "seed": 20260983,
+      "latency_ms": 0.1861955295316875,
+      "TFLOPS": 4.049506461816965e-05,
+      "max_check_error": 3.679745832595851e-07,
+      "block_means_ms": [
+        0.1861955295316875,
+        0.18449010094627738,
+        0.1893908204510808,
+        0.18623643089085817,
+        0.17938788048923016
+      ]
+    },
+    {
+      "case": "vector_matrix",
+      "dtype": "float32",
+      "direction": "backward",
+      "impl": "triton",
+      "shape_a": [
+        65
+      ],
+      "shape_b": [
+        65,
+        29
+      ],
+      "seed": 20260983,
+      "latency_ms": 0.21401003934442997,
+      "TFLOPS": 3.523199202755646e-05,
+      "max_check_error": 0.0008886216084752842,
+      "block_means_ms": [
+        0.20193239906802773,
+        0.21160608157515526,
+        0.21401003934442997,
+        0.21486765937879682,
+        0.2514577307738364
+      ]
+    },
+    {
+      "case": "vector_matrix",
+      "dtype": "float32",
+      "direction": "forward",
+      "impl": "flaggems",
+      "shape_a": [
+        65
+      ],
+      "shape_b": [
+        65,
+        29
+      ],
+      "seed": 20260983,
+      "error": "XCCL /root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/torch_xmlir/libbkcl.so loaded\n\u001b[35mSYMBOL_REWRITE \u001b[0m\u001b[32mtorch success\u001b[0m\npython: /home/4/triton/third_party/xpu/lib/Analysis/Utility.cpp:198: mlir::sortOpTreeBwd(llvm::SetVector<mlir::Operation*, llvm::SmallVector<mlir::Operation*, 0>, llvm::DenseSet<mlir::Operation*, llvm::DenseMapInfo<mlir::Operation*, void> >, 0>&)::<lambda(mlir::Operation*, mlir::Operation*)>: Assertion `region == block2->getParent() && \"Operations are in different regions!\"' failed."
+    },
+    {
+      "case": "vector_matrix",
+      "dtype": "float32",
+      "direction": "forward",
+      "impl": "native",
+      "shape_a": [
+        65
+      ],
+      "shape_b": [
+        65,
+        29
+      ],
+      "seed": 20260983,
+      "latency_ms": 0.04618503851816058,
+      "TFLOPS": 8.16281661975357e-05,
+      "max_check_error": 4.4508838843397765e-07,
+      "block_means_ms": [
+        0.04571867873892188,
+        0.0466410000808537,
+        0.04712445195764303,
+        0.04618503851816058,
+        0.04525142954662442
+      ]
+    },
+    {
+      "case": "vector_matrix",
+      "dtype": "float32",
+      "direction": "forward",
+      "impl": "triton",
+      "shape_a": [
+        65
+      ],
+      "shape_b": [
+        65,
+        29
+      ],
+      "seed": 20260983,
+      "latency_ms": 0.100134729873389,
+      "TFLOPS": 3.7649275179219165e-05,
+      "max_check_error": 0.000646379612103244,
+      "block_means_ms": [
+        0.10152099886909127,
+        0.10213122935965657,
+        0.09950988925993443,
+        0.100134729873389,
+        0.0986779690720141
+      ]
+    },
+    {
+      "case": "zero_input",
+      "dtype": "bfloat16",
+      "direction": "backward",
+      "impl": "native",
+      "shape_a": [
+        7,
+        17
+      ],
+      "shape_b": [
+        17,
+        9
+      ],
+      "seed": 20261043,
+      "latency_ms": 0.20282403100281954,
+      "TFLOPS": 2.112175750979156e-05,
+      "max_check_error": 0.0,
+      "block_means_ms": [
+        0.2074811700731516,
+        0.20282403100281954,
+        0.20691643003374338,
+        0.2021459792740643,
+        0.201217879075557
+      ]
+    },
+    {
+      "case": "zero_input",
+      "dtype": "bfloat16",
+      "direction": "backward",
+      "impl": "triton",
+      "shape_a": [
+        7,
+        17
+      ],
+      "shape_b": [
+        17,
+        9
+      ],
+      "seed": 20261043,
+      "latency_ms": 0.1930920616723597,
+      "TFLOPS": 2.218630824538571e-05,
+      "max_check_error": 0.0058823529411764705,
+      "block_means_ms": [
+        0.1956435083411634,
+        0.1890523498877883,
+        0.21323581924661994,
+        0.1904102205298841,
+        0.1930920616723597
+      ]
+    },
+    {
+      "case": "zero_input",
+      "dtype": "bfloat16",
+      "direction": "forward",
+      "impl": "flaggems",
+      "shape_a": [
+        7,
+        17
+      ],
+      "shape_b": [
+        17,
+        9
+      ],
+      "seed": 20261043,
+      "error": "KeyError: 'Keyword argument SPLIT_K was specified but unrecognised'"
+    },
+    {
+      "case": "zero_input",
+      "dtype": "bfloat16",
+      "direction": "forward",
+      "impl": "native",
+      "shape_a": [
+        7,
+        17
+      ],
+      "shape_b": [
+        17,
+        9
+      ],
+      "seed": 20261043,
+      "latency_ms": 0.04257509019225836,
+      "TFLOPS": 5.031110892137324e-05,
+      "max_check_error": 0.0,
+      "block_means_ms": [
+        0.043649880681186914,
+        0.04237229935824871,
+        0.043896259739995,
+        0.04256949061527848,
+        0.04257509019225836
+      ]
+    },
+    {
+      "case": "zero_input",
+      "dtype": "bfloat16",
+      "direction": "forward",
+      "impl": "triton",
+      "shape_a": [
+        7,
+        17
+      ],
+      "shape_b": [
+        17,
+        9
+      ],
+      "seed": 20261043,
+      "latency_ms": 0.09627940133213997,
+      "TFLOPS": 2.2247749470425488e-05,
+      "max_check_error": 0.0,
+      "block_means_ms": [
+        0.09961398085579276,
+        0.09460716973990202,
+        0.09627940133213997,
+        0.0950409285724163,
+        0.10322772897779942
+      ]
+    },
+    {
+      "case": "zero_input",
+      "dtype": "float16",
+      "direction": "backward",
+      "impl": "native",
+      "shape_a": [
+        7,
+        17
+      ],
+      "shape_b": [
+        17,
+        9
+      ],
+      "seed": 20261040,
+      "latency_ms": 0.19725325983017683,
+      "TFLOPS": 2.1718272254097428e-05,
+      "max_check_error": 0.0,
+      "block_means_ms": [
+        0.20954476902261376,
+        0.19686419982463121,
+        0.19772941013798118,
+        0.19690019078552723,
+        0.19725325983017683
+      ]
+    },
+    {
+      "case": "zero_input",
+      "dtype": "float16",
+      "direction": "backward",
+      "impl": "triton",
+      "shape_a": [
+        7,
+        17
+      ],
+      "shape_b": [
+        17,
+        9
+      ],
+      "seed": 20261040,
+      "latency_ms": 0.2022619778290391,
+      "TFLOPS": 2.1180451442144152e-05,
+      "max_check_error": 0.0,
+      "block_means_ms": [
+        0.2022619778290391,
+        0.20583103178068995,
+        0.21791086997836828,
+        0.1930633606389165,
+        0.19297517836093903
+      ]
+    },
+    {
+      "case": "zero_input",
+      "dtype": "float16",
+      "direction": "forward",
+      "impl": "flaggems",
+      "shape_a": [
+        7,
+        17
+      ],
+      "shape_b": [
+        17,
+        9
+      ],
+      "seed": 20261040,
+      "error": "KeyError: 'Keyword argument SPLIT_K was specified but unrecognised'"
+    },
+    {
+      "case": "zero_input",
+      "dtype": "float16",
+      "direction": "forward",
+      "impl": "native",
+      "shape_a": [
+        7,
+        17
+      ],
+      "shape_b": [
+        17,
+        9
+      ],
+      "seed": 20261040,
+      "latency_ms": 0.04219091963022947,
+      "TFLOPS": 5.076921808704243e-05,
+      "max_check_error": 0.0,
+      "block_means_ms": [
+        0.04219091963022947,
+        0.04292225930839777,
+        0.04190745996311307,
+        0.04503724863752723,
+        0.04124552011489868
+      ]
+    },
+    {
+      "case": "zero_input",
+      "dtype": "float16",
+      "direction": "forward",
+      "impl": "triton",
+      "shape_a": [
+        7,
+        17
+      ],
+      "shape_b": [
+        17,
+        9
+      ],
+      "seed": 20261040,
+      "latency_ms": 0.09090051986277103,
+      "TFLOPS": 2.3564221670389716e-05,
+      "max_check_error": 0.0,
+      "block_means_ms": [
+        0.09335379116237164,
+        0.09147627046331763,
+        0.0905741611495614,
+        0.09090051986277103,
+        0.08996102027595043
+      ]
+    },
+    {
+      "case": "zero_input",
+      "dtype": "float32",
+      "direction": "backward",
+      "impl": "native",
+      "shape_a": [
+        7,
+        17
+      ],
+      "shape_b": [
+        17,
+        9
+      ],
+      "seed": 20261037,
+      "latency_ms": 0.19903798820450902,
+      "TFLOPS": 2.1523529446038433e-05,
+      "max_check_error": 2.878281946598199e-07,
+      "block_means_ms": [
+        0.20454765995964408,
+        0.19980020821094513,
+        0.19903798820450902,
+        0.19812907092273235,
+        0.19893130054697394
+      ]
+    },
+    {
+      "case": "zero_input",
+      "dtype": "float32",
+      "direction": "backward",
+      "impl": "triton",
+      "shape_a": [
+        7,
+        17
+      ],
+      "shape_b": [
+        17,
+        9
+      ],
+      "seed": 20261037,
+      "latency_ms": 0.19055821001529694,
+      "TFLOPS": 2.2481319485820656e-05,
+      "max_check_error": 0.000973089560505919,
+      "block_means_ms": [
+        0.1945895212702453,
+        0.19055821001529694,
+        0.1906549884006381,
+        0.18885597120970488,
+        0.1892022299580276
+      ]
+    },
+    {
+      "case": "zero_input",
+      "dtype": "float32",
+      "direction": "forward",
+      "impl": "flaggems",
+      "shape_a": [
+        7,
+        17
+      ],
+      "shape_b": [
+        17,
+        9
+      ],
+      "seed": 20261037,
+      "error": "KeyError: 'Keyword argument SPLIT_K was specified but unrecognised'"
+    },
+    {
+      "case": "zero_input",
+      "dtype": "float32",
+      "direction": "forward",
+      "impl": "native",
+      "shape_a": [
+        7,
+        17
+      ],
+      "shape_b": [
+        17,
+        9
+      ],
+      "seed": 20261037,
+      "latency_ms": 0.04232991021126509,
+      "TFLOPS": 5.0602516974627516e-05,
+      "max_check_error": 0.0,
+      "block_means_ms": [
+        0.04232991021126509,
+        0.04259899025782943,
+        0.04200903931632638,
+        0.04360328894108534,
+        0.04170767031610012
+      ]
+    },
+    {
+      "case": "zero_input",
+      "dtype": "float32",
+      "direction": "forward",
+      "impl": "triton",
+      "shape_a": [
+        7,
+        17
+      ],
+      "shape_b": [
+        17,
+        9
+      ],
+      "seed": 20261037,
+      "latency_ms": 0.09308111853897572,
+      "TFLOPS": 2.301218586133646e-05,
+      "max_check_error": 0.0,
+      "block_means_ms": [
+        0.09502792963758111,
+        0.09496832964941859,
+        0.09308111853897572,
+        0.09250257164239883,
+        0.09240617975592613
+      ]
+    }
+  ],
+  "comparisons": [
+    {
+      "case": "batch_broadcast",
+      "dtype": "bfloat16",
+      "direction": "backward",
+      "shape_a": [
+        2,
+        1,
+        33,
+        65
+      ],
+      "shape_b": [
+        1,
+        3,
+        65,
+        47
+      ],
+      "seed": 20260962,
+      "native_ms": 0.2944498788565397,
+      "triton_ms": 0.332810680847615,
+      "flaggems_ms": null,
+      "speedup_vs_native": 0.8847368663368119,
+      "speedup_vs_flaggems": null,
+      "flaggems_status": "no_equivalent_entry"
+    },
+    {
+      "case": "batch_broadcast",
+      "dtype": "bfloat16",
+      "direction": "forward",
+      "shape_a": [
+        2,
+        1,
+        33,
+        65
+      ],
+      "shape_b": [
+        1,
+        3,
+        65,
+        47
+      ],
+      "seed": 20260962,
+      "native_ms": 0.11774932965636253,
+      "triton_ms": 0.1480786013416946,
+      "flaggems_ms": null,
+      "speedup_vs_native": 0.795181265824178,
+      "speedup_vs_flaggems": null,
+      "flaggems_status": "no_equivalent_entry"
+    },
+    {
+      "case": "batch_broadcast",
+      "dtype": "float16",
+      "direction": "backward",
+      "shape_a": [
+        2,
+        1,
+        33,
+        65
+      ],
+      "shape_b": [
+        1,
+        3,
+        65,
+        47
+      ],
+      "seed": 20260959,
+      "native_ms": 0.2189980586990714,
+      "triton_ms": 0.33392895944416523,
+      "flaggems_ms": null,
+      "speedup_vs_native": 0.6558223014368093,
+      "speedup_vs_flaggems": null,
+      "flaggems_status": "no_equivalent_entry"
+    },
+    {
+      "case": "batch_broadcast",
+      "dtype": "float16",
+      "direction": "forward",
+      "shape_a": [
+        2,
+        1,
+        33,
+        65
+      ],
+      "shape_b": [
+        1,
+        3,
+        65,
+        47
+      ],
+      "seed": 20260959,
+      "native_ms": 0.07863461039960384,
+      "triton_ms": 0.153080930467695,
+      "flaggems_ms": null,
+      "speedup_vs_native": 0.513679987176445,
+      "speedup_vs_flaggems": null,
+      "flaggems_status": "no_equivalent_entry"
+    },
+    {
+      "case": "batch_broadcast",
+      "dtype": "float32",
+      "direction": "backward",
+      "shape_a": [
+        2,
+        1,
+        33,
+        65
+      ],
+      "shape_b": [
+        1,
+        3,
+        65,
+        47
+      ],
+      "seed": 20260956,
+      "native_ms": 0.216880370862782,
+      "triton_ms": 0.3255925700068474,
+      "flaggems_ms": null,
+      "speedup_vs_native": 0.6661097053234996,
+      "speedup_vs_flaggems": null,
+      "flaggems_status": "no_equivalent_entry"
+    },
+    {
+      "case": "batch_broadcast",
+      "dtype": "float32",
+      "direction": "forward",
+      "shape_a": [
+        2,
+        1,
+        33,
+        65
+      ],
+      "shape_b": [
+        1,
+        3,
+        65,
+        47
+      ],
+      "seed": 20260956,
+      "native_ms": 0.123478879686445,
+      "triton_ms": 0.14888223027810454,
+      "flaggems_ms": null,
+      "speedup_vs_native": 0.8293728503112335,
+      "speedup_vs_flaggems": null,
+      "flaggems_status": "no_equivalent_entry"
+    },
+    {
+      "case": "batch_tail",
+      "dtype": "bfloat16",
+      "direction": "backward",
+      "shape_a": [
+        2,
+        33,
+        65
+      ],
+      "shape_b": [
+        2,
+        65,
+        47
+      ],
+      "seed": 20260953,
+      "native_ms": 0.26747778058052063,
+      "triton_ms": 0.20188792143017054,
+      "flaggems_ms": null,
+      "speedup_vs_native": 1.3248825322768825,
+      "speedup_vs_flaggems": null,
+      "flaggems_status": "no_equivalent_entry"
+    },
+    {
+      "case": "batch_tail",
+      "dtype": "bfloat16",
+      "direction": "forward",
+      "shape_a": [
+        2,
+        33,
+        65
+      ],
+      "shape_b": [
+        2,
+        65,
+        47
+      ],
+      "seed": 20260953,
+      "native_ms": 0.08500009076669812,
+      "triton_ms": 0.09844949003309011,
+      "flaggems_ms": null,
+      "speedup_vs_native": 0.8633878218986053,
+      "speedup_vs_flaggems": null,
+      "flaggems_status": "error"
+    },
+    {
+      "case": "batch_tail",
+      "dtype": "float16",
+      "direction": "backward",
+      "shape_a": [
+        2,
+        33,
+        65
+      ],
+      "shape_b": [
+        2,
+        65,
+        47
+      ],
+      "seed": 20260950,
+      "native_ms": 0.17903282074257731,
+      "triton_ms": 0.2064906689338386,
+      "flaggems_ms": null,
+      "speedup_vs_native": 0.8670262034936842,
+      "speedup_vs_flaggems": null,
+      "flaggems_status": "no_equivalent_entry"
+    },
+    {
+      "case": "batch_tail",
+      "dtype": "float16",
+      "direction": "forward",
+      "shape_a": [
+        2,
+        33,
+        65
+      ],
+      "shape_b": [
+        2,
+        65,
+        47
+      ],
+      "seed": 20260950,
+      "native_ms": 0.04248389974236488,
+      "triton_ms": 0.10270098922774196,
+      "flaggems_ms": null,
+      "speedup_vs_native": 0.41366592534134017,
+      "speedup_vs_flaggems": null,
+      "flaggems_status": "error"
+    },
+    {
+      "case": "batch_tail",
+      "dtype": "float32",
+      "direction": "backward",
+      "shape_a": [
+        2,
+        33,
+        65
+      ],
+      "shape_b": [
+        2,
+        65,
+        47
+      ],
+      "seed": 20260947,
+      "native_ms": 0.17950576962903142,
+      "triton_ms": 0.21101833088323474,
+      "flaggems_ms": null,
+      "speedup_vs_native": 0.8506643421815305,
+      "speedup_vs_flaggems": null,
+      "flaggems_status": "no_equivalent_entry"
+    },
+    {
+      "case": "batch_tail",
+      "dtype": "float32",
+      "direction": "forward",
+      "shape_a": [
+        2,
+        33,
+        65
+      ],
+      "shape_b": [
+        2,
+        65,
+        47
+      ],
+      "seed": 20260947,
+      "native_ms": 0.042138840071856976,
+      "triton_ms": 0.09990874910727143,
+      "flaggems_ms": null,
+      "speedup_vs_native": 0.4217732725951033,
+      "speedup_vs_flaggems": null,
+      "flaggems_status": "error"
+    },
+    {
+      "case": "dot",
+      "dtype": "bfloat16",
+      "direction": "backward",
+      "shape_a": [
+        67
+      ],
+      "shape_b": [
+        67
+      ],
+      "seed": 20260971,
+      "native_ms": 0.14576793182641268,
+      "triton_ms": 0.1938633807003498,
+      "flaggems_ms": null,
+      "speedup_vs_native": 0.7519106047764783,
+      "speedup_vs_flaggems": null,
+      "flaggems_status": "no_equivalent_entry"
+    },
+    {
+      "case": "dot",
+      "dtype": "bfloat16",
+      "direction": "forward",
+      "shape_a": [
+        67
+      ],
+      "shape_b": [
+        67
+      ],
+      "seed": 20260971,
+      "native_ms": 0.03855268005281687,
+      "triton_ms": 0.10332773206755519,
+      "flaggems_ms": 0.07906717015430331,
+      "speedup_vs_native": 0.3731106768859623,
+      "speedup_vs_flaggems": 0.7652076414743098,
+      "flaggems_status": "ok"
+    },
+    {
+      "case": "dot",
+      "dtype": "float16",
+      "direction": "backward",
+      "shape_a": [
+        67
+      ],
+      "shape_b": [
+        67
+      ],
+      "seed": 20260968,
+      "native_ms": 0.1465919497422874,
+      "triton_ms": 0.19802308874204755,
+      "flaggems_ms": null,
+      "speedup_vs_native": 0.740277058970854,
+      "speedup_vs_flaggems": null,
+      "flaggems_status": "no_equivalent_entry"
+    },
+    {
+      "case": "dot",
+      "dtype": "float16",
+      "direction": "forward",
+      "shape_a": [
+        67
+      ],
+      "shape_b": [
+        67
+      ],
+      "seed": 20260968,
+      "native_ms": 0.036490680649876595,
+      "triton_ms": 0.10307434946298599,
+      "flaggems_ms": 0.08331306045874953,
+      "speedup_vs_native": 0.35402290521348767,
+      "speedup_vs_flaggems": 0.8082812153829528,
+      "flaggems_status": "ok"
+    },
+    {
+      "case": "dot",
+      "dtype": "float32",
+      "direction": "backward",
+      "shape_a": [
+        67
+      ],
+      "shape_b": [
+        67
+      ],
+      "seed": 20260965,
+      "native_ms": 0.14935557032004,
+      "triton_ms": 0.19624884938821197,
+      "flaggems_ms": null,
+      "speedup_vs_native": 0.7610519541166354,
+      "speedup_vs_flaggems": null,
+      "flaggems_status": "no_equivalent_entry"
+    },
+    {
+      "case": "dot",
+      "dtype": "float32",
+      "direction": "forward",
+      "shape_a": [
+        67
+      ],
+      "shape_b": [
+        67
+      ],
+      "seed": 20260965,
+      "native_ms": 0.03625820158049464,
+      "triton_ms": 0.1033926079981029,
+      "flaggems_ms": 0.05427815951406956,
+      "speedup_vs_native": 0.350684659982268,
+      "speedup_vs_flaggems": 0.524971374308166,
+      "flaggems_status": "ok"
+    },
+    {
+      "case": "large_input",
+      "dtype": "bfloat16",
+      "direction": "backward",
+      "shape_a": [
+        16,
+        127
+      ],
+      "shape_b": [
+        127,
+        11
+      ],
+      "seed": 20261052,
+      "native_ms": 0.23756516864523292,
+      "triton_ms": 0.22519345860928297,
+      "flaggems_ms": null,
+      "speedup_vs_native": 1.0549381412424381,
+      "speedup_vs_flaggems": null,
+      "flaggems_status": "no_equivalent_entry"
+    },
+    {
+      "case": "large_input",
+      "dtype": "bfloat16",
+      "direction": "forward",
+      "shape_a": [
+        16,
+        127
+      ],
+      "shape_b": [
+        127,
+        11
+      ],
+      "seed": 20261052,
+      "native_ms": 0.04339440958574414,
+      "triton_ms": 0.09376684902235866,
+      "flaggems_ms": null,
+      "speedup_vs_native": 0.4627905281897312,
+      "speedup_vs_flaggems": null,
+      "flaggems_status": "error"
+    },
+    {
+      "case": "large_input",
+      "dtype": "float16",
+      "direction": "backward",
+      "shape_a": [
+        16,
+        127
+      ],
+      "shape_b": [
+        127,
+        11
+      ],
+      "seed": 20261049,
+      "native_ms": 0.19998820032924414,
+      "triton_ms": 0.193660999648273,
+      "flaggems_ms": null,
+      "speedup_vs_native": 1.0326715275272904,
+      "speedup_vs_flaggems": null,
+      "flaggems_status": "no_equivalent_entry"
+    },
+    {
+      "case": "large_input",
+      "dtype": "float16",
+      "direction": "forward",
+      "shape_a": [
+        16,
+        127
+      ],
+      "shape_b": [
+        127,
+        11
+      ],
+      "seed": 20261049,
+      "native_ms": 0.04171987064182758,
+      "triton_ms": 0.09144308045506477,
+      "flaggems_ms": null,
+      "speedup_vs_native": 0.45623868349807806,
+      "speedup_vs_flaggems": null,
+      "flaggems_status": "error"
+    },
+    {
+      "case": "large_input",
+      "dtype": "float32",
+      "direction": "backward",
+      "shape_a": [
+        16,
+        127
+      ],
+      "shape_b": [
+        127,
+        11
+      ],
+      "seed": 20261046,
+      "native_ms": 0.2018279116600752,
+      "triton_ms": 0.19084207946434617,
+      "flaggems_ms": null,
+      "speedup_vs_native": 1.0575650413502302,
+      "speedup_vs_flaggems": null,
+      "flaggems_status": "no_equivalent_entry"
+    },
+    {
+      "case": "large_input",
+      "dtype": "float32",
+      "direction": "forward",
+      "shape_a": [
+        16,
+        127
+      ],
+      "shape_b": [
+        127,
+        11
+      ],
+      "seed": 20261046,
+      "native_ms": 0.04181046038866043,
+      "triton_ms": 0.09340667864307761,
+      "flaggems_ms": null,
+      "speedup_vs_native": 0.44761746157815036,
+      "speedup_vs_flaggems": null,
+      "flaggems_status": "error"
+    },
+    {
+      "case": "matrix_regular",
+      "dtype": "bfloat16",
+      "direction": "backward",
+      "shape_a": [
+        128,
+        256
+      ],
+      "shape_b": [
+        256,
+        192
+      ],
+      "seed": 20260944,
+      "native_ms": 0.2029394102282822,
+      "triton_ms": 0.18908814992755651,
+      "flaggems_ms": null,
+      "speedup_vs_native": 1.073252926246475,
+      "speedup_vs_flaggems": null,
+      "flaggems_status": "no_equivalent_entry"
+    },
+    {
+      "case": "matrix_regular",
+      "dtype": "bfloat16",
+      "direction": "forward",
+      "shape_a": [
+        128,
+        256
+      ],
+      "shape_b": [
+        256,
+        192
+      ],
+      "seed": 20260944,
+      "native_ms": 0.04743762081488967,
+      "triton_ms": 0.09912963025271893,
+      "flaggems_ms": null,
+      "speedup_vs_native": 0.47854128673690427,
+      "speedup_vs_flaggems": null,
+      "flaggems_status": "error"
+    },
+    {
+      "case": "matrix_regular",
+      "dtype": "float16",
+      "direction": "backward",
+      "shape_a": [
+        128,
+        256
+      ],
+      "shape_b": [
+        256,
+        192
+      ],
+      "seed": 20260941,
+      "native_ms": 0.20569524029269814,
+      "triton_ms": 0.19077016972005367,
+      "flaggems_ms": null,
+      "speedup_vs_native": 1.078235871963349,
+      "speedup_vs_flaggems": null,
+      "flaggems_status": "no_equivalent_entry"
+    },
+    {
+      "case": "matrix_regular",
+      "dtype": "float16",
+      "direction": "forward",
+      "shape_a": [
+        128,
+        256
+      ],
+      "shape_b": [
+        256,
+        192
+      ],
+      "seed": 20260941,
+      "native_ms": 0.04138290183618665,
+      "triton_ms": 0.092237398494035,
+      "flaggems_ms": null,
+      "speedup_vs_native": 0.44865642908242775,
+      "speedup_vs_flaggems": null,
+      "flaggems_status": "error"
+    },
+    {
+      "case": "matrix_regular",
+      "dtype": "float32",
+      "direction": "backward",
+      "shape_a": [
+        128,
+        256
+      ],
+      "shape_b": [
+        256,
+        192
+      ],
+      "seed": 20260938,
+      "native_ms": 0.2018522098660469,
+      "triton_ms": 0.19200157141312957,
+      "flaggems_ms": null,
+      "speedup_vs_native": 1.0513049887061692,
+      "speedup_vs_flaggems": null,
+      "flaggems_status": "no_equivalent_entry"
+    },
+    {
+      "case": "matrix_regular",
+      "dtype": "float32",
+      "direction": "forward",
+      "shape_a": [
+        128,
+        256
+      ],
+      "shape_b": [
+        256,
+        192
+      ],
+      "seed": 20260938,
+      "native_ms": 0.04260909045115113,
+      "triton_ms": 0.0928316405043006,
+      "flaggems_ms": null,
+      "speedup_vs_native": 0.45899318615593343,
+      "speedup_vs_flaggems": null,
+      "flaggems_status": "error"
+    },
+    {
+      "case": "matrix_tail",
+      "dtype": "bfloat16",
+      "direction": "backward",
+      "shape_a": [
+        63,
+        127
+      ],
+      "shape_b": [
+        127,
+        65
+      ],
+      "seed": 20260935,
+      "native_ms": 0.20264083053916693,
+      "triton_ms": 0.18917982932180166,
+      "flaggems_ms": null,
+      "speedup_vs_native": 1.0711545267041531,
+      "speedup_vs_flaggems": null,
+      "flaggems_status": "no_equivalent_entry"
+    },
+    {
+      "case": "matrix_tail",
+      "dtype": "bfloat16",
+      "direction": "forward",
+      "shape_a": [
+        63,
+        127
+      ],
+      "shape_b": [
+        127,
+        65
+      ],
+      "seed": 20260935,
+      "native_ms": 0.04352969117462635,
+      "triton_ms": 0.09321680059656501,
+      "flaggems_ms": null,
+      "speedup_vs_native": 0.46697259395352386,
+      "speedup_vs_flaggems": null,
+      "flaggems_status": "error"
+    },
+    {
+      "case": "matrix_tail",
+      "dtype": "float16",
+      "direction": "backward",
+      "shape_a": [
+        63,
+        127
+      ],
+      "shape_b": [
+        127,
+        65
+      ],
+      "seed": 20260932,
+      "native_ms": 0.2003980497829616,
+      "triton_ms": 0.19253260921686888,
+      "flaggems_ms": null,
+      "speedup_vs_native": 1.0408525111568663,
+      "speedup_vs_flaggems": null,
+      "flaggems_status": "no_equivalent_entry"
+    },
+    {
+      "case": "matrix_tail",
+      "dtype": "float16",
+      "direction": "forward",
+      "shape_a": [
+        63,
+        127
+      ],
+      "shape_b": [
+        127,
+        65
+      ],
+      "seed": 20260932,
+      "native_ms": 0.04105024039745331,
+      "triton_ms": 0.09264996042475104,
+      "flaggems_ms": null,
+      "speedup_vs_native": 0.44306808345367527,
+      "speedup_vs_flaggems": null,
+      "flaggems_status": "error"
+    },
+    {
+      "case": "matrix_tail",
+      "dtype": "float32",
+      "direction": "backward",
+      "shape_a": [
+        63,
+        127
+      ],
+      "shape_b": [
+        127,
+        65
+      ],
+      "seed": 20260929,
+      "native_ms": 0.199046079069376,
+      "triton_ms": 0.18535661045461893,
+      "flaggems_ms": null,
+      "speedup_vs_native": 1.0738547634270033,
+      "speedup_vs_flaggems": null,
+      "flaggems_status": "no_equivalent_entry"
+    },
+    {
+      "case": "matrix_tail",
+      "dtype": "float32",
+      "direction": "forward",
+      "shape_a": [
+        63,
+        127
+      ],
+      "shape_b": [
+        127,
+        65
+      ],
+      "seed": 20260929,
+      "native_ms": 0.04224742064252496,
+      "triton_ms": 0.09221988962963223,
+      "flaggems_ms": null,
+      "speedup_vs_native": 0.4581161483948464,
+      "speedup_vs_flaggems": null,
+      "flaggems_status": "error"
+    },
+    {
+      "case": "matrix_tiny",
+      "dtype": "bfloat16",
+      "direction": "backward",
+      "shape_a": [
+        2,
+        2
+      ],
+      "shape_b": [
+        2,
+        2
+      ],
+      "seed": 20261061,
+      "native_ms": 0.2005268493667245,
+      "triton_ms": 0.18640050198882818,
+      "flaggems_ms": null,
+      "speedup_vs_native": 1.0757849213235646,
+      "speedup_vs_flaggems": null,
+      "flaggems_status": "no_equivalent_entry"
+    },
+    {
+      "case": "matrix_tiny",
+      "dtype": "bfloat16",
+      "direction": "forward",
+      "shape_a": [
+        2,
+        2
+      ],
+      "shape_b": [
+        2,
+        2
+      ],
+      "seed": 20261061,
+      "native_ms": 0.045901271514594555,
+      "triton_ms": 0.09163264883682132,
+      "flaggems_ms": null,
+      "speedup_vs_native": 0.5009270396224731,
+      "speedup_vs_flaggems": null,
+      "flaggems_status": "error"
+    },
+    {
+      "case": "matrix_tiny",
+      "dtype": "float16",
+      "direction": "backward",
+      "shape_a": [
+        2,
+        2
+      ],
+      "shape_b": [
+        2,
+        2
+      ],
+      "seed": 20261058,
+      "native_ms": 0.19984520971775055,
+      "triton_ms": 0.19273317884653807,
+      "flaggems_ms": null,
+      "speedup_vs_native": 1.0369009161462301,
+      "speedup_vs_flaggems": null,
+      "flaggems_status": "no_equivalent_entry"
+    },
+    {
+      "case": "matrix_tiny",
+      "dtype": "float16",
+      "direction": "forward",
+      "shape_a": [
+        2,
+        2
+      ],
+      "shape_b": [
+        2,
+        2
+      ],
+      "seed": 20261058,
+      "native_ms": 0.04106303909793496,
+      "triton_ms": 0.09339688112959266,
+      "flaggems_ms": null,
+      "speedup_vs_native": 0.43966178100699127,
+      "speedup_vs_flaggems": null,
+      "flaggems_status": "error"
+    },
+    {
+      "case": "matrix_tiny",
+      "dtype": "float32",
+      "direction": "backward",
+      "shape_a": [
+        2,
+        2
+      ],
+      "shape_b": [
+        2,
+        2
+      ],
+      "seed": 20261055,
+      "native_ms": 0.19901148974895477,
+      "triton_ms": 0.190011749509722,
+      "flaggems_ms": null,
+      "speedup_vs_native": 1.047364124915719,
+      "speedup_vs_flaggems": null,
+      "flaggems_status": "no_equivalent_entry"
+    },
+    {
+      "case": "matrix_tiny",
+      "dtype": "float32",
+      "direction": "forward",
+      "shape_a": [
+        2,
+        2
+      ],
+      "shape_b": [
+        2,
+        2
+      ],
+      "seed": 20261055,
+      "native_ms": 0.04206513985991478,
+      "triton_ms": 0.09210549993440509,
+      "flaggems_ms": null,
+      "speedup_vs_native": 0.4567060587030348,
+      "speedup_vs_flaggems": null,
+      "flaggems_status": "error"
+    },
+    {
+      "case": "matrix_vector",
+      "dtype": "bfloat16",
+      "direction": "backward",
+      "shape_a": [
+        37,
+        65
+      ],
+      "shape_b": [
+        65
+      ],
+      "seed": 20260980,
+      "native_ms": 0.18225119914859533,
+      "triton_ms": 0.19316804828122258,
+      "flaggems_ms": null,
+      "speedup_vs_native": 0.9434852232045435,
+      "speedup_vs_flaggems": null,
+      "flaggems_status": "no_equivalent_entry"
+    },
+    {
+      "case": "matrix_vector",
+      "dtype": "bfloat16",
+      "direction": "forward",
+      "shape_a": [
+        37,
+        65
+      ],
+      "shape_b": [
+        65
+      ],
+      "seed": 20260980,
+      "native_ms": 0.04562248941510916,
+      "triton_ms": 0.13298175996169448,
+      "flaggems_ms": null,
+      "speedup_vs_native": 0.34307328635333717,
+      "speedup_vs_flaggems": null,
+      "flaggems_status": "error"
+    },
+    {
+      "case": "matrix_vector",
+      "dtype": "float16",
+      "direction": "backward",
+      "shape_a": [
+        37,
+        65
+      ],
+      "shape_b": [
+        65
+      ],
+      "seed": 20260977,
+      "native_ms": 0.19349141046404839,
+      "triton_ms": 0.19829995930194855,
+      "flaggems_ms": null,
+      "speedup_vs_native": 0.9757511355280802,
+      "speedup_vs_flaggems": null,
+      "flaggems_status": "no_equivalent_entry"
+    },
+    {
+      "case": "matrix_vector",
+      "dtype": "float16",
+      "direction": "forward",
+      "shape_a": [
+        37,
+        65
+      ],
+      "shape_b": [
+        65
+      ],
+      "seed": 20260977,
+      "native_ms": 0.043709869496524334,
+      "triton_ms": 0.10120382998138666,
+      "flaggems_ms": null,
+      "speedup_vs_native": 0.4318993609684873,
+      "speedup_vs_flaggems": null,
+      "flaggems_status": "error"
+    },
+    {
+      "case": "matrix_vector",
+      "dtype": "float32",
+      "direction": "backward",
+      "shape_a": [
+        37,
+        65
+      ],
+      "shape_b": [
+        65
+      ],
+      "seed": 20260974,
+      "native_ms": 0.18944221083074808,
+      "triton_ms": 0.19456370966508985,
+      "flaggems_ms": null,
+      "speedup_vs_native": 0.9736770087126854,
+      "speedup_vs_flaggems": null,
+      "flaggems_status": "no_equivalent_entry"
+    },
+    {
+      "case": "matrix_vector",
+      "dtype": "float32",
+      "direction": "forward",
+      "shape_a": [
+        37,
+        65
+      ],
+      "shape_b": [
+        65
+      ],
+      "seed": 20260974,
+      "native_ms": 0.04403133876621723,
+      "triton_ms": 0.10313934180885553,
+      "flaggems_ms": null,
+      "speedup_vs_native": 0.4269111863038543,
+      "speedup_vs_flaggems": null,
+      "flaggems_status": "error"
+    },
+    {
+      "case": "noncontiguous",
+      "dtype": "bfloat16",
+      "direction": "backward",
+      "shape_a": [
+        65,
+        37
+      ],
+      "shape_b": [
+        37,
+        29
+      ],
+      "seed": 20260998,
+      "native_ms": 0.20770304836332798,
+      "triton_ms": 0.18914483953267336,
+      "flaggems_ms": null,
+      "speedup_vs_native": 1.09811638993962,
+      "speedup_vs_flaggems": null,
+      "flaggems_status": "no_equivalent_entry"
+    },
+    {
+      "case": "noncontiguous",
+      "dtype": "bfloat16",
+      "direction": "forward",
+      "shape_a": [
+        65,
+        37
+      ],
+      "shape_b": [
+        37,
+        29
+      ],
+      "seed": 20260998,
+      "native_ms": 0.06583534879609942,
+      "triton_ms": 0.09863588027656078,
+      "flaggems_ms": null,
+      "speedup_vs_native": 0.6674584199127802,
+      "speedup_vs_flaggems": null,
+      "flaggems_status": "error"
+    },
+    {
+      "case": "noncontiguous",
+      "dtype": "float16",
+      "direction": "backward",
+      "shape_a": [
+        65,
+        37
+      ],
+      "shape_b": [
+        37,
+        29
+      ],
+      "seed": 20260995,
+      "native_ms": 0.20700431196019053,
+      "triton_ms": 0.1854069996625185,
+      "flaggems_ms": null,
+      "speedup_vs_native": 1.11648595973714,
+      "speedup_vs_flaggems": null,
+      "flaggems_status": "no_equivalent_entry"
+    },
+    {
+      "case": "noncontiguous",
+      "dtype": "float16",
+      "direction": "forward",
+      "shape_a": [
+        65,
+        37
+      ],
+      "shape_b": [
+        37,
+        29
+      ],
+      "seed": 20260995,
+      "native_ms": 0.06414100993424654,
+      "triton_ms": 0.09835379896685481,
+      "flaggems_ms": null,
+      "speedup_vs_native": 0.6521457290720619,
+      "speedup_vs_flaggems": null,
+      "flaggems_status": "error"
+    },
+    {
+      "case": "noncontiguous",
+      "dtype": "float32",
+      "direction": "backward",
+      "shape_a": [
+        65,
+        37
+      ],
+      "shape_b": [
+        37,
+        29
+      ],
+      "seed": 20260992,
+      "native_ms": 0.20711870165541768,
+      "triton_ms": 0.18630251055583358,
+      "flaggems_ms": null,
+      "speedup_vs_native": 1.1117332828069735,
+      "speedup_vs_flaggems": null,
+      "flaggems_status": "no_equivalent_entry"
+    },
+    {
+      "case": "noncontiguous",
+      "dtype": "float32",
+      "direction": "forward",
+      "shape_a": [
+        65,
+        37
+      ],
+      "shape_b": [
+        37,
+        29
+      ],
+      "seed": 20260992,
+      "native_ms": 0.06533479085192084,
+      "triton_ms": 0.09892324917018414,
+      "flaggems_ms": null,
+      "speedup_vs_native": 0.6604594107045668,
+      "speedup_vs_flaggems": null,
+      "flaggems_status": "error"
+    },
+    {
+      "case": "rank_one",
+      "dtype": "bfloat16",
+      "direction": "backward",
+      "shape_a": [
+        37,
+        1
+      ],
+      "shape_b": [
+        1,
+        65
+      ],
+      "seed": 20261070,
+      "native_ms": 0.17494641011580825,
+      "triton_ms": 0.18117191037163138,
+      "flaggems_ms": null,
+      "speedup_vs_native": 0.9656376077116315,
+      "speedup_vs_flaggems": null,
+      "flaggems_status": "no_equivalent_entry"
+    },
+    {
+      "case": "rank_one",
+      "dtype": "bfloat16",
+      "direction": "forward",
+      "shape_a": [
+        37,
+        1
+      ],
+      "shape_b": [
+        1,
+        65
+      ],
+      "seed": 20261070,
+      "native_ms": 0.043474999256432056,
+      "triton_ms": 0.09858068078756332,
+      "flaggems_ms": null,
+      "speedup_vs_native": 0.4410093226087433,
+      "speedup_vs_flaggems": null,
+      "flaggems_status": "error"
+    },
+    {
+      "case": "rank_one",
+      "dtype": "float16",
+      "direction": "backward",
+      "shape_a": [
+        37,
+        1
+      ],
+      "shape_b": [
+        1,
+        65
+      ],
+      "seed": 20261067,
+      "native_ms": 0.17178691923618317,
+      "triton_ms": 0.18419611966237426,
+      "flaggems_ms": null,
+      "speedup_vs_native": 0.932630500311642,
+      "speedup_vs_flaggems": null,
+      "flaggems_status": "no_equivalent_entry"
+    },
+    {
+      "case": "rank_one",
+      "dtype": "float16",
+      "direction": "forward",
+      "shape_a": [
+        37,
+        1
+      ],
+      "shape_b": [
+        1,
+        65
+      ],
+      "seed": 20261067,
+      "native_ms": 0.046999258920550346,
+      "triton_ms": 0.09240347892045975,
+      "flaggems_ms": null,
+      "speedup_vs_native": 0.508630838033782,
+      "speedup_vs_flaggems": null,
+      "flaggems_status": "error"
+    },
+    {
+      "case": "rank_one",
+      "dtype": "float32",
+      "direction": "backward",
+      "shape_a": [
+        37,
+        1
+      ],
+      "shape_b": [
+        1,
+        65
+      ],
+      "seed": 20261064,
+      "native_ms": 0.2400963194668293,
+      "triton_ms": 0.18207711167633533,
+      "flaggems_ms": null,
+      "speedup_vs_native": 1.318651846222332,
+      "speedup_vs_flaggems": null,
+      "flaggems_status": "no_equivalent_entry"
+    },
+    {
+      "case": "rank_one",
+      "dtype": "float32",
+      "direction": "forward",
+      "shape_a": [
+        37,
+        1
+      ],
+      "shape_b": [
+        1,
+        65
+      ],
+      "seed": 20261064,
+      "native_ms": 0.04173757042735815,
+      "triton_ms": 0.10454881004989147,
+      "flaggems_ms": null,
+      "speedup_vs_native": 0.39921612123027195,
+      "speedup_vs_flaggems": null,
+      "flaggems_status": "error"
+    },
+    {
+      "case": "vector_matrix",
+      "dtype": "bfloat16",
+      "direction": "backward",
+      "shape_a": [
+        65
+      ],
+      "shape_b": [
+        65,
+        29
+      ],
+      "seed": 20260989,
+      "native_ms": 0.18562617944553494,
+      "triton_ms": 0.19502087961882353,
+      "flaggems_ms": null,
+      "speedup_vs_native": 0.9518272084935167,
+      "speedup_vs_flaggems": null,
+      "flaggems_status": "no_equivalent_entry"
+    },
+    {
+      "case": "vector_matrix",
+      "dtype": "bfloat16",
+      "direction": "forward",
+      "shape_a": [
+        65
+      ],
+      "shape_b": [
+        65,
+        29
+      ],
+      "seed": 20260989,
+      "native_ms": 0.045641991309821606,
+      "triton_ms": 0.0985297909937799,
+      "flaggems_ms": null,
+      "speedup_vs_native": 0.46323036768344455,
+      "speedup_vs_flaggems": null,
+      "flaggems_status": "error"
+    },
+    {
+      "case": "vector_matrix",
+      "dtype": "float16",
+      "direction": "backward",
+      "shape_a": [
+        65
+      ],
+      "shape_b": [
+        65,
+        29
+      ],
+      "seed": 20260986,
+      "native_ms": 0.18179494887590408,
+      "triton_ms": 0.1929901703260839,
+      "flaggems_ms": null,
+      "speedup_vs_native": 0.941990716774518,
+      "speedup_vs_flaggems": null,
+      "flaggems_status": "no_equivalent_entry"
+    },
+    {
+      "case": "vector_matrix",
+      "dtype": "float16",
+      "direction": "forward",
+      "shape_a": [
+        65
+      ],
+      "shape_b": [
+        65,
+        29
+      ],
+      "seed": 20260986,
+      "native_ms": 0.04482907010242343,
+      "triton_ms": 0.10010553058236837,
+      "flaggems_ms": null,
+      "speedup_vs_native": 0.4478181159585122,
+      "speedup_vs_flaggems": null,
+      "flaggems_status": "error"
+    },
+    {
+      "case": "vector_matrix",
+      "dtype": "float32",
+      "direction": "backward",
+      "shape_a": [
+        65
+      ],
+      "shape_b": [
+        65,
+        29
+      ],
+      "seed": 20260983,
+      "native_ms": 0.1861955295316875,
+      "triton_ms": 0.21401003934442997,
+      "flaggems_ms": null,
+      "speedup_vs_native": 0.8700317522582316,
+      "speedup_vs_flaggems": null,
+      "flaggems_status": "no_equivalent_entry"
+    },
+    {
+      "case": "vector_matrix",
+      "dtype": "float32",
+      "direction": "forward",
+      "shape_a": [
+        65
+      ],
+      "shape_b": [
+        65,
+        29
+      ],
+      "seed": 20260983,
+      "native_ms": 0.04618503851816058,
+      "triton_ms": 0.100134729873389,
+      "flaggems_ms": null,
+      "speedup_vs_native": 0.46122897197163504,
+      "speedup_vs_flaggems": null,
+      "flaggems_status": "error"
+    },
+    {
+      "case": "zero_input",
+      "dtype": "bfloat16",
+      "direction": "backward",
+      "shape_a": [
+        7,
+        17
+      ],
+      "shape_b": [
+        17,
+        9
+      ],
+      "seed": 20261043,
+      "native_ms": 0.20282403100281954,
+      "triton_ms": 0.1930920616723597,
+      "flaggems_ms": null,
+      "speedup_vs_native": 1.0504006702614896,
+      "speedup_vs_flaggems": null,
+      "flaggems_status": "no_equivalent_entry"
+    },
+    {
+      "case": "zero_input",
+      "dtype": "bfloat16",
+      "direction": "forward",
+      "shape_a": [
+        7,
+        17
+      ],
+      "shape_b": [
+        17,
+        9
+      ],
+      "seed": 20261043,
+      "native_ms": 0.04257509019225836,
+      "triton_ms": 0.09627940133213997,
+      "flaggems_ms": null,
+      "speedup_vs_native": 0.442203520204544,
+      "speedup_vs_flaggems": null,
+      "flaggems_status": "error"
+    },
+    {
+      "case": "zero_input",
+      "dtype": "float16",
+      "direction": "backward",
+      "shape_a": [
+        7,
+        17
+      ],
+      "shape_b": [
+        17,
+        9
+      ],
+      "seed": 20261040,
+      "native_ms": 0.19725325983017683,
+      "triton_ms": 0.2022619778290391,
+      "flaggems_ms": null,
+      "speedup_vs_native": 0.9752364826418544,
+      "speedup_vs_flaggems": null,
+      "flaggems_status": "no_equivalent_entry"
+    },
+    {
+      "case": "zero_input",
+      "dtype": "float16",
+      "direction": "forward",
+      "shape_a": [
+        7,
+        17
+      ],
+      "shape_b": [
+        17,
+        9
+      ],
+      "seed": 20261040,
+      "native_ms": 0.04219091963022947,
+      "triton_ms": 0.09090051986277103,
+      "flaggems_ms": null,
+      "speedup_vs_native": 0.4641438761177984,
+      "speedup_vs_flaggems": null,
+      "flaggems_status": "error"
+    },
+    {
+      "case": "zero_input",
+      "dtype": "float32",
+      "direction": "backward",
+      "shape_a": [
+        7,
+        17
+      ],
+      "shape_b": [
+        17,
+        9
+      ],
+      "seed": 20261037,
+      "native_ms": 0.19903798820450902,
+      "triton_ms": 0.19055821001529694,
+      "flaggems_ms": null,
+      "speedup_vs_native": 1.044499673818994,
+      "speedup_vs_flaggems": null,
+      "flaggems_status": "no_equivalent_entry"
+    },
+    {
+      "case": "zero_input",
+      "dtype": "float32",
+      "direction": "forward",
+      "shape_a": [
+        7,
+        17
+      ],
+      "shape_b": [
+        17,
+        9
+      ],
+      "seed": 20261037,
+      "native_ms": 0.04232991021126509,
+      "triton_ms": 0.09308111853897572,
+      "flaggems_ms": null,
+      "speedup_vs_native": 0.4547636607261047,
+      "speedup_vs_flaggems": null,
+      "flaggems_status": "error"
+    }
+  ],
+  "shared_source_sha256": {
+    "ops/matmul/kernel/backends/p800_kunlunxin.py": "e3e255bf73a14d1440faf692de823750268881eb0b85929660cab9587b42cb04",
+    "ops/matmul/goldendata/inputs_spec.yaml": "6ac6e18331a48f00a33128ecb92da2e59993d2da90b39bfb2df5026de7f2a668",
+    "ops/matmul/script/bench_perf.py": "f3ad9e58dea2c40b3f689024863fa98b9d48b61cbdafc17e6f44444c32234510"
+  },
+  "runs": {
+    "main": {
+      "sha256": "2cfee4eed07ac7b395fa104f1a6faaeb64c9c9e0781ebfae831079c58e72fd5d",
+      "source_sha256": {
+        "ops/matmul/script/perf_common.py": "2d8a4d39e58b10586fb153df7dd78a5f1920d3d5c3996a1af3a0a80bd577bbb2"
+      }
+    },
+    "vector_forward": {
+      "sha256": "8b29d7412c86ec492ffb1a1a4b24f4cdd654b1a9b2f6ccde4a3374c6cf67af66",
+      "source_sha256": {
+        "ops/matmul/script/perf_common.py": "70c45d5f33b7e76c4e81b8989b86196828c780a0b9be185c91e3011034bcbc6b"
+      },
+      "replaces": [
+        [
+          "dot",
+          "bfloat16",
+          "forward"
+        ],
+        [
+          "dot",
+          "float16",
+          "forward"
+        ],
+        [
+          "dot",
+          "float32",
+          "forward"
+        ],
+        [
+          "matrix_vector",
+          "bfloat16",
+          "forward"
+        ],
+        [
+          "matrix_vector",
+          "float16",
+          "forward"
+        ],
+        [
+          "matrix_vector",
+          "float32",
+          "forward"
+        ],
+        [
+          "vector_matrix",
+          "bfloat16",
+          "forward"
+        ],
+        [
+          "vector_matrix",
+          "float16",
+          "forward"
+        ],
+        [
+          "vector_matrix",
+          "float32",
+          "forward"
+        ]
+      ]
+    }
+  }
+}

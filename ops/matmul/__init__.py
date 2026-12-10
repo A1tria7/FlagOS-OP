@@ -1,8 +1,4 @@
-"""ops.matmul — aten::matmul 算子包（issue #55; 公共骨架, PPU 首交付）。
-
-⚠️ 公共目录: PR #35（P800）/ PR #53（MLU590）在途——合入时按 MERGE.md
-七步流程合并平台范围, 不互相推广（issue #55 明确排除项条款）。
-"""
+"""Multi-platform ``aten::matmul`` implementation package."""
 from __future__ import annotations
 
 import importlib
@@ -22,4 +18,19 @@ def __getattr__(name: str):
     raise AttributeError(f"ops.matmul has no attribute {name!r}")
 
 
-__all__ = ["register_a1", "reference", "matmul_ppu"]
+def matmul_p800(a, b):
+    return _pkg_import("kernel.backends.p800_kunlunxin").matmul_p800(a, b)
+
+
+def matmul_mlu590(a, b):
+    return _pkg_import("kernel.backends.mlu590").matmul_mlu(a, b)
+
+
+def matmul_biren(a, b):
+    return _pkg_import("kernel.backends.biren").matmul_biren(a, b)
+
+
+__all__ = [
+    "register_a1", "reference", "matmul_ppu", "matmul_p800",
+    "matmul_mlu590", "matmul_biren",
+]

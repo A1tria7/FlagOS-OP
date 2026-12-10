@@ -1,0 +1,42 @@
+name: biren
+schema: 1
+description: Biren166M torch-level SUPA compatibility environment
+collected_at: "2026-12-09"
+hardware_collected_at: "2026-12-09"
+family: biren
+scope:
+  - ops/matmul FP32/BF16 torch-level kernel, A1 and three-layer tests
+hardware:
+  model: Biren166M
+  count: 1
+  memory_per_device: 65024 MiB
+  driver: "1.12.0"
+  firmware: "1.12.0"
+  runtime: "SUPA 1.12"
+  monitoring: "brsmi"
+  visible_device: "0"
+system:
+  os: Linux
+  kernel: "5.15.0-119-generic"
+  platform: x86_64
+python: "3.10.12"
+packages:
+  torch: "2.8.0+cpu"
+  torch-br: "1.11.0.20800+br1xx"
+  triton: "(未安装)"
+  flag_gems: "(未安装)"
+  vllm: "(未安装)"
+notes: |-
+  Image: birensupa-pytorch:26.05.rc1-py310-pt2.8.0-br1xx.
+  Device type is supa; both torch_br and br_generator must be imported.
+  BR10x matmul supports FP32/BF16 but not FP16.
+  This lock covers the torch-level compatibility environment only. The
+  2026-12-09 final C1 and performance rerun used torch_br 1.11.0. A separate
+  vLLM C2 profile covers the torch_br 1.8.7 real-engine verification
+  environment.
+base_images:
+  - image_id: biren-br166-operator-runtime-v1
+    relation: version-aligned
+evidence:
+  - path: ops/matmul/reports/biren.md
+    note: Biren166M FP32/BF16 精度、三层、执行模式和性能边界

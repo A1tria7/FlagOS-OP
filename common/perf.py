@@ -79,6 +79,14 @@ def _sync(device: Optional[str]) -> None:
         return
     try:
         import torch
+        if device and device.startswith("mlu"):
+            if hasattr(torch, "mlu") and torch.mlu.is_available():
+                torch.mlu.synchronize()
+            return
+        if device and device.startswith("supa"):
+            if hasattr(torch, "supa"):
+                torch.supa.synchronize()
+            return
         if torch.cuda.is_available():
             torch.cuda.synchronize(torch.device(device) if device else None)
             return

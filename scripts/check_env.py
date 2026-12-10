@@ -63,6 +63,7 @@ def main() -> int:
     n_bad = 0
     for pkg, want in lock["packages"].items():
         dist = DIST.get(pkg, pkg)
+        want = str(want) if want is not None else "(未安装)"
         got = _package_version(pkg, dist)
         ok = got == want
         n_bad += not ok

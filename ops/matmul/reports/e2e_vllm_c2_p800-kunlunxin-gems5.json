@@ -1,0 +1,1603 @@
+{
+  "status": "PASS",
+  "evidence_level": "C2",
+  "profile": "p800-kunlunxin-gems5",
+  "base_commit": "1fad18715c2fe23ce626140a45be503267495348",
+  "working_tree_modified": true,
+  "started_at": "2026-12-08T16:27:15.150392+00:00",
+  "model_manifest": {
+    "architecture": "Gemma3nForCausalLM",
+    "weights": "fixed random, NOT pretrained",
+    "seed": 20261104,
+    "parameters": 1727168,
+    "torch": "2.9.0+cu129",
+    "transformers": "4.57.6",
+    "checkpoint_serialization": "original text state_dict names; tied lm_head.weight omitted",
+    "generator_sha256": "c497306eebf0dcbe931336e3497ae215b5d7e988496423dfef586157986e3270",
+    "files": {
+      "config.json": "3f9f09c8e0260c01fcc71ccba8ca25ae2759f01c955387af70b33760b60573d2",
+      "generation_config.json": "83c41244d156220bfebdfa0ba2b9b8e649f8f26aca7842238dd45259662d3176",
+      "model.safetensors": "dba53cc31169a2e131d52df908d66cac3348e47f5acf58f8513271218df07603"
+    }
+  },
+  "tests": [
+    {
+      "name": "baseline",
+      "command": [
+        "/root/miniconda/envs/python310_torch29_cuda/bin/python",
+        "-B",
+        "-u",
+        "/work/FlagOS-OP/ops/matmul/test/real_model_runner.py",
+        "--model",
+        "/work/models/matmul-gemma3n-fixed",
+        "--out",
+        "/work/results/matmul-gems5-20261209/c2-native-dist-tp2/baseline.json",
+        "--tensor-parallel-size",
+        "2",
+        "--dtype",
+        "bfloat16"
+      ],
+      "env_overrides": {
+        "TMPDIR": "/work/results/matmul-gems5-20261209/c2-native-dist-tp2/runtime/baseline/tmp",
+        "TRITON_CACHE_DIR": "/work/results/matmul-gems5-20261209/c2-native-dist-tp2/runtime/baseline/triton",
+        "XDG_CACHE_HOME": "/work/results/matmul-gems5-20261209/c2-native-dist-tp2/runtime/baseline/cache",
+        "HF_HOME": "/work/results/matmul-gems5-20261209/c2-native-dist-tp2/runtime/baseline/hf",
+        "VLLM_RPC_BASE_PATH": "/work/tmp/matmul-ipc/11d5810ab9df/baseline"
+      },
+      "exit_code": 0,
+      "seconds": 47.618
+    },
+    {
+      "name": "baseline_repeat",
+      "command": [
+        "/root/miniconda/envs/python310_torch29_cuda/bin/python",
+        "-B",
+        "-u",
+        "/work/FlagOS-OP/ops/matmul/test/real_model_runner.py",
+        "--model",
+        "/work/models/matmul-gemma3n-fixed",
+        "--out",
+        "/work/results/matmul-gems5-20261209/c2-native-dist-tp2/baseline_repeat.json",
+        "--tensor-parallel-size",
+        "2",
+        "--dtype",
+        "bfloat16"
+      ],
+      "env_overrides": {
+        "TMPDIR": "/work/results/matmul-gems5-20261209/c2-native-dist-tp2/runtime/baseline_repeat/tmp",
+        "TRITON_CACHE_DIR": "/work/results/matmul-gems5-20261209/c2-native-dist-tp2/runtime/baseline_repeat/triton",
+        "XDG_CACHE_HOME": "/work/results/matmul-gems5-20261209/c2-native-dist-tp2/runtime/baseline_repeat/cache",
+        "HF_HOME": "/work/results/matmul-gems5-20261209/c2-native-dist-tp2/runtime/baseline_repeat/hf",
+        "VLLM_RPC_BASE_PATH": "/work/tmp/matmul-ipc/11d5810ab9df/baseline_repeat"
+      },
+      "exit_code": 0,
+      "seconds": 44.352
+    },
+    {
+      "name": "injected",
+      "command": [
+        "/root/miniconda/envs/python310_torch29_cuda/bin/python",
+        "-B",
+        "-u",
+        "/work/FlagOS-OP/ops/matmul/test/real_model_runner.py",
+        "--model",
+        "/work/models/matmul-gemma3n-fixed",
+        "--out",
+        "/work/results/matmul-gems5-20261209/c2-native-dist-tp2/injected.json",
+        "--tensor-parallel-size",
+        "2",
+        "--dtype",
+        "bfloat16",
+        "--marker",
+        "/work/results/matmul-gems5-20261209/c2-native-dist-tp2/generating"
+      ],
+      "env_overrides": {
+        "TMPDIR": "/work/results/matmul-gems5-20261209/c2-native-dist-tp2/runtime/injected/tmp",
+        "TRITON_CACHE_DIR": "/work/results/matmul-gems5-20261209/c2-native-dist-tp2/runtime/injected/triton",
+        "XDG_CACHE_HOME": "/work/results/matmul-gems5-20261209/c2-native-dist-tp2/runtime/injected/cache",
+        "HF_HOME": "/work/results/matmul-gems5-20261209/c2-native-dist-tp2/runtime/injected/hf",
+        "PYTHONPATH": "/work/FlagOS-OP/injection:/work/FlagOS-OP",
+        "VLLM_RPC_BASE_PATH": "/work/tmp/matmul-ipc/11d5810ab9df/injected",
+        "FLAGOS_A1_ATEN_INJECT": "1",
+        "FLAGOS_A1_OPS": "matmul",
+        "FLAGOS_TEMPLATES_ROOT": "/work/FlagOS-OP",
+        "A1_PLATFORM": "p800-kunlunxin-gems5",
+        "A1_DISPATCH_KEY": "CUDA",
+        "FLAGOS_A1_IMPL": "triton",
+        "FLAGOS_C2_COUNT_DIR": "/work/results/matmul-gems5-20261209/c2-native-dist-tp2/count",
+        "FLAGOS_C2_DUMP_MODE": "atexit",
+        "MATMUL_A1_TRACE_FILE": "/work/results/matmul-gems5-20261209/c2-native-dist-tp2/hits.{pid}.jsonl",
+        "MATMUL_A1_TRACE_MARKER": "/work/results/matmul-gems5-20261209/c2-native-dist-tp2/generating"
+      },
+      "exit_code": 0,
+      "seconds": 47.655
+    }
+  ],
+  "command": [
+    "ops/matmul/test/real_model.py",
+    "--base-commit",
+    "1fad18715c2fe23ce626140a45be503267495348",
+    "--model",
+    "/work/models/matmul-gemma3n-fixed",
+    "--out-dir",
+    "/work/results/matmul-gems5-20261209/c2-native-dist-tp2",
+    "--ipc-root",
+    "/work/tmp/matmul-ipc",
+    "--tensor-parallel-size",
+    "2",
+    "--dtype",
+    "bfloat16",
+    "--timeout",
+    "150"
+  ],
+  "software": {
+    "torch": "2.9.0+cu129",
+    "xmlir": "1.0.0.1",
+    "triton": "3.0.0+f69a5406",
+    "flag-gems": "5.0.0",
+    "xtorch-ops": "0.1.2935+50a5d6a4",
+    "vllm": "0.20.2+empty",
+    "vllm-plugin-fl": "0.2.0+g38e7dbc",
+    "transformers": "4.57.6",
+    "python": "3.10.18"
+  },
+  "source_sha256": {
+    "ops/matmul/register.py": "3f6489d6d9dfcb80f99bc031d1704c03c9e91c46e33c7a60fdb4ae6b58a21933",
+    "ops/matmul/kernel/triton_level.py": "e1beefc57985fc6549327c8d69fa30f3bea7b069ac74144314be96c6be92b0be",
+    "ops/matmul/kernel/_shape.py": "632456c3de9a5e9275511ca840c6fa79db086eb9507bd8f602dad6b7f4c86767",
+    "ops/matmul/kernel/backends/p800_kunlunxin.py": "e3e255bf73a14d1440faf692de823750268881eb0b85929660cab9587b42cb04",
+    "ops/matmul/test/real_model.py": "f891d87deaad38134d91cb171df147275500e409d9a07bae3a338dd9d60e4f72",
+    "ops/matmul/test/real_model_runner.py": "6ea8f401d66455cc76051fa44ff6713bb72317e5239a363b7544857252c06d55",
+    "ops/matmul/test/prepare_c2_model.py": "c497306eebf0dcbe931336e3497ae215b5d7e988496423dfef586157986e3270",
+    "injection/sitecustomize.py": "3a054d4b5df0704cd86f47c59aa9984b7f44d1aaf5b3ebb66080c5dc46f85e6d",
+    "injection/a1_aten_ops.py": "86a447c1a6cdc414c12c6a302e653b531ec19907712213cd2aae39214863ed5b"
+  },
+  "environment": {
+    "CUDA_VISIBLE_DEVICES": "0,1",
+    "XMLIR_MATMUL_FAST_MODE": null,
+    "OMP_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "VLLM_FL_FLAGOS_BLACKLIST": "bmm,copy_,lt,maximum",
+    "VLLM_FL_PREFER": "vendor",
+    "VLLM_FL_PLATFORM": "kunlunxin",
+    "VLLM_PLUGINS": "fl",
+    "USE_FLAGGEMS": "0",
+    "VLLM_FL_PER_OP": "attention_backend=vendor;rms_norm=reference;rotary_embedding=reference",
+    "VLLM_FL_CONFIG": null,
+    "VLLM_FL_FLAGOS_WHITELIST": null,
+    "USE_RESHAPE_AND_CACHE_FLASH": null,
+    "FLAGOS_MATMUL_C2_DEBUG": null,
+    "VLLM_FL_PLUGIN_MODULES": null,
+    "VLLM_FL_STRICT": null,
+    "VLLM_FL_OP_CONFIG": null,
+    "VLLM_WORKER_MULTIPROC_METHOD": "spawn",
+    "VLLM_DISABLE_PYNCCL": "1"
+  },
+  "baseline_stability": {
+    "passed": true,
+    "requests": 3,
+    "exact_token_sequences": 3,
+    "logprobs_compared": 3072,
+    "max_abs_logprob_error": 0.0,
+    "mean_abs_logprob_error": 0.0,
+    "abs_logprob_tolerance": 0.05
+  },
+  "output_comparison": {
+    "passed": true,
+    "requests": 3,
+    "exact_token_sequences": 3,
+    "logprobs_compared": 3072,
+    "max_abs_logprob_error": 0.0046520233154296875,
+    "mean_abs_logprob_error": 0.00010536362727483113,
+    "abs_logprob_tolerance": 0.05
+  },
+  "routing": {
+    "passed": true,
+    "completed_model_calls": 24,
+    "engine_pids": [
+      12418,
+      12419
+    ],
+    "routes": {
+      "CUDA:inference": 24
+    },
+    "input_shapes": {
+      "[[4, 256, 4], [4, 4, 4]]": 4,
+      "[[1, 256, 4], [1, 4, 4]]": 4,
+      "[[41, 256, 4], [41, 4, 4]]": 4,
+      "[[3, 256, 4], [3, 4, 4]]": 4,
+      "[[2, 256, 4], [2, 4, 4]]": 8
+    }
+  },
+  "generation_seconds": {
+    "baseline": 1.8398489952087402,
+    "baseline_repeat": 0.19335460662841797,
+    "injected": 1.5194525718688965
+  },
+  "finished_at": "2026-12-08T16:29:34.804357+00:00",
+  "consumer_type": "vllm-enginecore",
+  "acceptance_status": "complete-pending-review",
+  "hardware": {
+    "model": "Kunlunxin P800 OAM",
+    "physical_devices": [
+      4,
+      5
+    ],
+    "logical_devices": [
+      "cuda:0",
+      "cuda:1"
+    ],
+    "device_nodes": [
+      "/dev/xpu4",
+      "/dev/xpu7"
+    ],
+    "host_driver": "5.0.21.47",
+    "firmware": "1.0.2.51.2.9"
+  },
+  "output_token_ids": {
+    "baseline": [
+      [
+        45,
+        23,
+        23,
+        23
+      ],
+      [
+        167,
+        167,
+        167,
+        167
+      ],
+      [
+        57,
+        57,
+        57,
+        57
+      ]
+    ],
+    "baseline_repeat": [
+      [
+        45,
+        23,
+        23,
+        23
+      ],
+      [
+        167,
+        167,
+        167,
+        167
+      ],
+      [
+        57,
+        57,
+        57,
+        57
+      ]
+    ],
+    "injected": [
+      [
+        45,
+        23,
+        23,
+        23
+      ],
+      [
+        167,
+        167,
+        167,
+        167
+      ],
+      [
+        57,
+        57,
+        57,
+        57
+      ]
+    ]
+  },
+  "run_identity": {
+    "baseline": {
+      "engine_config": {
+        "model": "/work/models/matmul-gemma3n-fixed",
+        "tensor_parallel_size": 2,
+        "enforce_eager": true,
+        "disable_custom_all_reduce": true,
+        "max_model_len": 128,
+        "max_num_seqs": 3,
+        "max_num_batched_tokens": 128,
+        "gpu_memory_utilization": 0.05,
+        "dtype": "bfloat16",
+        "seed": 20261104,
+        "disable_log_stats": true,
+        "trust_remote_code": false,
+        "skip_tokenizer_init": true,
+        "enable_prefix_caching": false,
+        "enable_chunked_prefill": true,
+        "disable_sliding_window": true,
+        "max_logprobs": 256
+      },
+      "driver_pid": 11639,
+      "started_at_unix": 1796747275.7570813,
+      "finished_at_unix": 1796747277.5969303,
+      "runner_sha256": "6ea8f401d66455cc76051fa44ff6713bb72317e5239a363b7544857252c06d55"
+    },
+    "baseline_repeat": {
+      "engine_config": {
+        "model": "/work/models/matmul-gemma3n-fixed",
+        "tensor_parallel_size": 2,
+        "enforce_eager": true,
+        "disable_custom_all_reduce": true,
+        "max_model_len": 128,
+        "max_num_seqs": 3,
+        "max_num_batched_tokens": 128,
+        "gpu_memory_utilization": 0.05,
+        "dtype": "bfloat16",
+        "seed": 20261104,
+        "disable_log_stats": true,
+        "trust_remote_code": false,
+        "skip_tokenizer_init": true,
+        "enable_prefix_caching": false,
+        "enable_chunked_prefill": true,
+        "disable_sliding_window": true,
+        "max_logprobs": 256
+      },
+      "driver_pid": 12004,
+      "started_at_unix": 1796747321.9131734,
+      "finished_at_unix": 1796747322.106528,
+      "runner_sha256": "6ea8f401d66455cc76051fa44ff6713bb72317e5239a363b7544857252c06d55"
+    },
+    "injected": {
+      "engine_config": {
+        "model": "/work/models/matmul-gemma3n-fixed",
+        "tensor_parallel_size": 2,
+        "enforce_eager": true,
+        "disable_custom_all_reduce": true,
+        "max_model_len": 128,
+        "max_num_seqs": 3,
+        "max_num_batched_tokens": 128,
+        "gpu_memory_utilization": 0.05,
+        "dtype": "bfloat16",
+        "seed": 20261104,
+        "disable_log_stats": true,
+        "trust_remote_code": false,
+        "skip_tokenizer_init": true,
+        "enable_prefix_caching": false,
+        "enable_chunked_prefill": true,
+        "disable_sliding_window": true,
+        "max_logprobs": 256
+      },
+      "driver_pid": 12308,
+      "started_at_unix": 1796747368.2634635,
+      "finished_at_unix": 1796747369.782916,
+      "runner_sha256": "6ea8f401d66455cc76051fa44ff6713bb72317e5239a363b7544857252c06d55"
+    }
+  },
+  "installed_source_sha256": {
+    "vllm_gemma3n": {
+      "path": "/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/vllm/model_executor/models/gemma3n.py",
+      "sha256": "c9cee6b818dfaec0c839914f5222b865b19ab0667cc159e04d5954e966af96e3"
+    },
+    "vllm_fl_model_runner": {
+      "path": "/workspace/vllm-plugin-FL/vllm_fl/worker/model_runner.py",
+      "sha256": "ba1b46b7676b0920cf1383995a9f5d205f02c5aba6a25ae630782d5b4ed398db"
+    },
+    "vllm_fl_policy": {
+      "path": "/workspace/vllm-plugin-FL/vllm_fl/dispatch/config/kunlunxin.yaml",
+      "sha256": "29fa0ee419e10d4c03339ca3d0adaf4abe81fbf198a7177f331e88634adfbba3"
+    }
+  },
+  "worker_model_calls": [
+    {
+      "pid": 12418,
+      "op": "aten::matmul",
+      "dispatch_key": "CUDA",
+      "backend": "triton",
+      "inference": true,
+      "inputs": [
+        {
+          "shape": [
+            4,
+            256,
+            4
+          ],
+          "stride": [
+            1024,
+            4,
+            1
+          ],
+          "dtype": "torch.bfloat16",
+          "device": "cuda:0"
+        },
+        {
+          "shape": [
+            4,
+            4,
+            4
+          ],
+          "stride": [
+            16,
+            1,
+            4
+          ],
+          "dtype": "torch.bfloat16",
+          "device": "cuda:0"
+        }
+      ],
+      "stack": [
+        {
+          "file": "/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/vllm/model_executor/models/gemma3n.py",
+          "function": "predict"
+        }
+      ],
+      "started_at": 1796747368.2828453,
+      "finished_at": 1796747368.2831025,
+      "output_shape": [
+        4,
+        256,
+        4
+      ]
+    },
+    {
+      "pid": 12418,
+      "op": "aten::matmul",
+      "dispatch_key": "CUDA",
+      "backend": "triton",
+      "inference": true,
+      "inputs": [
+        {
+          "shape": [
+            4,
+            256,
+            4
+          ],
+          "stride": [
+            256,
+            1,
+            1024
+          ],
+          "dtype": "torch.bfloat16",
+          "device": "cuda:0"
+        },
+        {
+          "shape": [
+            4,
+            4,
+            4
+          ],
+          "stride": [
+            16,
+            1,
+            4
+          ],
+          "dtype": "torch.bfloat16",
+          "device": "cuda:0"
+        }
+      ],
+      "stack": [
+        {
+          "file": "/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/vllm/model_executor/models/gemma3n.py",
+          "function": "predict"
+        }
+      ],
+      "started_at": 1796747368.2897596,
+      "finished_at": 1796747368.2899814,
+      "output_shape": [
+        4,
+        256,
+        4
+      ]
+    },
+    {
+      "pid": 12418,
+      "op": "aten::matmul",
+      "dispatch_key": "CUDA",
+      "backend": "triton",
+      "inference": true,
+      "inputs": [
+        {
+          "shape": [
+            1,
+            256,
+            4
+          ],
+          "stride": [
+            1024,
+            4,
+            1
+          ],
+          "dtype": "torch.bfloat16",
+          "device": "cuda:0"
+        },
+        {
+          "shape": [
+            1,
+            4,
+            4
+          ],
+          "stride": [
+            16,
+            1,
+            4
+          ],
+          "dtype": "torch.bfloat16",
+          "device": "cuda:0"
+        }
+      ],
+      "stack": [
+        {
+          "file": "/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/vllm/model_executor/models/gemma3n.py",
+          "function": "predict"
+        }
+      ],
+      "started_at": 1796747368.3039265,
+      "finished_at": 1796747368.944387,
+      "output_shape": [
+        1,
+        256,
+        4
+      ]
+    },
+    {
+      "pid": 12418,
+      "op": "aten::matmul",
+      "dispatch_key": "CUDA",
+      "backend": "triton",
+      "inference": true,
+      "inputs": [
+        {
+          "shape": [
+            1,
+            256,
+            4
+          ],
+          "stride": [
+            256,
+            1,
+            256
+          ],
+          "dtype": "torch.bfloat16",
+          "device": "cuda:0"
+        },
+        {
+          "shape": [
+            1,
+            4,
+            4
+          ],
+          "stride": [
+            16,
+            1,
+            4
+          ],
+          "dtype": "torch.bfloat16",
+          "device": "cuda:0"
+        }
+      ],
+      "stack": [
+        {
+          "file": "/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/vllm/model_executor/models/gemma3n.py",
+          "function": "predict"
+        }
+      ],
+      "started_at": 1796747368.9584172,
+      "finished_at": 1796747369.6089277,
+      "output_shape": [
+        1,
+        256,
+        4
+      ]
+    },
+    {
+      "pid": 12418,
+      "op": "aten::matmul",
+      "dispatch_key": "CUDA",
+      "backend": "triton",
+      "inference": true,
+      "inputs": [
+        {
+          "shape": [
+            41,
+            256,
+            4
+          ],
+          "stride": [
+            1024,
+            4,
+            1
+          ],
+          "dtype": "torch.bfloat16",
+          "device": "cuda:0"
+        },
+        {
+          "shape": [
+            41,
+            4,
+            4
+          ],
+          "stride": [
+            16,
+            1,
+            4
+          ],
+          "dtype": "torch.bfloat16",
+          "device": "cuda:0"
+        }
+      ],
+      "stack": [
+        {
+          "file": "/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/vllm/model_executor/models/gemma3n.py",
+          "function": "predict"
+        }
+      ],
+      "started_at": 1796747369.6499465,
+      "finished_at": 1796747369.650308,
+      "output_shape": [
+        41,
+        256,
+        4
+      ]
+    },
+    {
+      "pid": 12418,
+      "op": "aten::matmul",
+      "dispatch_key": "CUDA",
+      "backend": "triton",
+      "inference": true,
+      "inputs": [
+        {
+          "shape": [
+            41,
+            256,
+            4
+          ],
+          "stride": [
+            256,
+            1,
+            10496
+          ],
+          "dtype": "torch.bfloat16",
+          "device": "cuda:0"
+        },
+        {
+          "shape": [
+            41,
+            4,
+            4
+          ],
+          "stride": [
+            16,
+            1,
+            4
+          ],
+          "dtype": "torch.bfloat16",
+          "device": "cuda:0"
+        }
+      ],
+      "stack": [
+        {
+          "file": "/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/vllm/model_executor/models/gemma3n.py",
+          "function": "predict"
+        }
+      ],
+      "started_at": 1796747369.6621194,
+      "finished_at": 1796747369.6624947,
+      "output_shape": [
+        41,
+        256,
+        4
+      ]
+    },
+    {
+      "pid": 12418,
+      "op": "aten::matmul",
+      "dispatch_key": "CUDA",
+      "backend": "triton",
+      "inference": true,
+      "inputs": [
+        {
+          "shape": [
+            3,
+            256,
+            4
+          ],
+          "stride": [
+            1024,
+            4,
+            1
+          ],
+          "dtype": "torch.bfloat16",
+          "device": "cuda:0"
+        },
+        {
+          "shape": [
+            3,
+            4,
+            4
+          ],
+          "stride": [
+            16,
+            1,
+            4
+          ],
+          "dtype": "torch.bfloat16",
+          "device": "cuda:0"
+        }
+      ],
+      "stack": [
+        {
+          "file": "/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/vllm/model_executor/models/gemma3n.py",
+          "function": "predict"
+        }
+      ],
+      "started_at": 1796747369.6862347,
+      "finished_at": 1796747369.6864932,
+      "output_shape": [
+        3,
+        256,
+        4
+      ]
+    },
+    {
+      "pid": 12418,
+      "op": "aten::matmul",
+      "dispatch_key": "CUDA",
+      "backend": "triton",
+      "inference": true,
+      "inputs": [
+        {
+          "shape": [
+            3,
+            256,
+            4
+          ],
+          "stride": [
+            256,
+            1,
+            768
+          ],
+          "dtype": "torch.bfloat16",
+          "device": "cuda:0"
+        },
+        {
+          "shape": [
+            3,
+            4,
+            4
+          ],
+          "stride": [
+            16,
+            1,
+            4
+          ],
+          "dtype": "torch.bfloat16",
+          "device": "cuda:0"
+        }
+      ],
+      "stack": [
+        {
+          "file": "/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/vllm/model_executor/models/gemma3n.py",
+          "function": "predict"
+        }
+      ],
+      "started_at": 1796747369.6974754,
+      "finished_at": 1796747369.6977258,
+      "output_shape": [
+        3,
+        256,
+        4
+      ]
+    },
+    {
+      "pid": 12418,
+      "op": "aten::matmul",
+      "dispatch_key": "CUDA",
+      "backend": "triton",
+      "inference": true,
+      "inputs": [
+        {
+          "shape": [
+            2,
+            256,
+            4
+          ],
+          "stride": [
+            1024,
+            4,
+            1
+          ],
+          "dtype": "torch.bfloat16",
+          "device": "cuda:0"
+        },
+        {
+          "shape": [
+            2,
+            4,
+            4
+          ],
+          "stride": [
+            16,
+            1,
+            4
+          ],
+          "dtype": "torch.bfloat16",
+          "device": "cuda:0"
+        }
+      ],
+      "stack": [
+        {
+          "file": "/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/vllm/model_executor/models/gemma3n.py",
+          "function": "predict"
+        }
+      ],
+      "started_at": 1796747369.7209935,
+      "finished_at": 1796747369.7212653,
+      "output_shape": [
+        2,
+        256,
+        4
+      ]
+    },
+    {
+      "pid": 12418,
+      "op": "aten::matmul",
+      "dispatch_key": "CUDA",
+      "backend": "triton",
+      "inference": true,
+      "inputs": [
+        {
+          "shape": [
+            2,
+            256,
+            4
+          ],
+          "stride": [
+            256,
+            1,
+            512
+          ],
+          "dtype": "torch.bfloat16",
+          "device": "cuda:0"
+        },
+        {
+          "shape": [
+            2,
+            4,
+            4
+          ],
+          "stride": [
+            16,
+            1,
+            4
+          ],
+          "dtype": "torch.bfloat16",
+          "device": "cuda:0"
+        }
+      ],
+      "stack": [
+        {
+          "file": "/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/vllm/model_executor/models/gemma3n.py",
+          "function": "predict"
+        }
+      ],
+      "started_at": 1796747369.7321525,
+      "finished_at": 1796747369.732511,
+      "output_shape": [
+        2,
+        256,
+        4
+      ]
+    },
+    {
+      "pid": 12418,
+      "op": "aten::matmul",
+      "dispatch_key": "CUDA",
+      "backend": "triton",
+      "inference": true,
+      "inputs": [
+        {
+          "shape": [
+            2,
+            256,
+            4
+          ],
+          "stride": [
+            1024,
+            4,
+            1
+          ],
+          "dtype": "torch.bfloat16",
+          "device": "cuda:0"
+        },
+        {
+          "shape": [
+            2,
+            4,
+            4
+          ],
+          "stride": [
+            16,
+            1,
+            4
+          ],
+          "dtype": "torch.bfloat16",
+          "device": "cuda:0"
+        }
+      ],
+      "stack": [
+        {
+          "file": "/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/vllm/model_executor/models/gemma3n.py",
+          "function": "predict"
+        }
+      ],
+      "started_at": 1796747369.7550676,
+      "finished_at": 1796747369.755338,
+      "output_shape": [
+        2,
+        256,
+        4
+      ]
+    },
+    {
+      "pid": 12418,
+      "op": "aten::matmul",
+      "dispatch_key": "CUDA",
+      "backend": "triton",
+      "inference": true,
+      "inputs": [
+        {
+          "shape": [
+            2,
+            256,
+            4
+          ],
+          "stride": [
+            256,
+            1,
+            512
+          ],
+          "dtype": "torch.bfloat16",
+          "device": "cuda:0"
+        },
+        {
+          "shape": [
+            2,
+            4,
+            4
+          ],
+          "stride": [
+            16,
+            1,
+            4
+          ],
+          "dtype": "torch.bfloat16",
+          "device": "cuda:0"
+        }
+      ],
+      "stack": [
+        {
+          "file": "/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/vllm/model_executor/models/gemma3n.py",
+          "function": "predict"
+        }
+      ],
+      "started_at": 1796747369.7658935,
+      "finished_at": 1796747369.7661517,
+      "output_shape": [
+        2,
+        256,
+        4
+      ]
+    },
+    {
+      "pid": 12419,
+      "op": "aten::matmul",
+      "dispatch_key": "CUDA",
+      "backend": "triton",
+      "inference": true,
+      "inputs": [
+        {
+          "shape": [
+            4,
+            256,
+            4
+          ],
+          "stride": [
+            1024,
+            4,
+            1
+          ],
+          "dtype": "torch.bfloat16",
+          "device": "cuda:1"
+        },
+        {
+          "shape": [
+            4,
+            4,
+            4
+          ],
+          "stride": [
+            16,
+            1,
+            4
+          ],
+          "dtype": "torch.bfloat16",
+          "device": "cuda:1"
+        }
+      ],
+      "stack": [
+        {
+          "file": "/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/vllm/model_executor/models/gemma3n.py",
+          "function": "predict"
+        }
+      ],
+      "started_at": 1796747368.2828705,
+      "finished_at": 1796747368.2831113,
+      "output_shape": [
+        4,
+        256,
+        4
+      ]
+    },
+    {
+      "pid": 12419,
+      "op": "aten::matmul",
+      "dispatch_key": "CUDA",
+      "backend": "triton",
+      "inference": true,
+      "inputs": [
+        {
+          "shape": [
+            4,
+            256,
+            4
+          ],
+          "stride": [
+            256,
+            1,
+            1024
+          ],
+          "dtype": "torch.bfloat16",
+          "device": "cuda:1"
+        },
+        {
+          "shape": [
+            4,
+            4,
+            4
+          ],
+          "stride": [
+            16,
+            1,
+            4
+          ],
+          "dtype": "torch.bfloat16",
+          "device": "cuda:1"
+        }
+      ],
+      "stack": [
+        {
+          "file": "/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/vllm/model_executor/models/gemma3n.py",
+          "function": "predict"
+        }
+      ],
+      "started_at": 1796747368.2898607,
+      "finished_at": 1796747368.2900789,
+      "output_shape": [
+        4,
+        256,
+        4
+      ]
+    },
+    {
+      "pid": 12419,
+      "op": "aten::matmul",
+      "dispatch_key": "CUDA",
+      "backend": "triton",
+      "inference": true,
+      "inputs": [
+        {
+          "shape": [
+            1,
+            256,
+            4
+          ],
+          "stride": [
+            1024,
+            4,
+            1
+          ],
+          "dtype": "torch.bfloat16",
+          "device": "cuda:1"
+        },
+        {
+          "shape": [
+            1,
+            4,
+            4
+          ],
+          "stride": [
+            16,
+            1,
+            4
+          ],
+          "dtype": "torch.bfloat16",
+          "device": "cuda:1"
+        }
+      ],
+      "stack": [
+        {
+          "file": "/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/vllm/model_executor/models/gemma3n.py",
+          "function": "predict"
+        }
+      ],
+      "started_at": 1796747368.3032408,
+      "finished_at": 1796747368.9515865,
+      "output_shape": [
+        1,
+        256,
+        4
+      ]
+    },
+    {
+      "pid": 12419,
+      "op": "aten::matmul",
+      "dispatch_key": "CUDA",
+      "backend": "triton",
+      "inference": true,
+      "inputs": [
+        {
+          "shape": [
+            1,
+            256,
+            4
+          ],
+          "stride": [
+            256,
+            1,
+            256
+          ],
+          "dtype": "torch.bfloat16",
+          "device": "cuda:1"
+        },
+        {
+          "shape": [
+            1,
+            4,
+            4
+          ],
+          "stride": [
+            16,
+            1,
+            4
+          ],
+          "dtype": "torch.bfloat16",
+          "device": "cuda:1"
+        }
+      ],
+      "stack": [
+        {
+          "file": "/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/vllm/model_executor/models/gemma3n.py",
+          "function": "predict"
+        }
+      ],
+      "started_at": 1796747368.9600382,
+      "finished_at": 1796747369.6285925,
+      "output_shape": [
+        1,
+        256,
+        4
+      ]
+    },
+    {
+      "pid": 12419,
+      "op": "aten::matmul",
+      "dispatch_key": "CUDA",
+      "backend": "triton",
+      "inference": true,
+      "inputs": [
+        {
+          "shape": [
+            41,
+            256,
+            4
+          ],
+          "stride": [
+            1024,
+            4,
+            1
+          ],
+          "dtype": "torch.bfloat16",
+          "device": "cuda:1"
+        },
+        {
+          "shape": [
+            41,
+            4,
+            4
+          ],
+          "stride": [
+            16,
+            1,
+            4
+          ],
+          "dtype": "torch.bfloat16",
+          "device": "cuda:1"
+        }
+      ],
+      "stack": [
+        {
+          "file": "/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/vllm/model_executor/models/gemma3n.py",
+          "function": "predict"
+        }
+      ],
+      "started_at": 1796747369.6430285,
+      "finished_at": 1796747369.6432085,
+      "output_shape": [
+        41,
+        256,
+        4
+      ]
+    },
+    {
+      "pid": 12419,
+      "op": "aten::matmul",
+      "dispatch_key": "CUDA",
+      "backend": "triton",
+      "inference": true,
+      "inputs": [
+        {
+          "shape": [
+            41,
+            256,
+            4
+          ],
+          "stride": [
+            256,
+            1,
+            10496
+          ],
+          "dtype": "torch.bfloat16",
+          "device": "cuda:1"
+        },
+        {
+          "shape": [
+            41,
+            4,
+            4
+          ],
+          "stride": [
+            16,
+            1,
+            4
+          ],
+          "dtype": "torch.bfloat16",
+          "device": "cuda:1"
+        }
+      ],
+      "stack": [
+        {
+          "file": "/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/vllm/model_executor/models/gemma3n.py",
+          "function": "predict"
+        }
+      ],
+      "started_at": 1796747369.6560018,
+      "finished_at": 1796747369.6562145,
+      "output_shape": [
+        41,
+        256,
+        4
+      ]
+    },
+    {
+      "pid": 12419,
+      "op": "aten::matmul",
+      "dispatch_key": "CUDA",
+      "backend": "triton",
+      "inference": true,
+      "inputs": [
+        {
+          "shape": [
+            3,
+            256,
+            4
+          ],
+          "stride": [
+            1024,
+            4,
+            1
+          ],
+          "dtype": "torch.bfloat16",
+          "device": "cuda:1"
+        },
+        {
+          "shape": [
+            3,
+            4,
+            4
+          ],
+          "stride": [
+            16,
+            1,
+            4
+          ],
+          "dtype": "torch.bfloat16",
+          "device": "cuda:1"
+        }
+      ],
+      "stack": [
+        {
+          "file": "/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/vllm/model_executor/models/gemma3n.py",
+          "function": "predict"
+        }
+      ],
+      "started_at": 1796747369.6795728,
+      "finished_at": 1796747369.6797192,
+      "output_shape": [
+        3,
+        256,
+        4
+      ]
+    },
+    {
+      "pid": 12419,
+      "op": "aten::matmul",
+      "dispatch_key": "CUDA",
+      "backend": "triton",
+      "inference": true,
+      "inputs": [
+        {
+          "shape": [
+            3,
+            256,
+            4
+          ],
+          "stride": [
+            256,
+            1,
+            768
+          ],
+          "dtype": "torch.bfloat16",
+          "device": "cuda:1"
+        },
+        {
+          "shape": [
+            3,
+            4,
+            4
+          ],
+          "stride": [
+            16,
+            1,
+            4
+          ],
+          "dtype": "torch.bfloat16",
+          "device": "cuda:1"
+        }
+      ],
+      "stack": [
+        {
+          "file": "/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/vllm/model_executor/models/gemma3n.py",
+          "function": "predict"
+        }
+      ],
+      "started_at": 1796747369.6919127,
+      "finished_at": 1796747369.692051,
+      "output_shape": [
+        3,
+        256,
+        4
+      ]
+    },
+    {
+      "pid": 12419,
+      "op": "aten::matmul",
+      "dispatch_key": "CUDA",
+      "backend": "triton",
+      "inference": true,
+      "inputs": [
+        {
+          "shape": [
+            2,
+            256,
+            4
+          ],
+          "stride": [
+            1024,
+            4,
+            1
+          ],
+          "dtype": "torch.bfloat16",
+          "device": "cuda:1"
+        },
+        {
+          "shape": [
+            2,
+            4,
+            4
+          ],
+          "stride": [
+            16,
+            1,
+            4
+          ],
+          "dtype": "torch.bfloat16",
+          "device": "cuda:1"
+        }
+      ],
+      "stack": [
+        {
+          "file": "/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/vllm/model_executor/models/gemma3n.py",
+          "function": "predict"
+        }
+      ],
+      "started_at": 1796747369.7148547,
+      "finished_at": 1796747369.7149973,
+      "output_shape": [
+        2,
+        256,
+        4
+      ]
+    },
+    {
+      "pid": 12419,
+      "op": "aten::matmul",
+      "dispatch_key": "CUDA",
+      "backend": "triton",
+      "inference": true,
+      "inputs": [
+        {
+          "shape": [
+            2,
+            256,
+            4
+          ],
+          "stride": [
+            256,
+            1,
+            512
+          ],
+          "dtype": "torch.bfloat16",
+          "device": "cuda:1"
+        },
+        {
+          "shape": [
+            2,
+            4,
+            4
+          ],
+          "stride": [
+            16,
+            1,
+            4
+          ],
+          "dtype": "torch.bfloat16",
+          "device": "cuda:1"
+        }
+      ],
+      "stack": [
+        {
+          "file": "/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/vllm/model_executor/models/gemma3n.py",
+          "function": "predict"
+        }
+      ],
+      "started_at": 1796747369.7267678,
+      "finished_at": 1796747369.726978,
+      "output_shape": [
+        2,
+        256,
+        4
+      ]
+    },
+    {
+      "pid": 12419,
+      "op": "aten::matmul",
+      "dispatch_key": "CUDA",
+      "backend": "triton",
+      "inference": true,
+      "inputs": [
+        {
+          "shape": [
+            2,
+            256,
+            4
+          ],
+          "stride": [
+            1024,
+            4,
+            1
+          ],
+          "dtype": "torch.bfloat16",
+          "device": "cuda:1"
+        },
+        {
+          "shape": [
+            2,
+            4,
+            4
+          ],
+          "stride": [
+            16,
+            1,
+            4
+          ],
+          "dtype": "torch.bfloat16",
+          "device": "cuda:1"
+        }
+      ],
+      "stack": [
+        {
+          "file": "/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/vllm/model_executor/models/gemma3n.py",
+          "function": "predict"
+        }
+      ],
+      "started_at": 1796747369.7491665,
+      "finished_at": 1796747369.7493136,
+      "output_shape": [
+        2,
+        256,
+        4
+      ]
+    },
+    {
+      "pid": 12419,
+      "op": "aten::matmul",
+      "dispatch_key": "CUDA",
+      "backend": "triton",
+      "inference": true,
+      "inputs": [
+        {
+          "shape": [
+            2,
+            256,
+            4
+          ],
+          "stride": [
+            256,
+            1,
+            512
+          ],
+          "dtype": "torch.bfloat16",
+          "device": "cuda:1"
+        },
+        {
+          "shape": [
+            2,
+            4,
+            4
+          ],
+          "stride": [
+            16,
+            1,
+            4
+          ],
+          "dtype": "torch.bfloat16",
+          "device": "cuda:1"
+        }
+      ],
+      "stack": [
+        {
+          "file": "/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/vllm/model_executor/models/gemma3n.py",
+          "function": "predict"
+        }
+      ],
+      "started_at": 1796747369.7606936,
+      "finished_at": 1796747369.7608304,
+      "output_shape": [
+        2,
+        256,
+        4
+      ]
+    }
+  ],
+  "source_artifacts": {
+    "baseline.json": "9ef81a9c1b391035e8da64cd38389f5df627b1bd9417a1bea223902a1adbcc86",
+    "baseline.log": "dbb78a8784fe8445d705e75caed14c414d7a1e0124322c2c22572ed1415a4db0",
+    "baseline_repeat.json": "7d2d59edeebf00f7bfe8b29134fe286e012cd2a3e85cd7d2968e827954b6d7a2",
+    "baseline_repeat.log": "70124d8ae825d404390640b9e4fe71faef47b3dda60cf8c02be1ad5f5049f39e",
+    "hits.12418.jsonl": "c23e9f6dca60b45ef9fd0d1877863b63e031ea3341e6d6f5d48a93c6ff7e9925",
+    "hits.12419.jsonl": "793a2513f321212f0218a38657f5659098b51ca3a901bd59c5f3105ff9ff59a6",
+    "injected.json": "b8fcc1099fb4b9bba80a38b512a3d7f74e58c1566bac359d08afbe7f0a918b53",
+    "injected.log": "fd7fde32b56f8a4981b008c8bb900ed91e0c291b268b571777bff1ff158b26e9",
+    "summary.json": "7c90faa141dd4db1a306290c4946ee7b5734c8e4bdb692d1f73b1871d9ce0315"
+  }
+}

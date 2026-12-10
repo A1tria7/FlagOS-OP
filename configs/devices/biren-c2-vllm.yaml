@@ -1,0 +1,34 @@
+# Biren166M real-vLLM C2 profile.
+name: biren-c2-vllm
+vendor: biren
+operator_dtypes: [float32, bfloat16]
+
+auto_detect:
+  module: torch_br
+  runtime_modules: [br_generator]
+  enabled: false
+
+device:
+  torch_device: "supa:0"
+  visible_devices: "0"
+  dispatch_key: AutogradPrivateUse1
+
+framework:
+  tensor_parallel_size: 1
+  distributed_executor_backend: mp
+  max_model_len: 256
+  max_num_seqs: 3
+  max_num_batched_tokens: 256
+  gpu_memory_utilization: 0.05
+  enforce_eager: true
+  enable_prefix_caching: false
+  load_format: safetensors
+  seed: 20261209
+  model_path: /workspace/tiny-llama-biren-64
+  quirks:
+    keep_default_prefer: false
+    require_two_visible_devices: false
+
+vendor_delegate: null
+reference_fallback: reference.torch
+vendor_kernels: []
