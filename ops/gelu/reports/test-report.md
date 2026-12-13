@@ -110,3 +110,15 @@ FlagFix 负尾重放 8 项（原值区 + 可表示区变体）覆盖。
   + dispatcher impl + 计数包装; 评审 2026-11-30 第 1 点）
 
 一键三层存档: [example_p800-kunlunxin.log](example_p800-kunlunxin.log)；性能: [perf_gelu_p800-kunlunxin.json](perf_gelu_p800-kunlunxin.json)。
+
+## PR #77 交叉验证证据迁移（2026-12-13）
+
+按照评审意见，PR #77 的 forward C1、边界形状和性能方法证据已归档到
+[kunlunxin-p800.md](kunlunxin-p800.md) 及
+[evidence/kunlunxin-p800-2026-11-28](../evidence/kunlunxin-p800-2026-11-28/ANALYSIS.md)。
+
+这些材料绑定 #77 的历史实现，仅用于与本 PR 的结果交叉核对，**不作为
+当前 `kernel/p800_kunlunxin.py` 的复测通过证明**。本 PR 的当前实现、注册、
+路由和验收结论仍以本报告前述结果为准；迁移未包含 #77 的重复
+kernel/register/profile 代码。详细取舍见
+[PR #77 → #68 迁移说明](pr77-migration.md)。
