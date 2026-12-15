@@ -17,6 +17,7 @@ from __future__ import annotations
 import argparse
 import importlib.util
 import json
+import math
 import os
 import subprocess
 import sys
@@ -150,7 +151,21 @@ def _child_record(args: argparse.Namespace) -> dict:
         ref_mod = _load("gelu_reference_bench", "reference.py")
         fn = lambda: ref_mod.gelu_reference(x, args.approximate)
 
+    # 实际命中取证（#84 复审第 2 点）: 请求 triton 但后端在依赖/输入条件
+    # 不满足时会 fallback——计时区间外读 backend.triton_hits() 前后差值,
+    # 按 case 记录前向实际命中; 零命中 → 标明回退原因（父进程判未通过）。
+    hits_before = None
+    if args.impl == "triton" and hasattr(backend, "triton_hits"):
+        hits_before = dict(backend.triton_hits())
     latency_ms = _bench(fn, args.warmup, args.iters, dev=device)
+    if hits_before is not None:
+        delta = int(dict(backend.triton_hits()).get("fwd", 0)
+                    - hits_before.get("fwd", 0))
+        record["_triton_fwd_hits"] = delta
+        record["_measured_impl"] = "triton" if delta > 0 else "fallback"
+        if delta <= 0:
+            record["_fallback_reason"] = _triton_fallback_reason(
+                backend, device, x)
     nbytes = x.numel() * x.element_size() * 2
     return {
         "impl": args.impl,
@@ -169,7 +184,32 @@ def _child_record(args: argparse.Namespace) -> dict:
         "device_name": (torch.cuda.get_device_name(device)
                       if device.type == "cuda"
                       else torch.npu.get_device_name(device)),
+        "triton_fwd_hits": record["_triton_fwd_hits"],
+        "measured_impl": record["_measured_impl"],
+        "fallback_reason": record.get("_fallback_reason"),
     }
+
+
+def _triton_fallback_reason(backend, device, x) -> str:
+    """p800 kernel ``gelu()`` 的路由回落原因逐项核对（#84 复审第 2 点）。"""
+    reasons = []
+    if getattr(backend, "erf", 1) is None:
+        reasons.append("erf 不可用（triton 依赖缺失）")
+    probes = (("_has_kunlunxin_stack", (), "栈探测失败"),
+              ("_device_is_p800", (device,), "设备非 P800 呈现"),
+              ("_eligible", (x,), "布局/dtype/规模不合格"))
+    for probe, args_, label in probes:
+        fn = getattr(backend, probe, None)
+        if fn is None:
+            continue
+        try:
+            ok = fn(*args_)
+        except Exception as exc:  # 探测异常也如实记录
+            reasons.append(f"{label}（探测异常: {str(exc)[:60]}）")
+            continue
+        if not ok:
+            reasons.append(label)
+    return "; ".join(reasons) or "路由条件未满足"
 
 
 def _child_command(args: argparse.Namespace, case_name: str,
@@ -203,6 +243,35 @@ def _extract_record(stdout: str) -> dict:
     return payload
 
 
+def _validate_record(record: dict, case_name: str, shape: tuple,
+                     dtype: str, approximate: str, impl: str) -> None:
+    """回放记录必须与计划身份一致且 latency 为有限正数（#84 复审第 1 点:
+    空对象/错身份/NaN 耗时不得计入成功）。"""
+    if not isinstance(record, dict):
+        raise ValueError(
+            f"case record must be an object, got {type(record).__name__}")
+    missing = [key for key in ("case", "shape", "dtype", "approximate",
+                               "impl", "latency_ms") if key not in record]
+    if missing:
+        raise ValueError(f"case record 缺字段: {missing}")
+    if record["case"] != case_name:
+        raise ValueError(
+            f"case 身份不符: 记录 {record['case']!r} != 计划 {case_name!r}")
+    if list(record["shape"]) != list(shape):
+        raise ValueError(
+            f"shape 不符: 记录 {record['shape']!r} != 计划 {list(shape)!r}")
+    for key, expect in (("dtype", dtype), ("approximate", approximate),
+                        ("impl", impl)):
+        if record[key] != expect:
+            raise ValueError(
+                f"{key} 不符: 记录 {record[key]!r} != 计划 {expect!r}")
+    latency = record["latency_ms"]
+    if (not isinstance(latency, (int, float)) or isinstance(latency, bool)
+            or not math.isfinite(latency) or latency <= 0):
+        raise ValueError(
+            f"latency_ms 必须为有限正数, 记录 {latency!r}")
+
+
 def _run_isolated(args: argparse.Namespace) -> tuple[list[dict], int]:
     modes = _parse_csv(args.modes, MODES, "modes")
     impls = _parse_csv(args.impls, IMPLS, "impls")
@@ -219,6 +288,7 @@ def _run_isolated(args: argparse.Namespace) -> tuple[list[dict], int]:
         print(f"[{index:03d}/{len(plan):03d}] "
               f"{case_name} {dtype} {mode} {impl}", flush=True)
         cmd = _child_command(args, case_name, shape, dtype, mode, impl)
+        child_record = None
         try:
             proc = subprocess.run(
                 cmd, capture_output=True, text=True, timeout=args.case_timeout,
@@ -226,7 +296,15 @@ def _run_isolated(args: argparse.Namespace) -> tuple[list[dict], int]:
             if proc.returncode != 0:
                 raise RuntimeError(
                     f"child rc={proc.returncode}; stderr={proc.stderr[-500:]}")
-            record = _extract_record(proc.stdout)
+            child_record = _extract_record(proc.stdout)
+            _validate_record(child_record, case_name, shape, dtype, mode, impl)
+            # 请求 triton 但实际零命中 = 计时测得 fallback 路径 → 判未通过
+            # （#84 复审第 2 点; 回退原因由子进程记录）
+            if impl == "triton" and child_record.get("triton_fwd_hits") == 0:
+                raise ValueError(
+                    "请求 Triton 但实际零命中（计时测得 fallback 路径）: "
+                    + str(child_record.get("fallback_reason") or "路由回落"))
+            record = child_record
         except Exception as exc:
             failures += 1
             record = {
@@ -237,6 +315,9 @@ def _run_isolated(args: argparse.Namespace) -> tuple[list[dict], int]:
                 "case": case_name,
                 "error": repr(exc)[:1000],
             }
+            if child_record is not None:
+                # 保留子进程实测数据（归档对照用）, 不计入有效测量
+                record["measured"] = child_record
         records.append(record)
         print(record, flush=True)
     return records, failures
