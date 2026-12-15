@@ -449,6 +449,36 @@ def test_cli_real_run_from_repo_root(tmp_path):
     assert payload["profile"] == "p800-kunlunxin"
     blob = json.dumps(payload, ensure_ascii=False)
     assert "No module named '_profile'" not in blob
+    # 严格成功口径（复审 12-16: 测量代码失效不得被无关异常掩盖）:
+    # native 直调 PyTorch 后该用例在 CPU 上确定性成功
+    assert proc.returncode == 0, proc.stderr[-400:]
+    assert payload["failures"] == 0
     for r in payload["records"]:
-        assert ("error" in r) or (r.get("latency_ms", 0) > 0)
-    assert (proc.returncode == 0) == (payload["failures"] == 0)
+        assert "error" not in r, r
+        latency = r.get("latency_ms")
+        assert (isinstance(latency, (int, float)) and latency > 0), r
+
+
+def test_cli_real_run_known_failure_triton_cpu(tmp_path):
+    """已知失败注入（复审 12-16 第 2 点）: 请求 Triton 的 CPU 用例在
+    缺依赖/无设备环境确定性失败——非零退出、失败数 = 全部用例、
+    记录错误属已知环境家族（不放过无关异常）。"""
+    import os
+    import subprocess
+    env = {k: v for k, v in os.environ.items() if k != "PYTHONPATH"}
+    out = tmp_path / "e2e_fail.json"
+    proc = subprocess.run(
+        [sys.executable, str(SCRIPT), "--profile", "p800-kunlunxin",
+         "--device", "cpu", "--suite", "core", "--modes", "none",
+         "--impls", "triton", "--warmup", "1", "--iters", "1",
+         "--json-out", str(out)],
+        capture_output=True, text=True, timeout=280, cwd=str(ROOT), env=env)
+    assert out.exists(), f"JSON 未生成: {proc.stderr[-400:]}"
+    payload = json.loads(out.read_text(encoding="utf-8"))
+    assert proc.returncode != 0
+    assert payload["failures"] == len(payload["records"]) == 12
+    known = ("No module named", "No CUDA GPUs", "ModuleNotFoundError",
+             "ImportError", "CUDA")
+    for r in payload["records"]:
+        assert "error" in r and r["error"], r
+        assert any(k in r["error"] for k in known), r["error"][:200]

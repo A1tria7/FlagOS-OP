@@ -113,7 +113,9 @@ def _child_record(args: argparse.Namespace) -> dict:
         pass
 
     profile = _load_profile(args.profile)
-    backend = _load_facade().get_backend(profile.name)
+    backend = None                # 按实现惰性加载（复审 12-16 第 1 点:
+                                  # native/torch/reference 不经后端, CPU
+                                  # 用例不因依赖缺失连带失败）
     device = torch.device(args.device)
     if device.type == "npu":
         torch.npu.set_device(device)
@@ -128,6 +130,7 @@ def _child_record(args: argparse.Namespace) -> dict:
     # （thead→triton_level; p800→双实现路由, GELU_P800_IMPL 可切）。
     if args.impl == "triton":
         os.environ["GELU_P800_IMPL"] = "triton"
+        backend = _load_facade().get_backend(profile.name)
         if profile.name == "ascend910":
             fn = lambda: backend.gelu_triton(x, args.approximate)
         else:
@@ -138,9 +141,13 @@ def _child_record(args: argparse.Namespace) -> dict:
         fn = lambda: flag_gems.gelu(x, approximate=args.approximate)
     elif args.impl == "native":
         if profile.name == "ascend910":
+            # 昇腾专用 native 分支（厂商组合在 NPU 侧）保留后端加载
+            backend = _load_facade().get_backend(profile.name)
             native_fn = backend.gelu_native
             fn = lambda: native_fn(x, args.approximate)
         else:
+            # p800/thead 的 native = 直接调 PyTorch（厂商 aten 经
+            # redispatch 或 CPU 原生; 不经后端加载, 复审 12-16 第 1 点）
             fn = lambda: torch.nn.functional.gelu(
                 x, approximate=args.approximate)
     elif args.impl == "torch":
