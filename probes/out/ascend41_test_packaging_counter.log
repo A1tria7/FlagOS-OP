@@ -1,0 +1,16 @@
+/root/FlagOS-OP/ops/sdpa/kernel/backends/ascend910.py:269: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at ../torch_npu/csrc/aten/common/TensorFactories.cpp:340.)
+  out = torch.empty_like(q)
+/usr/local/python3.11.15/lib/python3.11/site-packages/flag_gems/utils/libentry.py:411: RuntimeWarning: active Triton backend does not provide a replay benchmarker; falling back to event timing
+  resolved_benchmark = resolve_benchmarker(
+/usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/npu/__init__.py:539: UserWarning: You can set the device capability via the environment variable TORCH_NPU_DEVICE_CAPABILITY. The return value of get_device_capability is only for compatibility with PyTorch and does not represent the actual capability of the NPU device.
+  warnings.warn(f"You can set the device capability via the environment variable TORCH_NPU_DEVICE_CAPABILITY. {warning_str}")
+/usr/local/python3.11.15/lib/python3.11/site-packages/flag_gems/utils/device_info.py:58: UserWarning: [device_info] torch_device_fn.get_device_capability returned None for device_id=0, fallback to (0, 0).
+  warnings.warn(
+[1] 双算子包态导入 OK（无名字遮蔽）
+[2] sdpa patch + embedding aten 注册 同进程 OK
+[3] 双算子消费 OK: embedding err=0.0, sdpa 小S err=9.77e-04, embedding hits=1
+    sdpa 路由: native=1 triton=1
+[3.5] 全算子包态导入 OK（25 目录）
+[4] 单算子旧用法（sys.path 注入）兼容 OK
+
+PACKAGING ALL GREEN
