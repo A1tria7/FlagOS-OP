@@ -150,3 +150,102 @@ def test_gelu_base_key_tanh_mode_matches_formula(base_key_env):
     dx = kernel.gelu_backward(torch.tensor(1.0), x, "tanh")
     assert abs(dx.item() - 1.082964) < 1e-4  # tanh 模式 gelu'(1.0) 解析值
     assert calls["fwd"] == [1] and calls["bwd"] == [1]
+
+
+# ── #68 复审第 2 点: 基键下回退显式报错（堵重入通道） ────────────────
+# 曾回归: 基键（CUDA）注册接管同名算子后, 请求 triton 但前置条件不满足
+# （缺 erf/不支持 dtype）时仍走 _fallback → 同键 redispatch 重入自身。
+# 修复后: 基键下回退条件成立 → 显式 RuntimeError（生产 AutogradCUDA
+# 注册的 native 委托不受影响）。
+
+def test_gelu_base_key_fallback_raises_erf_missing(base_key_env):
+    """基键 + triton + erf 缺失: 首次进入即显式报错（不再重入）。"""
+    kernel, calls = base_key_env
+    monkey = pytest.MonkeyPatch()
+    try:
+        monkey.setattr(kernel, "erf", None)          # triton 依赖缺失
+        x = torch.tensor(1.0)
+        with pytest.raises(RuntimeError) as exc_info:
+            kernel.gelu(x, "tanh")
+        msg = str(exc_info.value)
+        assert "前置条件不满足" in msg, msg
+        assert "erf 不可用" in msg, msg
+        # 不是重入导致（旧缺陷为 RecursionError/二次进入）
+        assert "重入自身" not in msg
+        assert calls["fwd"] == []                    # 未进 Triton launch
+    finally:
+        monkey.undo()
+
+
+def test_gelu_base_key_fallback_raises_unsupported_dtype(base_key_env):
+    """基键 + triton + 不支持 dtype: 首次进入即显式报错。"""
+    kernel, calls = base_key_env
+    monkey = pytest.MonkeyPatch()
+    try:
+        monkey.setattr(kernel, "erf", object())      # erf 可用
+        x = torch.zeros(4, dtype=torch.int64)
+        with pytest.raises(RuntimeError) as exc_info:
+            kernel.gelu(x, "tanh")
+        msg = str(exc_info.value)
+        assert "前置条件不满足" in msg, msg
+        assert "布局/dtype/规模不合格" in msg, msg
+        assert "重入自身" not in msg
+        assert calls["fwd"] == []
+    finally:
+        monkey.undo()
+
+
+def test_gelu_backward_base_key_fallback_raises_erf_missing(base_key_env):
+    """反向同口径: 基键 + triton + erf 缺失 → 显式报错。"""
+    kernel, calls = base_key_env
+    monkey = pytest.MonkeyPatch()
+    try:
+        monkey.setattr(kernel, "erf", None)
+        x = torch.tensor(1.0)
+        g = torch.tensor(1.0)
+        with pytest.raises(RuntimeError) as exc_info:
+            kernel.gelu_backward(g, x, "none")
+        msg = str(exc_info.value)
+        assert "前置条件不满足" in msg, msg
+        assert "重入自身" not in msg
+        assert calls["bwd"] == []
+    finally:
+        monkey.undo()
+
+
+def test_production_autograd_fallback_preserved(base_key_env):
+    """生产注册（非基键）+ triton 条件不满足 → native 委托照常（保留）。
+
+    纯 CPU 环境无法执行 CUDA 键 redispatch, 故以替身替换 _fallback/
+    _fallback_backward 验证「回落确实发生且入参正确」; 真机由 example
+    三层覆盖实际数值。"""
+    kernel, calls = base_key_env
+    # 复位为生产状态: 关闭基键标记（fixture 置 True, 此处改回）
+    kernel._BASE_KEY_REGISTERED = False
+    monkey = pytest.MonkeyPatch()
+    fb_calls = []
+    try:
+        monkey.setattr(kernel, "erf", None)          # triton 依赖缺失
+
+        def fake_fallback(t, approx):
+            fb_calls.append(("gelu", t.shape, approx))
+            return torch.nn.functional.gelu(t, approximate=approx)
+
+        def fake_fallback_backward(grad, t, approx):
+            fb_calls.append(("gelu_backward", t.shape, approx))
+            return torch.nn.functional.gelu(t, approximate=approx) * grad
+
+        monkey.setattr(kernel, "_fallback", fake_fallback)
+        monkey.setattr(kernel, "_fallback_backward", fake_fallback_backward)
+        x = torch.tensor(1.0)
+        r = kernel.gelu(x, "tanh")                   # 回落 native → 正常计算
+        expect = torch.nn.functional.gelu(x, approximate="tanh")
+        assert torch.allclose(r, expect), f"{r} != {expect}"
+        assert fb_calls == [("gelu", torch.Size([]), "tanh")]
+        dx = kernel.gelu_backward(torch.tensor(1.0), x, "tanh")
+        assert dx.numel() == 1
+        assert ("gelu_backward", torch.Size([]), "tanh") in fb_calls
+        assert calls["fwd"] == [] and calls["bwd"] == []  # 未进 Triton launch
+    finally:
+        monkey.undo()
+        kernel._BASE_KEY_REGISTERED = True           # 恢复 fixture 语义

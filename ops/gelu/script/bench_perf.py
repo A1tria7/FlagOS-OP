@@ -151,21 +151,26 @@ def _child_record(args: argparse.Namespace) -> dict:
         ref_mod = _load("gelu_reference_bench", "reference.py")
         fn = lambda: ref_mod.gelu_reference(x, args.approximate)
 
-    # 实际命中取证（#84 复审第 2 点）: 请求 triton 但后端在依赖/输入条件
-    # 不满足时会 fallback——计时区间外读 backend.triton_hits() 前后差值,
-    # 按 case 记录前向实际命中; 零命中 → 标明回退原因（父进程判未通过）。
+    # 实际命中取证（#68 复审第 1/3 点）: 请求 triton 但后端在依赖/输入
+    # 条件不满足时会 fallback——计时区间外读 backend.triton_hits() 前后
+    # 差值, 按 case 记录前向实际命中; 零命中 → 标明回退原因。无探针后端
+    # （thead 等）triton_fwd_hits=None、measured_impl 保持请求值, 由父
+    # 进程按各自能力处理。
+    measured_impl = args.impl
+    fallback_reason = None
     hits_before = None
     if args.impl == "triton" and hasattr(backend, "triton_hits"):
         hits_before = dict(backend.triton_hits())
     latency_ms = _bench(fn, args.warmup, args.iters, dev=device)
+    triton_fwd_hits = None
     if hits_before is not None:
-        delta = int(dict(backend.triton_hits()).get("fwd", 0)
-                    - hits_before.get("fwd", 0))
-        record["_triton_fwd_hits"] = delta
-        record["_measured_impl"] = "triton" if delta > 0 else "fallback"
-        if delta <= 0:
-            record["_fallback_reason"] = _triton_fallback_reason(
-                backend, device, x)
+        triton_fwd_hits = int(dict(backend.triton_hits()).get("fwd", 0)
+                              - hits_before.get("fwd", 0))
+        if triton_fwd_hits > 0:
+            measured_impl = "triton"
+        else:
+            measured_impl = "fallback"
+            fallback_reason = _triton_fallback_reason(backend, device, x)
     nbytes = x.numel() * x.element_size() * 2
     return {
         "impl": args.impl,
@@ -182,11 +187,12 @@ def _child_record(args: argparse.Namespace) -> dict:
         "profile": profile.name,
         "device": str(device),
         "device_name": (torch.cuda.get_device_name(device)
-                      if device.type == "cuda"
-                      else torch.npu.get_device_name(device)),
-        "triton_fwd_hits": record["_triton_fwd_hits"],
-        "measured_impl": record["_measured_impl"],
-        "fallback_reason": record.get("_fallback_reason"),
+                        if device.type == "cuda"
+                        else (torch.npu.get_device_name(device)
+                              if device.type == "npu" else "cpu")),
+        "triton_fwd_hits": triton_fwd_hits,
+        "measured_impl": measured_impl,
+        "fallback_reason": fallback_reason,
     }
 
 
@@ -298,12 +304,26 @@ def _run_isolated(args: argparse.Namespace) -> tuple[list[dict], int]:
                     f"child rc={proc.returncode}; stderr={proc.stderr[-500:]}")
             child_record = _extract_record(proc.stdout)
             _validate_record(child_record, case_name, shape, dtype, mode, impl)
-            # 请求 triton 但实际零命中 = 计时测得 fallback 路径 → 判未通过
-            # （#84 复审第 2 点; 回退原因由子进程记录）
-            if impl == "triton" and child_record.get("triton_fwd_hits") == 0:
-                raise ValueError(
-                    "请求 Triton 但实际零命中（计时测得 fallback 路径）: "
-                    + str(child_record.get("fallback_reason") or "路由回落"))
+            # P800 请求 triton: 实际命中必须为正整数（排除布尔）且
+            # measured_impl == "triton"（#68 复审第 3 点: 缺字段/负数/null/
+            # 零/正计数但 measured_impl="fallback" 均不得计入有效测量;
+            # 异常记录保留计划身份+实测数据+原因, 命令非零退出）。
+            # 其他无探针后端按各自能力处理（不强制命中字段）。
+            if (impl == "triton"
+                    and child_record.get("profile") == "p800-kunlunxin"):
+                hits = child_record.get("triton_fwd_hits")
+                if (not isinstance(hits, int) or isinstance(hits, bool)
+                        or hits <= 0):
+                    raise ValueError(
+                        f"P800 请求 Triton 需要正整数实际命中, 记录 {hits!r}"
+                        f"（measured_impl="
+                        f"{child_record.get('measured_impl')!r}, "
+                        f"fallback_reason="
+                        f"{child_record.get('fallback_reason')!r}）")
+                if child_record.get("measured_impl") != "triton":
+                    raise ValueError(
+                        "实测 impl 与请求不符: 记录 "
+                        f"{child_record.get('measured_impl')!r} != 'triton'")
             record = child_record
         except Exception as exc:
             failures += 1

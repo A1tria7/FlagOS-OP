@@ -206,6 +206,21 @@ def triton_hits() -> dict:
     return dict(_TRITON_HITS)
 
 
+def _fallback_condition(self) -> str:
+    """返回 gelu 路由回落的具体条件（无回落条件时返回空串）。"""
+    if _impl() == "native":
+        return "GELU_P800_IMPL=native（默认路由）"
+    if erf is None:
+        return "erf 不可用（triton 依赖缺失）"
+    if not _has_kunlunxin_stack():
+        return "栈探测失败"
+    if not _device_is_p800(self.device):
+        return "设备非 P800 呈现"
+    if not _eligible(self):
+        return "布局/dtype/规模不合格"
+    return ""
+
+
 def gelu(self: torch.Tensor, approximate: str = "none") -> torch.Tensor:
     """P800 生产实现: 自研 Triton（修复迁移）或原生委托（GELU_P800_IMPL）。"""
     if approximate not in ("none", "tanh"):
@@ -235,8 +250,17 @@ def gelu(self: torch.Tensor, approximate: str = "none") -> torch.Tensor:
             self = self.reshape(1)
         if not self.is_contiguous():
             self = self.contiguous()
-    if not _has_kunlunxin_stack() or not _device_is_p800(self.device) \
-            or not _eligible(self) or _impl() == "native" or erf is None:
+    condition = _fallback_condition(self)
+    if condition:
+        if _BASE_KEY_REGISTERED:
+            # 基键（CUDA）注册接管了同名算子——回落将 redispatch 重入自身。
+            # 显式报错（复审 2026-12-15 第 2 点: 缺 erf/不支持 dtype 等条件
+            # 下曾直接回落 → 同一注册函数再次进入）; Triton 前置条件需先
+            # 满足（依赖/设备/布局）。生产 AutogradCUDA 注册不受影响。
+            raise RuntimeError(
+                f"gelu 基键（CUDA）注册下 Triton 前置条件不满足: {condition}"
+                "——native 委托会重入同名 CUDA 键, 请在满足 Triton 条件的"
+                "环境中使用（或改用生产 AutogradCUDA 注册）")
         got = _fallback(self, approximate)
         return got.reshape(()) if was_scalar else got
     out = torch.empty_like(self)
@@ -274,10 +298,18 @@ def gelu_backward(grad_output: torch.Tensor, self: torch.Tensor,
             self = self.contiguous()
         if not grad_output.is_contiguous():
             grad_output = grad_output.contiguous()
-    if (not _has_kunlunxin_stack() or not _device_is_p800(self.device)
-            or not _eligible(self) or not _eligible(grad_output)
-            or grad_output.dtype != self.dtype or grad_output.shape != self.shape
-            or _impl() == "native" or erf is None):
+    condition = _fallback_condition(self)
+    if not condition:
+        # 反向附加条件（grad 侧对齐）
+        if (not _eligible(grad_output) or grad_output.dtype != self.dtype
+                or grad_output.shape != self.shape):
+            condition = "梯度布局/dtype/形状与输入不对齐"
+    if condition:
+        if _BASE_KEY_REGISTERED:
+            raise RuntimeError(
+                f"gelu_backward 基键（CUDA）注册下 Triton 前置条件不满足: "
+                f"{condition}——native 委托会重入同名 CUDA 键, 请在满足 "
+                "Triton 条件的环境中使用（或改用生产 AutogradCUDA 注册）")
         dx = _fallback_backward(grad_output, self, approximate)
         return dx.reshape(()) if was_scalar else dx
     dx = torch.empty_like(self)

@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 
 import pytest
+import torch
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -166,7 +167,10 @@ def test_run_isolated_rejects_zero_triton_hits(monkeypatch):
         fallback_reason="erf 不可用（triton 依赖缺失）"))
     records, failures = BENCH._run_isolated(_NS)
     assert failures == len(records) > 0
-    assert all("零命中" in r["error"] for r in records)
+    # 新校验口径（#68 复审第 3 点）: 零命中由「正整数实际命中」拦截,
+    # error 携带 measured_impl 与 fallback_reason
+    assert all("正整数实际命中" in r["error"] for r in records)
+    assert all("measured_impl='fallback'" in r["error"] for r in records)
     assert all(r["measured"]["fallback_reason"] ==
                "erf 不可用（triton 依赖缺失）" for r in records)
     assert all(r["error"] != r["measured"].get("latency_ms")
@@ -178,3 +182,147 @@ def test_run_isolated_child_rc_nonzero_still_fails(monkeypatch):
     records, failures = BENCH._run_isolated(_NS)
     assert failures == len(records) > 0
     assert all("child rc=3" in r["error"] for r in records)
+
+
+# ── #68 复审第 1 点: 直接执行 _child_record（真实子进程路径） ────────
+# 曾回归: 命中取证段引用未定义的 record → 真实子进程 NameError（此前
+# 测试只替换子进程边界, 未捕获）。本组直接执行 _child_record, 覆盖
+# native / Triton 正命中 / 零命中 / 无探针四条路径。
+import sys
+import types
+
+
+class _FakeBackend:
+    """gelu 平台后端替身（gelu 调用即计入 hits, 可模拟零命中回退）。"""
+
+    def __init__(self, with_probe=True, gelu_increments=True):
+        self.erf = None            # 触发「erf 不可用」回退原因
+        self.with_probe = with_probe
+        self.gelu_increments = gelu_increments
+        self._fwd_calls = 0
+
+    def gelu(self, x, approximate="none"):
+        if self.gelu_increments:
+            self._fwd_calls += 1
+        return torch.zeros_like(x)
+
+    def triton_hits(self):
+        return {"fwd": self._fwd_calls, "bwd": 0}
+
+    def _has_kunlunxin_stack(self):
+        return False
+
+    def _device_is_p800(self, device):
+        return False
+
+    def _eligible(self, t):
+        return False
+
+
+def _install_fake_stack(monkeypatch, backend):
+    """直接执行 _child_record 所需的最小平台栈（import 在函数体内）。"""
+    profile_mod = types.ModuleType("_profile")
+    profile_mod.load_profile = lambda name=None: type(
+        "P", (), {"name": "p800-kunlunxin"})()
+    kernel_pkg = types.ModuleType("kernel")
+    platform_mod = types.ModuleType("kernel.platform")
+    platform_mod.get_backend = lambda name: backend
+    kernel_pkg.platform = platform_mod
+    monkeypatch.setitem(sys.modules, "_profile", profile_mod)
+    monkeypatch.setitem(sys.modules, "kernel", kernel_pkg)
+    monkeypatch.setitem(sys.modules, "kernel.platform", platform_mod)
+    monkeypatch.setattr(BENCH.torch.cuda, "set_device",
+                        lambda *a, **k: None, raising=True)
+
+
+def _child_args(impl):
+    return argparse.Namespace(
+        profile="p800-kunlunxin", shape="4", dtype="float16",
+        approximate="tanh", impl=impl, seed=1, warmup=1, iters=1,
+        device="cpu", case_name="case")
+
+
+def test_child_record_direct_native_path(monkeypatch):
+    backend = _FakeBackend()
+    _install_fake_stack(monkeypatch, backend)
+    rec = BENCH._child_record(_child_args("native"))
+    assert rec["measured_impl"] == "native"          # 请求值即实测值
+    assert rec["triton_fwd_hits"] is None            # 无探针参与
+    assert rec["fallback_reason"] is None
+
+
+def test_child_record_direct_triton_positive_hits(monkeypatch):
+    backend = _FakeBackend(gelu_increments=True)
+    _install_fake_stack(monkeypatch, backend)
+    rec = BENCH._child_record(_child_args("triton"))
+    # 命中差值 = warmup + iters 次真实调用（1+1=2）
+    assert rec["triton_fwd_hits"] == 2
+    assert rec["measured_impl"] == "triton"
+    assert rec["fallback_reason"] is None
+
+
+def test_child_record_direct_triton_zero_hits(monkeypatch):
+    backend = _FakeBackend(gelu_increments=False)    # 模拟内部回退
+    _install_fake_stack(monkeypatch, backend)
+    rec = BENCH._child_record(_child_args("triton"))
+    assert rec["triton_fwd_hits"] == 0
+    assert rec["measured_impl"] == "fallback"
+    assert "erf 不可用" in rec["fallback_reason"]
+
+
+def test_child_record_direct_no_probe_backend(monkeypatch):
+    class _NoProbe(_FakeBackend):
+        # 无探针后端: 属性存在但访问即 AttributeError → hasattr False
+        @property
+        def triton_hits(self):
+            raise AttributeError("no probe backend")
+
+    backend = _NoProbe()
+    _install_fake_stack(monkeypatch, backend)
+    rec = BENCH._child_record(_child_args("triton"))
+    assert rec["triton_fwd_hits"] is None             # 无探针 → None
+    assert rec["measured_impl"] == "triton"           # 请求值
+    assert rec["fallback_reason"] is None
+
+
+# ── #68 复审第 3 点: P800+triton 命中校验反例（父进程汇总路径） ──────
+def test_run_isolated_rejects_missing_hits_field(monkeypatch):
+    _patch_child(monkeypatch, mutate=lambda r: r.pop("triton_fwd_hits"))
+    records, failures = BENCH._run_isolated(_NS)
+    assert failures == len(records) > 0
+    assert all("正整数实际命中" in r["error"] for r in records)
+
+
+def test_run_isolated_rejects_negative_hits(monkeypatch):
+    _patch_child(monkeypatch, mutate=lambda r: r.update(triton_fwd_hits=-1,
+                                                        measured_impl="fallback",
+                                                        fallback_reason="x"))
+    records, failures = BENCH._run_isolated(_NS)
+    assert failures == len(records) > 0
+    assert all("正整数实际命中" in r["error"] for r in records)
+
+
+def test_run_isolated_rejects_null_hits(monkeypatch):
+    _patch_child(monkeypatch, mutate=lambda r: r.update(triton_fwd_hits=None,
+                                                        measured_impl="triton"))
+    records, failures = BENCH._run_isolated(_NS)
+    assert failures == len(records) > 0
+    assert all("正整数实际命中" in r["error"] for r in records)
+
+
+def test_run_isolated_rejects_positive_hits_but_fallback(monkeypatch):
+    _patch_child(monkeypatch, mutate=lambda r: r.update(
+        triton_fwd_hits=5, measured_impl="fallback",
+        fallback_reason="路由条件未满足"))
+    records, failures = BENCH._run_isolated(_NS)
+    assert failures == len(records) > 0
+    assert all("实测 impl 与请求不符" in r["error"] for r in records)
+
+
+def test_run_isolated_accepts_bool_hits_rejected(monkeypatch):
+    """布尔命中值（True）不得当作正整数（isinstance(bool, int) 陷阱）。"""
+    _patch_child(monkeypatch, mutate=lambda r: r.update(triton_fwd_hits=True,
+                                                        measured_impl="triton"))
+    records, failures = BENCH._run_isolated(_NS)
+    assert failures == len(records) > 0
+    assert all("正整数实际命中" in r["error"] for r in records)

@@ -45,7 +45,7 @@
 
 | 层级 | 断言要点 | 结果 |
 |---|---|---|
-| kernel | none/tanh × fwd/bwd × 三 dtype + 边界 + 哨兵 | ✅ max_err 9.8e-4（kernel_level 双线判卷: abs 1e-2 或 rel 1 bf16 ulp）; 路由实测划界: native 2.54ms vs 自研 Triton 9.58ms → 默认 native |
+| kernel | none/tanh × fwd/bwd × 三 dtype + 边界 + 哨兵 | ✅ max_err 9.8e-4（kernel_level 双线判卷: abs 1e-2 或 rel 1 bf16 ulp）; 路由实测划界: native ≈2.54ms vs 自研 Triton ≈9.58ms → 默认 native（2026-11-30 历史测量, **原始记录未归档, 数值待复测**） |
 | op | AutogradCUDA 注册/拦截 + inference_mode 边界 | ✅ 拦截 9 次 |
 | framework | mini FFN consumer 双跑 | ✅ logits diff 0.0; grad diff 1.2e-7; 注入 8 次 |
 
@@ -95,8 +95,9 @@ FlagFix 负尾重放 8 项（原值区 + 可表示区变体）覆盖。
    数值链路的影响处于 bf16 量化噪声本征量级内, 不构成精度回归。
 3. **可重现的完整通过路径**: 需要 triton opt-in 全绿的调用方
    显式 `GELU_P800_IMPL=triton`（opt-in, 实测 worst 1.95e-3, ULP 同
-   92/92; 性能代价 native 2.54ms vs triton 9.58ms, 故默认路由保持
-   native——实测划界的生产性能口径不变）。
+   92/92; 性能代价 native ≈2.54ms vs triton ≈9.58ms（2026-11-30 历史
+   测量, 原始记录未归档, 数值待复测）, 故默认路由保持 native——实测
+   划界的生产性能口径不变, 恢复节点后以当前实现重测归档）。
 4. **退出码口径**: `--impl native` 黄金退出码 1（公共判据 143/144）
    与通过数一致、可复现; 单列 ULP 对照 92/92; 特例项在逐项 JSON
    双字段中同时可见。
