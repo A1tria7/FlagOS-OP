@@ -123,11 +123,11 @@ def _patch_child(monkeypatch, mutate=None, rc=0, raw_payload=None):
         return _FakeProc(BENCH.SENTINEL + json.dumps(payload, allow_nan=True),
                          rc)
     monkeypatch.setattr(BENCH.subprocess, "run", fake_run, raising=True)
-    # 父进程 _expected_platform 解析用假 _profile（canonical 名固定）
-    profile_mod = types.ModuleType("_profile")
-    profile_mod.load_profile = lambda name=None: type(
-        "P", (), {"name": "p800-kunlunxin"})()
-    monkeypatch.setitem(sys.modules, "_profile", profile_mod)
+    # 父进程平台解析改走共用加载器替身（canonical 名固定, 不触真栈）
+    monkeypatch.setattr(BENCH, "_load_profile",
+                        lambda name=None: type(
+                            "P", (), {"name": "p800-kunlunxin"})(),
+                        raising=True)
 
 
 def test_run_isolated_accepts_valid_record(monkeypatch):
@@ -225,17 +225,15 @@ class _FakeBackend:
 
 
 def _install_fake_stack(monkeypatch, backend):
-    """直接执行 _child_record 所需的最小平台栈（import 在函数体内）。"""
-    profile_mod = types.ModuleType("_profile")
-    profile_mod.load_profile = lambda name=None: type(
-        "P", (), {"name": "p800-kunlunxin"})()
-    kernel_pkg = types.ModuleType("kernel")
-    platform_mod = types.ModuleType("kernel.platform")
-    platform_mod.get_backend = lambda name: backend
-    kernel_pkg.platform = platform_mod
-    monkeypatch.setitem(sys.modules, "_profile", profile_mod)
-    monkeypatch.setitem(sys.modules, "kernel", kernel_pkg)
-    monkeypatch.setitem(sys.modules, "kernel.platform", platform_mod)
+    """直接执行 _child_record 的替身: 共用加载器 → 假平台/假 facade。"""
+    monkeypatch.setattr(BENCH, "_load_profile",
+                        lambda name=None: type(
+                            "P", (), {"name": "p800-kunlunxin"})(),
+                        raising=True)
+    monkeypatch.setattr(BENCH, "_load_facade",
+                        lambda: types.SimpleNamespace(
+                            get_backend=lambda name: backend),
+                        raising=True)
     monkeypatch.setattr(BENCH.torch.cuda, "set_device",
                         lambda *a, **k: None, raising=True)
 
@@ -425,3 +423,32 @@ def test_run_isolated_spoofed_platform_zero_hits_still_rejected(monkeypatch):
     records, failures = BENCH._run_isolated(_NS)
     assert failures == len(records) > 0
     assert all("平台不符" in r["error"] for r in records)
+
+
+def test_cli_real_run_from_repo_root(tmp_path):
+    """复审 12-15 P1 跟进的端到端回归: 从仓库根按文档形态执行真实脚本
+    （不依赖 PYTHONPATH）, 父进程完成平台解析并跑完用例、写出 JSON。
+
+    native 实现在 cpu 设备可真实计时（无需 P800）; 无栈环境（CI）的
+    子进程逐例报导入错误——两种结果都不得出现 _profile 导入崩溃,
+    且退出码与 failures 一致。"""
+    import os
+    import subprocess
+    env = {k: v for k, v in os.environ.items() if k != "PYTHONPATH"}
+    out = tmp_path / "e2e.json"
+    proc = subprocess.run(
+        [sys.executable, str(SCRIPT), "--profile", "p800-kunlunxin",
+         "--device", "cpu", "--suite", "core", "--modes", "none",
+         "--impls", "native", "--warmup", "1", "--iters", "1",
+         "--json-out", str(out)],
+        capture_output=True, text=True, timeout=280, cwd=str(ROOT), env=env)
+    # 关键回归: 不再是「未开始第一个用例即 ModuleNotFoundError 退出」
+    assert out.exists(), f"JSON 未生成: {proc.stderr[-400:]}"
+    payload = json.loads(out.read_text(encoding="utf-8"))
+    assert len(payload["records"]) == 12
+    assert payload["profile"] == "p800-kunlunxin"
+    blob = json.dumps(payload, ensure_ascii=False)
+    assert "No module named '_profile'" not in blob
+    for r in payload["records"]:
+        assert ("error" in r) or (r.get("latency_ms", 0) > 0)
+    assert (proc.returncode == 0) == (payload["failures"] == 0)

@@ -27,6 +27,8 @@ from pathlib import Path
 import torch
 
 HERE = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[3]   # 仓库根（按脚本位置定位,
+                                             # 不依赖调用方 PYTHONPATH）
 SCRIPT = Path(__file__).resolve()
 SENTINEL = "__FLAGOS_GELU_CASE__="
 
@@ -110,18 +112,15 @@ def _child_record(args: argparse.Namespace) -> dict:
     except Exception:
         pass
 
-    sys.path.insert(0, str(HERE))
-    sys.path.insert(0, str(HERE.parent.parent))
-    from _profile import load_profile
-    from kernel import platform as platform_facade
-
-    profile = load_profile(args.profile)
-    backend = platform_facade.get_backend(profile.name)
+    profile = _load_profile(args.profile)
+    backend = _load_facade().get_backend(profile.name)
     device = torch.device(args.device)
     if device.type == "npu":
         torch.npu.set_device(device)
-    else:
+    elif device.type == "cuda":
         torch.cuda.set_device(device)
+    # cpu 设备无需 set_device（此前 else 分支误调 cuda.set_device →
+    # CPU 环境子进程逐例 ValueError）
     x = (torch.randn(*shape, dtype=torch.float32, device=device) * 2).to(dtype)
 
     # 平台感知解析（rebase 并入 main 侧 #72 口径）: ascend 的 triton 行 =
@@ -249,11 +248,28 @@ def _extract_record(stdout: str) -> dict:
     return payload
 
 
+def _load_profile(profile: str | None = None):
+    """父子进程共用的平台解析（ops.gelu._profile 包态导入）。
+
+    按脚本位置定位仓库根加入 sys.path, 不依赖调用方设置 PYTHONPATH,
+    也避免误导入其他算子的同名 _profile 模块（复审 12-15 P1 跟进:
+    此前父进程裸 `from _profile import` 在仓库根执行即 ModuleNotFoundError）。"""
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    from ops.gelu._profile import load_profile
+    return load_profile(profile)
+
+
+def _load_facade():
+    """父子进程共用的 facade 加载（同上包态口径）。"""
+    from ops.gelu.kernel import platform as platform_facade
+    return platform_facade
+
+
 def _expected_platform(args: argparse.Namespace) -> str:
     """父进程请求 → 预期平台（显式 profile 或自动探测; load_profile 归一化
     别名并回 canonical 名）。记入汇总, 避免自动探测时汇总 profile 为空。"""
-    from _profile import load_profile
-    return load_profile(args.profile).name
+    return _load_profile(args.profile).name
 
 
 def _device_key(value) -> tuple:
@@ -308,10 +324,13 @@ def _validate_record(record: dict, case_name: str, shape: tuple,
             f"{expected_device!r}")
 
 
-def _run_isolated(args: argparse.Namespace) -> tuple[list[dict], int]:
+def _run_isolated(args: argparse.Namespace,
+                  expected_platform: str | None = None,
+                  ) -> tuple[list[dict], int]:
     modes = _parse_csv(args.modes, MODES, "modes")
     impls = _parse_csv(args.impls, IMPLS, "impls")
-    expected_platform = _expected_platform(args)
+    if expected_platform is None:
+        expected_platform = _expected_platform(args)
     expected_device = args.device
     records: list[dict] = []
     failures = 0
@@ -413,11 +432,12 @@ def main() -> int:
             _child_record(args), ensure_ascii=False, sort_keys=True))
         return 0
 
-    records, failures = _run_isolated(args)
+    expected_platform = _expected_platform(args)   # 父进程只解析一次
+    records, failures = _run_isolated(args, expected_platform)
     result = {
         "schema": 2,
         "operator": "aten.gelu",
-        "profile": _expected_platform(args),
+        "profile": expected_platform,
         "suite": args.suite,
         "isolated_subprocess_per_case": True,
         "method": f"warmup{args.warmup}+iters{args.iters}+synchronize",
