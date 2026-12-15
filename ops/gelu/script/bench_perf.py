@@ -249,10 +249,25 @@ def _extract_record(stdout: str) -> dict:
     return payload
 
 
+def _expected_platform(args: argparse.Namespace) -> str:
+    """父进程请求 → 预期平台（显式 profile 或自动探测; load_profile 归一化
+    别名并回 canonical 名）。记入汇总, 避免自动探测时汇总 profile 为空。"""
+    from _profile import load_profile
+    return load_profile(args.profile).name
+
+
+def _device_key(value) -> tuple:
+    """设备归一化: (类型, 序号)（缺省序号记 0）。"""
+    d = torch.device(str(value))
+    return (d.type, d.index if d.index is not None else 0)
+
+
 def _validate_record(record: dict, case_name: str, shape: tuple,
-                     dtype: str, approximate: str, impl: str) -> None:
+                     dtype: str, approximate: str, impl: str,
+                     expected_platform: str, expected_device: str) -> None:
     """回放记录必须与计划身份一致且 latency 为有限正数（#84 复审第 1 点:
-    空对象/错身份/NaN 耗时不得计入成功）。"""
+    空对象/错身份/NaN 耗时不得计入成功）; 平台与设备必须与父进程请求
+    一致（#68 复审 P2: 平台缺失/错报/设备编号错误不得计入成功）。"""
     if not isinstance(record, dict):
         raise ValueError(
             f"case record must be an object, got {type(record).__name__}")
@@ -276,11 +291,28 @@ def _validate_record(record: dict, case_name: str, shape: tuple,
             or not math.isfinite(latency) or latency <= 0):
         raise ValueError(
             f"latency_ms 必须为有限正数, 记录 {latency!r}")
+    # 平台核对（缺失/错报/别名未归一化均拒收）
+    if record.get("profile") != expected_platform:
+        raise ValueError(
+            f"平台不符: 记录 {record.get('profile')!r} != 预期 "
+            f"{expected_platform!r}")
+    # 设备核对（类型+序号归一化; 记录缺设备或编号错均拒收）
+    try:
+        got_device = _device_key(record.get("device"))
+    except Exception as exc:  # noqa: BLE001
+        raise ValueError(
+            f"设备字段无法解析: {record.get('device')!r}（{exc}）") from None
+    if got_device != _device_key(expected_device):
+        raise ValueError(
+            f"设备不符: 记录 {record.get('device')!r} != 预期 "
+            f"{expected_device!r}")
 
 
 def _run_isolated(args: argparse.Namespace) -> tuple[list[dict], int]:
     modes = _parse_csv(args.modes, MODES, "modes")
     impls = _parse_csv(args.impls, IMPLS, "impls")
+    expected_platform = _expected_platform(args)
+    expected_device = args.device
     records: list[dict] = []
     failures = 0
     plan = [
@@ -303,14 +335,16 @@ def _run_isolated(args: argparse.Namespace) -> tuple[list[dict], int]:
                 raise RuntimeError(
                     f"child rc={proc.returncode}; stderr={proc.stderr[-500:]}")
             child_record = _extract_record(proc.stdout)
-            _validate_record(child_record, case_name, shape, dtype, mode, impl)
+            _validate_record(child_record, case_name, shape, dtype, mode,
+                             impl, expected_platform, expected_device)
             # P800 请求 triton: 实际命中必须为正整数（排除布尔）且
             # measured_impl == "triton"（#68 复审第 3 点: 缺字段/负数/null/
             # 零/正计数但 measured_impl="fallback" 均不得计入有效测量;
             # 异常记录保留计划身份+实测数据+原因, 命令非零退出）。
+            # 判定按父进程请求的预期平台（复审 P2: 不以子进程自报为准）;
             # 其他无探针后端按各自能力处理（不强制命中字段）。
             if (impl == "triton"
-                    and child_record.get("profile") == "p800-kunlunxin"):
+                    and expected_platform == "p800-kunlunxin"):
                 hits = child_record.get("triton_fwd_hits")
                 if (not isinstance(hits, int) or isinstance(hits, bool)
                         or hits <= 0):
@@ -383,7 +417,7 @@ def main() -> int:
     result = {
         "schema": 2,
         "operator": "aten.gelu",
-        "profile": args.profile,
+        "profile": _expected_platform(args),
         "suite": args.suite,
         "isolated_subprocess_per_case": True,
         "method": f"warmup{args.warmup}+iters{args.iters}+synchronize",
@@ -392,3 +426,14 @@ def main() -> int:
         "records": records,
         "failures": failures,
     }
+    if args.json_out:
+        out = Path(args.json_out)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n",
+                       encoding="utf-8")
+        print(f"saved -> {out}")
+    return 1 if failures else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

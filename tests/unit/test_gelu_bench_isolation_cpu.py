@@ -123,6 +123,11 @@ def _patch_child(monkeypatch, mutate=None, rc=0, raw_payload=None):
         return _FakeProc(BENCH.SENTINEL + json.dumps(payload, allow_nan=True),
                          rc)
     monkeypatch.setattr(BENCH.subprocess, "run", fake_run, raising=True)
+    # 父进程 _expected_platform 解析用假 _profile（canonical 名固定）
+    profile_mod = types.ModuleType("_profile")
+    profile_mod.load_profile = lambda name=None: type(
+        "P", (), {"name": "p800-kunlunxin"})()
+    monkeypatch.setitem(sys.modules, "_profile", profile_mod)
 
 
 def test_run_isolated_accepts_valid_record(monkeypatch):
@@ -326,3 +331,97 @@ def test_run_isolated_accepts_bool_hits_rejected(monkeypatch):
     records, failures = BENCH._run_isolated(_NS)
     assert failures == len(records) > 0
     assert all("正整数实际命中" in r["error"] for r in records)
+
+
+# ── #68 复审 P1: 命令行入口（曾回归: 集成时丢失文件尾 11 行——无
+# json 写盘/退出码/main() 调用, --help 无输出且全部退出 0） ──────────
+
+def test_cli_help_prints_usage_and_exits_zero():
+    """真实脚本入口: --help 有帮助文本且退出 0。"""
+    import subprocess
+    proc = subprocess.run([sys.executable, str(SCRIPT), "--help"],
+                          capture_output=True, text=True, timeout=120)
+    assert proc.returncode == 0
+    assert "usage" in proc.stdout.lower()
+
+
+def test_cli_iters_zero_exits_nonzero():
+    import subprocess
+    proc = subprocess.run([sys.executable, str(SCRIPT), "--iters", "0"],
+                          capture_output=True, text=True, timeout=120)
+    assert proc.returncode != 0
+    assert "iters" in (proc.stderr + proc.stdout)
+
+
+def test_cli_main_writes_json_and_exit_zero(monkeypatch, tmp_path):
+    """走真实 main(): 成功路径写出 JSON（profile=实际解析平台）且退出 0。"""
+    _patch_child(monkeypatch)                      # 假子进程（合格记录）
+    out = tmp_path / "out.json"
+    monkeypatch.setattr(sys, "argv", [
+        "prog", "--device", "cpu", "--profile", "p800-kunlunxin",
+        "--suite", "core", "--modes", "none", "--impls", "native",
+        "--warmup", "1", "--iters", "1",
+        "--json-out", str(out)])
+    rc = BENCH.main()
+    assert rc == 0
+    payload = json.loads(out.read_text(encoding="utf-8"))
+    assert payload["failures"] == 0
+    assert payload["profile"] == "p800-kunlunxin"   # 自动解析平台非空
+    assert all("error" not in r for r in payload["records"])
+    assert payload["isolated_subprocess_per_case"] is True
+
+
+def test_cli_main_failure_keeps_reason_and_nonzero_exit(monkeypatch, tmp_path):
+    _patch_child(monkeypatch, mutate=lambda r: r.update(
+        case="not_the_planned_case"))
+    out = tmp_path / "out.json"
+    monkeypatch.setattr(sys, "argv", [
+        "prog", "--device", "cpu", "--profile", "p800-kunlunxin",
+        "--suite", "core", "--modes", "none", "--impls", "native",
+        "--warmup", "1", "--iters", "1",
+        "--json-out", str(out)])
+    rc = BENCH.main()
+    assert rc == 1                                  # 失败 → 非零退出
+    payload = json.loads(out.read_text(encoding="utf-8"))
+    assert payload["failures"] == len(payload["records"]) > 0
+    assert all("身份不符" in r["error"] for r in payload["records"])
+
+
+# ── #68 复审 P2: 平台/设备与父进程请求核对（不以子进程自报为准） ────
+
+def test_run_isolated_rejects_missing_profile_field(monkeypatch):
+    _patch_child(monkeypatch, mutate=lambda r: r.pop("profile"))
+    records, failures = BENCH._run_isolated(_NS)
+    assert failures == len(records) > 0
+    assert all("平台不符" in r["error"] for r in records)
+
+
+def test_run_isolated_rejects_wrong_platform_report(monkeypatch):
+    _patch_child(monkeypatch, mutate=lambda r: r.update(profile="thead-ppu"))
+    records, failures = BENCH._run_isolated(_NS)
+    assert failures == len(records) > 0
+    assert all("平台不符" in r["error"] for r in records)
+
+
+def test_run_isolated_rejects_wrong_device_number(monkeypatch):
+    _patch_child(monkeypatch, mutate=lambda r: r.update(device="cuda:1"))
+    records, failures = BENCH._run_isolated(_NS)
+    assert failures == len(records) > 0
+    assert all("设备不符" in r["error"] for r in records)
+
+
+def test_run_isolated_rejects_unparsable_device(monkeypatch):
+    _patch_child(monkeypatch, mutate=lambda r: r.update(device="not-a-device"))
+    records, failures = BENCH._run_isolated(_NS)
+    assert failures == len(records) > 0
+    assert all("设备字段无法解析" in r["error"] for r in records)
+
+
+def test_run_isolated_spoofed_platform_zero_hits_still_rejected(monkeypatch):
+    """平台错报 + 零命中: 先被平台校验拦截（P2 修复前该组合被放行）。"""
+    _patch_child(monkeypatch, mutate=lambda r: r.update(
+        profile="thead-ppu", triton_fwd_hits=0, measured_impl="fallback",
+        fallback_reason="erf 不可用（triton 依赖缺失）"))
+    records, failures = BENCH._run_isolated(_NS)
+    assert failures == len(records) > 0
+    assert all("平台不符" in r["error"] for r in records)
