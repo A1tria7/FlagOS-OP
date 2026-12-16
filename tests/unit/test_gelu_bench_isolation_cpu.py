@@ -3,9 +3,11 @@ from __future__ import annotations
 import argparse
 import importlib.util
 import json
+import math
 from pathlib import Path
 
 import pytest
+import re
 import torch
 
 
@@ -456,7 +458,10 @@ def test_cli_real_run_from_repo_root(tmp_path):
     for r in payload["records"]:
         assert "error" not in r, r
         latency = r.get("latency_ms")
-        assert (isinstance(latency, (int, float)) and latency > 0), r
+        # 与脚本 _validate_record 同口径: 有限正数（复审 12-16: +inf
+        # 能通过纯 >0 断言, 必须 math.isfinite）
+        assert (isinstance(latency, (int, float)) and not isinstance(latency, bool)
+                and math.isfinite(latency) and latency > 0), r
 
 
 def test_cli_real_run_known_failure_triton_cpu(tmp_path):
@@ -477,8 +482,30 @@ def test_cli_real_run_known_failure_triton_cpu(tmp_path):
     payload = json.loads(out.read_text(encoding="utf-8"))
     assert proc.returncode != 0
     assert payload["failures"] == len(payload["records"]) == 12
-    known = ("No module named", "No CUDA GPUs", "ModuleNotFoundError",
-             "ImportError", "CUDA")
     for r in payload["records"]:
         assert "error" in r and r["error"], r
-        assert any(k in r["error"] for k in known), r["error"][:200]
+        assert _is_known_child_failure(r["error"]), r["error"][:200]
+
+
+def _is_known_child_failure(error: str) -> bool:
+    """已知失败家族（复审 12-16: 白名单限定具体依赖名, 任何无关模块
+    缺失都不得放行——那可能是测量代码自身的导入缺陷）。"""
+    if "No module named 'triton'" in error:
+        return True                      # 验收的已知依赖: Triton 本体
+    if "No CUDA GPUs" in error or re.search(r"CUDA error|cudaError", error):
+        return True                      # CUDA 设备族（无设备/驱动错误）
+    return False
+
+
+def test_known_child_failure_family_boundaries():
+    """白名单边界: 已知依赖放行, 无关模块缺失与任意异常拒绝。"""
+    assert _is_known_child_failure(
+        "ValueError: child rc=1; stderr=...ModuleNotFoundError: "
+        "No module named 'triton'")
+    assert _is_known_child_failure(
+        "RuntimeError: child rc=1; stderr=...No CUDA GPUs are available")
+    # 无关模块缺失（测量代码自身的导入缺陷）→ 拒绝
+    assert not _is_known_child_failure(
+        "ModuleNotFoundError: No module named 'os_unrelated'")
+    assert not _is_known_child_failure("NameError: unrelated_failure")
+    assert not _is_known_child_failure("KeyError: 'anything'")
