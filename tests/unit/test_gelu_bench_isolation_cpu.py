@@ -490,6 +490,8 @@ def test_cli_real_run_known_failure_triton_cpu(tmp_path):
 def _is_known_child_failure(error: str) -> bool:
     """已知失败家族（复审 12-16: 白名单限定具体依赖名, 任何无关模块
     缺失都不得放行——那可能是测量代码自身的导入缺陷）。"""
+    # error 经 repr(exc) 落盘, 引号被转义为 \\'——先归一化再匹配
+    error = error.replace("\\'", "'")
     if "No module named 'triton'" in error:
         return True                      # 验收的已知依赖: Triton 本体
     if "No CUDA GPUs" in error or re.search(r"CUDA error|cudaError", error):
@@ -502,6 +504,10 @@ def test_known_child_failure_family_boundaries():
     assert _is_known_child_failure(
         "ValueError: child rc=1; stderr=...ModuleNotFoundError: "
         "No module named 'triton'")
+    # repr 转义形态（父进程 error 字段经 repr(exc) 落盘）
+    assert _is_known_child_failure(
+        "RuntimeError('child rc=1; stderr=...ModuleNotFoundError: "
+        "No module named \\'triton\\'')")
     assert _is_known_child_failure(
         "RuntimeError: child rc=1; stderr=...No CUDA GPUs are available")
     # 无关模块缺失（测量代码自身的导入缺陷）→ 拒绝
