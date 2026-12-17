@@ -91,6 +91,12 @@ def run(profile):
         assert "gelu" in flag_gems.current_work_registrar.include_ops
         results.append("  [OK] FlagOS stack: flag_gems.only_enable(['gelu'])")
 
+    if profile.vendor == "cambricon":
+        import flag_gems
+        flag_gems.only_enable(include=["gelu"])
+        assert "gelu" in flag_gems.current_work_registrar.include_ops
+        results.append("  [OK] FlagOS stack: flag_gems.only_enable(['gelu'])")
+
     def check(name, cond, extra=""):
         mark = "OK  " if cond else "FAIL"
         results.append(f"  [{mark}] {name}" + (f" — {extra}" if extra else ""))

@@ -529,6 +529,42 @@
         "vllm": "0.25.1"
       }
     },
+    "ops.sdpa_math.mlu590": {
+      "metrics": {
+        "latency_ms": 2.020675,
+        "TFLOPS": 2.126
+      },
+      "warmup": 20,
+      "iters": 50,
+      "updated_at": "2026-12-01T14:45:17.823149+00:00",
+      "git_commit": "87bad0986134bc33defd3567f9a117f43dade5f2",
+      "git_dirty": true,
+      "env_fingerprint": {
+        "torch": "2.11.0+cpu",
+        "triton": "3.4.0",
+        "flag_gems": "5.3.5",
+        "vllm_fl": null,
+        "vllm": null
+      }
+    },
+    "ops.sdpa_math.native": {
+      "metrics": {
+        "latency_ms": 1.066388,
+        "TFLOPS": 4.028
+      },
+      "warmup": 20,
+      "iters": 50,
+      "updated_at": "2026-12-01T14:45:38.068220+00:00",
+      "git_commit": "87bad0986134bc33defd3567f9a117f43dade5f2",
+      "git_dirty": true,
+      "env_fingerprint": {
+        "torch": "2.11.0+cpu",
+        "triton": "3.4.0",
+        "flag_gems": "5.3.5",
+        "vllm_fl": null,
+        "vllm": null
+      }
+    },
     "ops.type_as.reference": {
       "metrics": {
         "latency_ms": 0.183849
