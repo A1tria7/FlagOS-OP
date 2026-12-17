@@ -1,0 +1,971 @@
+{
+  "schema": 1,
+  "op": "ascend910-attention-entries",
+  "issues": [
+    73
+  ],
+  "device": "npu:0",
+  "collected_at": "2026-12-10T13:45:46.850202+00:00",
+  "git_commit": "70caefc07ebf0deb68673d8662f4a20fbf5d4e07",
+  "items": {
+    "env": {
+      "item": "env",
+      "result": {
+        "python": "3.11.15",
+        "torch": "2.10.0+cpu",
+        "torch_npu": "2.10.0",
+        "triton": "3.5.1",
+        "flag_gems": "5.3.5",
+        "device": "npu:0",
+        "device_name": "Ascend910_9382",
+        "npu_smi_header": [
+          "------------------------------------------------------------------------------------------------------------------",
+          "npu-smi 26.1.1                              Version: 26.1.1",
+          "---------------------------+---------------+----------------------------------------------------------------------",
+          "NPU   Name                | Health        | Power(W)             Temp(C)                 Hugepages-Usage(page)",
+          "Chip  Phy-ID              | Bus-Id        | AICore(%)            Memory-Usage(MB)        HBM-Usage(MB)",
+          "===========================+===============+======================================================================",
+          "0     Ascend910           | OK            | 176.3                32                      0    / 0",
+          "0     0                   | 0000:9D:00.0  | 0                    0    / 0                4043 / 65536"
+        ]
+      },
+      "rc": 0
+    },
+    "schemas": {
+      "item": "schemas",
+      "result": {
+        "_efficient_attention_forward": "aten::_efficient_attention_forward(Tensor query, Tensor key, Tensor value, Tensor? bias, Tensor? cu_seqlens_q, Tensor? cu_seqlens_k, SymInt? max_seqlen_q, SymInt? max_seqlen_k, float dropout_p, int custom_mask_type, bool compute_log_sumexp=False, *, float? scale=None, Tensor? seqlen_k=None, int? window_size=None) -> (Tensor output, Tensor logsumexp, Tensor philox_seed, Tensor philox_offset, SymInt max_seqlen_batch_q, SymInt max_seqlen_batch_k)",
+        "_scaled_dot_product_efficient_attention": "aten::_scaled_dot_product_efficient_attention(Tensor query, Tensor key, Tensor value, Tensor? attn_bias, bool compute_log_sumexp, float dropout_p=0., bool is_causal=False, *, float? scale=None) -> (Tensor output, Tensor log_sumexp, Tensor philox_seed, Tensor philox_offset)",
+        "_flash_attention_forward": "aten::_flash_attention_forward(Tensor query, Tensor key, Tensor value, Tensor? cum_seq_q, Tensor? cum_seq_k, SymInt max_q, SymInt max_k, float dropout_p, bool is_causal, bool return_debug_mask, *, float? scale=None, SymInt? window_size_left=None, SymInt? window_size_right=None, Tensor? seqused_k=None, Tensor? alibi_slopes=None) -> (Tensor output, Tensor softmax_logsumexp, Tensor rng_state, Tensor unused, Tensor debug_attn_mask)",
+        "_scaled_dot_product_flash_attention": "aten::_scaled_dot_product_flash_attention(Tensor query, Tensor key, Tensor value, float dropout_p=0., bool is_causal=False, bool return_debug_mask=False, *, float? scale=None) -> (Tensor output, Tensor logsumexp, Tensor cum_seq_q, Tensor cum_seq_k, SymInt max_q, SymInt max_k, Tensor rng_state, Tensor unused, Tensor debug_attn_mask)",
+        "F.scaled_dot_product_attention": "torch.nn.functional.scaled_dot_product_attention(query, key, value, attn_mask=None, dropout_p=0.0, is_causal=False, scale=None, enable_gqa=False)",
+        "torch_npu.npu_fusion_attention": "torch_npu.npu_fusion_attention(query, key, value, head_num, input_layout, pse=None, ...) -> (attention_out, softmax_max, softmax_sum, softmax_out, seed, offset, numels)"
+      },
+      "rc": 0
+    },
+    "native": {
+      "item": "native",
+      "result": {
+        "_efficient_attention_forward": {
+          "schema": "aten::_efficient_attention_forward(Tensor query, Tensor key, Tensor value, Tensor? bias, Tensor? cu_seqlens_q, Tensor? cu_seqlens_k, SymInt? max_seqlen_q, SymInt? max_seqlen_k, float dropout_p, int custom_mask_type, bool compute_log_sumexp=False, *, float? scale=None, Tensor? seqlen_k=None, int? window_size=None) -> (Tensor output, Tensor logsumexp, Tensor philox_seed, Tensor philox_offset, SymInt max_seqlen_batch_q, SymInt max_seqlen_batch_k)",
+          "cases": {
+            "base_fp16": {
+              "ok": false,
+              "error": "NotImplementedError: Could not run 'aten::_efficient_attention_forward' with arguments from the 'CPU' backend. This could be because the operator doesn't exist for this backend, or was omitted during the selective/custom build process (if using custom build). If you are a Facebook employee using PyTorch on mobile, please visit https://fburl.com/ptmfixes for possible resolutions. 'aten::_efficient_attention_forward' is"
+            },
+            "base_bf16": {
+              "ok": false,
+              "error": "NotImplementedError: Could not run 'aten::_efficient_attention_forward' with arguments from the 'CPU' backend. This could be because the operator doesn't exist for this backend, or was omitted during the selective/custom build process (if using custom build). If you are a Facebook employee using PyTorch on mobile, please visit https://fburl.com/ptmfixes for possible resolutions. 'aten::_efficient_attention_forward' is"
+            },
+            "base_fp32": {
+              "ok": false,
+              "error": "NotImplementedError: Could not run 'aten::_efficient_attention_forward' with arguments from the 'CPU' backend. This could be because the operator doesn't exist for this backend, or was omitted during the selective/custom build process (if using custom build). If you are a Facebook employee using PyTorch on mobile, please visit https://fburl.com/ptmfixes for possible resolutions. 'aten::_efficient_attention_forward' is"
+            },
+            "causal_top_left": {
+              "ok": false,
+              "error": "NotImplementedError: Could not run 'aten::_efficient_attention_forward' with arguments from the 'CPU' backend. This could be because the operator doesn't exist for this backend, or was omitted during the selective/custom build process (if using custom build). If you are a Facebook employee using PyTorch on mobile, pleas"
+            },
+            "sq128_sk256": {
+              "ok": false,
+              "q_shape": [
+                2,
+                4,
+                128,
+                32
+              ],
+              "k_shape": [
+                2,
+                4,
+                256,
+                32
+              ],
+              "error": "NotImplementedError: Could not run 'aten::_efficient_attention_forward' with arguments from the 'CPU' backend. This could be because the operator doesn't exist for this backend, or was omitted during the selective/custom build process (if using custom build). If you are a Facebook employee using PyTorch on mobile, pleas"
+            },
+            "gqa_h8_kv2": {
+              "ok": false,
+              "q_shape": [
+                2,
+                8,
+                64,
+                32
+              ],
+              "k_shape": [
+                2,
+                2,
+                64,
+                32
+              ],
+              "error": "NotImplementedError: Could not run 'aten::_efficient_attention_forward' with arguments from the 'CPU' backend. This could be because the operator doesn't exist for this backend, or was omitted during the selective/custom build process (if using custom build). If you are a Facebook employee using PyTorch on mobile, pleas"
+            }
+          }
+        },
+        "_scaled_dot_product_efficient_attention": {
+          "ok": false,
+          "error": "NotImplementedError: Could not run 'aten::_scaled_dot_product_efficient_attention' with arguments from the 'CPU' backend. This could be because the operator doesn't exist for this backend, or was omitted during the selective/custom build process (if using custom build). If you are a Facebook employee using PyTorch on mobile, please visit https://fburl.com/ptmfixes for possible resolutions. 'aten::_scaled_dot_product_e"
+        },
+        "_flash_attention_forward": {
+          "ok": false,
+          "error": "NotImplementedError: Could not run 'aten::_flash_attention_forward' with arguments from the 'CPU' backend. This could be because the operator doesn't exist for this backend, or was omitted during the selective/custom build process (if using custom build). If you are a Facebook employee using PyTorch on mobile, please visit https://fburl.com/ptmfixes for possible resolutions. 'aten::_flash_attention_forward' is only av"
+        },
+        "_scaled_dot_product_flash_attention": {
+          "ok": false,
+          "error": "NotImplementedError: Could not run 'aten::_scaled_dot_product_flash_attention' with arguments from the 'CPU' backend. This could be because the operator doesn't exist for this backend, or was omitted during the selective/custom build process (if using custom build). If you are a Facebook employee using PyTorch on mobile, please visit https://fburl.com/ptmfixes for possible resolutions. 'aten::_scaled_dot_product_flash"
+        },
+        "F_sdpa_native": {
+          "ok": true,
+          "out_vs_ref": {
+            "max_abs": 0.00030083263784497216,
+            "rel": 0.00029329902678207576
+          },
+          "out_shape": [
+            2,
+            4,
+            64,
+            32
+          ]
+        }
+      },
+      "rc": 0
+    },
+    "flaggems": {
+      "item": "flaggems",
+      "result": {
+        "enabled": true,
+        "flag_gems_version": "5.3.5",
+        "_efficient_attention_forward": {
+          "schema": "aten::_efficient_attention_forward(Tensor query, Tensor key, Tensor value, Tensor? bias, Tensor? cu_seqlens_q, Tensor? cu_seqlens_k, SymInt? max_seqlen_q, SymInt? max_seqlen_k, float dropout_p, int custom_mask_type, bool compute_log_sumexp=False, *, float? scale=None, Tensor? seqlen_k=None, int? window_size=None) -> (Tensor output, Tensor logsumexp, Tensor philox_seed, Tensor philox_offset, SymInt max_seqlen_batch_q, SymInt max_seqlen_batch_k)",
+          "cases": {
+            "base_fp16": {
+              "ok": false,
+              "error": "NotImplementedError: Could not run 'aten::_efficient_attention_forward' with arguments from the 'CPU' backend. This could be because the operator doesn't exist for this backend, or was omitted during the selective/custom build process (if using custom build). If you are a Facebook employee using PyTorch on mobile, please visit https://fburl.com/ptmfixes for possible resolutions. 'aten::_efficient_attention_forward' is"
+            },
+            "base_bf16": {
+              "ok": false,
+              "error": "NotImplementedError: Could not run 'aten::_efficient_attention_forward' with arguments from the 'CPU' backend. This could be because the operator doesn't exist for this backend, or was omitted during the selective/custom build process (if using custom build). If you are a Facebook employee using PyTorch on mobile, please visit https://fburl.com/ptmfixes for possible resolutions. 'aten::_efficient_attention_forward' is"
+            },
+            "base_fp32": {
+              "ok": false,
+              "error": "NotImplementedError: Could not run 'aten::_efficient_attention_forward' with arguments from the 'CPU' backend. This could be because the operator doesn't exist for this backend, or was omitted during the selective/custom build process (if using custom build). If you are a Facebook employee using PyTorch on mobile, please visit https://fburl.com/ptmfixes for possible resolutions. 'aten::_efficient_attention_forward' is"
+            },
+            "causal_top_left": {
+              "ok": false,
+              "error": "NotImplementedError: Could not run 'aten::_efficient_attention_forward' with arguments from the 'CPU' backend. This could be because the operator doesn't exist for this backend, or was omitted during the selective/custom build process (if using custom build). If you are a Facebook employee using PyTorch on mobile, pleas"
+            },
+            "sq128_sk256": {
+              "ok": false,
+              "q_shape": [
+                2,
+                4,
+                128,
+                32
+              ],
+              "k_shape": [
+                2,
+                4,
+                256,
+                32
+              ],
+              "error": "NotImplementedError: Could not run 'aten::_efficient_attention_forward' with arguments from the 'CPU' backend. This could be because the operator doesn't exist for this backend, or was omitted during the selective/custom build process (if using custom build). If you are a Facebook employee using PyTorch on mobile, pleas"
+            },
+            "gqa_h8_kv2": {
+              "ok": false,
+              "q_shape": [
+                2,
+                8,
+                64,
+                32
+              ],
+              "k_shape": [
+                2,
+                2,
+                64,
+                32
+              ],
+              "error": "NotImplementedError: Could not run 'aten::_efficient_attention_forward' with arguments from the 'CPU' backend. This could be because the operator doesn't exist for this backend, or was omitted during the selective/custom build process (if using custom build). If you are a Facebook employee using PyTorch on mobile, pleas"
+            }
+          }
+        },
+        "_scaled_dot_product_efficient_attention/fp16": {
+          "repeat": 3,
+          "n_returns": 4,
+          "returns": [
+            {
+              "shape": [
+                2,
+                4,
+                64,
+                32
+              ],
+              "dtype": "torch.float16",
+              "stride": [
+                8192,
+                2048,
+                32,
+                1
+              ]
+            },
+            {
+              "shape": [
+                2,
+                4,
+                64
+              ],
+              "dtype": "torch.float32",
+              "stride": [
+                256,
+                64,
+                1
+              ]
+            },
+            {
+              "shape": [],
+              "dtype": "torch.int64",
+              "stride": []
+            },
+            {
+              "shape": [],
+              "dtype": "torch.int64",
+              "stride": []
+            }
+          ],
+          "out_dtype": "torch.float16",
+          "lse_dtype": "torch.float32",
+          "out_vs_ref": {
+            "rel": 0.00023226571296984546,
+            "max_abs": 0.00029414216009637784
+          },
+          "out_rel_all": [
+            0.00023226571296984546,
+            0.00023226571296984546,
+            0.00023226571296984546
+          ],
+          "lse_rel_all": [
+            1.0422508365288063e-07,
+            1.0422508365288063e-07,
+            1.0422508365288063e-07
+          ],
+          "lse_vs_ref_natural_log": {
+            "rel": 1.0422508365288063e-07,
+            "max_abs": 5.791121449050252e-07
+          },
+          "lse_vs_ref_log2": {
+            "max_abs": 2.4597731138675023,
+            "rel": 0.30685280016007727
+          },
+          "call_ok": true,
+          "numerical_pass": true,
+          "criteria": {
+            "out_rel_max": 0.05,
+            "lse_rel_max": 0.05,
+            "repeat": 3
+          },
+          "out_rel": 0.00023226571296984546,
+          "lse_rel": 1.0422508365288063e-07,
+          "ok": true
+        },
+        "_scaled_dot_product_efficient_attention/bf16": {
+          "repeat": 3,
+          "n_returns": 4,
+          "returns": [
+            {
+              "shape": [
+                2,
+                4,
+                64,
+                32
+              ],
+              "dtype": "torch.bfloat16",
+              "stride": [
+                8192,
+                2048,
+                32,
+                1
+              ]
+            },
+            {
+              "shape": [
+                2,
+                4,
+                64
+              ],
+              "dtype": "torch.float32",
+              "stride": [
+                256,
+                64,
+                1
+              ]
+            },
+            {
+              "shape": [],
+              "dtype": "torch.int64",
+              "stride": []
+            },
+            {
+              "shape": [],
+              "dtype": "torch.int64",
+              "stride": []
+            }
+          ],
+          "out_dtype": "torch.bfloat16",
+          "lse_dtype": "torch.float32",
+          "out_vs_ref": {
+            "rel": 0.002249229078933908,
+            "max_abs": 0.002853097823615647
+          },
+          "out_rel_all": [
+            0.002249229078933908,
+            0.002249229078933908,
+            0.002249229078933908
+          ],
+          "lse_rel_all": [
+            1.0160049180742566e-07,
+            1.0160049180742566e-07,
+            1.0160049180742566e-07
+          ],
+          "lse_vs_ref_natural_log": {
+            "rel": 1.0160049180742566e-07,
+            "max_abs": 5.648259646662268e-07
+          },
+          "lse_vs_ref_log2": {
+            "max_abs": 2.461066909096628,
+            "rel": 0.30685276398608613
+          },
+          "call_ok": true,
+          "numerical_pass": true,
+          "criteria": {
+            "out_rel_max": 0.05,
+            "lse_rel_max": 0.05,
+            "repeat": 3
+          },
+          "out_rel": 0.002249229078933908,
+          "lse_rel": 1.0160049180742566e-07,
+          "ok": true
+        },
+        "_scaled_dot_product_efficient_attention/fp32": {
+          "repeat": 3,
+          "n_returns": 4,
+          "returns": [
+            {
+              "shape": [
+                2,
+                4,
+                64,
+                32
+              ],
+              "dtype": "torch.float32",
+              "stride": [
+                8192,
+                2048,
+                32,
+                1
+              ]
+            },
+            {
+              "shape": [
+                2,
+                4,
+                64
+              ],
+              "dtype": "torch.float32",
+              "stride": [
+                256,
+                64,
+                1
+              ]
+            },
+            {
+              "shape": [],
+              "dtype": "torch.int64",
+              "stride": []
+            },
+            {
+              "shape": [],
+              "dtype": "torch.int64",
+              "stride": []
+            }
+          ],
+          "out_dtype": "torch.float32",
+          "lse_dtype": "torch.float32",
+          "out_vs_ref": {
+            "rel": 1.8513368514581595e-07,
+            "max_abs": 2.3441702023951905e-07
+          },
+          "out_rel_all": [
+            1.8513368514581595e-07,
+            1.8513368514581595e-07,
+            1.8513368514581595e-07
+          ],
+          "lse_rel_all": [
+            1.019636478684965e-07,
+            1.019636478684965e-07,
+            1.019636478684965e-07
+          ],
+          "lse_vs_ref_natural_log": {
+            "rel": 1.019636478684965e-07,
+            "max_abs": 5.665173983260274e-07
+          },
+          "lse_vs_ref_log2": {
+            "max_abs": 2.4596452250634435,
+            "rel": 0.3068527665759581
+          },
+          "call_ok": true,
+          "numerical_pass": true,
+          "criteria": {
+            "out_rel_max": 0.05,
+            "lse_rel_max": 0.05,
+            "repeat": 3
+          },
+          "out_rel": 1.8513368514581595e-07,
+          "lse_rel": 1.019636478684965e-07,
+          "ok": true
+        },
+        "_scaled_dot_product_efficient_attention/causal": {
+          "repeat": 3,
+          "n_returns": 4,
+          "returns": [
+            {
+              "shape": [
+                2,
+                4,
+                64,
+                32
+              ],
+              "dtype": "torch.float16",
+              "stride": [
+                8192,
+                2048,
+                32,
+                1
+              ]
+            },
+            {
+              "shape": [
+                2,
+                4,
+                64
+              ],
+              "dtype": "torch.float32",
+              "stride": [
+                256,
+                64,
+                1
+              ]
+            },
+            {
+              "shape": [],
+              "dtype": "torch.int64",
+              "stride": []
+            },
+            {
+              "shape": [],
+              "dtype": "torch.int64",
+              "stride": []
+            }
+          ],
+          "out_dtype": "torch.float16",
+          "lse_dtype": "torch.float32",
+          "out_vs_ref": {
+            "rel": 0.00030448711014090707,
+            "max_abs": 0.0008769674893591706
+          },
+          "out_rel_all": [
+            0.00030448711014090707,
+            0.00030448711014090707,
+            0.00030448711014090707
+          ],
+          "lse_rel_all": [
+            1.0323187061758175e-07,
+            1.0323187061758175e-07,
+            1.0323187061758175e-07
+          ],
+          "lse_vs_ref_natural_log": {
+            "rel": 1.0323187061758175e-07,
+            "max_abs": 5.297218574895624e-07
+          },
+          "call_ok": true,
+          "numerical_pass": true,
+          "criteria": {
+            "out_rel_max": 0.05,
+            "lse_rel_max": 0.05,
+            "repeat": 3
+          },
+          "out_rel": 0.00030448711014090707,
+          "lse_rel": 1.0323187061758175e-07,
+          "ok": true
+        },
+        "support_scope": {
+          "criteria": {
+            "out_rel_max": 0.05,
+            "lse_rel_max": 0.05
+          },
+          "per_dtype": {
+            "fp16": {
+              "ok": true,
+              "out_rel": 0.00023226571296984546,
+              "lse_rel": 1.0422508365288063e-07,
+              "call_ok": true
+            },
+            "bf16": {
+              "ok": true,
+              "out_rel": 0.002249229078933908,
+              "lse_rel": 1.0160049180742566e-07,
+              "call_ok": true
+            },
+            "fp32": {
+              "ok": true,
+              "out_rel": 1.8513368514581595e-07,
+              "lse_rel": 1.019636478684965e-07,
+              "call_ok": true
+            },
+            "causal": {
+              "ok": true,
+              "out_rel": 0.00030448711014090707,
+              "lse_rel": 1.0323187061758175e-07,
+              "call_ok": true
+            }
+          },
+          "supported": [
+            "bf16",
+            "causal",
+            "fp16",
+            "fp32"
+          ],
+          "failed": []
+        },
+        "_flash_attention_forward": {
+          "ok": false,
+          "error": "ValueError: Expected a npu device, but got: cuda\n[ERROR] 2026-12-10-21:46:20 (PID:1926303, Device:0, RankID:-1) ERR00003 PTA invalid value"
+        },
+        "_scaled_dot_product_flash_attention": {
+          "ok": false,
+          "error": "ValueError: Expected a npu device, but got: cuda\n[ERROR] 2026-12-10-21:46:20 (PID:1926303, Device:0, RankID:-1) ERR00003 PTA invalid value"
+        }
+      },
+      "rc": 0
+    },
+    "a1_registered": {
+      "item": "a1_registered",
+      "result": {
+        "registered": true,
+        "dispatch_key": "AutogradPrivateUse1",
+        "dispatch_path": "A1 双键 → ops/efficient_attention/kernel/ascend910 组装 → flag_gems _scaled_dot_product_efficient_attention",
+        "cases": {
+          "base_fp16": {
+            "n_returns": 6,
+            "returns": [
+              {
+                "shape": [
+                  2,
+                  64,
+                  4,
+                  32
+                ],
+                "dtype": "torch.float16",
+                "stride": [
+                  8192,
+                  128,
+                  32,
+                  1
+                ]
+              },
+              {
+                "shape": [
+                  2,
+                  4,
+                  64
+                ],
+                "dtype": "torch.float32",
+                "stride": [
+                  256,
+                  64,
+                  1
+                ]
+              },
+              {
+                "shape": [],
+                "dtype": "torch.int64",
+                "stride": []
+              },
+              {
+                "shape": [],
+                "dtype": "torch.int64",
+                "stride": []
+              },
+              64,
+              64
+            ],
+            "out_dtype": "torch.float16",
+            "lse_dtype": "torch.float32",
+            "out_shape": [
+              2,
+              64,
+              4,
+              32
+            ],
+            "lse_shape": [
+              2,
+              4,
+              64
+            ],
+            "max_seqlen": [
+              64,
+              64
+            ],
+            "philox_seed": {
+              "shape": [],
+              "dtype": "torch.int64",
+              "stride": []
+            },
+            "philox_offset": {
+              "shape": [],
+              "dtype": "torch.int64",
+              "stride": []
+            },
+            "out_vs_ref": {
+              "max_abs": 0.00035682764520705845,
+              "rel": 0.00033146133895944863
+            },
+            "lse_vs_ref_natural_log": {
+              "max_abs": 6.155999656698441e-07,
+              "rel": 1.1518547088521479e-07
+            },
+            "contract_errors": [],
+            "numerical_pass": true,
+            "ok": true
+          },
+          "base_bf16": {
+            "n_returns": 6,
+            "returns": [
+              {
+                "shape": [
+                  2,
+                  64,
+                  4,
+                  32
+                ],
+                "dtype": "torch.bfloat16",
+                "stride": [
+                  8192,
+                  128,
+                  32,
+                  1
+                ]
+              },
+              {
+                "shape": [
+                  2,
+                  4,
+                  64
+                ],
+                "dtype": "torch.float32",
+                "stride": [
+                  256,
+                  64,
+                  1
+                ]
+              },
+              {
+                "shape": [],
+                "dtype": "torch.int64",
+                "stride": []
+              },
+              {
+                "shape": [],
+                "dtype": "torch.int64",
+                "stride": []
+              },
+              64,
+              64
+            ],
+            "out_dtype": "torch.bfloat16",
+            "lse_dtype": "torch.float32",
+            "out_shape": [
+              2,
+              64,
+              4,
+              32
+            ],
+            "lse_shape": [
+              2,
+              4,
+              64
+            ],
+            "max_seqlen": [
+              64,
+              64
+            ],
+            "philox_seed": {
+              "shape": [],
+              "dtype": "torch.int64",
+              "stride": []
+            },
+            "philox_offset": {
+              "shape": [],
+              "dtype": "torch.int64",
+              "stride": []
+            },
+            "out_vs_ref": {
+              "max_abs": 0.003451844020466943,
+              "rel": 0.0032119942712449056
+            },
+            "lse_vs_ref_natural_log": {
+              "max_abs": 6.213367438334672e-07,
+              "rel": 1.1618264689019026e-07
+            },
+            "contract_errors": [],
+            "numerical_pass": true,
+            "ok": true
+          },
+          "base_fp32": {
+            "n_returns": 6,
+            "returns": [
+              {
+                "shape": [
+                  2,
+                  64,
+                  4,
+                  32
+                ],
+                "dtype": "torch.float32",
+                "stride": [
+                  8192,
+                  128,
+                  32,
+                  1
+                ]
+              },
+              {
+                "shape": [
+                  2,
+                  4,
+                  64
+                ],
+                "dtype": "torch.float32",
+                "stride": [
+                  256,
+                  64,
+                  1
+                ]
+              },
+              {
+                "shape": [],
+                "dtype": "torch.int64",
+                "stride": []
+              },
+              {
+                "shape": [],
+                "dtype": "torch.int64",
+                "stride": []
+              },
+              64,
+              64
+            ],
+            "out_dtype": "torch.float32",
+            "lse_dtype": "torch.float32",
+            "out_shape": [
+              2,
+              64,
+              4,
+              32
+            ],
+            "lse_shape": [
+              2,
+              4,
+              64
+            ],
+            "max_seqlen": [
+              64,
+              64
+            ],
+            "philox_seed": {
+              "shape": [],
+              "dtype": "torch.int64",
+              "stride": []
+            },
+            "philox_offset": {
+              "shape": [],
+              "dtype": "torch.int64",
+              "stride": []
+            },
+            "out_vs_ref": {
+              "max_abs": 3.96230037114087e-07,
+              "rel": 3.6812845809730944e-07
+            },
+            "lse_vs_ref_natural_log": {
+              "max_abs": 5.973053971430886e-07,
+              "rel": 1.117670423268099e-07
+            },
+            "contract_errors": [],
+            "numerical_pass": true,
+            "ok": true
+          },
+          "causal_fp16": {
+            "n_returns": 6,
+            "returns": [
+              {
+                "shape": [
+                  2,
+                  64,
+                  4,
+                  32
+                ],
+                "dtype": "torch.float16",
+                "stride": [
+                  8192,
+                  128,
+                  32,
+                  1
+                ]
+              },
+              {
+                "shape": [
+                  2,
+                  4,
+                  64
+                ],
+                "dtype": "torch.float32",
+                "stride": [
+                  256,
+                  64,
+                  1
+                ]
+              },
+              {
+                "shape": [],
+                "dtype": "torch.int64",
+                "stride": []
+              },
+              {
+                "shape": [],
+                "dtype": "torch.int64",
+                "stride": []
+              },
+              64,
+              64
+            ],
+            "out_dtype": "torch.float16",
+            "lse_dtype": "torch.float32",
+            "out_shape": [
+              2,
+              64,
+              4,
+              32
+            ],
+            "lse_shape": [
+              2,
+              4,
+              64
+            ],
+            "max_seqlen": [
+              64,
+              64
+            ],
+            "out_vs_ref": {
+              "max_abs": 0.0010094597606005173,
+              "rel": 0.00031649932481779845
+            },
+            "lse_vs_ref_natural_log": {
+              "max_abs": 5.356988861393575e-07,
+              "rel": 1.0132178775684597e-07
+            },
+            "contract_errors": [],
+            "numerical_pass": true,
+            "ok": true
+          }
+        },
+        "all_pass": true,
+        "gate": "all_pass"
+      },
+      "rc": 0
+    },
+    "sdpa_route": {
+      "item": "sdpa_route",
+      "result": {
+        "F_sdpa": {
+          "ok": true,
+          "out_vs_ref": {
+            "max_abs": 0.0004471918246700124,
+            "rel": 0.0003310970135120962
+          }
+        },
+        "npu_fusion_attention": {
+          "ok": true,
+          "n_returns": 7,
+          "returns": [
+            {
+              "shape": [
+                2,
+                4,
+                64,
+                32
+              ],
+              "dtype": "torch.float16",
+              "stride": [
+                8192,
+                2048,
+                32,
+                1
+              ]
+            },
+            {
+              "shape": [
+                2,
+                4,
+                64,
+                8
+              ],
+              "dtype": "torch.float32",
+              "stride": [
+                2048,
+                512,
+                8,
+                1
+              ]
+            },
+            {
+              "shape": [
+                2,
+                4,
+                64,
+                8
+              ],
+              "dtype": "torch.float32",
+              "stride": [
+                2048,
+                512,
+                8,
+                1
+              ]
+            },
+            {
+              "shape": [
+                0
+              ],
+              "dtype": "torch.float16",
+              "stride": [
+                1
+              ]
+            },
+            0,
+            0,
+            32768
+          ],
+          "out_vs_ref": {
+            "max_abs": 0.0004471918246700124,
+            "rel": 0.0003310970135120962
+          }
+        },
+        "vllm_ascend_vendor_api_files": [
+          "/vllm-workspace/vllm-ascend/vllm_ascend/attention/attention_v1.py",
+          "/vllm-workspace/vllm-ascend/vllm_ascend/attention/context_parallel/attention_cp.py",
+          "/vllm-workspace/vllm-ascend/vllm_ascend/attention/context_parallel/dsa_cp.py",
+          "/vllm-workspace/vllm-ascend/vllm_ascend/attention/context_parallel/mla_cp.py",
+          "/vllm-workspace/vllm-ascend/vllm_ascend/attention/dsa_v1.py",
+          "/vllm-workspace/vllm-ascend/vllm_ascend/attention/mla_v1.py",
+          "/vllm-workspace/vllm-ascend/vllm_ascend/attention/sfa_v1.py"
+        ]
+      },
+      "rc": 0
+    }
+  }
+}

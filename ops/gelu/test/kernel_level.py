@@ -39,7 +39,13 @@ def _bench(fn, dev, warmup=20, iters=100):
 def run(profile):
     import torch
 
-    from kernel.triton_level import gelu_backward_triton, gelu_triton
+    if profile.name == "ascend910":
+        from kernel import platform as _platform
+        _b = _platform.get_backend(profile.name)
+        gelu_triton = _b.gelu_triton
+        gelu_backward_triton = _b.gelu_backward_triton
+    else:
+        from kernel.triton_level import gelu_backward_triton, gelu_triton
 
     dev = profile.torch_device
     dts = (torch.float32, torch.float16, torch.bfloat16)
@@ -122,7 +128,11 @@ def run(profile):
 
     # 5) 性能: 短采样（≤100 次），双模式（#10: 不用长循环）
     #    对照三方: 自研 Triton / 原生 aten（thead_ppu 委托）/ fp32 参考
-    from kernel.thead_ppu import gelu_ppu
+    from kernel import platform as _platform
+    gelu_ppu = (_platform.get_backend(profile.name).gelu_native
+                if profile.name == "ascend910"
+                else _platform.backend_fn(
+                    _platform.get_backend(profile.name), "gelu"))
     x = torch.randn(8192, 8192, dtype=torch.float16, device=dev)
     t_ms = _bench(lambda: gelu_triton(x, "tanh"), dev)
     bytes_ = x.numel() * x.element_size() * 2
@@ -145,7 +155,10 @@ def perf_cases(profile):
         import torch
         x = torch.randn(8192, 8192, dtype=torch.float16,
                         device=p.torch_device)
-        from kernel.triton_level import gelu_triton
+        if p.name == "ascend910":
+            from kernel.ascend910 import gelu_triton
+        else:
+            from kernel.triton_level import gelu_triton
         return lambda: gelu_triton(x, "tanh")
 
     def bw(t):

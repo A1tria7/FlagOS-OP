@@ -9,6 +9,10 @@ collected_at: "2026-09-16"
 family: ascend
 scope:
   - ops/sdpa Ascend 910 backend
+  - ops/{linear,matmul,layer_norm,native_layer_norm,softmax,_softmax,gelu}
+    稠密组平台记录（issue #72, 2026-12-08）
+  - ops/spmm CSR SpMM 平台记录与训练步闭环（issue #74, 2026-12-08）
+  - attention 四入口探针（issue #73, 2026-12-08）
 hardware:
   model: Ascend 910_9382
   count: 8
@@ -30,6 +34,12 @@ notes: |-
   使用 kernel 层、op 层、黄金与性能对照收口，并包含 mini-decoder
   应用验证。共享 8 卡服务器的绝对延迟存在 ±15µs 级扰动。
 evidence:
+  - path: probes/ascend910_dense_p0_report.md
+    note: 稠密组七入口原生/A1/FlagGems/分发/计时真机报告（issue #72）
+  - path: probes/ascend910_attention_report.md
+    note: attention 四入口原生/FlagGems/实际路由报告（issue #73）
+  - path: ops/spmm/reports/ascend910.md
+    note: SpMM 原生缺口/实现/训练步闭环与缺件（issue #74）
   - path: ops/sdpa/reports/development.md
     note: 环境声明与实现报告
   - path: ops/sdpa/reports/performance.md

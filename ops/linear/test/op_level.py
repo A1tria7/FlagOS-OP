@@ -63,7 +63,11 @@ def run(profile):
         oi = torch.ops.aten.linear(xi, wi, None)
         hits_i = reg.CALL_COUNT["linear"] - before_i
     assert torch.isfinite(oi).all()
-    note = f"inference_mode 命中 {hits_i}（known-issues #19.3 边界）"
+    if profile.name == "ascend910":
+        note = (f"inference_mode 命中 {hits_i}"
+                "（双键注册: AutogradPrivateUse1 + PrivateUse1 基键）")
+    else:
+        note = f"inference_mode 命中 {hits_i}（known-issues #19.3 边界）"
 
     return {"ok": True,
             "registered": f"aten::linear@{profile.dispatch_key}",

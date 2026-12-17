@@ -71,3 +71,11 @@ triton: [gelu:triton@cuda:6] 150/150 PASS, worst=9.766e-04；native: [gelu:nativ
 ## 边界记录
 
 - 非有限值 parity 以官方 CPU ATen 为锚（+inf 行为的平台分化见 PLATFORM.md）。
+
+
+## Ascend 910（2026-12-08, issue #72）
+
+- 黄金: 144/144 PASS, worst 1.953e-03（CPU 生成黄金, `--device npu:0`）。
+- 原生 vs CPU fp64 / A1 vs 原生 / FlagGems 对照原始数据:
+  `probes/out/ascend910_dense_p0_probe.json`（items.native / a1 / flaggems）。
+- 边界: CANN int-pow 反例回放（当前栈未复现）+ none/tanh 前反验收。

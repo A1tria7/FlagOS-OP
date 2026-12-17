@@ -2,9 +2,9 @@
   "schema": 1,
   "device": "ascend910",
   "created_at": "2026-09-30T05:24:57.629594+00:00",
-  "updated_at": "2026-09-30T06:54:07.939429+00:00",
-  "git_commit": "13396c997008e2b2b2841c0af843c2b1555ccc91",
-  "git_dirty": true,
+  "updated_at": "2026-12-10T06:31:35.266729+00:00",
+  "git_commit": "78d630b04589ab4db415de5912e5093ffb30d6b9",
+  "git_dirty": false,
   "env_fingerprint": {
     "torch": "2.10.0+cpu",
     "triton": "3.5.1",
@@ -13,6 +13,329 @@
     "vllm": "0.20.2"
   },
   "cases": {
+    "ops._softmax.native": {
+      "metrics": {
+        "latency_ms": 19.078802,
+        "GBps": 112.559
+      },
+      "warmup": 20,
+      "iters": 100,
+      "updated_at": "2026-12-09T13:30:45.969623+00:00",
+      "git_commit": "f0fcee5c2d3b23f5b40a6f15c651e3311fe4adf9",
+      "git_dirty": true,
+      "env_fingerprint": {
+        "torch": "2.10.0+cpu",
+        "triton": "3.5.1",
+        "flag_gems": "5.3.5",
+        "vllm_fl": null,
+        "vllm": "0.20.2"
+      }
+    },
+    "ops._softmax.reference": {
+      "metrics": {
+        "latency_ms": 19.07393,
+        "GBps": 112.587
+      },
+      "warmup": 20,
+      "iters": 100,
+      "updated_at": "2026-12-09T13:31:02.494343+00:00",
+      "git_commit": "f0fcee5c2d3b23f5b40a6f15c651e3311fe4adf9",
+      "git_dirty": true,
+      "env_fingerprint": {
+        "torch": "2.10.0+cpu",
+        "triton": "3.5.1",
+        "flag_gems": "5.3.5",
+        "vllm_fl": null,
+        "vllm": "0.20.2"
+      }
+    },
+    "ops.efficient_attention.a1": {
+      "metrics": {
+        "latency_ms": 0.29437
+      },
+      "warmup": 20,
+      "iters": 100,
+      "updated_at": "2026-12-10T06:31:31.649752+00:00",
+      "git_commit": "78d630b04589ab4db415de5912e5093ffb30d6b9",
+      "git_dirty": false,
+      "env_fingerprint": {
+        "torch": "2.10.0+cpu",
+        "triton": "3.5.1",
+        "flag_gems": "5.3.5",
+        "vllm_fl": null,
+        "vllm": "0.20.2"
+      }
+    },
+    "ops.gelu.native": {
+      "metrics": {
+        "latency_ms": 0.234408,
+        "GBps": 1145.163
+      },
+      "warmup": 20,
+      "iters": 100,
+      "updated_at": "2026-12-09T13:31:47.357942+00:00",
+      "git_commit": "f0fcee5c2d3b23f5b40a6f15c651e3311fe4adf9",
+      "git_dirty": true,
+      "env_fingerprint": {
+        "torch": "2.10.0+cpu",
+        "triton": "3.5.1",
+        "flag_gems": "5.3.5",
+        "vllm_fl": null,
+        "vllm": "0.20.2"
+      }
+    },
+    "ops.gelu.reference": {
+      "metrics": {
+        "latency_ms": 5.612588,
+        "GBps": 47.827
+      },
+      "warmup": 20,
+      "iters": 100,
+      "updated_at": "2026-12-09T13:32:15.911899+00:00",
+      "git_commit": "f0fcee5c2d3b23f5b40a6f15c651e3311fe4adf9",
+      "git_dirty": true,
+      "env_fingerprint": {
+        "torch": "2.10.0+cpu",
+        "triton": "3.5.1",
+        "flag_gems": "5.3.5",
+        "vllm_fl": null,
+        "vllm": "0.20.2"
+      }
+    },
+    "ops.gelu.torch": {
+      "metrics": {
+        "latency_ms": 0.233816,
+        "GBps": 1148.063
+      },
+      "warmup": 20,
+      "iters": 100,
+      "updated_at": "2026-12-09T13:32:01.186543+00:00",
+      "git_commit": "f0fcee5c2d3b23f5b40a6f15c651e3311fe4adf9",
+      "git_dirty": true,
+      "env_fingerprint": {
+        "torch": "2.10.0+cpu",
+        "triton": "3.5.1",
+        "flag_gems": "5.3.5",
+        "vllm_fl": null,
+        "vllm": "0.20.2"
+      }
+    },
+    "ops.gelu.triton": {
+      "metrics": {
+        "latency_ms": 0.838952,
+        "GBps": 319.965
+      },
+      "warmup": 20,
+      "iters": 100,
+      "updated_at": "2026-12-09T13:31:32.367685+00:00",
+      "git_commit": "f0fcee5c2d3b23f5b40a6f15c651e3311fe4adf9",
+      "git_dirty": true,
+      "env_fingerprint": {
+        "torch": "2.10.0+cpu",
+        "triton": "3.5.1",
+        "flag_gems": "5.3.5",
+        "vllm_fl": null,
+        "vllm": "0.20.2"
+      }
+    },
+    "ops.layer_norm.native": {
+      "metrics": {
+        "latency_ms": 0.456682,
+        "GBps": 146.949
+      },
+      "warmup": 20,
+      "iters": 100,
+      "updated_at": "2026-12-09T13:27:57.100572+00:00",
+      "git_commit": "f0fcee5c2d3b23f5b40a6f15c651e3311fe4adf9",
+      "git_dirty": true,
+      "env_fingerprint": {
+        "torch": "2.10.0+cpu",
+        "triton": "3.5.1",
+        "flag_gems": "5.3.5",
+        "vllm_fl": null,
+        "vllm": "0.20.2"
+      }
+    },
+    "ops.layer_norm.reference": {
+      "metrics": {
+        "latency_ms": 0.494194,
+        "GBps": 135.795
+      },
+      "warmup": 20,
+      "iters": 100,
+      "updated_at": "2026-12-09T13:28:27.191823+00:00",
+      "git_commit": "f0fcee5c2d3b23f5b40a6f15c651e3311fe4adf9",
+      "git_dirty": true,
+      "env_fingerprint": {
+        "torch": "2.10.0+cpu",
+        "triton": "3.5.1",
+        "flag_gems": "5.3.5",
+        "vllm_fl": null,
+        "vllm": "0.20.2"
+      }
+    },
+    "ops.layer_norm.torch": {
+      "metrics": {
+        "latency_ms": 0.4689,
+        "GBps": 143.12
+      },
+      "warmup": 20,
+      "iters": 100,
+      "updated_at": "2026-12-09T13:28:12.077214+00:00",
+      "git_commit": "f0fcee5c2d3b23f5b40a6f15c651e3311fe4adf9",
+      "git_dirty": true,
+      "env_fingerprint": {
+        "torch": "2.10.0+cpu",
+        "triton": "3.5.1",
+        "flag_gems": "5.3.5",
+        "vllm_fl": null,
+        "vllm": "0.20.2"
+      }
+    },
+    "ops.linear.native": {
+      "metrics": {
+        "latency_ms": 0.427118,
+        "TFLOPS": 321.783
+      },
+      "warmup": 20,
+      "iters": 100,
+      "updated_at": "2026-12-09T13:26:16.111908+00:00",
+      "git_commit": "f0fcee5c2d3b23f5b40a6f15c651e3311fe4adf9",
+      "git_dirty": false,
+      "env_fingerprint": {
+        "torch": "2.10.0+cpu",
+        "triton": "3.5.1",
+        "flag_gems": "5.3.5",
+        "vllm_fl": null,
+        "vllm": "0.20.2"
+      }
+    },
+    "ops.linear.reference": {
+      "metrics": {
+        "latency_ms": 1.779834,
+        "TFLOPS": 77.22
+      },
+      "warmup": 20,
+      "iters": 100,
+      "updated_at": "2026-12-09T13:26:46.789983+00:00",
+      "git_commit": "f0fcee5c2d3b23f5b40a6f15c651e3311fe4adf9",
+      "git_dirty": false,
+      "env_fingerprint": {
+        "torch": "2.10.0+cpu",
+        "triton": "3.5.1",
+        "flag_gems": "5.3.5",
+        "vllm_fl": null,
+        "vllm": "0.20.2"
+      }
+    },
+    "ops.linear.torch": {
+      "metrics": {
+        "latency_ms": 0.42762,
+        "TFLOPS": 321.405
+      },
+      "warmup": 20,
+      "iters": 100,
+      "updated_at": "2026-12-09T13:26:31.077886+00:00",
+      "git_commit": "f0fcee5c2d3b23f5b40a6f15c651e3311fe4adf9",
+      "git_dirty": false,
+      "env_fingerprint": {
+        "torch": "2.10.0+cpu",
+        "triton": "3.5.1",
+        "flag_gems": "5.3.5",
+        "vllm_fl": null,
+        "vllm": "0.20.2"
+      }
+    },
+    "ops.matmul.native": {
+      "metrics": {
+        "latency_ms": 0.425878,
+        "TFLOPS": 322.719
+      },
+      "warmup": 20,
+      "iters": 100,
+      "updated_at": "2026-12-09T13:27:14.347566+00:00",
+      "git_commit": "f0fcee5c2d3b23f5b40a6f15c651e3311fe4adf9",
+      "git_dirty": true,
+      "env_fingerprint": {
+        "torch": "2.10.0+cpu",
+        "triton": "3.5.1",
+        "flag_gems": "5.3.5",
+        "vllm_fl": null,
+        "vllm": "0.20.2"
+      }
+    },
+    "ops.matmul.reference": {
+      "metrics": {
+        "latency_ms": 1.796126,
+        "TFLOPS": 76.52
+      },
+      "warmup": 20,
+      "iters": 100,
+      "updated_at": "2026-12-09T13:27:28.706994+00:00",
+      "git_commit": "f0fcee5c2d3b23f5b40a6f15c651e3311fe4adf9",
+      "git_dirty": true,
+      "env_fingerprint": {
+        "torch": "2.10.0+cpu",
+        "triton": "3.5.1",
+        "flag_gems": "5.3.5",
+        "vllm_fl": null,
+        "vllm": "0.20.2"
+      }
+    },
+    "ops.native_layer_norm.native": {
+      "metrics": {
+        "latency_ms": 0.488693,
+        "GBps": 137.323
+      },
+      "warmup": 20,
+      "iters": 100,
+      "updated_at": "2026-12-09T13:28:57.572552+00:00",
+      "git_commit": "f0fcee5c2d3b23f5b40a6f15c651e3311fe4adf9",
+      "git_dirty": true,
+      "env_fingerprint": {
+        "torch": "2.10.0+cpu",
+        "triton": "3.5.1",
+        "flag_gems": "5.3.5",
+        "vllm_fl": null,
+        "vllm": "0.20.2"
+      }
+    },
+    "ops.native_layer_norm.reference": {
+      "metrics": {
+        "latency_ms": 0.479846,
+        "GBps": 139.855
+      },
+      "warmup": 20,
+      "iters": 100,
+      "updated_at": "2026-12-09T13:29:25.271280+00:00",
+      "git_commit": "f0fcee5c2d3b23f5b40a6f15c651e3311fe4adf9",
+      "git_dirty": true,
+      "env_fingerprint": {
+        "torch": "2.10.0+cpu",
+        "triton": "3.5.1",
+        "flag_gems": "5.3.5",
+        "vllm_fl": null,
+        "vllm": "0.20.2"
+      }
+    },
+    "ops.native_layer_norm.torch": {
+      "metrics": {
+        "latency_ms": 0.470281,
+        "GBps": 142.7
+      },
+      "warmup": 20,
+      "iters": 100,
+      "updated_at": "2026-12-09T13:29:11.416925+00:00",
+      "git_commit": "f0fcee5c2d3b23f5b40a6f15c651e3311fe4adf9",
+      "git_dirty": true,
+      "env_fingerprint": {
+        "torch": "2.10.0+cpu",
+        "triton": "3.5.1",
+        "flag_gems": "5.3.5",
+        "vllm_fl": null,
+        "vllm": "0.20.2"
+      }
+    },
     "ops.sdpa_math.reference": {
       "metrics": {
         "latency_ms": 0.891694,
@@ -58,6 +381,78 @@
       "iters": 50,
       "updated_at": "2026-09-30T06:53:35.450655+00:00",
       "git_commit": "13396c997008e2b2b2841c0af843c2b1555ccc91",
+      "git_dirty": true,
+      "env_fingerprint": {
+        "torch": "2.10.0+cpu",
+        "triton": "3.5.1",
+        "flag_gems": "5.3.5",
+        "vllm_fl": null,
+        "vllm": "0.20.2"
+      }
+    },
+    "ops.softmax.native": {
+      "metrics": {
+        "latency_ms": 19.080353,
+        "GBps": 112.549
+      },
+      "warmup": 20,
+      "iters": 100,
+      "updated_at": "2026-12-09T13:29:57.014202+00:00",
+      "git_commit": "f0fcee5c2d3b23f5b40a6f15c651e3311fe4adf9",
+      "git_dirty": true,
+      "env_fingerprint": {
+        "torch": "2.10.0+cpu",
+        "triton": "3.5.1",
+        "flag_gems": "5.3.5",
+        "vllm_fl": null,
+        "vllm": "0.20.2"
+      }
+    },
+    "ops.softmax.reference": {
+      "metrics": {
+        "latency_ms": 6.144243,
+        "GBps": 349.512
+      },
+      "warmup": 20,
+      "iters": 100,
+      "updated_at": "2026-12-09T13:30:13.168502+00:00",
+      "git_commit": "f0fcee5c2d3b23f5b40a6f15c651e3311fe4adf9",
+      "git_dirty": true,
+      "env_fingerprint": {
+        "torch": "2.10.0+cpu",
+        "triton": "3.5.1",
+        "flag_gems": "5.3.5",
+        "vllm_fl": null,
+        "vllm": "0.20.2"
+      }
+    },
+    "ops.spmm.index_add": {
+      "metrics": {
+        "latency_ms": 0.463687,
+        "GFLOPS": 1.447
+      },
+      "warmup": 20,
+      "iters": 100,
+      "updated_at": "2026-12-09T13:32:45.167485+00:00",
+      "git_commit": "f0fcee5c2d3b23f5b40a6f15c651e3311fe4adf9",
+      "git_dirty": true,
+      "env_fingerprint": {
+        "torch": "2.10.0+cpu",
+        "triton": "3.5.1",
+        "flag_gems": "5.3.5",
+        "vllm_fl": null,
+        "vllm": "0.20.2"
+      }
+    },
+    "ops.spmm.reference": {
+      "metrics": {
+        "latency_ms": 1.358975,
+        "GFLOPS": 0.494
+      },
+      "warmup": 20,
+      "iters": 100,
+      "updated_at": "2026-12-09T13:32:58.921655+00:00",
+      "git_commit": "f0fcee5c2d3b23f5b40a6f15c651e3311fe4adf9",
       "git_dirty": true,
       "env_fingerprint": {
         "torch": "2.10.0+cpu",

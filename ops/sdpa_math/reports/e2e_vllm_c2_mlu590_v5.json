@@ -1,0 +1,135 @@
+{
+  "op": "sdpa_math",
+  "profile": "cambricon",
+  "consumer_type": "vllm-enginecore",
+  "tier": "C2",
+  "dispatch_key": "AutogradPrivateUse1",
+  "platform": "mlu590",
+  "scope": "ordinary causal prefill only; decode and cache management native",
+  "impl": "mlu590",
+  "run_id": "run_7fac1cbcb88b48149d1ea31bc34c977a",
+  "script_version": "v5-same-math-tmo",
+  "script_sha256": "18463e92268e8f5e5c1c98ecfcb696ec184e76dbfac291f16347d14f6c5f6daf",
+  "status": "PASS",
+  "model": "/workspace/FlagOS-OP/models/Qwen2.5-0.5B-Instruct",
+  "model_impl": "auto (vLLM default)",
+  "explicit_path": "TMOFlashAttentionImpl.forward -> dense prefill mlu_ops.flash_attention adapter -> aten::_scaled_dot_product_attention_math -> A1 mlu590 in inject only",
+  "baseline_path": "same dense MATH adapter without A1",
+  "prompt_ids": [
+    1,
+    5,
+    6,
+    7
+  ],
+  "max_tokens": 8,
+  "seed": 20260823,
+  "dtype": "float16",
+  "warmup": 1,
+  "repeats": 5,
+  "date": "2026-12-09",
+  "commit_hint": "87bad0986134bc33defd3567f9a117f43dade5f2",
+  "timing": "median blocking LLM.generate, includes instrumentation",
+  "baseline": {
+    "token_ids": [
+      [
+        16,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15
+      ]
+    ],
+    "prompt_token_ids": [
+      [
+        1,
+        5,
+        6,
+        7
+      ]
+    ],
+    "aten_hits": {
+      "aten::_scaled_dot_product_attention_math": 0
+    },
+    "elapsed_s": 0.23751606978476048,
+    "aten_hits_by_pid": {
+      "7236": 0,
+      "7410": 0,
+      "7411": 0
+    }
+  },
+  "injected": {
+    "token_ids": [
+      [
+        16,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15
+      ]
+    ],
+    "prompt_token_ids": [
+      [
+        1,
+        5,
+        6,
+        7
+      ]
+    ],
+    "aten_hits": {
+      "aten::_scaled_dot_product_attention_math": 168
+    },
+    "elapsed_s": 0.26476175617426634,
+    "aten_hits_by_pid": {
+      "7983": 0,
+      "8228": 0,
+      "8229": 168
+    }
+  },
+  "assertions": {
+    "baseline_worker_observed": true,
+    "baseline_zero_injection": true,
+    "math_hits_gt_0": true,
+    "injected_worker_business_phase_hits": true,
+    "dispatcher_native_baseline_and_injected_changed": true,
+    "same_prompts": true,
+    "same_path_geometry_each_phase": true,
+    "output_tokens_match": true
+  },
+  "injection_hits": {
+    "baseline": 0,
+    "inject": 168
+  },
+  "business_phase_a1_hits": {
+    "baseline": {
+      "correctness": 0,
+      "warmup_0": 0,
+      "measured_0": 0,
+      "measured_1": 0,
+      "measured_2": 0,
+      "measured_3": 0,
+      "measured_4": 0
+    },
+    "inject": {
+      "correctness": 24,
+      "warmup_0": 24,
+      "measured_0": 24,
+      "measured_1": 24,
+      "measured_2": 24,
+      "measured_3": 24,
+      "measured_4": 24
+    }
+  },
+  "performance": {
+    "inject_over_baseline_math": 1.1147109179357682,
+    "speedup": 0.8970935727908803,
+    "gate": "not_required",
+    "baseline_median_s": 0.23751606978476048,
+    "injected_median_s": 0.26476175617426634
+  }
+}

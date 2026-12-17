@@ -23,6 +23,8 @@ def _sync(dev):
     import torch
     if isinstance(dev, str) and dev.startswith("cuda"):
         torch.cuda.synchronize(torch.device(dev))
+    elif isinstance(dev, str) and dev.startswith("npu"):
+        torch.npu.synchronize(torch.device(dev))
 
 
 def _bench(fn, dev, warmup=20, iters=100):
@@ -40,7 +42,9 @@ def _bench(fn, dev, warmup=20, iters=100):
 def run(profile):
     import torch
 
-    from kernel.thead_ppu import matmul_ppu
+    from kernel import platform as _platform
+    matmul_ppu = _platform.backend_fn(
+        _platform.get_backend(profile.name), "matmul")
 
     dev = profile.torch_device
     dts = (torch.float32, torch.float16, torch.bfloat16)
@@ -110,7 +114,9 @@ def perf_cases(profile):
                         device=p.torch_device)
         b = torch.randn(4096, 4096, dtype=torch.float16,
                         device=p.torch_device)
-        from kernel.thead_ppu import matmul_ppu
+        from kernel import platform as _platform
+        matmul_ppu = _platform.backend_fn(
+            _platform.get_backend(p.name), "matmul")
         return lambda: matmul_ppu(a, b)
 
     def tflops(t):

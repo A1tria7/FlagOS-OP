@@ -31,3 +31,20 @@
   consumer 模型（如目标模型接入）后补跑。
 - **边界**: dot/mv/mm/bmm 均非本批交付集——基键直调无族内交叉计数;
   生产注册仍 AutogradCUDA。
+
+
+---
+
+## Ascend 910（issue #72, 2026-12-08）
+
+- 环境: Ascend910_9382 / CANN 9.0.0 / torch 2.10.0+cpu / torch_npu 2.10.0 /
+  FlagGems 5.3.5 / triton-ascend 3.5.1; C2 profile `ascend910-c2-vllm`
+  （采集时物理 chip 2，其他卡被租户占用）。
+- 实现: 分形态 dot/mv/mm/bmm 组合（`kernel/ascend910.py`，公共分解在 `common/ascend_dense.py`）。
+- 注册: 双键 **`AutogradPrivateUse1` + `PrivateUse1`**——grad/no_grad 走
+  Autograd 键、inference_mode 走基键（`items.dispatch` 真机三口径表）。
+- 边界: 非 NPU / 其他 dtype 显式报错; 归约族/gelu 组合路径比厂商 fused
+  kernel 慢（见性能分册），精度达标。
+- 证据: [probes/ascend910_dense_p0_report.md](../../probes/ascend910_dense_p0_report.md)
+  · `probes/out/ascend910_dense_p0_probe.json` · `probes/out/ascend910_dense_c2.json`
+  · `reports/perf_matmul_ascend910.json`；C2-routing-boundary：引擎内定向探针逐位一致；生成窗口 0（注意力走 vendor fused）。

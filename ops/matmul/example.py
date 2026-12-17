@@ -59,6 +59,14 @@ def _load_by_path(rel: str, entry: str):
     return getattr(mod, entry)
 
 
+
+def _load_platform():
+    """按本算子目录解析 kernel.platform（registry 每 provider 前把该
+    OP_DIR 移到 sys.path[0]；测试经 monkeypatch 本函数注入替身 facade）。"""
+    from kernel import platform as _platform
+    return _platform
+
+
 def perf_cases(profile):
     from common.perf import PerfCase
 
@@ -75,12 +83,17 @@ def perf_cases(profile):
     def tflops(t):
         return {"TFLOPS": 2 * 4096 ** 3 / t / 1e9}
 
-    matmul_ppu = _load_by_path("kernel/thead_ppu.py", "matmul_ppu")
     matmul_reference = _load_by_path("reference.py", "matmul_reference")
+    # native = 各 profile 的交付实现（thead-ppu/p800/ascend910 经
+    # kernel.platform facade 选择; 未知 profile 回落 thead, 行为不变）
+    _platform = _load_platform()
+    _native_fn = _platform.backend_fn(_platform.get_backend(
+        getattr(profile, "name", None) or "thead-ppu"), "matmul")
+
 
     return [
         PerfCase("ops.matmul.native", group="ops", level="kernel",
-                 make_fn=make(matmul_ppu), derived=tflops),
+                 make_fn=make(_native_fn), derived=tflops),
         PerfCase("ops.matmul.reference", group="ops", level="kernel",
                  make_fn=make(matmul_reference), derived=tflops),
     ]

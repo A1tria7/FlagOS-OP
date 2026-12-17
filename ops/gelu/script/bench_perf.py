@@ -33,15 +33,23 @@ def _load(name, path):
     return mod
 
 
-def _bench(fn, warmup=20, iters=100):
+def _bench(fn, warmup=20, iters=100, dev=None):
     for _ in range(warmup):
         fn()
-    torch.cuda.synchronize()
+    _sync(dev)
     t0 = time.perf_counter()
     for _ in range(iters):
         fn()
-    torch.cuda.synchronize()
-    return (time.perf_counter() - t0) / iters * 1000  # ms
+    _sync(dev)
+    return (time.perf_counter() - t0) / iters * 1000
+
+
+def _sync(dev):
+    dtype = getattr(dev, "type", str(dev))
+    if dtype == "npu":
+        torch.npu.synchronize(dev)
+    elif dtype == "cuda":
+        torch.cuda.synchronize(dev)  # ms
 
 
 def main() -> int:
@@ -50,11 +58,16 @@ def main() -> int:
     ap.add_argument("--json-out", default=None)
     args = ap.parse_args()
     dev = torch.device(args.device)
-    torch.cuda.set_device(dev)
-
-    triton_mod = _load("gelu_triton", "kernel/triton_level.py")
-    ppu_mod = _load("gelu_ppu", "kernel/thead_ppu.py")
-    torch_mod = _load("gelu_torch", "kernel/torch_level.py")
+    if dev.type == "npu":
+        torch.npu.set_device(dev)
+        triton_mod = _load("gelu_triton", "kernel/ascend910.py")
+        ppu_mod = triton_mod
+        torch_mod = triton_mod
+    else:
+        torch.cuda.set_device(dev)
+        triton_mod = _load("gelu_triton", "kernel/triton_level.py")
+        ppu_mod = _load("gelu_ppu", "kernel/thead_ppu.py")
+        torch_mod = _load("gelu_torch", "kernel/torch_level.py")
     ref_mod = _load("gelu_reference", "reference.py")
 
     impls = {
@@ -73,7 +86,7 @@ def main() -> int:
             row = {"shape": list(shape), "dtype": str(dt).replace("torch.", "")}
             for name, fn in impls.items():
                 try:
-                    t_ms = _bench(lambda: fn(x))
+                    t_ms = _bench(lambda: fn(x), dev=dev)
                     row[f"{name}_ms"] = round(t_ms, 4)
                     row[f"{name}_GBps"] = round(nbytes / t_ms / 1e6, 2)
                 except Exception as e:  # 对照路径缺栈时记缺证不静默
@@ -86,7 +99,9 @@ def main() -> int:
             print(row)
 
     result = {"op": "gelu", "device": str(dev),
-              "device_name": torch.cuda.get_device_name(dev),
+              "device_name": (torch.cuda.get_device_name(dev)
+                              if dev.type == "cuda"
+                              else torch.npu.get_device_name(dev)),
               "method": "warmup20+iters100+synchronize, tanh mode",
               "rows": rows}
     if args.json_out:

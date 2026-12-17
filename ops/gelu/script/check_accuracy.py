@@ -51,23 +51,35 @@ def main() -> int:
     args = ap.parse_args()
 
     ref_mod = _load("gelu_reference", "reference.py")
+    on_npu = str(args.device or "").startswith("npu")
+    impl_path = ("kernel/ascend910.py" if on_npu
+                 else "kernel/triton_level.py")
     if args.impl == "triton":
-        impl_mod = _load("gelu_triton", "kernel/triton_level.py")
-        # 内核级判卷用 _triton_gelu（无路由的 Triton 计算本体）: 重放/
-        # 黄金验证的是 kernel 数值; 路由（大形状半精度才进 Triton）由
-        # 注册入口与引擎级证据覆盖
-        fwd = impl_mod._triton_gelu
-        bwd = impl_mod.gelu_backward_triton
+        if on_npu:
+            impl_mod = _load("gelu_triton", "kernel/ascend910.py")
+            fwd, bwd = impl_mod.gelu_triton, impl_mod.gelu_backward_triton
+        else:
+            impl_mod = _load("gelu_triton", "kernel/triton_level.py")
+            # 内核级判卷用 _triton_gelu（无路由的 Triton 计算本体）
+            fwd = impl_mod._triton_gelu
+            bwd = impl_mod.gelu_backward_triton
     elif args.impl == "native":
-        impl_mod = _load("gelu_ppu", "kernel/thead_ppu.py")
+        impl_mod = _load("gelu_ppu", impl_path)
         fwd, bwd = impl_mod.gelu_ppu, impl_mod.gelu_backward_ppu
     else:
-        impl_mod = _load("gelu_torch", "kernel/torch_level.py")
-        fwd, bwd = impl_mod.gelu_torch, None
+        if on_npu:
+            impl_mod = _load("gelu_torch", "kernel/ascend910.py")
+            fwd, bwd = impl_mod.gelu_torch, impl_mod.gelu_backward_torch
+        else:
+            impl_mod = _load("gelu_torch", "kernel/torch_level.py")
+            fwd, bwd = impl_mod.gelu_torch, None
 
     dev = torch.device(args.device) if args.device else torch.device("cpu")
     if args.device:
-        torch.cuda.set_device(dev)
+        if dev.type == "npu":
+            torch.npu.set_device(dev)
+        else:
+            torch.cuda.set_device(dev)
 
     if args.flagfix_replay:
         replay_passed = replay_failed = 0

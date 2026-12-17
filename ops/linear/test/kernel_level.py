@@ -24,6 +24,8 @@ def _sync(dev):
     import torch
     if isinstance(dev, str) and dev.startswith("cuda"):
         torch.cuda.synchronize(torch.device(dev))
+    elif isinstance(dev, str) and dev.startswith("npu"):
+        torch.npu.synchronize(torch.device(dev))
 
 
 def _bench(fn, dev, warmup=20, iters=100):
@@ -41,7 +43,9 @@ def _bench(fn, dev, warmup=20, iters=100):
 def run(profile):
     import torch
 
-    from kernel.thead_ppu import linear_ppu
+    from kernel import platform as _platform
+    _backend = _platform.get_backend(profile.name)
+    linear_ppu = _platform.backend_fn(_backend, "linear")
     from kernel.torch_level import linear_torch
     from reference import linear_reference
 
@@ -119,7 +123,9 @@ def perf_cases(profile):
                         device=p.torch_device)
         w = torch.randn(4096, 4096, dtype=torch.float16,
                         device=p.torch_device) * 0.02
-        from kernel.thead_ppu import linear_ppu
+        from kernel import platform as _platform
+        linear_ppu = _platform.backend_fn(
+            _platform.get_backend(p.name), "linear")
         return lambda: linear_ppu(x, w)
 
     def tflops(t):
