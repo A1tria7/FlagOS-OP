@@ -445,3 +445,90 @@ def test_linear_normal_path_unchanged_cpu(dt):
     assert calls["n"] == 1, "K=16 有 bias 应保留 addmm 原路径"
     _bitwise(f"linear K=16 unchanged {dt}", got,
              torch.nn.functional.linear(x, w, b))
+
+
+# ── linear 小 K 分支无效输入校验: 与原生 addmm/F.linear 拒绝行为逐字对齐 ──
+# 背景（评审 2026-12-17 #89）: fp32 提升变体会静默吞掉混 dtype（x/w/b
+# 任一异 dtype）与不可广播 bias（如 [1,2,4] 广播后 reshape 掩盖）——原生
+# 均报错。修复后小 K 分支在提升前按 ATen 顺序校验（self↔mat2 dtype →
+# mat1↔mat2 dtype → meta expand 广播代理）, 报错消息与原生逐字一致。
+def _native_linear_error(x, w, b):
+    try:
+        torch.nn.functional.linear(x, w, b)
+        return None
+    except RuntimeError as exc:
+        return str(exc)
+
+
+def _route_linear_error(x, w, b):
+    try:
+        _linear_route(x, w, b)
+        return None
+    except RuntimeError as exc:
+        return str(exc)
+
+
+@pytest.mark.parametrize("dt_bad", [torch.float16, torch.bfloat16, torch.float64],
+                         ids=["fp16", "bf16", "fp64"])
+def test_linear_smallk_rejects_mixed_weight_dtype_cpu(dt_bad):
+    """weight 混 dtype: 路由报错类型与消息同原生 F.linear 逐字一致。"""
+    x = torch.randn(2, 8)
+    w = torch.randn(4, 8, dtype=dt_bad)
+    b = torch.randn(4)
+    assert _route_linear_error(x, w, b) == _native_linear_error(x, w, b)
+
+
+@pytest.mark.parametrize("dt_bad", [torch.float16, torch.bfloat16, torch.float64],
+                         ids=["fp16", "bf16", "fp64"])
+def test_linear_smallk_rejects_mixed_bias_dtype_cpu(dt_bad):
+    """bias 混 dtype: 同上逐字对齐。"""
+    x = torch.randn(2, 8)
+    w = torch.randn(4, 8)
+    b = torch.randn(4, dtype=dt_bad)
+    assert _route_linear_error(x, w, b) == _native_linear_error(x, w, b)
+
+
+def test_linear_smallk_rejects_mixed_input_dtype_cpu():
+    """输入混 dtype（mat1↔mat2 检查）: 逐字对齐。"""
+    x = torch.randn(2, 8, dtype=torch.float16)
+    w = torch.randn(4, 8)
+    b = torch.randn(4)
+    assert _route_linear_error(x, w, b) == _native_linear_error(x, w, b)
+
+
+@pytest.mark.parametrize("b_shape", [[1, 2, 4], [2, 3], [1, 1, 4], [3, 4]],
+                         ids=["3d-124", "2d-23", "3d-114", "2d-34"])
+def test_linear_smallk_rejects_unbroadcastable_bias_cpu(b_shape):
+    """bias 不可广播到 (rows, out): 拒绝且消息与原生逐字一致（不再被
+    reshape 掩盖）。"""
+    x = torch.randn(2, 8)
+    w = torch.randn(4, 8)
+    b = torch.randn(*b_shape)
+    assert _route_linear_error(x, w, b) == _native_linear_error(x, w, b)
+
+
+@pytest.mark.parametrize("b_shape", [[4], [1, 4], [2, 1], [2, 4]],
+                         ids=["1d", "row1", "col1", "full2d"])
+def test_linear_smallk_legal_broadcast_unchanged_cpu(b_shape):
+    """合法广播（含 2D bias）保留: 与原生逐位一致（评审要求不简单限制
+    为一维 bias）。"""
+    torch.manual_seed(6)
+    x = torch.randn(2, 8)
+    w = torch.randn(4, 8)
+    b = torch.randn(*b_shape)
+    got = _linear_route(x, w, b)
+    ref = torch.nn.functional.linear(x, w, b)
+    _bitwise(f"linear smallK legal bias {b_shape}", got, ref)
+
+
+def test_linear_smallk_legal_3d_bias_shape_parity_cpu():
+    """3D 输入 + 1D bias: 逐位一致。（3D+2D bias 双方均拒绝——路由自
+    K>=16 分支起即按 addmm 折叠语义报 expand 错, 与 F.linear 3D 加法
+    路径的 TensorIterator 消息不同, 属修复前后不变的既有行为。）"""
+    torch.manual_seed(7)
+    x = torch.randn(2, 3, 8)
+    w = torch.randn(4, 8)
+    b = torch.randn(4)
+    got = _linear_route(x, w, b)
+    ref = torch.nn.functional.linear(x, w, b)
+    _bitwise("linear smallK 3D bias (4,)", got, ref)
