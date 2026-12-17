@@ -48,3 +48,29 @@ python3 ops/gelu/script/bench_perf.py \
 非零退出码。迁入的历史结果及原始 JSON 见
 [kunlunxin-p800.md](kunlunxin-p800.md)；这些数字绑定 #77 的实现，不能替代
 对 #68 当前 kernel 运行上述命令后新生成的性能证据。
+
+## P800 当前实现 72 项实测（2026-12-17, PR #68 @ `0604326`, issue #64）
+
+上节命令对 **PR #68 当前 `kernel/p800_kunlunxin.py`** 在 P800 OAM 真机
+（逻辑 cuda:0，授权单卡）执行，退出码 0，72/72 条记录全部有效；原始
+JSON: [perf_gelu_p800-pr77-shapes.json](perf_gelu_p800-pr77-shapes.json)，
+证据归档: [evidence/kunlunxin-p800-2026-12-17](../evidence/kunlunxin-p800-2026-12-17/ANALYSIS.md)
+（manifest 含 SHA、环境、口径、文件哈希；前置小用例 sanity：native 12/12、
+triton 12/12 且 `triton_fwd_hits=4`>0、flaggems 12/12）。
+
+| impl | 有效记录 | 几何均值延迟 | 相对 native | 快于 native 的项 |
+|---|---|---|---|---|
+| native（默认路由） | 24/24 | 0.0341 ms | 1.00× | — |
+| 自研 Triton（opt-in） | 24/24（达计入标准：`measured_impl=triton` + `triton_fwd_hits>0`） | 0.0818 ms | **2.40×（慢）** | **0/24** |
+| 已装 FlagGems 5.0.0 | 24/24 | 0.0851 ms | 2.50×（慢） | 3/24（仅 throughput/none；tanh 路径有 known-issues #13 饱和 NaN，不参与路由） |
+
+异常范围：Triton 在 `throughput` fp16/none（3.33 ms，13.8×）与
+`transformer` fp16/none（0.43 ms，12.6×）两项显著劣化（fp16 特定；同
+shape/dtype 的 tanh 模式与 bf16/fp32 均在 1.3–3.1× 常规区间），方向仍为
+慢于 native。历史划界数值 ≈2.54ms vs ≈9.58ms 原始记录未归档，继续仅作
+历史标注；本次为当前实现的原始可复现测量。
+
+**路由结论：维持 native 委托默认 + Triton 显式可选不变**——native 在
+24/24 全部 shape×dtype×mode 组合上最快，满足复审结果导向判据（native
+更快或 Triton 优势不稳定 → 保留现状即可，无硬性加速比要求）。本轮未
+修改计算与路由，无需重跑正确性/小模型样例。

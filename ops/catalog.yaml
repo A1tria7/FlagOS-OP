@@ -921,7 +921,7 @@ operators:
     route: A1 · Triton
     group: dense-compute
     purpose: aten::gelu（none/tanh 双模式 + backward; FlagFix #5867 迁移记录）。
-    key_result: 自研 Triton 1.088x 原生（2.05 TB/s）；解析反向 err<1e-5；恒等消费 8 次；p800 实测划界默认 native 委托（历史测量 ≈2.54ms vs ≈9.58ms, 原始记录未归档, 待复测）；FlagGems tanh ≳12.93 NaN 不路由；FlagFix 写法规约迁移入 opt-in Triton 路径
+    key_result: "自研 Triton 1.088x 原生（2.05 TB/s, thead）；解析反向 err<1e-5；恒等消费 8 次；p800 实测划界默认 native 委托（2026-12-17 当前实现 72 项复测: Triton 2.40x 慢于 native、0/24 项胜出, native 24/24 全快）；FlagGems tanh ≳12.93 NaN 不路由；FlagFix 写法规约迁移入 opt-in Triton 路径"
 
     evidence: C2
     evidence_basis: "C1 口径: 三层测试 + mini consumer 双跑（thead-ppu dev 栈,
@@ -973,7 +973,8 @@ operators:
         evidence:
           - profile: p800-kunlunxin-gems5
             level: C1
-            basis: kernel/op/framework 三层测试全绿 + framework_level mini consumer 基线/注入双跑（真机物理 XPU2, 2026-11-30, 前置探针 probes/p800_dense_sparse_probe.json）; 性能记录为历史数据（旧 perf JSON 为同实现双行旧口径, 无实际命中记录; 划界数值 ≈2.54ms vs ≈9.58ms 原始记录未归档, 待复测）
+            basis: kernel/op/framework 三层测试全绿 + framework_level mini consumer 基线/注入双跑（真机物理 XPU2, 2026-11-30, 前置探针 probes/p800_dense_sparse_probe.json）; 性能 2026-12-17 当前实现 72 项实测（PR #68 @ 0604326, P800 OAM 单卡, 退出码 0, 每组合独立子进程 warmup20+iters100）: native 24/24 全快（几何均值 0.0341ms）, Triton 24/24 达计入标准（measured_impl=triton + triton_fwd_hits>0, 0.0818ms = 2.40x 慢, 0/24 胜出）, 已装 FlagGems 5.0.0 2.50x（tanh NaN 缺陷不路由）; 异常范围 triton fp16/none 两项（13.8x/12.6x）; 路由维持 native 默认 + Triton opt-in 不变; 历史划界 ≈2.54ms vs ≈9.58ms 仅作历史标注（原始记录未归档, #77 迁入材料绑定 #77 实现不可替代）
+            report: ops/gelu/evidence/kunlunxin-p800-2026-12-17/ANALYSIS.md
 
   - name: spmm
     directory: spmm

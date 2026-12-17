@@ -55,6 +55,25 @@ forward `108/108` PASS，6 项 Inf 仅观察，36 项 backward 因 P800 当前
 物理 XPU 0 的首次尝试发生 error 299 / NOC idle timeout，失败日志也已
 保留，未将其误记为代码精度失败。
 
+## 当前实现性能实测（2026-12-17, PR #68 @ `0604326`）
+
+以上章节均为 PR #77 迁入的历史交叉验证材料。对 **PR #68 当前
+`kernel/p800_kunlunxin.py`** 的 72 项性能对照已于 2026-12-17 在 P800
+真机完成（issue #64 最后一项实机验收项）：
+
+- native 24/24 有效、几何均值 0.0341 ms；自研 Triton 24/24 达计入标准
+  （`measured_impl=triton` + `triton_fwd_hits>0`）、几何均值 0.0818 ms
+  （2.40× 慢，**0/24 快于 native**）；已装 FlagGems 5.0.0 24/24 有效、
+  2.50×（仅 throughput/none 3/24 快，tanh 路径有 known-issues #13 NaN
+  缺陷不参与路由）。
+- **路由维持 native 委托默认 + Triton 显式可选（`GELU_P800_IMPL=triton`）**
+  ——上文 #77 时代"Triton 快 1.51–1.67×"的结论在当前 #68 实现上不成立
+  （实现谱系不同：#77 双行旧口径无命中记录，#68 有逐条
+  `triton_fwd_hits`），这正是复审要求对当前实现重测的原因。
+- 明细、命令、退出码、环境与文件哈希：
+  [evidence/kunlunxin-p800-2026-12-17](../evidence/kunlunxin-p800-2026-12-17/ANALYSIS.md)；
+  原始逐条记录：[perf_gelu_p800-pr77-shapes.json](perf_gelu_p800-pr77-shapes.json)。
+
 ## 范围边界
 
 当前证据等级为 forward C1；不覆盖 gelu backward、真实 vLLM C2、
