@@ -134,6 +134,7 @@ def run(profile):
         "ok": True,
         "forward_cases": 20,
         "backward_cases": 6,
+        "max_err": round(max(max_forward_err, max_backward_err), 8),
         "max_forward_err": max_forward_err,
         "max_backward_err": round(max_backward_err, 8),
         "perf_ms_16k_d128": perf,
