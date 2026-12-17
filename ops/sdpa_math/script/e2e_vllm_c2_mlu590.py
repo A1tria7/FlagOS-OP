@@ -4,8 +4,8 @@
 Two independent processes: same dense ATen MATH path, without/with A1.
 Only ordinary causal prefill is replaced; decode and KV writes remain native.
 Unsupported vendor interfaces fail closed. No model download or source edits.
-V5: same-path baseline/injected, worker zero-injection and per-call A1 audits.
-Writes compact C2 JSON plus full per-process evidence.
+V6: seal process counters and events together. Replay with --verify RUN_DIR
+using the archived script, without importing torch, torch_mlu or vLLM.
 """
 from __future__ import annotations
 
@@ -22,9 +22,12 @@ import subprocess
 import sys
 import time
 import uuid
+import zipfile
 
 MATH_OP = 'aten::_scaled_dot_product_attention_math'
-VERSION = 'v5-same-math-tmo'
+VERSION = 'v6-same-math-audit'
+SUMMARY = 'e2e_vllm_c2_mlu590.json'
+SCRIPT_COPY = 'collector.py.txt'
 MODES = ('baseline', 'inject')
 _LIBS = None
 _PATCHED = False
@@ -32,7 +35,25 @@ _DISPATCH_KEYS = ("PrivateUse1", "AutogradPrivateUse1")
 
 
 def _json(path, obj):
-    Path(path).write_text(json.dumps(obj, indent=2, ensure_ascii=False) + '\n')
+    Path(path).write_text(json.dumps(obj, indent=2, ensure_ascii=False, allow_nan=False) + '\n',
+                          encoding='utf-8')
+
+
+def _source(root):
+    """Require the executed bytes to match the recorded commit, including LF."""
+    def git(*args):
+        return subprocess.check_output(['git', '-C', str(root), *args])
+
+    commit = git('rev-parse', 'HEAD').decode().strip()
+    script = Path(__file__).resolve()
+    rel = script.relative_to(root).as_posix()
+    raw = script.read_bytes()
+    if git('show', f'{commit}:{rel}') != raw:
+        raise RuntimeError('collector differs from HEAD; check Git commit and line endings')
+    if git('status', '--porcelain', '--untracked-files=no'):
+        raise RuntimeError('tracked files changed; run on a clean checkout')
+    return dict(commit=commit, script_path=rel, tracked_clean=True,
+                script_sha256=hashlib.sha256(raw).hexdigest())
 
 
 def _phase():
@@ -117,6 +138,11 @@ def _install():
     if mode == 'inject':
         from ops.sdpa_math import register as reg
         from ops.sdpa_math.kernel.mlu590_fast_level import sdpa_math_mlu590_fast
+        op_dir = Path(__file__).resolve().parents[1]
+        if (Path(reg.__file__).resolve() != op_dir / 'register.py'
+                or Path(sdpa_math_mlu590_fast.__code__.co_filename).resolve()
+                != op_dir / 'kernel/mlu590_fast_level.py'):
+            raise RuntimeError('MLU implementation imported from a different checkout')
         if reg._IMPLS.get('mlu590') is not sdpa_math_mlu590_fast:
             raise RuntimeError('register._IMPLS[mlu590] is not the requested kernel')
         _LIBS = reg.register_a1('AutogradPrivateUse1', counter=counter, impl='mlu590')
@@ -128,6 +154,8 @@ def _install():
     elif registered or before != after or _flagos_register_loaded():
         raise RuntimeError('unexpected baseline registration')
     _event('registration_audit', mode=mode, registered_by_script=registered,
+           ppid=os.getppid(), executable=sys.executable,
+           launch_kind=_launch_kind(), script_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
            before=before, after=after, counter_initialized=_file_hits() == 0,
            counter_file=str(_counter_path()),
            flagos_register_loaded=_flagos_register_loaded())
@@ -297,22 +325,84 @@ def _child(config):
         return {'phase': phase, 'elapsed_s': elapsed, 'token_ids': tokens,
                 'prompt_token_ids': [list(o.prompt_token_ids) for o in outputs]}
     correctness = generate('correctness')
-    for i in range(config['warmup']):
-        generate(f'warmup_{i}')
+    warmups = [generate(f'warmup_{i}') for i in range(config['warmup'])]
     measured = [generate(f'measured_{i}') for i in range(config['repeats'])]
     (folder / 'phase').write_text('finished')
     _json(folder / 'result.json', {'pid': os.getpid(), 'torch': str(torch.__version__),
           'torch_mlu': str(getattr(torch_mlu, '__version__', 'unknown')),
           'vllm': str(vllm.__version__), 'vllm_file': vllm.__file__,
           'device': torch.mlu.get_device_name(0), 'correctness': correctness,
-          'measured': measured, 'median_s': statistics.median(x['elapsed_s'] for x in measured)})
+          'warmups': warmups, 'measured': measured,
+          'median_s': statistics.median(x['elapsed_s'] for x in measured)})
 
 
-def _read_events(folder):
-    events = []
-    for p in sorted(folder.glob('events.*.jsonl')):
-        events.extend(json.loads(line) for line in p.read_text().splitlines())
-    return events
+def _launch_kind():
+    # Classify Python startup without storing arbitrary command-line arguments.
+    if '--child' in sys.argv:
+        return 'launcher'
+    args = ' '.join(getattr(sys, 'orig_argv', []))
+    for name in ('resource_tracker', 'spawn_main', 'forkserver'):
+        if 'multiprocessing' in args and name in args:
+            return name
+    return 'other'
+
+
+def _seal(folder, timeout=90):
+    """Linux: wait outside timed generation for all sitecustomize writers."""
+    import fcntl
+    deadline = time.monotonic() + timeout
+    with (folder / 'writers.lock').open('a') as lock:
+        while True:
+            try:
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                break
+            except BlockingIOError:
+                if time.monotonic() >= deadline:
+                    raise RuntimeError(f'processes still writing to {folder}')
+                time.sleep(0.2)
+        (folder / 'sealed').touch(exist_ok=False)
+
+
+def _snapshot(run_dir, mode, run_id, digest):
+    """Read counters and events as one snapshot, including zero-hit helpers."""
+    folder = run_dir / mode
+    if not (folder / 'sealed').is_file() or list(folder.glob('startup_error.*')):
+        raise RuntimeError(f'{mode}: unsealed run or startup errors')
+    data = json.loads((folder / 'result.json').read_bytes())
+    counts, events, processes = {}, [], {}
+    counters = sorted(folder.glob('aten_hits.*'))
+    files = sorted(folder.glob('events.*.jsonl'))
+    for path in counters:
+        pid = path.name.split('.', 1)[1]
+        n = json.loads(path.read_bytes())[MATH_OP]
+        if not pid.isdecimal() or str(int(pid)) != pid or type(n) is not int or n < 0:
+            raise ValueError(f'invalid counter: {path}')
+        counts[pid] = n
+    if not counts or {p.name for p in files} != {f'events.{pid}.jsonl' for pid in counts}:
+        raise ValueError(f'{mode}: PID mismatch: shards={list(counts)}, events={[p.name for p in files]}')
+    for path in files:
+        pid = path.name.split('.')[1]
+        rows = [json.loads(line) for line in path.read_bytes().splitlines()]
+        if any(str(e['pid']) != pid or e['run_id'] != run_id or e.get('mode', mode) != mode
+               for e in rows):
+            raise ValueError(f'wrong PID, mode or run: {path}')
+        regs = [e for e in rows if e['kind'] == 'registration_audit']
+        if (len(regs) != 1 or regs[0]['script_sha256'] != digest
+                or Path(regs[0]['counter_file']).name != f'aten_hits.{pid}'
+                or sum(e['kind'] == 'installed' for e in rows) != 1):
+            raise ValueError(f'incomplete or inconsistent registration: {path}')
+        calls = [e for e in rows if e['kind'] == 'prefill_math']
+        processes[pid] = dict(ppid=regs[0]['ppid'], launch_kind=regs[0]['launch_kind'],
+                              launcher=pid == str(data['pid']), prefill_calls=len(calls),
+                              a1_hits=counts[pid], event_count=len(rows))
+        events.extend(rows)
+    if str(data['pid']) not in counts:
+        raise ValueError(f'{mode}: missing launcher counter')
+    if data['median_s'] != statistics.median(x['elapsed_s'] for x in data['measured']):
+        raise ValueError(f'{mode}: inconsistent median')
+    return dict(data, events=events, aten_hits_by_pid=counts, processes=processes,
+                count_shards=[f'{mode}/{p.name}' for p in counters],
+                event_files=[f'{mode}/{p.name}' for p in files])
 
 
 def _run(mode, args, root, run_dir):
@@ -340,18 +430,7 @@ def _run(mode, args, root, run_dir):
                                 stderr=stderr, timeout=args.timeout)
     if result.returncode or not (folder / 'result.json').is_file():
         raise RuntimeError(f'{mode} failed ({result.returncode}); see {folder}/stderr.log')
-    data = json.loads((folder / 'result.json').read_text())
-    data['events'] = _read_events(folder)
-    if list(folder.glob('startup_error.*')):
-        raise RuntimeError(f'{mode} startup injection failed; see {folder}/startup_error.*')
-    counts = {}
-    for p in sorted(folder.glob('aten_hits.*')):
-        n = json.loads(p.read_text())[MATH_OP]
-        if type(n) is not int or n < 0:
-            raise RuntimeError(f'invalid counter: {p}')
-        counts[p.name.rsplit('.', 1)[-1]] = n
-    data['aten_hits_by_pid'] = counts
-    return data
+    _seal(folder)
 
 
 # The bridge is scoped to this test run. Its module name is reused by __main__
@@ -360,6 +439,13 @@ _BRIDGE = '''import importlib.util, os, sys, traceback
 from pathlib import Path
 if os.environ.get("MLU590_C2_MODE") in ("baseline", "inject"):
     try:
+        import fcntl
+        folder = Path(os.environ["MLU590_C2_DIR"])
+        # Keep the descriptor open until interpreter exit, including spawn helpers.
+        _writer_fd = os.open(folder / "writers.lock", os.O_CREAT | os.O_RDWR, 0o600)
+        fcntl.flock(_writer_fd, fcntl.LOCK_SH)
+        if (folder / "sealed").exists():
+            raise RuntimeError("late Python startup after audit was sealed")
         spec = importlib.util.spec_from_file_location("_flagos_mlu590_c2", os.environ["MLU590_C2_SCRIPT"])
         mod = importlib.util.module_from_spec(spec)
         sys.modules[spec.name] = mod
@@ -430,8 +516,9 @@ def _validate(runs, ids, warmup, repeats, run_id):
         and all(r['before'] == native_rows[0] for r in inj_regs.values()))
     def geometry(data, phase):
         return sorted((e['sq'], e['skv'], e['hq'], e['hkv'], e['dtype']) for e in hits(data, phase))
-    results = [r for data in (base, inj) for r in [data['correctness'], *data['measured']]]
-    enough = len(base['measured']) == len(inj['measured']) == repeats
+    groups = [[d['correctness'], *d['warmups'], *d['measured']] for d in (base, inj)]
+    results = [r for group in groups for r in group]
+    enough = all([r['phase'] for r in group] == expected for group in groups)
     same_outputs = enough and all(r['token_ids'] == base['correctness']['token_ids'] for r in results)
     totals = {m: sum(runs[m]['aten_hits_by_pid'].values()) for m in MODES}
     phase_counts = {m: {p: sum(e['a1_delta'] for e in hits(runs[m], p)) for p in expected} for m in MODES}
@@ -452,20 +539,17 @@ def _validate(runs, ids, warmup, repeats, run_id):
                                     'injected_median_s': inj['median_s']}}
 
 
-def _compact(evidence, args, root, run_dir):
-    # Keep the thead report shape; link back to unabridged audit records.
-    try:
-        commit = subprocess.check_output(['git', '-C', str(root), 'rev-parse', 'HEAD'],
-                                         text=True, stderr=subprocess.DEVNULL).strip()
-    except (OSError, subprocess.CalledProcessError):
-        commit = None
+def _compact(evidence):
+    # Never rescan a live directory to produce a second, divergent PID list.
+    args = argparse.Namespace(**evidence['config'])
     obj = {k: evidence[k] for k in ('op','profile','consumer_type','tier','dispatch_key','platform','scope','impl','run_id','script_version','script_sha256','status')}
-    obj.update(model=str(Path(args.model).resolve()), model_impl='auto (vLLM default)',
+    obj.update(model=args.model, model_impl='auto (vLLM default)',
         explicit_path='TMOFlashAttentionImpl.forward -> dense prefill mlu_ops.flash_attention adapter -> aten::_scaled_dot_product_attention_math -> A1 mlu590 in inject only',
         baseline_path='same dense MATH adapter without A1',
         prompt_ids=args.prompt_ids[0] if len(args.prompt_ids)==1 else args.prompt_ids,
         max_tokens=args.max_tokens, seed=args.seed, dtype=args.dtype, warmup=args.warmup,
-        repeats=args.repeats, date=date.today().isoformat(), commit_hint=commit,
+        repeats=args.repeats, date=evidence['date'], commit_hint=evidence['source']['commit'],
+        source=evidence['source'], script_copy=SCRIPT_COPY,
         full_evidence='evidence.json', timing='median blocking LLM.generate, includes instrumentation')
     for mode, label in (('baseline','baseline'), ('inject','injected')):
         d = evidence['runs'].get(mode)
@@ -476,14 +560,59 @@ def _compact(evidence, args, root, run_dir):
             'prompt_token_ids': d['correctness']['prompt_token_ids'],
             'aten_hits': {MATH_OP: count}, 'elapsed_s': d['median_s'],
             'aten_hits_by_pid': d['aten_hits_by_pid'],
-            'count_shards': sorted(str(p.relative_to(run_dir)) for p in (run_dir/mode).glob('aten_hits.*'))}
+            'count_shards': d['count_shards'], 'event_files': d['event_files'],
+            'processes': d['processes']}
     for k in ('assertions','injection_hits','business_phase_a1_hits','performance','error'):
         if k in evidence:
             obj[k] = evidence[k]
     return obj
 
 
+def _verify(run_dir):
+    """Rebuild both summaries from disk, without importing the archived code."""
+    evidence = json.loads((run_dir / 'evidence.json').read_bytes())
+    digest = hashlib.sha256((run_dir / SCRIPT_COPY).read_bytes()).hexdigest()
+    if (digest != evidence['script_sha256'] or digest != evidence['source']['script_sha256']
+            or digest != hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
+            or (run_dir / 'injection/sitecustomize.py').read_bytes() != _BRIDGE.encode()):
+        raise ValueError('collector or sitecustomize bytes differ; use the exact collection version')
+    cfg = evidence['config']
+    runs = {}
+    for mode in MODES:
+        config = json.loads((run_dir / mode / 'config.json').read_bytes())
+        if config != dict(cfg, mode=mode):
+            raise ValueError(f'{mode}: different configuration')
+        runs[mode] = _snapshot(run_dir, mode, evidence['run_id'], digest)
+        if runs[mode] != evidence['runs'][mode]:
+            raise ValueError(f'{mode}: raw data differs from evidence.json')
+    checks, details = _validate(runs, cfg['prompt_ids'], cfg['warmup'], cfg['repeats'], evidence['run_id'])
+    if (not all(checks.values()) or checks != evidence['assertions'] or evidence['status'] != 'PASS'
+            or any(evidence[k] != v for k, v in details.items())
+            or _compact(evidence) != json.loads((run_dir / SUMMARY).read_bytes())):
+        raise ValueError('failed replay or inconsistent evidence summaries')
+    for mode, data in runs.items():
+        print(f"{mode}: {data['aten_hits_by_pid']}  total={sum(data['aten_hits_by_pid'].values())}")
+    print(f"verified {evidence['run_id']} commit={evidence['source']['commit']} sha256={digest}")
+
+
+def _archive(run_dir, evidence):
+    # Explicit allowlist: exclude logs, Python caches, weights and unrelated files.
+    names = ['evidence.json', SUMMARY, SCRIPT_COPY, 'injection/sitecustomize.py']
+    for mode, data in evidence['runs'].items():
+        names.extend(f'{mode}/{n}' for n in ('config.json', 'result.json', 'sealed'))
+        names.extend(data['count_shards'])
+        names.extend(data['event_files'])
+    archive = run_dir.with_suffix('.zip')
+    with zipfile.ZipFile(archive, 'x', compression=zipfile.ZIP_DEFLATED) as zf:
+        for name in names:
+            zf.write(run_dir / name, f'{run_dir.name}/{name}')
+    print(f'archive={archive} sha256={hashlib.sha256(archive.read_bytes()).hexdigest()}')
+
+
 def main():
+    if len(sys.argv) == 3 and sys.argv[1] == '--verify':
+        _verify(Path(sys.argv[2]))
+        return 0
     if len(sys.argv) == 3 and sys.argv[1] == '--child':
         mod = sys.modules.get('_flagos_mlu590_c2')
         if mod is None or not mod._PATCHED:
@@ -522,31 +651,46 @@ def main():
             or not 0 < args.gpu_util < 1
             or max(map(len, ids)) + args.max_tokens > args.max_model_len):
         ap.error('invalid generation/benchmark configuration')
-    print(f'C2 script={VERSION} sha256={hashlib.sha256(Path(__file__).read_bytes()).hexdigest()}', flush=True)
+    source = _source(root)
+    print(f"C2 script={VERSION} commit={source['commit']} sha256={source['script_sha256']}", flush=True)
     run_dir = args.out.resolve() / ('run_' + uuid.uuid4().hex)
     (run_dir / 'injection').mkdir(parents=True)
-    (run_dir / 'injection/sitecustomize.py').write_text(_BRIDGE)
+    (run_dir / 'injection/sitecustomize.py').write_bytes(_BRIDGE.encode())
+    (run_dir / SCRIPT_COPY).write_bytes(Path(__file__).read_bytes())
     evidence = {'op': 'sdpa_math', 'platform': 'mlu590', 'tier': 'C2',
                 'scope': 'ordinary causal prefill only; decode and cache management native',
                 'consumer_type': 'vllm-enginecore', 'dispatch_key': 'AutogradPrivateUse1',
-                'evidence_version': 5, 'script_version': VERSION,
-                'profile': args.profile, 'script_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+                'evidence_version': 6, 'script_version': VERSION, 'source': source,
+                'date': date.today().isoformat(), 'script_sha256': source['script_sha256'],
+                'config': dict(vars(args), model=str(Path(args.model).resolve()), out=str(args.out)),
+                'profile': args.profile,
+                'environment': {k: os.environ.get(k) for k in ('MLU_VISIBLE_DEVICES', 'PYTORCH_CNDEV_BASED_MLU_CHECK')},
                 'impl': 'mlu590', 'run_id': run_dir.name, 'runs': {},
                 'timing': 'blocking LLM.generate wall time; includes instrumentation',
                 'status': 'FAIL'}
     try:
         for mode in MODES:
-            evidence['runs'][mode] = _run(mode, args, root, run_dir)
+            _run(mode, args, root, run_dir)
+        if _source(root) != source:
+            raise RuntimeError('source changed during collection')
+        for mode in MODES:
+            evidence['runs'][mode] = _snapshot(run_dir, mode, run_dir.name, source['script_sha256'])
         checks, details = _validate(evidence['runs'], ids, args.warmup,
                                     args.repeats, run_dir.name)
         evidence.update(assertions=checks, **details,
                         status='PASS' if all(checks.values()) else 'FAIL')
+        if evidence['status'] == 'PASS':
+            _json(run_dir / 'evidence.json', evidence)
+            _json(run_dir / SUMMARY, _compact(evidence))
+            _verify(run_dir)
+            _archive(run_dir, evidence)
     except Exception as exc:
+        evidence['status'] = 'FAIL'
         evidence['error'] = repr(exc)
         print(f'ERROR: {exc}', file=sys.stderr)
     finally:
         _json(run_dir / 'evidence.json', evidence)
-        _json(run_dir / 'e2e_vllm_c2_mlu590.json', _compact(evidence, args, root, run_dir))
+        _json(run_dir / SUMMARY, _compact(evidence))
         print(f"status={evidence['status']} out={run_dir / 'evidence.json'}")
     return 0 if evidence['status']=='PASS' else 1
 
