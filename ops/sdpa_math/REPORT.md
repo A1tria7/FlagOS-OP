@@ -22,14 +22,14 @@
 > 不豁免任何判据。
 > 无补丁时的真实路由仍为 `npu_fusion_attention`（known-issues #19）。
 >
-> **2026-12-09 MLU590 真实 vLLM 栈**（profile `cambricon`）：
+> **2026-12-17 MLU590 真实 vLLM 复跑**（profile `cambricon`）：
 > MLU590-M9 + torch 2.12.1 + torch_mlu 1.34.1 + vLLM 0.25.1，
 > 采用 TMOFlashAttentionImpl 显式 MATH 消费路径，
 > baseline = 同 MATH 路径无 A1，injected = 同 MATH 路径 + A1 mlu590。
 > baseline 零注入，injected worker 业务阶段命中 168 次
 > （correctness/warmup/measured 各轮 24 次），输入及生成 token 完全一致，
 > Dispatcher 注册状态与业务阶段命中断言全部通过。
-> 端到端中位延迟 237.516ms / 264.762ms = 0.897x，
+> 端到端中位延迟 247.373 ms / 263.815 ms = 0.9377×，
 > 性能仅作描述性记录，不设独立性能门禁。
 > **验收状态 complete-pending-review（实验 PASS，证据已采集、待审阅）**。
 > 本次仅覆盖普通 causal prefill，Decode 与 KV Cache 管理保持厂商原生实现；
@@ -44,7 +44,7 @@
 | 算子名称 | `aten::_scaled_dot_product_attention_math`（SDPA **math 后端**，双输出 `(out, attn_probs)`） |
 | 语义 | [reference.py](reference.py)（GQA / causal / bool·float mask / dropout 双规则 / fp32 内部；P800/MLU590 半精度 fast path 有保守回退） |
 | 目标设备 / 路线 | `ascend910` + `p800-kunlunxin` + `thead-ppu` + `mlu590` + `cpu` / **A1** ☑（aten 拦截，成对注册 `Autograd*` + 纯设备键） |
-| 日期 / 状态 | 2026-10-01 定稿 / 2026-10-12 文档复核 / 2026-10-24 thead-ppu / 2026-10-28 thead-ppu-**c2** 真实 vLLM PASS / 2026-11-25 mlu590 P1-1/P1-2 修复 / 2026-12-09 mlu590-c2 真实 vLLM 实验 PASS（待审阅） |
+| 日期 / 状态 | 2026-10-01 定稿 / 2026-10-12 文档复核 / 2026-10-24 thead-ppu / 2026-10-28 thead-ppu-**c2** 真实 vLLM PASS / 2026-11-25 mlu590 P1-1/P1-2 修复 / 2026-12-17 mlu590-c2 真实 vLLM 实验 PASS（待审阅） |
 
 ## 实现矩阵（三级）
 
@@ -79,7 +79,7 @@ thead fast / MLU fast 均过同一 175 组黄金。
 | **真实 vLLM C2** | `python3 script/e2e_vllm_c2.py --model ... --model-impl transformers` | ☑ EngineCore 内 MATH 路径命中 20 · token 与同路径基线一致 · profile `thead-ppu-c2` | [reports/e2e_vllm_c2_thead-ppu-c2.json](reports/e2e_vllm_c2_thead-ppu-c2.json) · [reports/thead-ppu-c2.md](reports/thead-ppu-c2.md) |
 | **真实 vLLM C2（p800 5.0，2026-10-29）** | `tests/framework_level/test_a1_aten_ops.py`（`FLAGOS_A1_OPS=embedding,sdpa_math`） | ☑ 1 passed；等价消费者（真实 prefill 注意力→A1 private math）命中 9（真实消费 8）· 注入前后 token 逐位一致 · 概率图行和偏差 9.9e-3 · 梯度 probe 对 CPU fp64 参照 max_abs≤0.016（issue #39，4.2 侧待复验） | [evidence json](../../tests/framework_level/evidence/p800-kunlunxin-gems5-2026-10-29.json) · [框架级 README](../../tests/framework_level/README.md) |
 | **真实 vLLM C2（ascend910，2026-10-31）** | `ops/sdpa_math/script/c2_real_vllm_ascend.py --mode accept`（profile `ascend910-c2-vllm`） | ☑ 同路径三跑 token 6/6 位级一致 · MATH 路径命中 2880 · prompt logprob max\|Δ\|=0.17 nats · 性能比 1.06 OK · **验收状态 complete-pending-review（证据已采集、待审阅，不写「C2 成立」）** | [reports/c2_ascend910.md](reports/c2_ascend910.md) · [acceptance_redecide.json](reports/c2_ascend910/acceptance_redecide.json) |
-| **真实 vLLM C2（mlu590，2026-12-09）** | `ops/sdpa_math/script/e2e_vllm_c2_mlu590.py --mode accept --model ...`（profile `cambricon`） | ☑ 同 MATH 路径双跑 · baseline 零注入 · injected worker 业务阶段命中 168 次（各轮 24 次）· 输入及生成 token 一致 · Dispatcher 注册状态检查通过 · 实验 PASS · **验收状态 complete-pending-review**；仅普通 causal prefill | [reports/mlu590-c2.md](reports/mlu590-c2.md) · [reports/e2e_vllm_c2_mlu590.json](reports/e2e_vllm_c2_mlu590.json) |
+| **真实 vLLM C2（mlu590，2026-12-17）** | `ops/sdpa_math/script/e2e_vllm_c2_mlu590.py --mode accept --model ...`（profile `cambricon`） | ☑ 同 MATH 路径双跑 · baseline 零注入 · injected worker 业务阶段命中 168 次（各轮 24 次）· 输入及生成 token 一致 · Dispatcher 注册状态检查通过 · 实验 PASS · **验收状态 complete-pending-review**；仅普通 causal prefill | [reports/mlu590-c2.md](reports/mlu590-c2.md) · [reports/e2e_vllm_c2_mlu590.json](reports/e2e_vllm_c2_mlu590.json) |
 
 ## 关键数字
 
@@ -93,7 +93,7 @@ thead fast / MLU fast 均过同一 175 组黄金。
 | P800 fp16 | direct **1.46-2.21x** native；A1 **1.31-2.17x** | 同为返回 out+P 的公平口径 |
 | thead-ppu fp16 | direct **2.38x** native composite（0.328 vs 0.782ms）；A1 ~1.00x（注册后 native 即本实现） | 同为返回 out+P；native 列为未注册 composite |
 | **MLU590 fp16** | 中央基线 **0.527x**（2.021 vs 1.066 ms，单形状 S=1024 D=128 causal，独立子进程）；6 形状同进程参考 **0.41–0.44x**；**自研更慢，如实保留** | 同为返回 out+P；慢因与优化方向见 `PLATFORM.md §3b` |
-| **MLU590 真实 vLLM C2** | baseline A1 命中 **0**；injected worker A1 命中 **168**；生成 token 完全一致；端到端中位延迟 **237.516ms / 264.762ms = 0.897x** | 同 MATH 路径双跑；FP16，输入 4 token、输出 8 token，1 次预热 + 5 次计时；包含审计开销，仅作描述性性能记录 |
+| **MLU590 真实 vLLM C2** | baseline A1 命中 **0**；injected worker A1 命中 **168**；生成 token 完全一致；端到端中位延迟 **247.373 ms / 263.815 ms = 0.9377×** | 同 MATH 路径双跑；FP16，输入 4 token、输出 8 token，1 次预热 + 5 次计时；包含审计开销，仅作描述性性能记录 |
 | P800 no-P 参考 | exact-contract math 比 `F.sdpa` 慢 **1.98-4.46x** | **非同输出契约**：`F.sdpa` 不返回/物化 P，只作融合上限参考 |
 | A100 绝对性能（外部参照） | 同契约 private-math 未测；非等价 no-P 口径下 P800 vendor efficient 为 A100·FA2 的 **36-53%** | 论文读数、非同机复测；不能折算成 exact-P 加速比 |
 | FlagOS E2E | forward **1.07x**；train-out **1.45x**；train+probs **1.48x**；generate **1.09x**（profile `p800-kunlunxin`；采集环境 torch `2.9.0+cu129` + torch_xmlir + FlagGems `4.2.1rc0` · device `cuda:1`，见 [reports/development.md §1.1](reports/development.md)；原始性能数据 [reports/e2e_flagos_p800-kunlunxin.json](reports/e2e_flagos_p800-kunlunxin.json) `performance` 的 `native_ms`/`plugin_ms`/`speedup_*`） | fused backward off/on **1.45-1.50x**，覆盖 dO+dP |
@@ -106,7 +106,7 @@ inference_mode/无 requires_grad 四种模式全部命中，梯度（含 `dprobs
 通路）通过 gradcheck 与参考反传双验证。MLU590 的 P1-1（bias 加回
 P 分子）与 P1-2（QK 升 FP32 再 matmul）已修复并在实机验证。
 
-MLU590 已补采真实 vLLM EngineCore C2 证据（2026-12-09）：
+MLU590 已补采真实 vLLM EngineCore C2 证据（2026-12-17）：
 同 MATH 路径 baseline/injected 双跑，baseline 零注入，
 injected worker 业务阶段 A1 命中 168 次，相同输入下生成 token
 完全一致，各项验收断言通过，实验 status=PASS。
@@ -136,7 +136,8 @@ injected worker 业务阶段 A1 命中 168 次，相同输入下生成 token
    的普通 causal prefill 显式 MATH 路径完成同路径双跑。
    Decode、Chunked Prefill、Prefix Caching、量化 KV Cache 等场景
    不在本次 C2 验证范围内；Decode 和 KV Cache 管理保持原生实现。
-   端到端性能为 0.897x，延迟增加约 11.47%，且包含注入与审计开销，
+   V6 整段生成耗时比为 0.9377×（延迟增加 6.65%），V5 为 0.8971×（增加 11.47%）。
+   两次计时均包含注入与审计开销，
    不作为单独 kernel 的性能结论。
    当前仅验证给定模型、输入及配置下的输出一致性与真实 worker 消费。
    详细证据见 [reports/mlu590-c2.md](reports/mlu590-c2.md)。
@@ -151,7 +152,8 @@ injected worker 业务阶段 A1 命中 168 次，相同输入下生成 token
 | 性能分册 | [reports/performance.md](reports/performance.md) |
 | MLU590 移植报告 | [reports/mlu590.md](reports/mlu590.md) |
 | MLU590 真实 vLLM C2 报告 | [reports/mlu590-c2.md](reports/mlu590-c2.md) |
-| MLU590 C2 结构化证据 | [reports/e2e_vllm_c2_mlu590.json](reports/e2e_vllm_c2_mlu590.json) |
+| MLU590 C2 V6 结构化证据 | [reports/e2e_vllm_c2_mlu590.json](reports/e2e_vllm_c2_mlu590.json) |
+| MLU590 C2 V6 原始分片、逐进程事件和采集脚本 | [原始 ZIP](reports/c2_mlu590/run_a82ec061e12f41a6b03caac1a22a5579.zip) |
 | MLU590 C2 双跑脚本 | [script/e2e_vllm_c2_mlu590.py](script/e2e_vllm_c2_mlu590.py) |
 | native 语义证据 | [probes/native_semantics.py](probes/native_semantics.py) |
 | 性能原始数据 | [reports/perf_ascend910.json](reports/perf_ascend910.json) · [reports/perf_cpu.json](reports/perf_cpu.json) |
