@@ -140,8 +140,20 @@ def _linear_route(input: torch.Tensor, weight: torch.Tensor,
         for s in input.shape[:-1]:
             rows *= s
         input_2d = input.reshape(rows, input.shape[-1])
-        out_2d = torch.addmm(bias, input_2d, weight.t()) \
-            if bias is not None else torch.mm(input_2d, weight.t())
+        if bias is not None and input.shape[-1] < 16:
+            # FlagGems(5.4.0) addmm kernel 经 libentry autotune 在 tl.dot
+            # 处要求 K>=16（PPU triton min_dot_size）——全量启用下 K<16
+            # 的 addmm 直接编译失败（RC2 #87 首错: F.linear x[2,8]@
+            # w[4,8] → addmm K=8）。小 K 提升到 fp32 走 mm + bias、
+            # 末尾单次 cast 回: 与原生 addmm 的 fp32 累加 + bias
+            # epilogue 逐位一致（fp16/bf16/fp32 的输出与输入/权重/bias
+            # 梯度在 K=8/15 真机实测 bitwise 相等）; mm/add 在原生与
+            # FlagGems 全量启用下 K<16 均可用。
+            out_2d = (torch.mm(input_2d.float(), weight.t().float())
+                      + bias.float()).to(input_2d.dtype)
+        else:
+            out_2d = torch.addmm(bias, input_2d, weight.t()) \
+                if bias is not None else torch.mm(input_2d, weight.t())
         return out_2d.reshape(input.shape[:-1] + (weight.shape[0],))
     out = torch.matmul(input, weight.t())
     if bias is not None:
