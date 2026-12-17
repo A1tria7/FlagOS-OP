@@ -1,0 +1,17 @@
+{
+  "returncode": 0,
+  "timed_out": false,
+  "stdout": "",
+  "stderr": "[W1217 16:48:28.128767972 VariableFallbackKernel.cpp:250] Warning: CAUTION: The operator 'aten::_to_sparse_csr' is not currently supported on the NPU backend and will fall back to run on the CPU. This may have performance implications. (function npu_cpu_fallback)\n/tmp/flagos-source-regression-plrf38pr/source/ops/spmm/test/kernel_level.py:28: UserWarning: Sparse CSR tensor support is in beta state. If you miss a functionality in the sparse tensor support, please submit a feature request to https://github.com/pytorch/pytorch/issues. (Triggered internally at /pytorch/aten/src/ATen/SparseCsrTensorImpl.cpp:49.)\n  a = dense.to_sparse_csr()\n",
+  "result": {
+    "ok": true,
+    "max_err": 0.0009302326,
+    "sentinel": "deterministic+sensitive",
+    "nnz": 5330,
+    "latency_ms": 0.4667,
+    "chunking": "chunk4096x16_vs_full_diff=4.77e-07",
+    "GFLOPS": 1.46,
+    "source_profile": "ascend910",
+    "selected_environment": "ascend910"
+  }
+}

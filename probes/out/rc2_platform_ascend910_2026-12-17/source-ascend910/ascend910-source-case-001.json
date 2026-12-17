@@ -1,0 +1,16 @@
+{
+  "returncode": 0,
+  "timed_out": false,
+  "stdout": "",
+  "stderr": "/usr/local/python3.11.15/lib/python3.11/site-packages/flag_gems/utils/libentry.py:411: RuntimeWarning: active Triton backend does not provide a replay benchmarker; falling back to event timing\n  resolved_benchmark = resolve_benchmarker(\n/usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/npu/__init__.py:539: UserWarning: You can set the device capability via the environment variable TORCH_NPU_DEVICE_CAPABILITY. The return value of get_device_capability is only for compatibility with PyTorch and does not represent the actual capability of the NPU device.\n  warnings.warn(f\"You can set the device capability via the environment variable TORCH_NPU_DEVICE_CAPABILITY. {warning_str}\")\n/usr/local/python3.11.15/lib/python3.11/site-packages/flag_gems/utils/device_info.py:58: UserWarning: [device_info] torch_device_fn.get_device_capability returned None for device_id=0, fallback to (0, 0).\n  warnings.warn(\n/tmp/flagos-source-regression-plrf38pr/source/ops/efficient_attention/test/op_level.py:26: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at ../torch_npu/csrc/aten/common/TensorFactories.cpp:340.)\n  k = torch.randn_like(q)\n",
+  "result": {
+    "ok": true,
+    "registered": "aten::_efficient_attention_forward@AutogradPrivateUse1+PrivateUse1",
+    "intercepted_calls": 3,
+    "dispatch_path": "A1 \u53cc\u952e \u2192 kernel/ascend910 \u7ec4\u88c5 \u2192 flag_gems _scaled_dot_product_efficient_attention",
+    "inference_hits": 1,
+    "returns": 6,
+    "source_profile": "ascend910",
+    "selected_environment": "ascend910"
+  }
+}

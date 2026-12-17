@@ -1,0 +1,16 @@
+{
+  "returncode": 0,
+  "timed_out": false,
+  "stdout": "[OK] fwd 1d           float32  shape=(7, 8)\n[OK] fwd 1d           float16  shape=(7, 8)\n[OK] fwd 1d           bfloat16 shape=(7, 8)\n[OK] fwd 2d-padding   float32  shape=(3, 17, 8)\n[OK] fwd 2d-padding   float16  shape=(3, 17, 8)\n[OK] fwd 2d-padding   bfloat16 shape=(3, 17, 8)\n[OK] fwd 3d           float32  shape=(2, 3, 5, 8)\n[OK] fwd 3d           float16  shape=(2, 3, 5, 8)\n[OK] fwd 3d           bfloat16 shape=(2, 3, 5, 8)\n[OK] fwd d80-tail     float32  shape=(33, 80)\n[OK] fwd d80-tail     float16  shape=(33, 80)\n[OK] fwd d80-tail     bfloat16 shape=(33, 80)\n[OK] fwd d512         float32  shape=(17, 512)\n[OK] fwd d512         float16  shape=(17, 512)\n[OK] fwd d512         bfloat16 shape=(17, 512)\n[OK] fwd empty        float32  shape=(0, 8)\n[OK] fwd empty        float16  shape=(0, 8)\n[OK] fwd empty        bfloat16 shape=(0, 8)\n[OK] fwd indices=int32\n[OK] bwd float32  scale_freq=0 err=0.000e+00\n[OK] bwd float32  scale_freq=1 err=0.000e+00\n[OK] bwd float16  scale_freq=0 err=0.000e+00\n[OK] bwd float16  scale_freq=1 err=0.000e+00\n[OK] bwd bfloat16 scale_freq=0 err=0.000e+00\n[OK] bwd bfloat16 scale_freq=1 err=0.000e+00\n[OK] sentinel: deterministic + input-sensitive\n[OK] sparse=true forward accepted as dense lookup\n[OK] guard: sparse backward rejected\n[OK] guard: invalid padding_idx rejected\n",
+  "stderr": "/tmp/flagos-source-regression-m7ly7wcx/source/ops/embedding/kernel/ascend910.py:116: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at ../torch_npu/csrc/aten/common/TensorFactories.cpp:340.)\n  torch.zeros_like(counts, dtype=flat_g.dtype))\n",
+  "result": {
+    "ok": true,
+    "forward_cases": 20,
+    "backward_cases": 6,
+    "max_forward_err": 0.0,
+    "max_backward_err": 0.0,
+    "perf_ms_16k_d128": 0.0985,
+    "source_profile": "ascend910",
+    "selected_environment": "ascend910-c2-vllm"
+  }
+}

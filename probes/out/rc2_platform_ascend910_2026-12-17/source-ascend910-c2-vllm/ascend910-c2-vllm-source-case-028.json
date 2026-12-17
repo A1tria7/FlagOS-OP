@@ -1,0 +1,14 @@
+{
+  "returncode": 0,
+  "timed_out": false,
+  "stdout": "",
+  "stderr": "/usr/local/python3.11.15/lib/python3.11/site-packages/torch/autograd/__init__.py:230: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at ../torch_npu/csrc/aten/common/TensorFactories.cpp:340.)\n  torch.ones_like(out, memory_format=torch.preserve_format)\n",
+  "result": {
+    "ok": true,
+    "registered": "aten::matmul@AutogradPrivateUse1",
+    "intercepted_calls": 8,
+    "inference_mode_note": "inference_mode \u547d\u4e2d 1\uff08\u53cc\u952e\u6ce8\u518c: AutogradPrivateUse1 + PrivateUse1 \u57fa\u952e\uff09",
+    "source_profile": "ascend910",
+    "selected_environment": "ascend910-c2-vllm"
+  }
+}
