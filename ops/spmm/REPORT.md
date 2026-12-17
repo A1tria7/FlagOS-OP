@@ -58,3 +58,18 @@
 - inference_mode 下注册零命中（known-issues #19.3, Autograd* 键通病）——
   如实登记为平台边界, 不影响 grad/no_grad 口径拦截。
 - 平台分化与绑定结论逐条见 [PLATFORM.md](PLATFORM.md)。
+
+
+## Ascend 910 平台记录（issue #74, 2026-12-08）
+
+- 实现: index_add 组合自建（`kernel/ascend910.py`; searchsorted 行展开 +
+  fp32 累加分块），原生 CSR/COO SpMM 真机不可用。
+- 三层验证: kernel/op/framework ✅；黄金 24/24 PASS（worst 3.906e-3）；
+  2 层 GCN consumer out/grad diff 0.0，注入 10 次。
+- 训练步闭环（Gowalla 形态 16384×64, 10 步，修订 SHA `86f67b4`）:
+  loss_rel=0，dW_rel 1.38e-2，grad_rel 8.4e-7，update PASS；步时
+  75.2ms vs 历史 index_add 回退 693.1ms；分块峰值 646.5MB（不分块
+  2756.0MB），phase_assert 全真。
+- 缺件: ops-sparse arch22 原实现/缓存插件仓库与 commit、910C Gowalla
+  历史报告、FlagScale+Torch-FL 训练入口——详见 `reports/ascend910.md §5`。
+- 证据等级: catalog ascend 记录 C1（complete-pending-review）。

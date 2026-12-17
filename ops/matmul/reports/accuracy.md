@@ -20,3 +20,11 @@ native: matmul: native @ cuda:6 30 / 30 PASS, worst=7.692e-03
 ## 边界记录
 
 - 非有限值 parity 以官方 CPU ATen 为锚（+inf 行为的平台分化见 PLATFORM.md）。
+
+
+## Ascend 910（2026-12-08, issue #72）
+
+- 黄金: 30/30 PASS, worst_rel 7.353e-03（CPU 生成黄金, `--device npu:0`）。
+- 原生 vs CPU fp64 / A1 vs 原生 / FlagGems 对照原始数据:
+  `probes/out/ascend910_dense_p0_probe.json`（items.native / a1 / flaggems）。
+- 边界: 2D/3D/广播批维/1D dot/mv 与实际分发路径 mm/bmm 逐位对照。

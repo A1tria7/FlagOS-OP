@@ -17,3 +17,13 @@ warmup 20 + iters ≤100（known-issues #10 分配器陷阱: 不用长循环）�
 ## 判读
 
 对照口径详见 reports/perf_*.json; 复现命令见 README。
+
+
+## Ascend 910（2026-12-08, issue #72）
+
+- 1024×1024 fp16: A1 0.093ms vs 原生 fused 0.017ms（约 5.5x）。
+- 口径: warmup 10 + iters 30 + `torch.npu.synchronize`（短采样; 共享卡绝对
+  延迟有扰动）。
+- 明细: `reports/perf_softmax_ascend910.json`（rows 含 native/reference 对照）。
+- 说明: 归约族/gelu 的 A1 组合路径慢于厂商 fused kernel, 精度达标；
+  后续优化方向为厂商 fused 或 FlagGems kernel 替换。

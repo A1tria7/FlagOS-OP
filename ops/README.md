@@ -29,13 +29,13 @@ grep -rl my_op . | xargs sed -i 's/my_op/<你的算子名>/g'
 
 ## 平台覆盖口径
 
-目标范围是 **6 个厂商平台家族**。当前登记 **24 个算子**：**3 个核心多平台算子**、**21 个基础 ATen 算子**。
+目标范围是 **6 个厂商平台家族**。当前登记 **25 个算子**：**4 个核心多平台算子**、**21 个基础 ATen 算子**。
 这是一个增量交付子集，不是完整平台矩阵。`planned` 只表示目标范围，
 不表示支持完成；只有进入算子条目并带有测试与报告的平台才计为已交付。
 
 | 目标平台 | 当前状态 | 已登记算子 | 当前 profile / 型号 |
 |---|---|---:|---|
-| 华为昇腾（`ascend`） | 部分交付 | 3 | `ascend910` · `ascend910-c2-vllm` |
+| 华为昇腾（`ascend`） | 部分交付 | 12 | `ascend910` · `ascend910-c2-vllm` |
 | 寒武纪（`cambricon`） | 部分交付 | 16 | `cambricon` · `mlu590` |
 | 昆仑芯（`kunlunxin`） | 部分交付 | 17 | `p800-kunlunxin` · `p800-kunlunxin-gems5` |
 | 平头哥（`thead`） | 部分交付 | 11 | `thead-ppu` · `thead-ppu-c2` |
@@ -48,6 +48,7 @@ grep -rl my_op . | xargs sed -i 's/my_op/<你的算子名>/g'
 
 | 算子 | 作用 | 平台 | 证据 | 关键结论 |
 |---|---|---|---|---|
+| [efficient_attention](efficient_attention/) | 六返回值主入口 aten::_efficient_attention_forward（issue | 华为昇腾（ascend910 C1·complete-pending-review） | C1（ascend910） | 双键注册 + FlagGems 四返回值组装；fp16/bf16/fp32/causal 数值通过（rel≤5e-2），六返回值契约齐全；原生缺口（CPU fallback NotImplementedError）保留对照。 |
 | [sdpa](sdpa/) | 标准 scaled-dot-product attention 前向路径。 | 华为昇腾（ascend910 C1） · 昆仑芯（p800-kunlunxin C1） · 寒武纪（mlu590 C1） · 平头哥（thead-ppu C1） | C1（ascend910 · p800-kunlunxin · mlu590 · thead-ppu） | 四平台黄金覆盖 397/397。 |
 | [sdpa_math](sdpa_math/) | 私有 SDPA math 后端，同时返回完整概率图。 | 华为昇腾（ascend910 C1 / ascend910-c2-vllm C2·complete-pending-review） · 昆仑芯（p800-kunlunxin C1 / p800-kunlunxin-gems5 C2） · 平头哥（thead-ppu C1 / thead-ppu-c2 C2·PASS） · 寒武纪（mlu590 C1 / cambricon C2·complete-pending-review） | C2（ascend910-c2-vllm · p800-kunlunxin-gems5 · thead-ppu-c2 · cambricon） / C1（ascend910 · p800-kunlunxin · thead-ppu · mlu590） | 六份实现通过同一组 175 例黄金数据；Ascend910 C2 真实引擎证据已采集、待审阅（complete-pending-review，profile ascend910-c2-vllm，见 reports/c2_ascend910.md）；MLU590 新增 fused overrideable + exact-P 路线（P1-1/P1-2 已修复，mlu590 保留 C1）；mlu590-c2 真实引擎同 MATH 路径双跑实验 PASS，证据已采集、待审阅（complete-pending-review）。 |
 | [embedding](embedding/) | 稠密 embedding 前向和 dense backward。 | 华为昇腾（ascend910 C1 / ascend910-c2-vllm C2·complete-pending-review） · 昆仑芯（p800-kunlunxin C1 / p800-kunlunxin-gems5 C2） · 寒武纪（cambricon C1） · 平头哥（thead-ppu C1 / thead-ppu-c2 C2·PASS） | C2（ascend910-c2-vllm · p800-kunlunxin-gems5 · thead-ppu-c2） / C1（ascend910 · p800-kunlunxin · cambricon · thead-ppu） | 已在三个当前厂商平台交付；MLU/PPU 侧具备逐位覆盖；Ascend910 C2 真实引擎证据已采集、待审阅（complete-pending-review，profile ascend910-c2-vllm，见 reports/c2_ascend910.md），Ascend dev 结果保留为历史实验。 |
@@ -105,13 +106,13 @@ grep -rl my_op . | xargs sed -i 's/my_op/<你的算子名>/g'
 
 | 算子 | 作用 | 交付路线 | 证据 | 关键结论 |
 |---|---|---|---|---|
-| [linear](linear/) | aten::linear（affine 变换, 台账调用 74,944 次/427 模型）。 | A1 · native 委托 | C2（thead-ppu-c2） / C1（thead-ppu） | PPU 原生复用 err 0.0/1.5e-5；TFLOPS 133（4096³ fp16）。 |
-| [layer_norm](layer_norm/) | aten::layer_norm 公开 API（台账 13,668 次/325 模型）。 | A1 · native 委托 | C2（thead-ppu-c2） / C1（thead-ppu） | PPU 原生复用 fp16 err=0.0；1.75 TB/s。 |
-| [native_layer_norm](native_layer_norm/) | aten::native_layer_norm 原语（台账 13,593 次; 与 layer_norm 配对验证）。 | A1 · native 委托 | C2（thead-ppu-c2） / C1（thead-ppu） | 3 返回值对拍；mean/rstd keepdim 形状平台分化如实登记。 |
-| [matmul](matmul/) | aten::matmul（台账 41,595 次/285 模型; 公共骨架, PPU 首交付）。 | A1 · native 委托 | C2-routing-boundary（thead-ppu-c2） / C1（thead-ppu） | 8 形态×3 dtype 5e-2 rel 内；132 TFLOPS；分形态反向 grad diff=0。 |
-| [softmax](softmax/) | aten::softmax 公开 API（台账 1,598 次/109 模型）。 | A1 · native 委托 | C2-routing-boundary（thead-ppu-c2） / C1（thead-ppu） | 公开 API err=0.0；重载集 int/Dimname/int_out（无 int_dtype）绑定结论。 |
-| [_softmax](_softmax/) | aten::_softmax 私有原语（与 softmax 配对; h2f 边界取证）。 | A1 · native 委托 | C2-routing-boundary（thead-ppu-c2） / C1（thead-ppu） | err=0.0；h2f 仅 Half（平台边界）, 其余 dtype fp32 域回退。 |
-| [gelu](gelu/) | aten::gelu（none/tanh 双模式 + backward; FlagFix | A1 · Triton | C2（thead-ppu-c2） / C1（thead-ppu） | 自研 Triton 1.088x 原生（2.05 TB/s）；解析反向 err<1e-5；恒等消费 8 次。 |
+| [linear](linear/) | aten::linear（affine 变换, 台账调用 74,944 次/427 模型）。 | A1 · native 委托 | C2（ascend910-c2-vllm · thead-ppu-c2） / C1（thead-ppu） | PPU 原生复用 err 0.0/1.5e-5；TFLOPS 133（4096³ fp16）。 |
+| [layer_norm](layer_norm/) | aten::layer_norm 公开 API（台账 13,668 次/325 模型）。 | A1 · native 委托 | C2（ascend910-c2-vllm · thead-ppu-c2） / C1（thead-ppu） | PPU 原生复用 fp16 err=0.0；1.75 TB/s。 |
+| [native_layer_norm](native_layer_norm/) | aten::native_layer_norm 原语（台账 13,593 次; 与 layer_norm 配对验证）。 | A1 · native 委托 | C2（thead-ppu-c2） / C2-routing-boundary（ascend910-c2-vllm） / C1（thead-ppu） | 3 返回值对拍；mean/rstd keepdim 形状平台分化如实登记。 |
+| [matmul](matmul/) | aten::matmul（台账 41,595 次/285 模型; 公共骨架, PPU 首交付）。 | A1 · native 委托 | C2-routing-boundary（ascend910-c2-vllm · thead-ppu-c2） / C1（thead-ppu） | 8 形态×3 dtype 5e-2 rel 内；132 TFLOPS；分形态反向 grad diff=0。 |
+| [softmax](softmax/) | aten::softmax 公开 API（台账 1,598 次/109 模型）。 | A1 · native 委托 | C2-routing-boundary（ascend910-c2-vllm · thead-ppu-c2） / C1（thead-ppu） | 公开 API err=0.0；重载集 int/Dimname/int_out（无 int_dtype）绑定结论。 |
+| [_softmax](_softmax/) | aten::_softmax 私有原语（与 softmax 配对; h2f 边界取证）。 | A1 · native 委托 | C2-routing-boundary（ascend910-c2-vllm · thead-ppu-c2） / C1（thead-ppu） | err=0.0；h2f 仅 Half（平台边界）, 其余 dtype fp32 域回退。 |
+| [gelu](gelu/) | aten::gelu（none/tanh 双模式 + backward; FlagFix | A1 · Triton | C2（ascend910-c2-vllm · thead-ppu-c2） / C1（thead-ppu） | 自研 Triton 1.088x 原生（2.05 TB/s）；解析反向 err<1e-5；恒等消费 8 次。 |
 
 ### 稀疏计算
 
@@ -119,7 +120,7 @@ grep -rl my_op . | xargs sed -i 's/my_op/<你的算子名>/g'
 
 | 算子 | 作用 | 交付路线 | 证据 | 关键结论 |
 |---|---|---|---|---|
-| [spmm](spmm/) | CSR SpMM（aten::_sparse_mm; torch.sparse.mm 入口; issue | A1 · index_add 组合 | C1（thead-ppu · p800-kunlunxin-gems5） | 两平台原生均不可用（thead cusparse 缺口+abort; p800 cusparseCreate 全 dtype 失败）→ index_add 组合自建（p800 加累加分块）； fp64 独立判卷 3.9e-3；GCN 消费 10 次（p800）。 |
+| [spmm](spmm/) | CSR SpMM（aten::_sparse_mm; torch.sparse.mm 入口; issue | A1 · index_add 组合 | C1（ascend910 · thead-ppu · p800-kunlunxin-gems5） | 两平台原生均不可用（thead cusparse 缺口+abort; p800 cusparseCreate 全 dtype 失败）→ index_add 组合自建（p800 加累加分块）； fp64 独立判卷 3.9e-3；GCN 消费 10 次（p800）。 |
 
 ## 平台注册契约
 

@@ -44,6 +44,37 @@ REPO_ROOT = HERE.parents[3]
 GEMM_TOL = 5e-2          # docs/acceptance.md GEMM/乘加放大档 rel 5e-2
 
 
+def _sync(dev):
+    if dev.type == "npu":
+        torch.npu.synchronize(dev)
+    elif dev.type == "cuda":
+        torch.cuda.synchronize(dev)
+
+
+def _reset_peak(dev):
+    if dev.type == "npu":
+        torch.npu.reset_peak_memory_stats(dev)
+    elif dev.type == "cuda":
+        torch.cuda.reset_peak_memory_stats(dev)
+
+
+def _peak_mb(dev) -> float:
+    if dev.type == "npu":
+        return torch.npu.max_memory_allocated(dev) / (1024 * 1024)
+    return torch.cuda.max_memory_allocated(dev) / (1024 * 1024)
+
+
+def _device_name(dev) -> str:
+    if dev.type == "npu":
+        return torch.npu.get_device_name(dev)
+    return torch.cuda.get_device_name(dev)
+
+
+def _sha256(path: Path) -> str | None:
+    p = Path(path)
+    return hashlib.sha256(p.read_bytes()).hexdigest() if p.is_file() else None
+
+
 def index_add_reference(csr, dense):
     """参考/回退实现: index_add 组合（kernel.spmm_ppu 同式; 未注册直调）。"""
     crow = csr.crow_indices()
@@ -153,16 +184,24 @@ def main() -> int:
     ap.add_argument("--out", default=str(HERE / "train_closure_report.json"))
     args = ap.parse_args()
 
-    os.environ.setdefault("CUDA_VISIBLE_DEVICES",
-                          args.device.split(":")[-1])
-    dev = torch.device("cuda:0")
+    if str(args.device).startswith("npu"):
+        # Ascend: 用 ASCEND_RT_VISIBLE_DEVICES 选卡, torch 设备号在自己的
+        # 可见集合内从 0 开始（与 cuda 口径不同, 不设 CUDA_VISIBLE_DEVICES）
+        dev = torch.device("npu:0")
+    else:
+        os.environ.setdefault("CUDA_VISIBLE_DEVICES",
+                              args.device.split(":")[-1])
+        dev = torch.device("cuda:0")
     torch.manual_seed(args.seed)
     try:
         commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=REPO_ROOT,
                                 capture_output=True, text=True,
                                 timeout=10).stdout.strip()
+        dirty = bool(subprocess.run(
+            ["git", "status", "--porcelain"], cwd=REPO_ROOT,
+            capture_output=True, text=True, timeout=10).stdout.strip())
     except Exception:
-        commit = "unknown"
+        commit, dirty = "unknown", None
 
     csr = build_small_csr(args.n, args.m, 0.02, args.seed, dev)
     target = torch.randn(args.n, args.feature, device=dev)
@@ -179,7 +218,11 @@ def main() -> int:
     sys.path.insert(0, str(REPO_ROOT))
     import importlib
     reg = importlib.import_module("ops.spmm.register")
-    reg.register_a1("AutogradCUDA", counter=counter, platform="thead-ppu")
+    if dev.type == "npu":
+        reg.register_a1("AutogradPrivateUse1", counter=counter,
+                        platform="ascend910")
+    else:
+        reg.register_a1("AutogradCUDA", counter=counter, platform="thead-ppu")
     n_after_reg = int(counter.get("n", 0))
 
     res_inj = one_update("injected", W0, csr, target, dev)
@@ -243,16 +286,16 @@ def main() -> int:
         for _ in range(args.warmup):
             full_step()
         n_after_warmup = int(counter.get("n", 0))
-        torch.cuda.synchronize(dev)
-        torch.cuda.reset_peak_memory_stats(dev)     # 预热结束、同步后重置
+        _sync(dev)
+        _reset_peak(dev)     # 预热结束、同步后重置
         times = []
         for _ in range(args.steps):
-            torch.cuda.synchronize(dev)
+            _sync(dev)
             t0 = time.perf_counter()
             full_step()
-            torch.cuda.synchronize(dev)
+            _sync(dev)
             times.append(round((time.perf_counter() - t0) * 1000, 3))
-        peak = torch.cuda.max_memory_allocated(dev) / (1024 * 1024)
+        peak = _peak_mb(dev)
         n_end = int(counter.get("n", 0))
         return {
             "mode": mode,
@@ -291,15 +334,27 @@ def main() -> int:
             "index_dtype": str(csr.crow_indices().dtype),
             "seed": args.seed,
             "commit": commit,
-            "device": torch.cuda.get_device_name(dev),
+            "git_dirty": dirty,
+            "source_sha256": {
+                "closure": _sha256(Path(__file__)),
+                "spmm_ascend_backend": _sha256(
+                    REPO_ROOT / "ops" / "spmm" / "kernel" / "ascend910.py"),
+                "spmm_platform": _sha256(
+                    REPO_ROOT / "ops" / "spmm" / "kernel" / "platform.py"),
+                "spmm_register": _sha256(
+                    REPO_ROOT / "ops" / "spmm" / "register.py"),
+            },
+            "device": _device_name(dev),
             "torch": torch.__version__,
             "collected_at": datetime.now(timezone.utc).strftime(
                 "%Y-%m-%dT%H:%M:%SZ"),
-            "command": f"python3 minimal_train_closure.py --device {args.device}"
-                       f" --steps {args.steps} --warmup {args.warmup} "
-                       f"--seed {args.seed}"
-                       + (f" --grad-mutate {args.grad_mutate}"
-                          if args.grad_mutate else ""),
+            "args": {k: getattr(args, k) for k in (
+                "device", "steps", "warmup", "seed", "n", "m", "feature",
+                "grad_mutate")},
+            "chunk_env": os.environ.get("SPMM_ASCEND_CHUNK_ELEMS"),
+            "chunk_elems_effective": getattr(
+                getattr(reg, "_KERNEL", None), "CHUNK_ELEMS", None),
+            "command": " ".join([sys.executable, *sys.argv]),
         },
         "A_单次参数更新同起点对照": {
             "loss_baseline": res_base["loss"],

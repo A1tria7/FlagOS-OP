@@ -26,15 +26,23 @@ def _load(name, path):
     return mod
 
 
-def _bench(fn, warmup=20, iters=100):
+def _bench(fn, warmup=20, iters=100, dev=None):
     for _ in range(warmup):
         fn()
-    torch.cuda.synchronize()
+    _sync(dev)
     t0 = time.perf_counter()
     for _ in range(iters):
         fn()
-    torch.cuda.synchronize()
+    _sync(dev)
     return (time.perf_counter() - t0) / iters * 1000
+
+
+def _sync(dev):
+    dtype = getattr(dev, "type", str(dev))
+    if dtype == "npu":
+        torch.npu.synchronize(dev)
+    elif dtype == "cuda":
+        torch.cuda.synchronize(dev)
 
 
 def main() -> int:
@@ -43,9 +51,14 @@ def main() -> int:
     ap.add_argument("--json-out", default=None)
     args = ap.parse_args()
     dev = torch.device(args.device)
-    torch.cuda.set_device(dev)
+    if dev.type == "cuda":
+        torch.cuda.set_device(dev)
+    elif dev.type == "npu":
+        torch.npu.set_device(dev)
 
-    ppu_mod = _load("ppu_mod", "kernel/thead_ppu.py")
+    impl_path = ("kernel/ascend910.py" if dev.type == "npu"
+                 else "kernel/thead_ppu.py")
+    ppu_mod = _load("ppu_mod", impl_path)
     ref_mod = _load("ref_mod", "reference.py")
 
     rows = []
@@ -55,14 +68,15 @@ def main() -> int:
             b = torch.randn(k, m, dtype=dt, device=dev)
             flops = 2 * m * k * m
             impls = {
-                "native_impl": lambda: ppu_mod.matmul_ppu(a, b),
+                "native_impl": lambda: getattr(ppu_mod, "matmul_ppu",
+                                               ppu_mod.matmul)(a, b),
                 "native_direct": lambda: torch.matmul(a, b),
                 "reference": lambda: ref_mod.matmul_reference(a, b),
             }
             row = {"M": m, "K": k, "N": m, "dtype": str(dt).replace("torch.", "")}
             for name, fn in impls.items():
                 try:
-                    t_ms = _bench(fn)
+                    t_ms = _bench(fn, dev=dev)
                     row[f"{name}_ms"] = round(t_ms, 4)
                     row[f"{name}_TFLOPS"] = round(flops / t_ms / 1e9, 2)
                 except Exception as e:
@@ -72,7 +86,9 @@ def main() -> int:
             print(row)
 
     result = {"op": "matmul", "device": str(dev),
-              "device_name": torch.cuda.get_device_name(dev),
+              "device_name": (torch.cuda.get_device_name(dev)
+                              if dev.type == "cuda"
+                              else torch.npu.get_device_name(dev)),
               "method": "warmup20+iters100+synchronize", "rows": rows}
     if args.json_out:
         out = Path(args.json_out)

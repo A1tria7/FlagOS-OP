@@ -1,0 +1,116 @@
+{
+  "op": "matmul",
+  "device": "npu:0",
+  "device_name": "Ascend910_9382",
+  "method": "warmup20+iters100+synchronize",
+  "rows": [
+    {
+      "M": 4096,
+      "K": 4096,
+      "N": 4096,
+      "dtype": "float16",
+      "native_impl_ms": 0.4263,
+      "native_impl_TFLOPS": 322.41,
+      "native_direct_ms": 0.4259,
+      "native_direct_TFLOPS": 322.7,
+      "reference_ms": 1.7954,
+      "reference_TFLOPS": 76.55
+    },
+    {
+      "M": 4096,
+      "K": 4096,
+      "N": 4096,
+      "dtype": "bfloat16",
+      "native_impl_ms": 0.4262,
+      "native_impl_TFLOPS": 322.5,
+      "native_direct_ms": 0.4258,
+      "native_direct_TFLOPS": 322.8,
+      "reference_ms": 1.7992,
+      "reference_TFLOPS": 76.39
+    },
+    {
+      "M": 4096,
+      "K": 4096,
+      "N": 4096,
+      "dtype": "float32",
+      "native_impl_ms": 1.6109,
+      "native_impl_TFLOPS": 85.32,
+      "native_direct_ms": 1.611,
+      "native_direct_TFLOPS": 85.31,
+      "reference_ms": 1.6108,
+      "reference_TFLOPS": 85.32
+    },
+    {
+      "M": 8192,
+      "K": 8192,
+      "N": 8192,
+      "dtype": "float16",
+      "native_impl_ms": 3.7923,
+      "native_impl_TFLOPS": 289.93,
+      "native_direct_ms": 3.7673,
+      "native_direct_TFLOPS": 291.86,
+      "reference_ms": 13.3957,
+      "reference_TFLOPS": 82.08
+    },
+    {
+      "M": 8192,
+      "K": 8192,
+      "N": 8192,
+      "dtype": "bfloat16",
+      "native_impl_ms": 3.7467,
+      "native_impl_TFLOPS": 293.46,
+      "native_direct_ms": 3.7438,
+      "native_direct_TFLOPS": 293.69,
+      "reference_ms": 13.3985,
+      "reference_TFLOPS": 82.06
+    },
+    {
+      "M": 8192,
+      "K": 8192,
+      "N": 8192,
+      "dtype": "float32",
+      "native_impl_ms": 12.5351,
+      "native_impl_TFLOPS": 87.71,
+      "native_direct_ms": 12.5364,
+      "native_direct_TFLOPS": 87.71,
+      "reference_ms": 12.5363,
+      "reference_TFLOPS": 87.71
+    },
+    {
+      "M": 4096,
+      "K": 11008,
+      "N": 4096,
+      "dtype": "float16",
+      "native_impl_ms": 1.16,
+      "native_impl_TFLOPS": 318.41,
+      "native_direct_ms": 1.1591,
+      "native_direct_TFLOPS": 318.68,
+      "reference_ms": 4.723,
+      "reference_TFLOPS": 78.21
+    },
+    {
+      "M": 4096,
+      "K": 11008,
+      "N": 4096,
+      "dtype": "bfloat16",
+      "native_impl_ms": 1.139,
+      "native_impl_TFLOPS": 324.29,
+      "native_direct_ms": 1.1405,
+      "native_direct_TFLOPS": 323.86,
+      "reference_ms": 4.7229,
+      "reference_TFLOPS": 78.21
+    },
+    {
+      "M": 4096,
+      "K": 11008,
+      "N": 4096,
+      "dtype": "float32",
+      "native_impl_ms": 4.3143,
+      "native_impl_TFLOPS": 85.61,
+      "native_direct_ms": 4.3145,
+      "native_direct_TFLOPS": 85.61,
+      "reference_ms": 4.3141,
+      "reference_TFLOPS": 85.62
+    }
+  ]
+}

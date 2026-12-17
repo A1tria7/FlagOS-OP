@@ -23,3 +23,17 @@
 - 哨兵: 同输入确定性 + 输入敏感（#11 静默 no-op / 不写输出类缺陷）
 - 2026-11-27 复审回归: PPU `(2,4) @ weight(4,)` 对照 CPU autograd，
   输入/权重梯度最大误差 `2.9802e-8`。
+
+
+## 平台: ascend910（issue #72, 2026-12-08）
+
+| 层级 | 结果 |
+|---|---|
+| kernel | ✅ `test/kernel_level.py ascend910`（真机同步） |
+| op | ✅ `test/op_level.py ascend910`（双键拦截，inference_mode 命中 1） |
+| framework | ✅ `test/framework_level.py ascend910`（mini consumer 容差对拍） |
+| 黄金 | ✅ 146/146 PASS, worst_rel 7.812e-03 |
+| 性能 | fp16 1024×4096: A1 0.129ms ≈ 原生 0.127ms（逐位一致）；明细 `perf_linear_ascend910.json` |
+| C2 | C2：SmolLM2 生成命中 2057 / GPT-2 153 |
+
+环境/命令/原始 JSON: [probes/ascend910_dense_p0_report.md](../../../probes/ascend910_dense_p0_report.md)。

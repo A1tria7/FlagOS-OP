@@ -125,6 +125,8 @@ grep -rl my_op . | xargs sed -i 's/my_op/<你的算子名>/g'
 - [ ] 黄金: goldendata/ + script/check_accuracy.py 全过
 - [ ] 算子目录: `ops/catalog.yaml` 已登记，且
       `python3 scripts/build_ops_index.py --check` 通过
-- [ ] 包化回归: `ops/test_packaging.py` 全算子导入扫描通过
+- [ ] CI `ops-packaging` 已通过 CPU 包导入检查。涉及昇腾同进程注册时，
+      在仓库根目录运行 `python3 ops/test_packaging.py`，核对
+      [NPU 双算子回归结果](../../docs/operator-catalog.md#ascend-packaging)。
 - [ ] 多平台时: PLATFORM.md（绑定清单）+ MERGE.md（七步流程）
 - [ ] 署名: 改动处 `wt-YYYY-MM-DD-fix` + `# wt <邮箱>`，commit 作者一致

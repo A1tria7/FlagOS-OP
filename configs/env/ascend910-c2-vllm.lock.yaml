@@ -13,6 +13,7 @@ hardware_collected_at: "2026-10-30"
 family: ascend
 scope:
   - ops/embedding C2（真实 vLLM EngineCore 消费 aten::embedding）
+  - 稠密组七入口 C2（issue #72: linear/layer_norm/gelu 生成命中; native_layer_norm/matmul/softmax/_softmax C2-routing-boundary）
   - ops/sdpa_math C2（真实 vLLM EngineCore 经 FlagOSMathAttentionBackend
     显式 MATH 路径消费 aten::_scaled_dot_product_attention_math）
 hardware:
@@ -64,6 +65,10 @@ notes: |-
   93efa2f097d58c2a74874c7e644dbc9b0cee75a2（HF cache 内，不在镜像内）。
   卡况（2026-10-30 快照）: C2 用卡 0；1-5 等他租户占用。
 evidence:
+  - path: probes/out/ascend910_dense_c2.json
+    note: 稠密组真实 vLLM-Ascend 双模型双跑、阶段命中与路由边界（issue #72）
+  - path: probes/ascend910_dense_p0_report.md
+    note: 稠密组探针与 C2 叙述报告（issue #72）
   - path: ops/sdpa_math/reports/c2_ascend910/summary.json
     note: sdpa_math C2 三跑（baseline/baseline_math/inject）摘要
   - path: ops/embedding/reports/c2_ascend910/summary.json

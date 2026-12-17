@@ -16,6 +16,22 @@ def run(profile):
     from reference import spmm_reference
 
     dev = profile.torch_device
+
+    # 非 CSR（COO）原生行为基线（注册前）——复审 #74 第 1 点:
+    # 注册后回退必须保持原生结果/原生错误且不计数、不递归。
+    coo_dense = torch.rand(8, 8, device=dev) * (
+        torch.rand(8, 8, device=dev) < 0.3)
+    coo = coo_dense.to_sparse()
+    coo_rhs = torch.randn(8, 4, device=dev)
+
+    def _native_coo():
+        try:
+            return ("ok", torch.sparse.mm(coo, coo_rhs))
+        except Exception as e:  # noqa: BLE001
+            return ("err", type(e).__name__, str(e)[:120])
+
+    native_coo_before = _native_coo()
+
     reg.CALL_COUNT["_sparse_mm"] = 0
     _CALLS = {"n": 0}
     lib = reg.register_a1(profile.dispatch_key, counter=_CALLS)
@@ -40,6 +56,20 @@ def run(profile):
     before2 = reg.CALL_COUNT["_sparse_mm"]
     torch.ops.aten._sparse_mm(a, b)
     assert reg.CALL_COUNT["_sparse_mm"] > before2, "_sparse_mm 直调未命中"
+
+    # 1c) 非 CSR 回退（issue #74 复审第 1 点）: 注册前后原生结果/错误一致,
+    #     不递归、不计数。
+    before_coo_count = reg.CALL_COUNT["_sparse_mm"]
+    native_coo_after = _native_coo()
+    assert native_coo_before[0] == native_coo_after[0], (
+        f"COO 回退改变了原生结果/错误: {native_coo_before} -> "
+        f"{native_coo_after}")
+    assert native_coo_after[0] != "err" or native_coo_after[1] != "RecursionError"
+    if native_coo_before[0] == "ok":
+        assert torch.allclose(native_coo_before[1], native_coo_after[1],
+                              rtol=1e-5, atol=1e-5), "COO 回退数值不一致"
+    assert reg.CALL_COUNT["_sparse_mm"] == before_coo_count, (
+        "非 CSR 回退不应计入交付实现命中")
 
     # 2) 稠密 mm 别名不受扰（issue #57: 保留稠密 mm 现有行为）
     a2 = torch.randn(16, 32, dtype=torch.float32, device=dev)
@@ -86,6 +116,24 @@ def run(profile):
         hits_i = reg.CALL_COUNT["_sparse_mm"] - before_i
     note = (f"inference_mode 命中 {hits_i}（known-issues #19.3 边界）"
             + (f"; inference_mode 调用异常: {error_i}" if error_i else ""))
+
+    # 5b) 反向梯度标志透传（issue #74 复审第 2 点）: Ascend 后端按
+    #     need_vals/need_dense 真实裁剪；只求 dB / 只求 d_vals / 两者。
+    flags = None
+    if profile.name == "ascend910":
+        from kernel import platform as pf
+        backend = pf.get_backend(profile.name)
+        g = torch.randn(m, n, dtype=torch.float32, device=dev)
+        dv, db = pf.spmm_backward(backend, a, b, g,
+                                  need_vals=False, need_dense=True)
+        assert dv is None and db is not None and db.shape == b.shape
+        dv2, db2 = pf.spmm_backward(backend, a, b, g,
+                                    need_vals=True, need_dense=False)
+        assert dv2 is not None and db2 is None
+        dv3, db3 = pf.spmm_backward(backend, a, b, g,
+                                    need_vals=False, need_dense=False)
+        assert dv3 is None and db3 is None
+        flags = {"dB_only": True, "dvals_only": True, "neither": True}
 
     # 6) p800 边界（评审 2026-11-30 第 2 点）: 空 dense 末维、nnz=0
     #    （不分块时反向步长 0）、混 dtype 在 kernel 入口显式拒绝
@@ -139,7 +187,8 @@ def run(profile):
             "intercepted_calls": reg.CALL_COUNT["_sparse_mm"],
             "dense_mm_untouched": True,
             "inference_mode_note": note,
-            "boundary": boundary}
+            "boundary": boundary,
+            "backward_flags": flags}
 
 
 if __name__ == "__main__":

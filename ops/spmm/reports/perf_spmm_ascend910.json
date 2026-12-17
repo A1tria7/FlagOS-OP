@@ -1,0 +1,47 @@
+{
+  "op": "spmm",
+  "device": "npu:0",
+  "device_name": "Ascend910_9382",
+  "method": "warmup20+iters100+synchronize",
+  "rows": [
+    {
+      "M": 8192,
+      "K": 64,
+      "N": 64,
+      "density": 0.01,
+      "nnz": 5216,
+      "index_add_ms": 0.46,
+      "index_add_GFLOPS": 1.45,
+      "native_ms": null,
+      "native_error": "NotImplementedError(\"Could not run 'aten::addmm.out' with arguments from the 'SparseCsrnpu' backend. This could be becau",
+      "reference_fp64_ms": null,
+      "reference_fp64_error": "RuntimeError('index_add_(): self (Double) and source (Float) must have the same scalar type')"
+    },
+    {
+      "M": 16384,
+      "K": 64,
+      "N": 512,
+      "density": 0.005,
+      "nnz": 5170,
+      "index_add_ms": 0.516,
+      "index_add_GFLOPS": 10.26,
+      "native_ms": null,
+      "native_error": "NotImplementedError(\"Could not run 'aten::addmm.out' with arguments from the 'SparseCsrnpu' backend. This could be becau",
+      "reference_fp64_ms": null,
+      "reference_fp64_error": "RuntimeError('index_add_(): self (Double) and source (Float) must have the same scalar type')"
+    },
+    {
+      "M": 4096,
+      "K": 128,
+      "N": 64,
+      "density": 0.02,
+      "nnz": 10449,
+      "index_add_ms": 0.2669,
+      "index_add_GFLOPS": 5.01,
+      "native_ms": null,
+      "native_error": "NotImplementedError(\"Could not run 'aten::addmm.out' with arguments from the 'SparseCsrnpu' backend. This could be becau",
+      "reference_fp64_ms": null,
+      "reference_fp64_error": "RuntimeError('index_add_(): self (Double) and source (Float) must have the same scalar type')"
+    }
+  ]
+}

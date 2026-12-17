@@ -60,8 +60,15 @@ def load_profile(name: str | None = None) -> LocalProfile:
             torch_device=os.environ.get("MATMUL_TEST_DEVICE", "cuda:6"),
             dispatch_key="AutogradCUDA",
         )
+    if name in ("ascend910", "ascend"):
+        return LocalProfile(
+            name="ascend910",
+            vendor="ascend",
+            torch_device=os.environ.get("MATMUL_TEST_DEVICE", "npu:0"),
+            dispatch_key="AutogradPrivateUse1",
+        )
     if name == "cpu":
         return LocalProfile("cpu", "cpu", "cpu", "CPU")
     raise ValueError(
-        f"unknown matmul profile: {name}（内置 thead-ppu / cpu）"
+        f"unknown matmul profile: {name}（内置 thead-ppu / ascend910 / cpu）"
     )
