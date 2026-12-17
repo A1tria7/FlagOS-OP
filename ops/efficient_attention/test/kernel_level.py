@@ -25,6 +25,24 @@ def _ref(q, k, v, causal=False, scale=None):
             torch.logsumexp(scores, -1))
 
 
+def _ref_grads(q, k, v, go, causal=False, scale=None):
+    """BHSD fp64 CPU 参考 → (dq, dk, dv)（go 为 BHSD 上游梯度）。"""
+    torch = __import__("torch")
+    leaves = [t.detach().float().cpu().double().requires_grad_(True)
+              for t in (q, k, v)]
+    go64 = go.detach().float().cpu().double()
+    s = scale if scale is not None else q.shape[-1] ** -0.5
+    scores = torch.einsum("bhid,bhjd->bhij", leaves[0], leaves[1]) * s
+    if causal:
+        sq, sk = scores.shape[-2:]
+        i = torch.arange(sq)[:, None]
+        j = torch.arange(sk)[None, :]
+        scores = scores.masked_fill(j > i + (sk - sq), float("-inf"))
+    out = torch.einsum("bhij,bhjd->bhid", torch.softmax(scores, -1),
+                       leaves[2])
+    return torch.autograd.grad(out, leaves, go64)
+
+
 def run(profile):
     import torch
 
@@ -110,6 +128,72 @@ def run(profile):
                  - ref).abs().max().item()
             assert e < tol, f"backward {name} {dn} err={e}"
 
+    for dn in (torch.float16, torch.bfloat16, torch.float32):
+        for D3 in (8, 12):
+            B3, S3, H3 = 1, 17, 2
+            g3 = torch.Generator().manual_seed(20261217)
+            q3 = torch.randn(B3, S3, H3, D3, generator=g3).to(dn).to(dev)
+            k3 = torch.randn(B3, S3, H3, D3, generator=g3).to(dn).to(dev)
+            v3 = torch.randn(B3, S3, H3, D3, generator=g3).to(dn).to(dev)
+            for causal in (False, True):
+                mt = 1 if causal else 0
+                r3 = eaf(q3, k3, v3, None, None, None, None, None, 0.0, mt,
+                         True)
+                out3, lse3, _, _, mq3, mk3 = r3
+                assert out3.shape == (B3, S3, H3, D3) and \
+                    lse3.shape == (B3, H3, S3), f"head_dim={D3} 六返回值形状"
+                assert int(mq3) == S3 and int(mk3) == S3, \
+                    f"head_dim={D3} max_seqlen 契约"
+                ref_out, ref_lse = _ref(q3.transpose(1, 2), k3.transpose(1, 2),
+                                        v3.transpose(1, 2), causal=causal)
+                e_out = (out3.transpose(1, 2).float().cpu()
+                         - ref_out.float()).abs().max().item()
+                e_lse = (lse3.float().cpu() - ref_lse.float()).abs().max().item()
+                assert e_lse < 1e-5, \
+                    f"LSE head_dim={D3} {dn} causal={causal} err={e_lse}"
+                tol3 = {"float32": 1e-5, "float16": 1e-2, "bfloat16": 1e-2}
+                assert e_out < tol3[str(dn).split(".")[-1]], \
+                    f"out head_dim={D3} {dn} causal={causal} err={e_out}"
+                worst = max(worst, e_out / max(ref_out.abs().max().item(),
+                                               1e-6), e_lse)
+                if causal:
+                    continue
+                r3s = eaf(q3, k3, v3, None, None, None, None, None, 0.0, mt,
+                          True, scale=0.2)[0]
+                ref_sc, _ = _ref(q3.transpose(1, 2), k3.transpose(1, 2),
+                                 v3.transpose(1, 2), causal=causal, scale=0.2)
+                e_sc = (r3s.transpose(1, 2).float().cpu()
+                        - ref_sc.float()).abs().max().item()
+                assert e_sc < tol3[str(dn).split(".")[-1]], \
+                    f"scale head_dim={D3} {dn} err={e_sc}"
+
+    for dn in (torch.float16, torch.float32):
+        for D4 in (8, 12):
+            for causal in (False, True):
+                mt = 1 if causal else 0
+                B4, S4, H4 = 1, 128, 2
+                g4 = torch.Generator().manual_seed(20261218)
+                q4 = torch.randn(B4, S4, H4, D4, generator=g4).to(dn).to(dev)
+                k4 = torch.randn(B4, S4, H4, D4, generator=g4).to(dn).to(dev)
+                v4 = torch.randn(B4, S4, H4, D4, generator=g4).to(dn).to(dev)
+                go4 = torch.randn(B4, S4, H4, D4, generator=g4).to(dn).to(dev)
+                qg, kg, vg = (t.detach().clone().requires_grad_(True)
+                              for t in (q4, k4, v4))
+                rt = eaf(qg, kg, vg, None, None, None, None, None, 0.0, mt,
+                         True)
+                got4 = torch.autograd.grad(rt[0], (qg, kg, vg), go4)
+                ref_g = _ref_grads(q4.transpose(1, 2), k4.transpose(1, 2),
+                                   v4.transpose(1, 2), go4.transpose(1, 2),
+                                   causal=causal)
+                tol_g = 1e-5 if dn is torch.float32 else 1e-2
+                for name, a, b in zip(("dq", "dk", "dv"), got4, ref_g):
+                    assert a.shape == q4.shape, \
+                        f"backward {name} head_dim={D4} 形状 {tuple(a.shape)}"
+                    e = (a.transpose(1, 2).float().cpu().double()
+                         - b).abs().max().item()
+                    assert e < tol_g, \
+                        f"backward {name} head_dim={D4} {dn} causal={causal} err={e}"
+
     # 复审 #81: 两种 LSE 开关的形状/梯度契约
     q2 = torch.randn(2, 16, 4, 16, device=dev, dtype=torch.float16,
                      requires_grad=True)
@@ -177,6 +261,7 @@ def run(profile):
     assert not torch.equal(r_def, r_sc), "scale 参数未生效"
     return {"ok": True, "max_rel_err": round(worst, 8),
             "returns": 6, "lse_dtype": "torch.float32",
+            "head_dims_padded": [8, 12],
             "sentinel": "deterministic+sensitive"}
 
 

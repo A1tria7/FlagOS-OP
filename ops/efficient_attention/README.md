@@ -24,3 +24,9 @@ python3 script/bench_perf.py --device npu:0 \
 范围（如实登记）: 稠密 BSHD、dropout_p=0、custom_mask_type 0/1（SQ==SK
 时 1/2 等价）、scale 参数生效；packed/varlen、seqlen_k、window、dropout>0、
 SQ≠SK bottom-right 显式 `NotImplementedError`。
+
+head_dim: 小于 16 时零填充到 16 再送入 FlagGems，输出与梯度切回原宽度，
+缺省 scale 仍按原始 head_dim 计算（issue #86：FlagGems `_attn_fwd` 的 head
+块取 next_power_of_2(head_dim)，head_dim ≤ 8 时编译期断言失败）。真机回归见
+`test/kernel_level.py` 与 `test/op_level.py`；CPU 回归（FlagGems 替身）见
+`tests/unit/test_efficient_attention_small_head_dim_cpu.py`。
