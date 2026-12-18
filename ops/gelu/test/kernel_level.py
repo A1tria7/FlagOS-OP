@@ -87,7 +87,6 @@ def run(profile):
         max_err = max(max_err, err)
 
     # 2) 反向精度: 解析 backward vs 参考（fp32 全档 + 半精度档）
-    tol_bwd = {torch.float32: 3e-5, torch.float16: 1e-2, torch.bfloat16: 1e-2}
     for i, mode in enumerate(("none", "tanh")):
         for j, dt in enumerate(dts):
             gen = torch.Generator().manual_seed(20261217 + 10 * i + j)
@@ -96,7 +95,7 @@ def run(profile):
             dx = gelu_backward_triton(g, x, mode)
             dx_ref = gelu_backward_reference(g, x, mode)
             err = (dx.float() - dx_ref.float()).abs().max().item()
-            assert err < tol_bwd[dt], f"bwd {mode} {dt} err={err}"
+            assert err < tol[dt], f"bwd {mode} {dt} err={err}"
             max_err = max(max_err, err)
 
     # 2b) autograd 全链（未注册场景）: Function 的解析 backward vs 参考
