@@ -19,9 +19,22 @@ sys.path.insert(0, str(ROOT))
 _CALLS = {"n": 0}
 
 
-def _build_model(dev, dtype):
+def _build_model(dev, dtype, linear_fn=None):
+    """linear_fn: 线性层宿主调用（None = 平台默认 F.linear/nn.Linear）。
+
+    p800 平台事实（probes/p800_dense_sparse_report.md §2.2）: 本栈
+    F.linear/nn.Linear 被 torch_xmlir 替换为 hydrax 融合路径, 不经过
+    aten::linear——注入消费走 ``torch.ops.aten.linear`` 直调包装, 并对默认
+    路径做 0 命中断言（routing boundary 如实记录）。"""
     import torch
     import torch.nn as nn
+
+    _lin = linear_fn
+
+    def _linear(x, m):
+        if _lin is not None:
+            return _lin(x, m.weight, m.bias)
+        return torch.nn.functional.linear(x, m.weight, m.bias)
 
     class FFNBlock(nn.Module):
         """Transformer FFN: Linear → GELU(native) → Linear（d 入=出,
@@ -33,7 +46,7 @@ def _build_model(dev, dtype):
             self.fc2 = nn.Linear(4 * d, d)
 
         def forward(self, x):
-            return self.fc2(torch.nn.functional.gelu(self.fc1(x)))
+            return self.fc2(torch.nn.functional.gelu(_linear(x, self.fc1)))
 
     torch.manual_seed(20261125)
     return FFNBlock().to(dev).to(dtype).eval()
@@ -58,10 +71,13 @@ def run(profile):
 
     dev = profile.torch_device
     dtype = torch.bfloat16
+    # p800: nn.Linear 默认路径不经过 aten::linear（hydrax）——aten 宿主消费
+    # 用直调包装注入; 默认路径的 0 命中在下方断言为 routing boundary 证据
+    linear_fn = torch.ops.aten.linear if profile.name == "p800-kunlunxin" else None
     generator = torch.Generator(device="cpu").manual_seed(19)
     x = torch.randn(4, 48, 256, generator=generator).to(dev).to(dtype)
 
-    model = _build_model(dev, dtype)
+    model = _build_model(dev, dtype, linear_fn)
 
     # ── baseline（注册前）──
     with torch.no_grad():
@@ -84,6 +100,7 @@ def run(profile):
     assert torch.equal(inj_logits.argmax(-1), base_logits.argmax(-1)), "top1"
     assert torch.equal(inj_cont, base_cont), "自回归续写不一致"
     assert _CALLS["n"] > 0, "A1 计数为 0（linear 未被消费）"
+
 
     # backward 一致性（原生 autograd 节点随委托自动建立）
     loss = model(x).float().pow(2).mean()

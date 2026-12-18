@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "operator": "aten.gelu",
+  "date": "2026-12-17",
+  "source_code_commit": "060432697cf6a8ff6d55f3b99a5656fba981a5f9",
+  "source_branch": "feat/p800-dense-p0-64 (PR #68)",
+  "source_issue": "https://github.com/FLAG-OP/FlagOS-OP/issues/64",
+  "profile": "p800-kunlunxin",
+  "standard_software_lock": "p800-kunlunxin-gems5",
+  "physical_device": "P800 OAM 96 GiB（授权可见逻辑 cuda:0；宿主 8 卡 XPU-SMI 见 env_snapshot.md）",
+  "torch_device": "cuda:0",
+  "container": "flagos-p800-gems5-vllm0202-dev",
+  "measurement": {
+    "command": "python3 ops/gelu/script/bench_perf.py --profile p800-kunlunxin --device cuda:0 --suite pr77 --modes none,tanh --impls triton,flaggems,native --json-out ops/gelu/reports/perf_gelu_p800-pr77-shapes.json",
+    "exit_code": 0,
+    "cases": "72/72 (4 shape x 3 dtype x 2 mode x 3 impl)",
+    "protocol": "每组合独立子进程, warmup 20 + iters 100, synchronize 前后夹断, seed=20261213",
+    "triton_counting": "设备匹配 + 有限正耗时 + measured_impl=triton + triton_fwd_hits>0",
+    "sanity_small_case": "native 12/12, triton 12/12 (triton_fwd_hits=4), flaggems 12/12 — 同日先行验证设备/路径/计时/JSON"
+  },
+  "environment": {
+    "os_kernel": "Linux 6.8.0-87-generic",
+    "python": "3.10.18",
+    "torch": "2.9.0+cu129",
+    "torch_xmlir": "XMLIR 栈（XPU 经 CUDA 别名暴露, XPU-SMI Driver 5.0.21.47 / XPU-RT 5.13.0）",
+    "triton": "3.0.0",
+    "flag_gems": "5.0.0",
+    "vllm": "0.20.2"
+  },
+  "summary": {
+    "performance": "COLLECTED: 72/72 (native 24/24, triton 24/24 达计入标准, flaggems 24/24)",
+    "geomean_ms": {
+      "native": 0.0341,
+      "triton": 0.0818,
+      "flaggems": 0.0851
+    },
+    "ratio_vs_native": {
+      "triton": 2.4,
+      "flaggems": 2.5
+    },
+    "wins_vs_native": {
+      "triton": "0/24",
+      "flaggems": "3/24 (仅 throughput/none)"
+    },
+    "anomaly_scope": "triton fp16/none 两项显著劣化 (throughput 3.33ms=13.8x, transformer 0.43ms=12.6x); 方向仍为慢于 native",
+    "routing_decision": "维持 native 委托默认 + Triton 显式可选 (GELU_P800_IMPL=triton) 不变; 未修改计算/路由, 无需重跑正确性样例"
+  },
+  "historical_annotation": "≈2.54ms vs ≈9.58ms（2026-11-30 划界）原始记录未归档, 仅作历史标注; PR #77 迁入材料 (evidence/kunlunxin-p800-2026-11-28) 绑定 #77 实现, 不可替代本目录对 #68 当前实现的复测",
+  "files": [
+    {
+      "path": "perf_gelu_p800-pr77-shapes.json",
+      "sha256": "d16eefcd7bc5886d603e6bd7f0d54afe571fe10a047ca451db73f2aa3f088217"
+    },
+    {
+      "path": "env_snapshot.md",
+      "sha256": "b7a650e653b6708f369542ad5d3f189d8a8b126893328167bf7206387fbd13eb"
+    },
+    {
+      "path": "bench_pr77_rerun.log",
+      "sha256": "ac6eb0e18e16246a1cc12dbaec63f151a3fe565a429d8ee29a64eab1aa5a8177"
+    },
+    {
+      "path": "ANALYSIS.md",
+      "sha256": "fde716b494ec10d625704063d082429e0c80e626591328c272cb6931b366e07b"
+    }
+  ]
+}

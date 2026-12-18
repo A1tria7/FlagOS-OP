@@ -44,3 +44,14 @@
 - 证据: [probes/ascend910_dense_p0_report.md](../../probes/ascend910_dense_p0_report.md)
   · `probes/out/ascend910_dense_p0_probe.json` · `probes/out/ascend910_dense_c2.json`
   · `reports/perf__softmax_ascend910.json`；C2-routing-boundary：生成窗口 0；引擎内定向探针 rel ~3e-4。
+## 2. p800-kunlunxin（issue #64, 本轮）
+
+> 同上环境; 取证 §2.1/§2.4。
+
+| 绑定项 | 结论 |
+|---|---|
+| 注册 key | `AutogradCUDA`（grad/no_grad/直调命中; inference_mode 零命中 #19.3） |
+| redispatch 键 | 后端键 CUDA → XMLIR 厂商 kernel |
+| 原生精度 | fp16 2.4e-4 / bf16 2.0e-3 / fp32 3.6e-7 |
+| h2f 边界 | `half_to_float=True` 对 fp16/bf16/fp32 **均原生可用**（输出 fp32, rel ≤ 2.6e-7）——与 thead-ppu「仅 Half」不同, 透传 |
+| 反向 | `_softmax_backward_data` 厂商 kernel 原生可用 |

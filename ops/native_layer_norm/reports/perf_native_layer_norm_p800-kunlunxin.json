@@ -1,0 +1,98 @@
+{
+  "op": "native_layer_norm",
+  "device": "cuda:1",
+  "device_name": "GPU",
+  "method": "warmup20+iters100+synchronize",
+  "rows": [
+    {
+      "case": "{'tokens': 4096, 'hidden': 4096}",
+      "dtype": "float16",
+      "native_impl_ms": 0.0567,
+      "native_impl_GBps": 1184.41,
+      "native_direct_ms": 0.0561,
+      "native_direct_GBps": 1195.42,
+      "reference_ms": 0.6053,
+      "reference_GBps": 110.88
+    },
+    {
+      "case": "{'tokens': 4096, 'hidden': 4096}",
+      "dtype": "bfloat16",
+      "native_impl_ms": 0.0725,
+      "native_impl_GBps": 925.46,
+      "native_direct_ms": 0.0725,
+      "native_direct_GBps": 926.16,
+      "reference_ms": 0.6085,
+      "reference_GBps": 110.29
+    },
+    {
+      "case": "{'tokens': 4096, 'hidden': 4096}",
+      "dtype": "float32",
+      "native_impl_ms": 0.1004,
+      "native_impl_GBps": 1336.75,
+      "native_direct_ms": 0.1002,
+      "native_direct_GBps": 1339.3,
+      "reference_ms": 0.4992,
+      "reference_GBps": 268.89
+    },
+    {
+      "case": "{'tokens': 8192, 'hidden': 4096}",
+      "dtype": "float16",
+      "native_impl_ms": 0.1005,
+      "native_impl_GBps": 1335.29,
+      "native_direct_ms": 0.1003,
+      "native_direct_GBps": 1337.75,
+      "reference_ms": 1.1559,
+      "reference_GBps": 116.11
+    },
+    {
+      "case": "{'tokens': 8192, 'hidden': 4096}",
+      "dtype": "bfloat16",
+      "native_impl_ms": 0.1322,
+      "native_impl_GBps": 1015.04,
+      "native_direct_ms": 0.132,
+      "native_direct_GBps": 1016.74,
+      "reference_ms": 1.1794,
+      "reference_GBps": 113.8
+    },
+    {
+      "case": "{'tokens': 8192, 'hidden': 4096}",
+      "dtype": "float32",
+      "native_impl_ms": 0.1889,
+      "native_impl_GBps": 1421.05,
+      "native_direct_ms": 0.1887,
+      "native_direct_GBps": 1422.85,
+      "reference_ms": 0.9446,
+      "reference_GBps": 284.17
+    },
+    {
+      "case": "{'tokens': 4096, 'hidden': 5120}",
+      "dtype": "float16",
+      "native_impl_ms": 0.0692,
+      "native_impl_GBps": 1212.5,
+      "native_direct_ms": 0.069,
+      "native_direct_GBps": 1215.25,
+      "reference_ms": 0.7167,
+      "reference_GBps": 117.04
+    },
+    {
+      "case": "{'tokens': 4096, 'hidden': 5120}",
+      "dtype": "bfloat16",
+      "native_impl_ms": 0.0896,
+      "native_impl_GBps": 936.21,
+      "native_direct_ms": 0.0894,
+      "native_direct_GBps": 938.57,
+      "reference_ms": 0.73,
+      "reference_GBps": 114.91
+    },
+    {
+      "case": "{'tokens': 4096, 'hidden': 5120}",
+      "dtype": "float32",
+      "native_impl_ms": 0.1235,
+      "native_impl_GBps": 1358.77,
+      "native_direct_ms": 0.1232,
+      "native_direct_GBps": 1361.43,
+      "reference_ms": 0.5713,
+      "reference_GBps": 293.68
+    }
+  ]
+}

@@ -103,9 +103,11 @@ def _run(model: str, out_json: str, *, inject: bool, count_dir: str,
     env["PYTHONPATH"] = os.pathsep.join(
         [str(INJECTION), str(ROOT), env.get("PYTHONPATH", "")])
     env["VLLM_LOGGING_LEVEL"] = "WARNING"
-    # 基线/注入隔离：先无条件清除父进程可能残留的注入变量，基线绝不
-    # 继承注册；注入组再显式设置。定向探针变量对两组都设置（baseline/
-    # injected 同输入对照所需），但探针本身不注册任何 A1 实现。
+    # 基线/注入隔离（审阅 2026-12-03 第 2 点 + issue #72 复审第 2 点）:
+    # 先无条件清除父进程可能残留的注入变量——基线绝不继承注册（否则
+    # 基线也载入注入, 零注入口径失真）; 注入组再显式设置。定向探针
+    # 变量对两组都设置（baseline/injected 同输入对照所需）, 但探针本身
+    # 不注册任何 A1 实现。
     for k in INJECT_ENV_VARS:
         env.pop(k, None)
     for k, v in (extra_env or {}).items():
@@ -122,6 +124,16 @@ def _run(model: str, out_json: str, *, inject: bool, count_dir: str,
             env[var] = str(Path(count_dir) / op)
         for k, v in (extra_env or {}).items():
             env[k] = v
+    else:
+        # 基线: 计数文件指向基线子目录——「基线零命中」由实测（文件缺席）
+        # 记录, 非假设（审阅 2026-12-05 第 1 点）。
+        base_dir = Path(count_dir) / "base"
+        base_dir.mkdir(parents=True, exist_ok=True)
+        for op, var in COUNT_ENV.items():
+            env[var] = str(base_dir / op)
+        for k, v in (extra_env or {}).items():
+            if not k.startswith("FLAGOS_A1"):
+                env[k] = v
     cmd = [sys.executable, str(HERE / "_aten_runner.py"), str(out_json), model]
     subprocess.run(cmd, check=True, env=env, cwd=str(ROOT))
     return json.loads(Path(out_json).read_text())
@@ -189,11 +201,8 @@ def run_real_vllm(profile) -> dict:
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
         out_base = os.path.join(d, "base.json")
         out_inj = os.path.join(d, "inj.json")
-        count_dir_base = os.path.join(d, "counts_baseline")
-        count_dir_inj = os.path.join(d, "counts_injected")
-        os.makedirs(count_dir_base, exist_ok=True)
-        os.makedirs(count_dir_inj, exist_ok=True)
-        count_dir = count_dir_inj
+        count_dir = os.path.join(d, "counts")
+        os.makedirs(count_dir, exist_ok=True)
         extra_env = {}
         if probe_ops:
             # 引擎内定向消费探针: baseline/injected 同输入双跑, 输出由
@@ -214,18 +223,20 @@ def run_real_vllm(profile) -> dict:
                 extra_env["A1_SDPA_EVIDENCE_FILE"] = os.path.join(
                     count_dir, "sdpa_evidence.jsonl")
                 extra_env["A1_SDPA_GRADPROBE"] = "1"
-        base = _run(model, out_base, inject=False, count_dir=count_dir_base,
+        base = _run(model, out_base, inject=False, count_dir=count_dir,
                     dispatch_key=dispatch_key, extra_env=extra_env)
-        inj = _run(model, out_inj, inject=True, count_dir=count_dir_inj,
+        inj = _run(model, out_inj, inject=True, count_dir=count_dir,
                     dispatch_key=dispatch_key, extra_env=extra_env,
                     ops=a1_ops)
-        counts = _agg_counts(count_dir_inj)
-        baseline_counts = _agg_counts(count_dir_base)
-        sdpa = _agg_sdpa_evidence(count_dir_inj, inj)
+        counts = _agg_counts(count_dir)
+        # 两组计数都在临时目录退出前聚合（审阅 2026-12-05 第 1 点: 此前
+        # base_counts 在 with 块外读取——目录已删, 永远得到 {}）
+        baseline_counts = _agg_counts(str(Path(count_dir) / "base"))
+        sdpa = _agg_sdpa_evidence(count_dir, inj)
         # 原始命中记录（按 PID 拆分, 含 hit_times——评审 2026-11-30:
         # 生成/探针窗口分开归因; 原始记录随证据归档）
         hit_records = []
-        for p in sorted(glob.glob(str(Path(count_dir_inj) / "*_hits_*.json"))):
+        for p in sorted(glob.glob(str(Path(count_dir) / "*_hits_*.json"))):
             try:
                 rec = json.loads(Path(p).read_text())
                 hit_records.append({
@@ -241,10 +252,11 @@ def run_real_vllm(profile) -> dict:
         # TemporaryDirectory 退出后 glob，真机 JSON 的清单恒为空）。
         baseline_count_files = sorted(
             os.path.basename(p) for p in
-            glob.glob(str(Path(count_dir_base) / "*")))
+            glob.glob(str(Path(count_dir) / "base" / "*")))
         injected_count_files = sorted(
             os.path.basename(p) for p in
-            glob.glob(str(Path(count_dir_inj) / "*")))
+            glob.glob(str(Path(count_dir) / "*"))
+            if os.path.basename(p) != "base")
 
     match = base["output_token_ids"] == inj["output_token_ids"]
     probe = None
@@ -308,11 +320,19 @@ def run_real_vllm(profile) -> dict:
         evidence["baseline_counts_empty"],
     )) and (not probe_ops or (evidence["probe_baseline_present"]
                               and evidence["probe_injected_present"]))
+    # 基线实测计数: 与注入侧 counter 分列; 基线命中 > 0 = 注入泄漏
+    # → 验收失败（审阅 2026-12-05 第 1 点: 空字典也通过的测试检不出泄漏;
+    # ok 门同时经 evidence.complete 的 baseline_counts_empty 生效）
+    base_contaminated = any(
+        isinstance(v, (int, float)) and v > 0 for v in baseline_counts.values())
     return {
-        "ok": bool(match and total > 0 and evidence["complete"]),
-        "c2_ok": bool(match and total > 0 and evidence["complete"]),
+        "ok": bool(match and total > 0 and evidence["complete"]
+                   and not base_contaminated),
+        "c2_ok": bool(match and total > 0 and evidence["complete"]
+                      and not base_contaminated),
         "evidence": evidence,
         "baseline_counts": baseline_counts,
+        "baseline_zero_injection": not base_contaminated,
         "injected_counts": counts,
         "engine": "vllm",
         "profile": profile.name,

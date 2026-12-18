@@ -147,3 +147,6 @@ def _linear_route(input: torch.Tensor, weight: torch.Tensor,
     if bias is not None:
         out = torch.add(bias, out)
     return out
+
+# 多平台 facade 的中性别名（kernel/platform.py 路由; p800_kunlunxin 同款）
+linear = linear_ppu

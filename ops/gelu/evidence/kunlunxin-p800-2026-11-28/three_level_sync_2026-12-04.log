@@ -1,0 +1,59 @@
+XCCL /root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/torch_xmlir/libbkcl.so loaded
+[35mSYMBOL_REWRITE [0m[32mtorch success[0m
+XX: (pid 31357,tid 135588972615488)cuda/src/cui/hal/kl3/kl3_gpfifo.cc:183:kl3ChannelCheckErrors kl3ChannelCheckErrors failed, error set to 721, status= 299
+XX: (pid 31357,tid 135588972615488)cuda/src/cui/hal/kl3/kl3_gpfifo.cc:184:kl3ChannelCheckErrors A kernel exception has occurred, please check dmesg for details.
+XX: (pid 31357,tid 135588972615488)cuda/src/cui/hal/kl3/kl3_gpfifo.cc:183:kl3ChannelCheckErrors kl3ChannelCheckErrors failed, error set to 721, status= 299
+XX: (pid 31357,tid 135588972615488)cuda/src/cui/hal/kl3/kl3_gpfifo.cc:184:kl3ChannelCheckErrors A kernel exception has occurred, please check dmesg for details.
+XX: (pid 31357,tid 135588972615488)cuda/src/cui/cuistream.cc:1067:cuiStreamSynchronize cuiStreamSynchronize() failed in ctxMarkerWait, Failed to ctxMarkerWait, status= 299
+XX: (pid 31357,tid 135588972615488)cuda/src/api/apilaunch.cc:964:cuapi_xpu_wait cuapi_xpu_wait() failed in cuiStreamUserSync, status= 299
+XX: (pid 31357,tid 135588972615488)cuda/src/api/apilaunch.cc:819:cuapi_xpu_launch_async cuapi_xpu_launch_async() failed in cuiInitCheckEx, status= 299
+    [RUNTIME ERROR] 299 (Unknown error 299)[/home/agent/xpytorch/workspace/d70b21d9-c373-41eb-b662-6b8b1f5d3ad0/XMLIR/xdnn_pytorch/src/kernel_wrapper/wrapper/isfinite.cpp:17]
+[ASSERT-FAIL](2==SUCCESS)[/home/agent/xpytorch/workspace/d70b21d9-c373-41eb-b662-6b8b1f5d3ad0/XMLIR/xdnn_pytorch/src/xdnn_pytorch_wrapper/isfinite.cpp:23]
+[gelu] p800-kunlunxin-gems5 [vendor=kunlunxin dev=cuda:0 key=CUDA]
+
+------------------------------------------------------------
+Stage 1/3 算子库层
+------------------------------------------------------------
+Traceback (most recent call last):
+  File "/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/torch/testing/_comparison.py", line 1289, in not_close_error_metas
+    pair.compare()
+  File "/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/torch/testing/_comparison.py", line 740, in compare
+    self._compare_values(actual, expected)
+  File "/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/torch/testing/_comparison.py", line 898, in _compare_values
+    compare_fn(
+  File "/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/torch/testing/_comparison.py", line 1080, in _compare_regular_values_close
+    if torch.all(matches):
+RuntimeError: [RUNTIME ERROR]: error code= 299, wait for noc idle timeout;
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/data1/liyanz/FlagOS-OP-gelu-sync/ops/gelu/example.py", line 103, in <module>
+    main()
+  File "/data1/liyanz/FlagOS-OP-gelu-sync/ops/gelu/example.py", line 40, in main
+    r = _load(name).run(profile)
+  File "/data1/liyanz/FlagOS-OP-gelu-sync/ops/gelu/test/kernel_level.py", line 43, in run
+    return run_kernel(profile)
+  File "/data1/liyanz/FlagOS-OP-gelu-sync/ops/gelu/test/_kunlunxin_levels.py", line 70, in run_kernel
+    torch.testing.assert_close(
+  File "/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/torch/testing/_comparison.py", line 1567, in assert_close
+    error_metas = not_close_error_metas(
+  File "/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/torch/testing/_comparison.py", line 1296, in not_close_error_metas
+    f"Comparing\n\n"
+  File "/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/torch/testing/_comparison.py", line 407, in __repr__
+    body = [
+  File "/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/torch/testing/_comparison.py", line 408, in <listcomp>
+    f"    {name}={value!s},"
+  File "/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/torch/_tensor.py", line 568, in __repr__
+    return torch._tensor_str._str(self, tensor_contents=tensor_contents)
+  File "/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/torch/_tensor_str.py", line 722, in _str
+    return _str_intern(self, tensor_contents=tensor_contents)
+  File "/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/torch/_tensor_str.py", line 643, in _str_intern
+    tensor_str = _tensor_str(self, indent)
+  File "/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/torch/_tensor_str.py", line 375, in _tensor_str
+    formatter = _Formatter(get_summarized_data(self) if summarize else self)
+  File "/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/torch/_tensor_str.py", line 155, in __init__
+    tensor_view, torch.isfinite(tensor_view) & tensor_view.ne(0)
+RuntimeError: [RUNTIME ERROR]: error code= 299, wait for noc idle timeout(at /home/agent/xpytorch/workspace/d70b21d9-c373-41eb-b662-6b8b1f5d3ad0/XMLIR/build/python/torch_xmlir/csrc/aten_codegen/generated/CUDANativeFunctions.cpp:8945)
+XX: (pid 31357,tid 135588972615488)cuda/src/api/apilaunch.cc:952:cuapi_xpu_wait cuapi_xpu_wait() failed in cuiInitCheckEx, status= 299
+XX: (pid 31357,tid 135588972615488)cuda/src/api/apimem.cc:302:cuapiMemFree_common cuapiMemFree() failed in cuiInitCheckCtx, Incompatible context or Context error, status= 299
