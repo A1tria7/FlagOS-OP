@@ -112,7 +112,7 @@ grep -rl my_op . | xargs sed -i 's/my_op/<你的算子名>/g'
 | [matmul](matmul/) | aten::matmul（台账 41,595 次/285 模型; 公共骨架, PPU 首交付）。 | A1 · native 委托 | C2-routing-boundary（ascend910-c2-vllm · thead-ppu-c2） / C1（thead-ppu） | 8 形态×3 dtype 5e-2 rel 内；132 TFLOPS；分形态反向 grad diff=0。 |
 | [softmax](softmax/) | aten::softmax 公开 API（台账 1,598 次/109 模型）。 | A1 · native 委托 | C2-routing-boundary（ascend910-c2-vllm · thead-ppu-c2） / C1（thead-ppu · p800-kunlunxin-gems5） | 公开 API err=0.0；重载集 int/Dimname/int_out（无 int_dtype）绑定结论；p800 原生复用 fp16 2.4e-4；FlagGems softmax 崩溃（719）不路由 |
 | [_softmax](_softmax/) | aten::_softmax 私有原语（与 softmax 配对; h2f 边界取证）。 | A1 · native 委托 | C2-routing-boundary（ascend910-c2-vllm · thead-ppu-c2） / C1（thead-ppu · p800-kunlunxin-gems5） | err=0.0；h2f 仅 Half（平台边界）, 其余 dtype fp32 域回退；p800 原生复用；h2f 三 dtype 原生可用（与 thead-ppu 仅 Half 不同） |
-| [gelu](gelu/) | aten::gelu（none/tanh 双模式 + backward; FlagFix | A1 · native 委托（FlagGems 修复实现复用; 双键注册） / A1 · Triton（自研生产路径） / A1 · native 委托（默认, 实测划定; Triton opt-in） | C2（ascend910-c2-vllm · thead-ppu-c2） / C1（thead-ppu · p800-kunlunxin-gems5） | 自研 Triton 1.088x 原生（2.05 TB/s, thead）；解析反向 err<1e-5；恒等消费 8 次；p800 实测划界默认 native 委托（2026-12-17 当前实现 72 项复测: Triton 2.40x 慢于 native、0/24 项胜出, native 24/24 全快）；FlagGems tanh ≳12.93 NaN 不路由；FlagFix 写法规约迁移入 opt-in Triton 路径 |
+| [gelu](gelu/) | aten::gelu（none/tanh 双模式及反向，含 FlagFix #5867 迁移记录）。 | A1 · native 委托（FlagGems 修复实现复用; 双键注册） / A1 · Triton（自研生产路径） / A1 · native 委托（默认, 实测划定; Triton opt-in） | C2（ascend910-c2-vllm · thead-ppu-c2） / C1（thead-ppu · p800-kunlunxin-gems5） | 平头哥自研 Triton 为原生的 1.088 倍（2.05 TB/s），解析反向 err<1e-5，恒等消费 8 次。P800 默认 native，24 组均快于自研 Triton。三路比较中 native 最快 21 组，FlagGems 最快 3 组。FlagGems tanh 饱和时可产生 NaN。自研 Triton 已迁移 FlagFix 修复，可显式启用。 |
 
 ### 稀疏计算
 

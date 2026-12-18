@@ -465,17 +465,27 @@ def test_cli_real_run_from_repo_root(tmp_path):
 
 
 def test_cli_real_run_known_failure_triton_cpu(tmp_path):
-    """已知失败注入（复审 12-16 第 2 点）: 请求 Triton 的 CPU 用例在
-    缺依赖/无设备环境确定性失败——非零退出、失败数 = 全部用例、
-    记录错误属已知环境家族（不放过无关异常）。"""
+    """Exercise the real CLI with a forced dependency error, without JIT.
+
+    A temporary import shim takes precedence over any installed Triton. Its
+    unique marker proves that every failure came from this injection.
+    """
     import os
     import subprocess
     env = {k: v for k, v in os.environ.items() if k != "PYTHONPATH"}
+    injection = tmp_path / "dependency_failure"
+    injection.mkdir()
+    marker = "FLAGOS_TEST_FORCED_TRITON_IMPORT_FAILURE"
+    (injection / "triton.py").write_text(
+        f"raise ModuleNotFoundError(\"No module named 'triton': {marker}\", name='triton')\n",
+        encoding="utf-8")
+    env["PYTHONPATH"] = str(injection)
     out = tmp_path / "e2e_fail.json"
     proc = subprocess.run(
         [sys.executable, str(SCRIPT), "--profile", "p800-kunlunxin",
-         "--device", "cpu", "--suite", "core", "--modes", "none",
+         "--device", "cpu", "--suite", "pr77", "--modes", "none",
          "--impls", "triton", "--warmup", "1", "--iters", "1",
+         "--case-timeout", "10",
          "--json-out", str(out)],
         capture_output=True, text=True, timeout=280, cwd=str(ROOT), env=env)
     assert out.exists(), f"JSON 未生成: {proc.stderr[-400:]}"
@@ -484,6 +494,7 @@ def test_cli_real_run_known_failure_triton_cpu(tmp_path):
     assert payload["failures"] == len(payload["records"]) == 12
     for r in payload["records"]:
         assert "error" in r and r["error"], r
+        assert marker in r["error"], r["error"][:200]
         assert _is_known_child_failure(r["error"]), r["error"][:200]
 
 
