@@ -580,7 +580,8 @@ operators:
     route: A1 · native 委托
     group: dense-compute
     purpose: aten::linear（affine 变换, 台账调用 74,944 次/427 模型）。
-    key_result: PPU 原生复用 err 0.0/1.5e-5；TFLOPS 133（4096³ fp16）。
+    key_result: PPU 原生复用 err 0.0/1.5e-5；TFLOPS 133（4096³ fp16）；p800 原生复用 fp16 rel 3.8e-4；F.linear 落点 hydrax（routing boundary 记录）
+
     evidence: C2
     evidence_basis: "C1 口径: 三层测试 + mini consumer 双跑（thead-ppu dev 栈,
       2026-11-25/26）。C2 口径: 真实 vLLM EngineCore 双跑 2026-11-28
@@ -588,7 +589,7 @@ operators:
       AutogradCUDA 零命中（known-issues #19.3）, 基键直调机制见各 kernel
       <op>_ppu_direct docstring 与 ops/<op>/PLATFORM.md）; tiny-Llama +
       tiny-GPT-2 双 consumer 引擎前向消费, 注入前后 token 逐位一致;
-      逐算子命中与断言见路径。"
+      逐算子命中与断言见路径。p800-kunlunxin-gems5（issue #64, 2026-11-30）: C1——三层+黄金+bench 全绿, routing boundary 如实登记。"
     evidence_paths:
       - ops/linear/reports/e2e_vllm_c2_thead-ppu-c2.json
       - probes/ascend910_dense_p0_report.md
@@ -621,12 +622,21 @@ operators:
             consumer: vllm-enginecore
             status: PASS
             report: ops/linear/reports/e2e_vllm_c2_thead-ppu-c2.json
+
+      kunlunxin:
+        profiles: [p800-kunlunxin-gems5]
+        implementation: native 委托（AutogradCUDA + CUDA redispatch → 厂商 addmm/mm）
+        evidence:
+          - profile: p800-kunlunxin-gems5
+            level: C1
+            basis: kernel/op/framework 三层测试全绿 + framework_level mini consumer 基线/注入双跑（真机物理 XPU2, 2026-11-30, 前置探针 probes/p800_dense_sparse_probe.json）
   - name: layer_norm
     directory: layer_norm
     route: A1 · native 委托
     group: dense-compute
     purpose: aten::layer_norm 公开 API（台账 13,668 次/325 模型）。
-    key_result: PPU 原生复用 fp16 err=0.0；1.75 TB/s。
+    key_result: PPU 原生复用 fp16 err=0.0；1.75 TB/s；p800 原生复用 fp16 3.7e-4；大均值偏移边界登记 + opt-in 稳定路径
+
     evidence: C2
     evidence_basis: "C1 口径: 三层测试 + mini consumer 双跑（thead-ppu dev 栈,
       2026-11-25/26）。C2 口径: 真实 vLLM EngineCore 双跑 2026-11-28
@@ -634,7 +644,7 @@ operators:
       AutogradCUDA 零命中（known-issues #19.3）, 基键直调机制见各 kernel
       <op>_ppu_direct docstring 与 ops/<op>/PLATFORM.md）; tiny-Llama +
       tiny-GPT-2 双 consumer 引擎前向消费, 注入前后 token 逐位一致;
-      逐算子命中与断言见路径。"
+      逐算子命中与断言见路径。p800-kunlunxin-gems5（issue #64, 2026-11-30）: C1——三层+黄金+bench 全绿, routing boundary 如实登记。"
     evidence_paths:
       - ops/layer_norm/reports/e2e_vllm_c2_thead-ppu-c2.json
       - probes/ascend910_dense_p0_report.md
@@ -667,12 +677,21 @@ operators:
             consumer: vllm-enginecore
             status: PASS
             report: ops/layer_norm/reports/e2e_vllm_c2_thead-ppu-c2.json
+
+      kunlunxin:
+        profiles: [p800-kunlunxin-gems5]
+        implementation: native 委托（AutogradCUDA + CUDA redispatch → 厂商 native_layer_norm）+ LN_P800_STABLE 稳定路径
+        evidence:
+          - profile: p800-kunlunxin-gems5
+            level: C1
+            basis: kernel/op/framework 三层测试全绿 + framework_level mini consumer 基线/注入双跑（真机物理 XPU2, 2026-11-30, 前置探针 probes/p800_dense_sparse_probe.json）
   - name: native_layer_norm
     directory: native_layer_norm
     route: A1 · native 委托
     group: dense-compute
     purpose: aten::native_layer_norm 原语（台账 13,593 次; 与 layer_norm 配对验证）。
-    key_result: 3 返回值对拍；mean/rstd keepdim 形状平台分化如实登记。
+    key_result: 3 返回值对拍；mean/rstd keepdim 形状平台分化如实登记；p800 三返回值 keepdim+fp32 契约；精度同 layer_norm
+
     evidence: C2
     evidence_basis: "C1 口径: 三层测试 + mini consumer 双跑（thead-ppu dev 栈,
       2026-11-25/26）。C2 口径: 真实 vLLM EngineCore 双跑 2026-11-28
@@ -680,7 +699,7 @@ operators:
       AutogradCUDA 零命中（known-issues #19.3）, 基键直调机制见各 kernel
       <op>_ppu_direct docstring 与 ops/<op>/PLATFORM.md）; tiny-Llama +
       tiny-GPT-2 双 consumer 引擎前向消费, 注入前后 token 逐位一致;
-      逐算子命中与断言见路径。"
+      逐算子命中与断言见路径。p800-kunlunxin-gems5（issue #64, 2026-11-30）: C1——三层+黄金+bench 全绿, routing boundary 如实登记。"
     evidence_paths:
       - ops/native_layer_norm/reports/e2e_vllm_c2_thead-ppu-c2.json
       - probes/ascend910_dense_p0_report.md
@@ -713,6 +732,14 @@ operators:
             consumer: vllm-enginecore
             status: PASS
             report: ops/native_layer_norm/reports/e2e_vllm_c2_thead-ppu-c2.json
+
+      kunlunxin:
+        profiles: [p800-kunlunxin-gems5]
+        implementation: native 委托（native_layer_norm_backward 原生反向）
+        evidence:
+          - profile: p800-kunlunxin-gems5
+            level: C1
+            basis: kernel/op/framework 三层测试全绿 + framework_level mini consumer 基线/注入双跑（真机物理 XPU2, 2026-11-30, 前置探针 probes/p800_dense_sparse_probe.json）
   - name: matmul
     directory: matmul
     route: A1 · native 委托
@@ -771,7 +798,8 @@ operators:
     route: A1 · native 委托
     group: dense-compute
     purpose: aten::softmax 公开 API（台账 1,598 次/109 模型）。
-    key_result: 公开 API err=0.0；重载集 int/Dimname/int_out（无 int_dtype）绑定结论。
+    key_result: 公开 API err=0.0；重载集 int/Dimname/int_out（无 int_dtype）绑定结论；p800 原生复用 fp16 2.4e-4；FlagGems softmax 崩溃（719）不路由
+
     evidence: C2
     evidence_basis: "C1 口径: 三层测试 + mini consumer 双跑（thead-ppu dev 栈,
       2026-11-25/26）。C2 口径: 真实 vLLM EngineCore 双跑 2026-11-28
@@ -779,7 +807,7 @@ operators:
       AutogradCUDA 零命中（known-issues #19.3）, 基键直调机制见各 kernel
       <op>_ppu_direct docstring 与 ops/<op>/PLATFORM.md）; tiny-Llama +
       tiny-GPT-2 双 consumer 引擎前向消费, 注入前后 token 逐位一致;
-      逐算子命中与断言见路径。"
+      逐算子命中与断言见路径。p800-kunlunxin-gems5（issue #64, 2026-11-30）: C1——三层+黄金+bench 全绿, routing boundary 如实登记。"
     evidence_paths:
       - ops/softmax/reports/e2e_vllm_c2_thead-ppu-c2.json
       - probes/ascend910_dense_p0_report.md
@@ -817,12 +845,21 @@ operators:
             consumer: vllm-enginecore
             status: PASS
             report: ops/softmax/reports/e2e_vllm_c2_thead-ppu-c2.json
+
+      kunlunxin:
+        profiles: [p800-kunlunxin-gems5]
+        implementation: native 委托（softmax.int 重载 + 组合分解 → 厂商 _softmax）
+        evidence:
+          - profile: p800-kunlunxin-gems5
+            level: C1
+            basis: kernel/op/framework 三层测试全绿 + framework_level mini consumer 基线/注入双跑（真机物理 XPU2, 2026-11-30, 前置探针 probes/p800_dense_sparse_probe.json）
   - name: _softmax
     directory: _softmax
     route: A1 · native 委托
     group: dense-compute
     purpose: aten::_softmax 私有原语（与 softmax 配对; h2f 边界取证）。
-    key_result: err=0.0；h2f 仅 Half（平台边界）, 其余 dtype fp32 域回退。
+    key_result: err=0.0；h2f 仅 Half（平台边界）, 其余 dtype fp32 域回退；p800 原生复用；h2f 三 dtype 原生可用（与 thead-ppu 仅 Half 不同）
+
     evidence: C2
     evidence_basis: "C1 口径: 三层测试 + mini consumer 双跑（thead-ppu dev 栈,
       2026-11-25/26）。C2-routing-boundary 口径（评审 2026-11-30
@@ -833,7 +870,7 @@ operators:
       AutogradCUDA 零命中（known-issues #19.3）, 基键直调机制见各 kernel
       <op>_ppu_direct docstring 与 ops/<op>/PLATFORM.md）; tiny-Llama +
       tiny-GPT-2 双 consumer 引擎前向消费, 注入前后 token 逐位一致;
-      逐算子命中与断言见路径。"
+      逐算子命中与断言见路径。p800-kunlunxin-gems5（issue #64, 2026-11-30）: C1——三层+黄金+bench 全绿, routing boundary 如实登记。"
     evidence_paths:
       - ops/_softmax/reports/e2e_vllm_c2_thead-ppu-c2.json
       - probes/ascend910_dense_p0_report.md
@@ -871,12 +908,21 @@ operators:
             consumer: vllm-enginecore
             status: PASS
             report: ops/_softmax/reports/e2e_vllm_c2_thead-ppu-c2.json
+
+      kunlunxin:
+        profiles: [p800-kunlunxin-gems5]
+        implementation: native 委托（原语透传）
+        evidence:
+          - profile: p800-kunlunxin-gems5
+            level: C1
+            basis: kernel/op/framework 三层测试全绿 + framework_level mini consumer 基线/注入双跑（真机物理 XPU2, 2026-11-30, 前置探针 probes/p800_dense_sparse_probe.json）
   - name: gelu
     directory: gelu
     route: A1 · Triton
     group: dense-compute
-    purpose: aten::gelu（none/tanh 双模式 + backward; FlagFix #5867 迁移记录）。
-    key_result: 自研 Triton 1.088x 原生（2.05 TB/s）；解析反向 err<1e-5；恒等消费 8 次。
+    purpose: "aten::gelu（none/tanh 双模式及反向，含 FlagFix #5867 迁移记录）。"
+    key_result: "平头哥自研 Triton 为原生的 1.088 倍（2.05 TB/s），解析反向 err<1e-5，恒等消费 8 次。P800 默认 native，24 组均快于自研 Triton。三路比较中 native 最快 21 组，FlagGems 最快 3 组。FlagGems tanh 饱和时可产生 NaN。自研 Triton 已迁移 FlagFix 修复，可显式启用。"
+
     evidence: C2
     evidence_basis: "C1 口径: 三层测试 + mini consumer 双跑（thead-ppu dev 栈,
       2026-11-25/26）。C2 口径: 真实 vLLM EngineCore 双跑 2026-11-28
@@ -884,7 +930,7 @@ operators:
       AutogradCUDA 零命中（known-issues #19.3）, 基键直调机制见各 kernel
       <op>_ppu_direct docstring 与 ops/<op>/PLATFORM.md）; tiny-Llama +
       tiny-GPT-2 双 consumer 引擎前向消费, 注入前后 token 逐位一致;
-      逐算子命中与断言见路径。"
+      逐算子命中与断言见路径。p800-kunlunxin-gems5（issue #64, 2026-11-30）: C1——三层+bench 全绿; 黄金分列口径（公共判据 native 143/144、triton 144/144; ULP 对照单列 92/92; 特例 1 项 bf16 1-ulp, 详见 reports/test-report.md「平台特例验收决策」）, routing boundary 如实登记。"
     evidence_paths:
       - ops/gelu/reports/e2e_vllm_c2_thead-ppu-c2.json
       - probes/ascend910_dense_p0_report.md
@@ -893,6 +939,7 @@ operators:
     platforms:
       ascend:
         profiles: [ascend910-c2-vllm]
+        route: A1 · native 委托（FlagGems 修复实现复用; 双键注册）
         implementation: FlagGems 5.3.5 CANN pow 修复实现复用（none/tanh 前反向; 双键注册）
         evidence:
           - profile: ascend910-c2-vllm
@@ -903,6 +950,7 @@ operators:
             status: complete-pending-review
       thead:
         profiles: [thead-ppu, thead-ppu-c2]
+        route: A1 · Triton（自研生产路径）
         implementation: Triton 自研（#11/#15 防护 + geluFIX 写法规约）
         evidence:
           - profile: thead-ppu
@@ -917,6 +965,21 @@ operators:
             consumer: vllm-enginecore
             status: PASS
             report: ops/gelu/reports/e2e_vllm_c2_thead-ppu-c2.json
+
+      kunlunxin:
+        profiles: [p800-kunlunxin-gems5]
+        route: A1 · native 委托（默认, 实测划定; Triton opt-in）
+        implementation: native 委托（默认, 实测划定）+ 自研 Triton opt-in（FlagFix 写法规约 + 稳定 tanh）
+        evidence:
+          - profile: p800-kunlunxin-gems5
+            level: C1
+            basis: >-
+              2026-11-30 在 XPU2 完成 kernel、op、framework 三层测试及小型 FFN 基线与注入对照。
+              2026-12-17 在 P800 OAM 单卡实测 72 项前向延迟（提交 0604326，每组预热 20 次、计时 100 次）。
+              native、自研 Triton 和 FlagGems 5.0.0 的几何平均延迟分别为 0.0341、0.0818 和 0.0851 ms。
+              24 组中 native 均快于自研 Triton，FlagGems 仅在 2048×2048 的 none 模式下三种精度胜出。
+              默认使用 native，自研 Triton 显式可选。
+            report: ops/gelu/evidence/kunlunxin-p800-2026-12-17/ANALYSIS.md
 
   - name: spmm
     directory: spmm

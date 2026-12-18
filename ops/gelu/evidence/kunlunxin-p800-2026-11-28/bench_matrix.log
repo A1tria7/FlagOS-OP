@@ -1,0 +1,103 @@
+XCCL /root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/torch_xmlir/libbkcl.so loaded
+[35mSYMBOL_REWRITE [0m[32mtorch success[0m
+[01/72] tail_hidden float16 none triton
+[02/72] tail_hidden float16 none flaggems
+[03/72] tail_hidden float16 none native
+[04/72] tail_hidden float16 tanh triton
+[05/72] tail_hidden float16 tanh flaggems
+[06/72] tail_hidden float16 tanh native
+[07/72] tail_hidden bfloat16 none triton
+[08/72] tail_hidden bfloat16 none flaggems
+[09/72] tail_hidden bfloat16 none native
+[10/72] tail_hidden bfloat16 tanh triton
+[11/72] tail_hidden bfloat16 tanh flaggems
+[12/72] tail_hidden bfloat16 tanh native
+[13/72] tail_hidden float32 none triton
+[14/72] tail_hidden float32 none flaggems
+[15/72] tail_hidden float32 none native
+[16/72] tail_hidden float32 tanh triton
+[17/72] tail_hidden float32 tanh flaggems
+[18/72] tail_hidden float32 tanh native
+[19/72] small_activation float16 none triton
+[20/72] small_activation float16 none flaggems
+[21/72] small_activation float16 none native
+[22/72] small_activation float16 tanh triton
+[23/72] small_activation float16 tanh flaggems
+[24/72] small_activation float16 tanh native
+[25/72] small_activation bfloat16 none triton
+[26/72] small_activation bfloat16 none flaggems
+[27/72] small_activation bfloat16 none native
+[28/72] small_activation bfloat16 tanh triton
+[29/72] small_activation bfloat16 tanh flaggems
+[30/72] small_activation bfloat16 tanh native
+[31/72] small_activation float32 none triton
+[32/72] small_activation float32 none flaggems
+[33/72] small_activation float32 none native
+[34/72] small_activation float32 tanh triton
+[35/72] small_activation float32 tanh flaggems
+[36/72] small_activation float32 tanh native
+[37/72] transformer float16 none triton
+[38/72] transformer float16 none flaggems
+[39/72] transformer float16 none native
+[40/72] transformer float16 tanh triton
+[41/72] transformer float16 tanh flaggems
+[42/72] transformer float16 tanh native
+[43/72] transformer bfloat16 none triton
+[44/72] transformer bfloat16 none flaggems
+[45/72] transformer bfloat16 none native
+[46/72] transformer bfloat16 tanh triton
+[47/72] transformer bfloat16 tanh flaggems
+[48/72] transformer bfloat16 tanh native
+[49/72] transformer float32 none triton
+[50/72] transformer float32 none flaggems
+[51/72] transformer float32 none native
+[52/72] transformer float32 tanh triton
+[53/72] transformer float32 tanh flaggems
+[54/72] transformer float32 tanh native
+[55/72] throughput float16 none triton
+[56/72] throughput float16 none flaggems
+[57/72] throughput float16 none native
+[58/72] throughput float16 tanh triton
+[59/72] throughput float16 tanh flaggems
+[60/72] throughput float16 tanh native
+[61/72] throughput bfloat16 none triton
+[62/72] throughput bfloat16 none flaggems
+[63/72] throughput bfloat16 none native
+[64/72] throughput bfloat16 tanh triton
+[65/72] throughput bfloat16 tanh flaggems
+[66/72] throughput bfloat16 tanh native
+[67/72] throughput float32 none triton
+[68/72] throughput float32 none flaggems
+[69/72] throughput float32 none native
+[70/72] throughput float32 tanh triton
+[71/72] throughput float32 tanh flaggems
+[72/72] throughput float32 tanh native
+
+| case | shape | dtype | mode | Triton ms | FlagGems ms | 原生 ms | Triton/原生 |
+|---|---|---|---|---:|---:|---:|---:|
+| tail_hidden | 1×14336 | float16 | none | 0.052982 | 0.072713 | 0.019315 | 2.743× |
+| tail_hidden | 1×14336 | float16 | tanh | 0.052449 | 0.074399 | 0.008906 | 5.889× |
+| tail_hidden | 1×14336 | bfloat16 | none | 0.055155 | 0.076907 | 0.015778 | 3.496× |
+| tail_hidden | 1×14336 | bfloat16 | tanh | 0.051970 | 0.077663 | 0.019588 | 2.653× |
+| tail_hidden | 1×14336 | float32 | none | 0.055605 | 0.042864 | 0.008701 | 6.391× |
+| tail_hidden | 1×14336 | float32 | tanh | 0.053462 | 0.041004 | 0.019531 | 2.737× |
+| small_activation | 64×1024 | float16 | none | 0.052896 | 0.074273 | 0.019208 | 2.754× |
+| small_activation | 64×1024 | float16 | tanh | 0.053730 | 0.079344 | 0.019200 | 2.798× |
+| small_activation | 64×1024 | bfloat16 | none | 0.052910 | 0.072158 | 0.008740 | 6.054× |
+| small_activation | 64×1024 | bfloat16 | tanh | 0.051918 | 0.081155 | 0.008558 | 6.067× |
+| small_activation | 64×1024 | float32 | none | 0.052651 | 0.073544 | 0.019856 | 2.652× |
+| small_activation | 64×1024 | float32 | tanh | 0.052438 | 0.040994 | 0.008799 | 5.960× |
+| transformer | 2×64×4096 | float16 | none | 0.054318 | 0.039530 | 0.032067 | 1.694× |
+| transformer | 2×64×4096 | float16 | tanh | 0.052509 | 0.088713 | 0.023447 | 2.239× |
+| transformer | 2×64×4096 | bfloat16 | none | 0.053373 | 0.042683 | 0.033241 | 1.606× |
+| transformer | 2×64×4096 | bfloat16 | tanh | 0.054551 | 0.084097 | 0.024471 | 2.229× |
+| transformer | 2×64×4096 | float32 | none | 0.053786 | 0.071390 | 0.031957 | 1.683× |
+| transformer | 2×64×4096 | float32 | tanh | 0.053201 | 0.084781 | 0.031646 | 1.681× |
+| throughput | 2048×2048 | float16 | none | 0.163929 | 0.163138 | 0.222182 | 0.738× |
+| throughput | 2048×2048 | float16 | tanh | 0.107975 | 0.505466 | 0.179111 | 0.603× |
+| throughput | 2048×2048 | bfloat16 | none | 0.170067 | 0.170005 | 0.231089 | 0.736× |
+| throughput | 2048×2048 | bfloat16 | tanh | 0.113343 | 0.458102 | 0.189748 | 0.597× |
+| throughput | 2048×2048 | float32 | none | 0.159492 | 0.159000 | 0.220303 | 0.724× |
+| throughput | 2048×2048 | float32 | tanh | 0.111863 | 0.402762 | 0.168848 | 0.663× |
+
+JSON: ops/gelu/evidence/tanh-exp-workaround-2026-11-28/bench_matrix.json

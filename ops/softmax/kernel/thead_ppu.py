@@ -144,3 +144,7 @@ def _softmax_ppu(self: torch.Tensor, dim: int = -1,
         return out
     return torch.ops.aten._softmax.default.redispatch(
         keyset, self, dim, False)
+
+
+# 多平台 facade 的中性别名（kernel/platform.py 路由; p800_kunlunxin 同款）
+softmax = softmax_ppu

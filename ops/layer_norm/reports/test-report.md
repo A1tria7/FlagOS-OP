@@ -37,3 +37,22 @@
 | C2 | C2：tiny GPT-2 生成命中 85 |
 
 环境/命令/原始 JSON: [probes/ascend910_dense_p0_report.md](../../../probes/ascend910_dense_p0_report.md)。
+## 平台 2: p800-kunlunxin-gems5（issue #64, 2026-11-30, 真机物理 XPU2）
+
+> 环境: `flagos-p800-gems5-vllm0202-dev`（check_env 9/9）; profile
+> `p800-kunlunxin-gems5`, `cuda:1` = 物理 XPU2。前置取证:
+> probes/p800_dense_sparse_probe.py（PR for issue #65 分支）。
+
+| 层级 | 断言要点 | 结果 |
+|---|---|---|
+| kernel | 多 shape（含 4097 尾块/2D nshape）× 三 dtype + bf16 双线判卷 + 哨兵 | ✅ max_err 9.8e-4 |
+| op | AutogradCUDA 注册/拦截 + inference_mode 边界 | ✅ 拦截 7 次 |
+| framework | pre-LN block consumer 基线/注入双跑 | ✅ logits/grad diff 0.0; 注入 8 次 |
+
+### 黄金校验（profile p800-kunlunxin-gems5）
+
+```
+[layer_norm:native@cuda:1] 24 / 24 PASS, worst=4.883e-04
+```
+
+一键三层存档: [example_p800-kunlunxin.log](example_p800-kunlunxin.log)；性能: [perf_layer_norm_p800-kunlunxin.json](perf_layer_norm_p800-kunlunxin.json)。

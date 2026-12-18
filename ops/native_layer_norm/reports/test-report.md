@@ -37,3 +37,22 @@
 | C2 | C2-routing-boundary：引擎生成窗口 0（公开入口被 A1 拦截走组合）；引擎内直调探针可调通 |
 
 环境/命令/原始 JSON: [probes/ascend910_dense_p0_report.md](../../../probes/ascend910_dense_p0_report.md)。
+## 平台 2: p800-kunlunxin-gems5（issue #64, 2026-11-30, 真机物理 XPU2）
+
+> 环境: `flagos-p800-gems5-vllm0202-dev`（check_env 9/9）; profile
+> `p800-kunlunxin-gems5`, `cuda:1` = 物理 XPU2。前置取证:
+> probes/p800_dense_sparse_probe.py（PR for issue #65 分支）。
+
+| 层级 | 断言要点 | 结果 |
+|---|---|---|
+| kernel | 三返回值（out/mean/rstd）对拍 + 多 shape 三 dtype + bf16 双线判卷 | ✅ |
+| op | 注册/拦截 + 公开 layer_norm 分解落点 + inference_mode 边界 | ✅ 拦截 4 次 + 公开 API 分解命中 1 |
+| framework | pre-LN block consumer（LN+Linear+GELU+Linear）双跑 | ✅ logits/grad diff 0.0; 注入 8 次 |
+
+### 黄金校验（profile p800-kunlunxin-gems5）
+
+```
+[native_layer_norm:native@cuda:1] 24 / 24 PASS, worst=4.883e-04
+```
+
+一键三层存档: [example_p800-kunlunxin.log](example_p800-kunlunxin.log)；性能: [perf_native_layer_norm_p800-kunlunxin.json](perf_native_layer_norm_p800-kunlunxin.json)。

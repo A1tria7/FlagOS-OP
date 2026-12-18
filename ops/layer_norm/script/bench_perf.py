@@ -49,6 +49,8 @@ def _sync(dev):
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--device", default="cuda:6")
+    ap.add_argument("--profile", default=None,
+                    help="thead-ppu / ascend910 / p800-kunlunxin（缺省自动探测）")
     ap.add_argument("--json-out", default=None)
     args = ap.parse_args()
     dev = torch.device(args.device)
@@ -57,9 +59,10 @@ def main() -> int:
     elif dev.type == "npu":
         torch.npu.set_device(dev)
 
-    impl_path = ("kernel/ascend910.py" if dev.type == "npu"
-                 else "kernel/thead_ppu.py")
-    ppu_mod = _load("ppu_mod", impl_path)
+    from _profile import load_profile
+    from kernel import platform as pf
+    backend = pf.backend_fn(
+        pf.get_backend(load_profile(args.profile).name), "layer_norm")
     ref_mod = _load("ref_mod", "reference.py")
 
     rows = []
@@ -71,7 +74,7 @@ def main() -> int:
             nshape = (case["hidden"],)
             native = torch.nn.functional.layer_norm(x, nshape, w, b, 1e-5)
             impls = {
-                "native_impl": lambda: getattr(ppu_mod, 'layer_norm_ppu', ppu_mod.layer_norm)(x, nshape, w, b, 1e-5),
+                "native_impl": lambda: backend(x, nshape, w, b, 1e-5),
                 "native_direct": lambda: torch.nn.functional.layer_norm(
                     x, nshape, w, b, 1e-5),
                 "reference": lambda: ref_mod.layer_norm_reference(x, nshape, w, b, 1e-5),

@@ -49,3 +49,16 @@
 - 证据: [probes/ascend910_dense_p0_report.md](../../probes/ascend910_dense_p0_report.md)
   · `probes/out/ascend910_dense_p0_probe.json` · `probes/out/ascend910_dense_c2.json`
   · `reports/perf_linear_ascend910.json`；C2：SmolLM2 生成命中 2057 / GPT-2 153。
+## 2. p800-kunlunxin（issue #64, 本轮）
+
+> 环境锁定: `flagos-p800-gems5-vllm0202-dev`（check_env 9/9; 环境锁
+> p800-kunlunxin-gems5）; `cuda:1` = 物理 XPU2（XPU1 有 KL_XID 历史）。
+> 取证: probes/p800_dense_sparse_report.md（PR for issue #65）§2.1/§2.2/§2.4。
+
+| 绑定项 | 结论 |
+|---|---|
+| 注册 key | `AutogradCUDA`（实测拦截 grad/no_grad/aten 直调; inference_mode 零命中 = known-issues #19.3 边界） |
+| redispatch 键 | 后端键 CUDA → 组合分解 → 厂商 addmm/mm（与直调逐位一致） |
+| 原生精度 | fp16 rel 3.8e-4 / bf16 3.8e-3 / fp32 3.8e-7（含梯度; 2D/3D×bias、非连续、1D 输入、1D weight） |
+| **真实落点** | 本栈 F.linear/nn.Linear 被 torch_xmlir 替换为 hydrax 融合路径——**不经过 aten::linear**（torch.ops.aten.linear 直调命中; C2 按 routing boundary 记录, 探针 §2.2） |
+| 安装版 FlagGems | 无 `_kunlunxin/ops/linear.py`; `flag_gems.enable()` 后 linear→mm/addmm（autotune=0 容器默认下 K∈(64,256) 非整倍数形状算错、fp16 反向 NaN）→ 不路由 |
