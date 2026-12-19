@@ -74,11 +74,39 @@ def _validate(ts) -> None:
                 "（其他 dtype 由 register 层走原生回退）")
 
 
+def _validate_shapes(input: torch.Tensor, normalized_shape, weight, bias) -> None:
+    """ATen 形状契约（与 torch 原生同文案的 ``RuntimeError``）。
+
+    XMLIR 定制的原生 kernel 对非法 ``normalized_shape`` 抛 ``ValueError``，
+    对与 ``normalized_shape`` 不一致的 weight / bias 不做校验、静默接受
+    （issue #88 真机取证，2026-12-19）。委托前显式校验：非法形状按 ATen
+    口径报错，不再把厂商的异常类型和不校验行为带给调用方。"""
+    ns = list(normalized_shape)
+    if not ns:
+        raise RuntimeError(
+            "Expected normalized_shape to be at least 1-dimensional, i.e., "
+            "containing at least one element, but got normalized_shape = []")
+    tail = (tuple(input.shape[input.dim() - len(ns):])
+            if input.dim() >= len(ns) else None)
+    if tail != tuple(ns):
+        raise RuntimeError(
+            "Given normalized_shape=[" + ", ".join(map(str, ns))
+            + "], expected input with shape [*, " + ", ".join(map(str, ns))
+            + "], but got input of size[" + ", ".join(map(str, input.shape)) + "]")
+    for name_, t_ in (("weight", weight), ("bias", bias)):
+        if t_ is not None and tuple(t_.shape) != tuple(ns):
+            raise RuntimeError(
+                "Expected " + name_ + " to be of same shape as normalized_shape, "
+                "but got " + name_ + " of shape [" + ", ".join(map(str, t_.shape))
+                + "] and normalized_shape = [" + ", ".join(map(str, ns)) + "]")
+
+
 def native_layer_norm(input: torch.Tensor, normalized_shape, weight, bias,
                       eps: float = 1e-5):
     """P800 生产实现: 委托原生 ``aten::native_layer_norm``（三返回值原样:
     mean/rstd keepdim 形状、fp32——本栈平台契约）。"""
     _validate([("input", input), ("weight", weight), ("bias", bias)])
+    _validate_shapes(input, normalized_shape, weight, bias)
     keyset = torch._C.DispatchKeySet(torch._C.DispatchKey.CUDA)
     if os.environ.get("LN_P800_STABLE") == "1":
         return _stable(input, normalized_shape, weight, bias, eps)
@@ -142,6 +170,7 @@ def native_layer_norm_p800_direct_out(input: torch.Tensor, normalized_shape,
         消费为原生直通（基键口径边界, 如实登记）。
     """
     _validate([("input", input), ("weight", weight), ("bias", bias)])
+    _validate_shapes(input, normalized_shape, weight, bias)
     res = torch.ops.aten.native_layer_norm.default(
         input, list(normalized_shape), weight, bias, eps)
     # 原生 .out 语义: 预分配 out 形状不符时自动调整（审阅 2026-12-03 第 3 点）
