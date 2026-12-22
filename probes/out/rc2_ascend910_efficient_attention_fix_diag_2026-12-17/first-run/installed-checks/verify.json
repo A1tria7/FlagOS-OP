@@ -1,0 +1,20 @@
+{
+  "name": "verify",
+  "command": [
+    "/root/rc2/rc2fix/bin/python",
+    "-I",
+    "/tmp/opencode/rc2fix-qual/verify_installed.py",
+    "--wheel",
+    "/tmp/opencode/rc2fix-qual/flagos_op-0.17.0rc2-py3-none-any.whl",
+    "--profile",
+    "ascend910",
+    "--device",
+    "0",
+    "--output",
+    "/tmp/opencode/rc2fix-results/installed-checks/ascend910.json"
+  ],
+  "returncode": 1,
+  "timed_out": false,
+  "stdout": "{\"status\": \"failed\", \"output\": \"/tmp/opencode/rc2fix-results/installed-checks/ascend910.json\", \"error\": \"Output/gradient mismatch for _sparse_mm\"}\n",
+  "stderr": ""
+}

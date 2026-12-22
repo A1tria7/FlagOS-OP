@@ -13,7 +13,11 @@
   - 范围（如实登记）: 稠密 BSHD 输入、dropout_p=0、无 cu_seqlens/
     seqlen_k/window（packed/变长与 window 显式报错）;
     custom_mask_type 0/1（1=causal, SQ==SK 时与 2 等价），
-    SQ≠SK 且 custom_mask_type=2 显式报错（bottom-right 对齐语义）。
+    SQ≠SK 且 custom_mask_type=2 显式报错（bottom-right 对齐语义）；
+  - head_dim < 16 时零填充到 16 再送入底层，对外形状不变（issue #86）:
+    FlagGems ``_attn_fwd`` 以 next_power_of_2(head_dim) 作 head 块并要求
+    不小于最小 BLOCK_N=16，head_dim <= 8 时编译期断言失败; 缺省 scale
+    仍按原始 head_dim 计算并显式下传（底层缺省值取填充后的 q.shape[-1]）。
 
 调度路径: A1 注册 AutogradPrivateUse1 + PrivateUse1 双键 → 本实现 →
 ``aten::_scaled_dot_product_efficient_attention``（FlagGems 函数直调,
@@ -28,7 +32,14 @@ import torch
 PLATFORM = "ascend910"
 SUPPORTED_DEVICE_TYPES = ("npu",)
 SUPPORTED_DTYPES = (torch.float32, torch.float16, torch.bfloat16)
+_MIN_HEAD_DIM = 16
 _HAS_FLAGGEMS = None
+
+
+def _pad_head_dim(t):
+    """BHSD 张量最后一维零填充到 _MIN_HEAD_DIM；已不小于时原样返回。"""
+    pad = _MIN_HEAD_DIM - t.shape[-1]
+    return t if pad <= 0 else torch.nn.functional.pad(t, (0, pad))
 
 
 def has_flaggems() -> bool:
@@ -145,7 +156,11 @@ def efficient_attention_forward(
         max_seqlen_q, max_seqlen_k, dropout_p: float,
         custom_mask_type: int, compute_log_sumexp: bool = False, *,
         scale=None, seqlen_k=None, window_size=None):
-    """六返回值契约的 Ascend 组装实现（稠密 BSHD, dropout=0）。"""
+    """六返回值契约的 Ascend 组装实现（稠密 BSHD, dropout=0）。
+
+    head_dim < 16 的输入零填充到 16 后送入底层, 输出与梯度切回原宽度。
+    scale 省略时按原始 head_dim 取 1/sqrt(head_dim) 并显式下传。
+    """
     _validate(query, key, value, bias, dropout_p, custom_mask_type)
     if cu_seqlens_q is not None or cu_seqlens_k is not None:
         raise NotImplementedError(
@@ -159,6 +174,10 @@ def efficient_attention_forward(
     qb = query.transpose(1, 2).contiguous()
     kb = key.transpose(1, 2).contiguous()
     vb = value.transpose(1, 2).contiguous()
+    head_dim = qb.shape[-1]
+    if scale is None:
+        scale = 1.0 / math.sqrt(head_dim)
+    qb, kb, vb = (_pad_head_dim(t) for t in (qb, kb, vb))
     bias_b = None
     if bias is not None:
         # 底层收 BHSS 的 attn_bias；BSHD 调用方的 bias 约定为 (B,H,S,S)
@@ -176,6 +195,7 @@ def efficient_attention_forward(
         out_b, lse, philox_seed, philox_offset = _fg_eff()(
             qb, kb, vb, bias_b, bool(compute_log_sumexp), float(dropout_p),
             bool(is_causal), scale=scale)
+    out_b = out_b[..., :head_dim]
     out = out_b.transpose(1, 2).contiguous()   # 回 BSHD
     # LSE 对外契约（训练/推理分支汇合后统一整理——复审 #81 三轮表 1）:
     # 开启 → (B,H,S) fp32；省略 → (B,H,0) 空张量（上游稠密契约）

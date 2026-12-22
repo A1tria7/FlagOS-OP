@@ -1,0 +1,18 @@
+{
+  "name": "qualification",
+  "command": [
+    "/root/rc2/rc2fix/bin/python",
+    "-I",
+    "-c",
+    "import runpy,sys; sys.path.insert(0,sys.argv.pop(1)); runpy.run_module(\"check_qualification\",run_name=\"__main__\",alter_sys=True)",
+    "/tmp/opencode/rc2fix-qual",
+    "--wheel",
+    "/tmp/opencode/rc2fix-qual/flagos_op-0.17.0rc2-py3-none-any.whl",
+    "/tmp/opencode/rc2fix-results/installed-checks/ascend910.json"
+  ],
+  "returncode": 1,
+  "timed_out": false,
+  "stdout": "{\n  \"wheel_sha256\": \"663e86be715b6f911cb5166b8fe3a772e0816d2ec200e5768fff60bf4174cff5\",\n  \"manifest_sha256\": \"cd4f437e087265030e5055bbc2adbbb2387c2f3da53231b21af2d76f490f2019\",\n  \"validated\": [],\n  \"missing\": [\n    \"ascend910\",\n    \"cambricon\",\n    \"mlu590\",\n    \"p800-kunlunxin\",\n    \"p800-kunlunxin-gems5\",\n    \"thead-ppu-c2\"\n  ],\n  \"errors\": [\n    \"/tmp/opencode/rc2fix-results/installed-checks/ascend910.json: Failed self-test\"\n  ],\n  \"all_installation_tests_passed\": false\n}\n",
+  "stderr": "",
+  "env_extra": {}
+}

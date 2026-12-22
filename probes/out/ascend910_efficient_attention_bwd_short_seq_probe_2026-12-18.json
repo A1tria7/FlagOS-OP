@@ -1,0 +1,714 @@
+{
+  "kind": "flaggems-efficient-attention-backward-short-seq-dq-nan",
+  "issue": 86,
+  "records_only_no_verdict": true,
+  "scope": "FlagGems 5.3.5 function calls only (_scaled_dot_product_efficient_attention + scaled_dot_product_efficient_attention_backward); no candidate package involved",
+  "shape": {
+    "batch": 2,
+    "heads": 4,
+    "head_dim": 16,
+    "is_causal": false
+  },
+  "pin_target": "flag_gems.ops.flash_attention_backward._flash_attn_bwd_dq_fused.configs",
+  "matrix": [
+    {
+      "seq": 32,
+      "dtype": "fp16",
+      "pinned": "64,64,4,2",
+      "forward_finite": true,
+      "nan": {
+        "dq": 0,
+        "dk": 0,
+        "dv": 0
+      },
+      "numel": 4096,
+      "max_abs_err_vs_cpu_fp64": {
+        "dq": 0.00047516844542982994,
+        "dk": 0.0006659845323417901,
+        "dv": 0.0006340308008412343
+      },
+      "section": "A: BLOCK_M=64 fixed (fail configs S=32/48, control S=128)"
+    },
+    {
+      "seq": 48,
+      "dtype": "fp16",
+      "pinned": "64,64,4,2",
+      "forward_finite": true,
+      "nan": {
+        "dq": 0,
+        "dk": 0,
+        "dv": 0
+      },
+      "numel": 6144,
+      "max_abs_err_vs_cpu_fp64": {
+        "dq": 0.0006944074590793381,
+        "dk": 0.0005740725119571799,
+        "dv": 0.00047393740535284223
+      },
+      "section": "A: BLOCK_M=64 fixed (fail configs S=32/48, control S=128)"
+    },
+    {
+      "seq": 128,
+      "dtype": "fp16",
+      "pinned": "64,64,4,2",
+      "forward_finite": true,
+      "nan": {
+        "dq": 0,
+        "dk": 0,
+        "dv": 0
+      },
+      "numel": 16384,
+      "max_abs_err_vs_cpu_fp64": {
+        "dq": 0.0010343283326450514,
+        "dk": 0.0010089856469250869,
+        "dv": 0.0003620047960208872
+      },
+      "section": "A: BLOCK_M=64 fixed (fail configs S=32/48, control S=128)"
+    },
+    {
+      "seq": 32,
+      "dtype": "fp32",
+      "pinned": "64,64,4,2",
+      "forward_finite": true,
+      "nan": {
+        "dq": 0,
+        "dk": 0,
+        "dv": 0
+      },
+      "numel": 4096,
+      "max_abs_err_vs_cpu_fp64": {
+        "dq": 3.4403416449002577e-07,
+        "dk": 3.982695203630371e-07,
+        "dv": 5.271446016363868e-07
+      },
+      "section": "A: BLOCK_M=64 fixed (fail configs S=32/48, control S=128)"
+    },
+    {
+      "seq": 48,
+      "dtype": "fp32",
+      "pinned": "64,64,4,2",
+      "forward_finite": true,
+      "nan": {
+        "dq": 0,
+        "dk": 0,
+        "dv": 0
+      },
+      "numel": 6144,
+      "max_abs_err_vs_cpu_fp64": {
+        "dq": 4.118623695426038e-07,
+        "dk": 4.3094912416385966e-07,
+        "dv": 3.6274760339960466e-07
+      },
+      "section": "A: BLOCK_M=64 fixed (fail configs S=32/48, control S=128)"
+    },
+    {
+      "seq": 128,
+      "dtype": "fp32",
+      "pinned": "64,64,4,2",
+      "forward_finite": true,
+      "nan": {
+        "dq": 0,
+        "dk": 0,
+        "dv": 0
+      },
+      "numel": 16384,
+      "max_abs_err_vs_cpu_fp64": {
+        "dq": 8.897649284023146e-07,
+        "dk": 3.977984053271655e-07,
+        "dv": 3.7068727332112417e-07
+      },
+      "section": "A: BLOCK_M=64 fixed (fail configs S=32/48, control S=128)"
+    },
+    {
+      "seq": 16,
+      "dtype": "fp16",
+      "pinned": "32,64,4,2",
+      "forward_finite": true,
+      "nan": {
+        "dq": 0,
+        "dk": 0,
+        "dv": 0
+      },
+      "numel": 2048,
+      "max_abs_err_vs_cpu_fp64": {
+        "dq": 0.0009228937053118447,
+        "dk": 0.0007975115299361235,
+        "dv": 0.0006238777639722137
+      },
+      "section": "B: BLOCK_M=32 fixed (restricted tuning config)"
+    },
+    {
+      "seq": 17,
+      "dtype": "fp16",
+      "pinned": "32,64,4,2",
+      "forward_finite": true,
+      "nan": {
+        "dq": 0,
+        "dk": 0,
+        "dv": 0
+      },
+      "numel": 2176,
+      "max_abs_err_vs_cpu_fp64": {
+        "dq": 0.000790093103350431,
+        "dk": 0.0005939245917823133,
+        "dv": 0.0008536083472099332
+      },
+      "section": "B: BLOCK_M=32 fixed (restricted tuning config)"
+    },
+    {
+      "seq": 32,
+      "dtype": "fp16",
+      "pinned": "32,64,4,2",
+      "forward_finite": true,
+      "nan": {
+        "dq": 0,
+        "dk": 0,
+        "dv": 0
+      },
+      "numel": 4096,
+      "max_abs_err_vs_cpu_fp64": {
+        "dq": 0.00047516844542982994,
+        "dk": 0.0006659845323417901,
+        "dv": 0.0006340308008412343
+      },
+      "section": "B: BLOCK_M=32 fixed (restricted tuning config)"
+    },
+    {
+      "seq": 48,
+      "dtype": "fp16",
+      "pinned": "32,64,4,2",
+      "forward_finite": true,
+      "nan": {
+        "dq": 0,
+        "dk": 0,
+        "dv": 0
+      },
+      "numel": 6144,
+      "max_abs_err_vs_cpu_fp64": {
+        "dq": 0.0006944074590793381,
+        "dk": 0.0005740725119571799,
+        "dv": 0.00047393740535284223
+      },
+      "section": "B: BLOCK_M=32 fixed (restricted tuning config)"
+    },
+    {
+      "seq": 63,
+      "dtype": "fp16",
+      "pinned": "32,64,4,2",
+      "forward_finite": true,
+      "nan": {
+        "dq": 0,
+        "dk": 0,
+        "dv": 0
+      },
+      "numel": 8064,
+      "max_abs_err_vs_cpu_fp64": {
+        "dq": 0.00047323021051293157,
+        "dk": 0.0006614984166042337,
+        "dv": 0.0006176817861516248
+      },
+      "section": "B: BLOCK_M=32 fixed (restricted tuning config)"
+    },
+    {
+      "seq": 128,
+      "dtype": "fp16",
+      "pinned": "32,64,4,2",
+      "forward_finite": true,
+      "nan": {
+        "dq": 0,
+        "dk": 0,
+        "dv": 0
+      },
+      "numel": 16384,
+      "max_abs_err_vs_cpu_fp64": {
+        "dq": 0.0010343283326450514,
+        "dk": 0.0010089856469250869,
+        "dv": 0.0003620047960208872
+      },
+      "section": "B: BLOCK_M=32 fixed (restricted tuning config)"
+    },
+    {
+      "seq": 16,
+      "dtype": "fp32",
+      "pinned": "32,64,4,2",
+      "forward_finite": true,
+      "nan": {
+        "dq": 0,
+        "dk": 0,
+        "dv": 0
+      },
+      "numel": 2048,
+      "max_abs_err_vs_cpu_fp64": {
+        "dq": 2.698984125082404e-07,
+        "dk": 3.5335653714163584e-07,
+        "dv": 4.1806224237994627e-07
+      },
+      "section": "B: BLOCK_M=32 fixed (restricted tuning config)"
+    },
+    {
+      "seq": 17,
+      "dtype": "fp32",
+      "pinned": "32,64,4,2",
+      "forward_finite": true,
+      "nan": {
+        "dq": 0,
+        "dk": 0,
+        "dv": 0
+      },
+      "numel": 2176,
+      "max_abs_err_vs_cpu_fp64": {
+        "dq": 3.883070573973413e-07,
+        "dk": 5.510314804446637e-07,
+        "dv": 3.1372107822669193e-07
+      },
+      "section": "B: BLOCK_M=32 fixed (restricted tuning config)"
+    },
+    {
+      "seq": 32,
+      "dtype": "fp32",
+      "pinned": "32,64,4,2",
+      "forward_finite": true,
+      "nan": {
+        "dq": 0,
+        "dk": 0,
+        "dv": 0
+      },
+      "numel": 4096,
+      "max_abs_err_vs_cpu_fp64": {
+        "dq": 3.4403416449002577e-07,
+        "dk": 3.982695203630371e-07,
+        "dv": 5.271446016363868e-07
+      },
+      "section": "B: BLOCK_M=32 fixed (restricted tuning config)"
+    },
+    {
+      "seq": 48,
+      "dtype": "fp32",
+      "pinned": "32,64,4,2",
+      "forward_finite": true,
+      "nan": {
+        "dq": 0,
+        "dk": 0,
+        "dv": 0
+      },
+      "numel": 6144,
+      "max_abs_err_vs_cpu_fp64": {
+        "dq": 4.118623695426038e-07,
+        "dk": 4.3094912416385966e-07,
+        "dv": 3.6274760339960466e-07
+      },
+      "section": "B: BLOCK_M=32 fixed (restricted tuning config)"
+    },
+    {
+      "seq": 63,
+      "dtype": "fp32",
+      "pinned": "32,64,4,2",
+      "forward_finite": true,
+      "nan": {
+        "dq": 0,
+        "dk": 0,
+        "dv": 0
+      },
+      "numel": 8064,
+      "max_abs_err_vs_cpu_fp64": {
+        "dq": 4.3377840941438706e-07,
+        "dk": 7.234175878334526e-07,
+        "dv": 3.7626434401527575e-07
+      },
+      "section": "B: BLOCK_M=32 fixed (restricted tuning config)"
+    },
+    {
+      "seq": 128,
+      "dtype": "fp32",
+      "pinned": "32,64,4,2",
+      "forward_finite": true,
+      "nan": {
+        "dq": 0,
+        "dk": 0,
+        "dv": 0
+      },
+      "numel": 16384,
+      "max_abs_err_vs_cpu_fp64": {
+        "dq": 8.897649284023146e-07,
+        "dk": 3.977984053271655e-07,
+        "dv": 3.7068727332112417e-07
+      },
+      "section": "B: BLOCK_M=32 fixed (restricted tuning config)"
+    },
+    {
+      "seq": 32,
+      "dtype": "fp32",
+      "pinned": "unpinned",
+      "forward_finite": true,
+      "nan": {
+        "dq": 0,
+        "dk": 0,
+        "dv": 0
+      },
+      "numel": 4096,
+      "max_abs_err_vs_cpu_fp64": {
+        "dq": 3.4403416449002577e-07,
+        "dk": 3.982695203630371e-07,
+        "dv": 5.271446016363868e-07
+      },
+      "autotune_selected": {
+        "BLOCK_M": 128,
+        "BLOCK_N": 64,
+        "num_warps": 4,
+        "num_stages": 3
+      },
+      "section": "C: unpinned autotune",
+      "run": 1
+    },
+    {
+      "seq": 32,
+      "dtype": "fp32",
+      "pinned": "unpinned",
+      "forward_finite": true,
+      "nan": {
+        "dq": 0,
+        "dk": 0,
+        "dv": 0
+      },
+      "numel": 4096,
+      "max_abs_err_vs_cpu_fp64": {
+        "dq": 3.4403416449002577e-07,
+        "dk": 3.982695203630371e-07,
+        "dv": 5.271446016363868e-07
+      },
+      "autotune_selected": {
+        "BLOCK_M": 128,
+        "BLOCK_N": 64,
+        "num_warps": 8,
+        "num_stages": 3
+      },
+      "section": "C: unpinned autotune",
+      "run": 2
+    },
+    {
+      "seq": 32,
+      "dtype": "fp32",
+      "pinned": "unpinned",
+      "forward_finite": true,
+      "nan": {
+        "dq": 0,
+        "dk": 0,
+        "dv": 0
+      },
+      "numel": 4096,
+      "max_abs_err_vs_cpu_fp64": {
+        "dq": 3.4403416449002577e-07,
+        "dk": 3.982695203630371e-07,
+        "dv": 5.271446016363868e-07
+      },
+      "autotune_selected": {
+        "BLOCK_M": 128,
+        "BLOCK_N": 64,
+        "num_warps": 4,
+        "num_stages": 3
+      },
+      "section": "C: unpinned autotune",
+      "run": 3
+    },
+    {
+      "seq": 32,
+      "dtype": "fp32",
+      "pinned": "unpinned",
+      "forward_finite": true,
+      "nan": {
+        "dq": 0,
+        "dk": 0,
+        "dv": 0
+      },
+      "numel": 4096,
+      "max_abs_err_vs_cpu_fp64": {
+        "dq": 3.4403416449002577e-07,
+        "dk": 3.982695203630371e-07,
+        "dv": 5.271446016363868e-07
+      },
+      "autotune_selected": {
+        "BLOCK_M": 64,
+        "BLOCK_N": 128,
+        "num_warps": 4,
+        "num_stages": 3
+      },
+      "section": "C: unpinned autotune",
+      "run": 4
+    },
+    {
+      "seq": 32,
+      "dtype": "fp32",
+      "pinned": "unpinned",
+      "forward_finite": true,
+      "nan": {
+        "dq": 0,
+        "dk": 0,
+        "dv": 0
+      },
+      "numel": 4096,
+      "max_abs_err_vs_cpu_fp64": {
+        "dq": 3.4403416449002577e-07,
+        "dk": 3.982695203630371e-07,
+        "dv": 5.271446016363868e-07
+      },
+      "autotune_selected": {
+        "BLOCK_M": 64,
+        "BLOCK_N": 64,
+        "num_warps": 8,
+        "num_stages": 3
+      },
+      "section": "C: unpinned autotune",
+      "run": 5
+    },
+    {
+      "seq": 48,
+      "dtype": "fp32",
+      "pinned": "unpinned",
+      "forward_finite": true,
+      "nan": {
+        "dq": 0,
+        "dk": 0,
+        "dv": 0
+      },
+      "numel": 6144,
+      "max_abs_err_vs_cpu_fp64": {
+        "dq": 4.118623695426038e-07,
+        "dk": 4.3094912416385966e-07,
+        "dv": 3.6274760339960466e-07
+      },
+      "autotune_selected": {
+        "BLOCK_M": 64,
+        "BLOCK_N": 64,
+        "num_warps": 4,
+        "num_stages": 2
+      },
+      "section": "C: unpinned autotune",
+      "run": 1
+    },
+    {
+      "seq": 48,
+      "dtype": "fp32",
+      "pinned": "unpinned",
+      "forward_finite": true,
+      "nan": {
+        "dq": 0,
+        "dk": 0,
+        "dv": 0
+      },
+      "numel": 6144,
+      "max_abs_err_vs_cpu_fp64": {
+        "dq": 4.118623695426038e-07,
+        "dk": 4.3094912416385966e-07,
+        "dv": 3.6274760339960466e-07
+      },
+      "autotune_selected": {
+        "BLOCK_M": 128,
+        "BLOCK_N": 64,
+        "num_warps": 4,
+        "num_stages": 3
+      },
+      "section": "C: unpinned autotune",
+      "run": 2
+    },
+    {
+      "seq": 48,
+      "dtype": "fp32",
+      "pinned": "unpinned",
+      "forward_finite": true,
+      "nan": {
+        "dq": 0,
+        "dk": 0,
+        "dv": 0
+      },
+      "numel": 6144,
+      "max_abs_err_vs_cpu_fp64": {
+        "dq": 4.118623695426038e-07,
+        "dk": 4.3094912416385966e-07,
+        "dv": 3.6274760339960466e-07
+      },
+      "autotune_selected": {
+        "BLOCK_M": 64,
+        "BLOCK_N": 128,
+        "num_warps": 4,
+        "num_stages": 2
+      },
+      "section": "C: unpinned autotune",
+      "run": 3
+    },
+    {
+      "seq": 48,
+      "dtype": "fp32",
+      "pinned": "unpinned",
+      "forward_finite": true,
+      "nan": {
+        "dq": 0,
+        "dk": 0,
+        "dv": 0
+      },
+      "numel": 6144,
+      "max_abs_err_vs_cpu_fp64": {
+        "dq": 4.118623695426038e-07,
+        "dk": 4.3094912416385966e-07,
+        "dv": 3.6274760339960466e-07
+      },
+      "autotune_selected": {
+        "BLOCK_M": 64,
+        "BLOCK_N": 64,
+        "num_warps": 4,
+        "num_stages": 3
+      },
+      "section": "C: unpinned autotune",
+      "run": 4
+    },
+    {
+      "seq": 48,
+      "dtype": "fp32",
+      "pinned": "unpinned",
+      "forward_finite": true,
+      "nan": {
+        "dq": 0,
+        "dk": 0,
+        "dv": 0
+      },
+      "numel": 6144,
+      "max_abs_err_vs_cpu_fp64": {
+        "dq": 4.118623695426038e-07,
+        "dk": 4.3094912416385966e-07,
+        "dv": 3.6274760339960466e-07
+      },
+      "autotune_selected": {
+        "BLOCK_M": 64,
+        "BLOCK_N": 64,
+        "num_warps": 4,
+        "num_stages": 3
+      },
+      "section": "C: unpinned autotune",
+      "run": 5
+    },
+    {
+      "seq": 128,
+      "dtype": "fp32",
+      "pinned": "unpinned",
+      "forward_finite": true,
+      "nan": {
+        "dq": 0,
+        "dk": 0,
+        "dv": 0
+      },
+      "numel": 16384,
+      "max_abs_err_vs_cpu_fp64": {
+        "dq": 8.897649284023146e-07,
+        "dk": 3.977984053271655e-07,
+        "dv": 3.7068727332112417e-07
+      },
+      "autotune_selected": {
+        "BLOCK_M": 64,
+        "BLOCK_N": 128,
+        "num_warps": 4,
+        "num_stages": 3
+      },
+      "section": "C: unpinned autotune",
+      "run": 1
+    },
+    {
+      "seq": 128,
+      "dtype": "fp32",
+      "pinned": "unpinned",
+      "forward_finite": true,
+      "nan": {
+        "dq": 0,
+        "dk": 0,
+        "dv": 0
+      },
+      "numel": 16384,
+      "max_abs_err_vs_cpu_fp64": {
+        "dq": 8.897649284023146e-07,
+        "dk": 3.977984053271655e-07,
+        "dv": 3.7068727332112417e-07
+      },
+      "autotune_selected": {
+        "BLOCK_M": 128,
+        "BLOCK_N": 64,
+        "num_warps": 8,
+        "num_stages": 3
+      },
+      "section": "C: unpinned autotune",
+      "run": 2
+    },
+    {
+      "seq": 128,
+      "dtype": "fp32",
+      "pinned": "unpinned",
+      "forward_finite": true,
+      "nan": {
+        "dq": 0,
+        "dk": 0,
+        "dv": 0
+      },
+      "numel": 16384,
+      "max_abs_err_vs_cpu_fp64": {
+        "dq": 8.897649284023146e-07,
+        "dk": 3.977984053271655e-07,
+        "dv": 3.7068727332112417e-07
+      },
+      "autotune_selected": {
+        "BLOCK_M": 64,
+        "BLOCK_N": 128,
+        "num_warps": 4,
+        "num_stages": 2
+      },
+      "section": "C: unpinned autotune",
+      "run": 3
+    },
+    {
+      "seq": 128,
+      "dtype": "fp32",
+      "pinned": "unpinned",
+      "forward_finite": true,
+      "nan": {
+        "dq": 0,
+        "dk": 0,
+        "dv": 0
+      },
+      "numel": 16384,
+      "max_abs_err_vs_cpu_fp64": {
+        "dq": 8.897649284023146e-07,
+        "dk": 3.977984053271655e-07,
+        "dv": 3.7068727332112417e-07
+      },
+      "autotune_selected": {
+        "BLOCK_M": 64,
+        "BLOCK_N": 128,
+        "num_warps": 4,
+        "num_stages": 3
+      },
+      "section": "C: unpinned autotune",
+      "run": 4
+    },
+    {
+      "seq": 128,
+      "dtype": "fp32",
+      "pinned": "unpinned",
+      "forward_finite": true,
+      "nan": {
+        "dq": 0,
+        "dk": 0,
+        "dv": 0
+      },
+      "numel": 16384,
+      "max_abs_err_vs_cpu_fp64": {
+        "dq": 8.897649284023146e-07,
+        "dk": 3.977984053271655e-07,
+        "dv": 3.7068727332112417e-07
+      },
+      "autotune_selected": {
+        "BLOCK_M": 64,
+        "BLOCK_N": 128,
+        "num_warps": 4,
+        "num_stages": 3
+      },
+      "section": "C: unpinned autotune",
+      "run": 5
+    }
+  ]
+}

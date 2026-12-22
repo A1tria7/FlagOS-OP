@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "profile": "ascend910",
+  "status": "failed",
+  "cases": [
+    {
+      "name": "clean-environment",
+      "returncode": 0,
+      "timed_out": false,
+      "log": "/tmp/opencode/rc2fix-results/installed-checks/clean-environment.json"
+    },
+    {
+      "name": "preflight",
+      "returncode": 0,
+      "timed_out": false,
+      "log": "/tmp/opencode/rc2fix-results/installed-checks/preflight.json"
+    },
+    {
+      "name": "pip-check",
+      "returncode": 0,
+      "timed_out": false,
+      "log": "/tmp/opencode/rc2fix-results/installed-checks/pip-check.json"
+    },
+    {
+      "name": "install",
+      "returncode": 0,
+      "timed_out": false,
+      "log": "/tmp/opencode/rc2fix-results/installed-checks/install.json"
+    },
+    {
+      "name": "attached",
+      "returncode": 0,
+      "timed_out": false,
+      "log": "/tmp/opencode/rc2fix-results/installed-checks/attached.json"
+    },
+    {
+      "name": "verify",
+      "returncode": 1,
+      "timed_out": false,
+      "log": "/tmp/opencode/rc2fix-results/installed-checks/verify.json"
+    },
+    {
+      "name": "uninstall",
+      "returncode": 0,
+      "timed_out": false,
+      "log": "/tmp/opencode/rc2fix-results/installed-checks/uninstall.json"
+    },
+    {
+      "name": "restore",
+      "returncode": 0,
+      "timed_out": false,
+      "log": "/tmp/opencode/rc2fix-results/installed-checks/restore.json"
+    }
+  ],
+  "errors": [
+    "Traceback (most recent call last):\n  File \"/root/rc2/FlagOS-OP-0.17.0rc2-platform-tests/installed_checks.py\", line 315, in main\n    require(\n  File \"/root/rc2/FlagOS-OP-0.17.0rc2-platform-tests/installed_checks.py\", line 123, in require\n    raise RuntimeError(message)\nRuntimeError: Installed verification failed; preserve original result\n"
+  ],
+  "cleanup": "restored"
+}
