@@ -127,3 +127,12 @@ def native_layer_norm_backward_ppu(grad_out: torch.Tensor, input: torch.Tensor,
     return torch.ops.aten.native_layer_norm_backward.default.redispatch(
         keyset, grad_out, input, list(normalized_shape), mean, rstd,
         weight, bias, list(masks))
+
+
+# 多平台 facade 的中性别名（延迟包装: 单元测试对 *_ppu 的 patch 需生效）
+def native_layer_norm(*a, **k):
+    return native_layer_norm_ppu(*a, **k)
+
+
+def native_layer_norm_backward(*a, **k):
+    return native_layer_norm_backward_ppu(*a, **k)

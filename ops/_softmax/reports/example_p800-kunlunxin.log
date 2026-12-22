@@ -1,0 +1,28 @@
+[_softmax] p800-kunlunxin [vendor=kunlunxin dev=cuda:1 key=AutogradCUDA]
+
+------------------------------------------------------------
+Stage 1/3 算子库层
+------------------------------------------------------------
+XCCL /root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/torch_xmlir/libbkcl.so loaded
+[35mSYMBOL_REWRITE [0m[32mtorch success[0m
+  => 1/3 算子库层 PASS  {'ok': True, 'max_err': 9.537e-07, 'sentinel': 'deterministic+sensitive', 'latency_ms': 88.1721, 'GBps': 389.69}
+
+------------------------------------------------------------
+Stage 2/3 框架层
+------------------------------------------------------------
+  => 2/3 框架层 PASS  {'ok': True, 'registered': 'aten::_softmax@AutogradCUDA', 'intercepted_calls': 4, 'public_softmax_hits_primitive_registry': 1, 'inference_mode_note': 'inference_mode 命中 0'}
+
+------------------------------------------------------------
+Stage 3/3 应用层
+------------------------------------------------------------
+/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/torch/library.py:364: UserWarning: Warning only once for all operators,  other operators may also be overridden.
+  Overriding a previously registered kernel for the same operator and the same dispatch key
+  operator: aten::_softmax(Tensor self, int dim, bool half_to_float) -> Tensor
+    registered at /pytorch/build/aten/src/ATen/RegisterSchema.cpp:6
+  dispatch key: AutogradCUDA
+  previous kernel: registered at /pytorch/build/aten/src/ATen/RegisterCPU_1.cpp:4700
+       new kernel: registered at /tmp/opencode/p800-work/p64/ops/_softmax/register.py:191 (Triggered internally at /pytorch/aten/src/ATen/core/dispatch/OperatorEntry.cpp:218.)
+  self.m.impl(
+  => 3/3 应用层 PASS  {'ok': True, 'consumer': 'mini-attention with aten::_softmax (bf16)', 'out_diff': 0.0, 'continuation_match': True, 'grad_max_diff': 0.0, '_softmax_calls': 6}
+
+[_softmax] 三层全绿。配对公开 API: ops/softmax。

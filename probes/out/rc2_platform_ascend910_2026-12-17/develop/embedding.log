@@ -1,0 +1,10 @@
+{
+  "operator": "embedding",
+  "profile": "ascend910",
+  "family": "ascend",
+  "status": "passed",
+  "draft": false,
+  "errors": [],
+  "gaps": [],
+  "missing_items": []
+}

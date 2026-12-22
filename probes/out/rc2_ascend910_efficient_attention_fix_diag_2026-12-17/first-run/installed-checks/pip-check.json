@@ -1,0 +1,16 @@
+{
+  "name": "pip-check",
+  "command": [
+    "/root/rc2/rc2fix/bin/python",
+    "-I",
+    "-m",
+    "pip",
+    "--isolated",
+    "--disable-pip-version-check",
+    "--version"
+  ],
+  "returncode": 0,
+  "timed_out": false,
+  "stdout": "pip 26.3.1 from /root/rc2/rc2fix/lib/python3.11/site-packages/pip (python 3.11)\n",
+  "stderr": ""
+}

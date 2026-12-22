@@ -32,7 +32,8 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 OUT = HERE / "out" / "ascend910_attention_probe.json"
 DEVICE = os.environ.get("ASCEND_PROBE_DEVICE", "npu:0")
-ITEMS = ["env", "schemas", "native", "flaggems", "sdpa_route"]
+ITEMS = ["env", "schemas", "native", "flaggems", "a1_registered",
+         "sdpa_route"]
 # 数值判据（预先声明）：attention 输出与 LSE 按 GEMM/乘加放大档
 # rel ≤ 5e-2（docs/acceptance.md）；调用成功 ≠ 数值通过。
 OUT_REL_MAX = 5e-2
@@ -69,7 +70,71 @@ def _absrel(got, ref):
     return {"max_abs": float(d.max()), "rel": float(d.max() / scale)}
 
 
-def _numerical(entry: dict) -> dict:
+def _numerical_with_contract(entry: dict, expected_returns: int,
+                             q_meta: dict, k_meta: dict) -> dict:
+    """数值 + 六返回值契约集中判定（复审 #81 四轮方案一）。
+
+    预期值从**本次调用的输入规格**推导:
+      - out: (B,S,H,D) BSHD 且 dtype == 输入 dtype;
+      - lse: (B,H,Sq) fp32（开启时 Sq=S, 关闭时 0）;
+      - philox seed/offset: 0 维 int64 标量 ×2;
+      - returns[4]/[5]: 分别 == Sq / Sk。
+    """
+    errors = []
+    rets = entry.get("returns") or []
+    if entry.get("n_returns") != expected_returns \
+            or len(rets) != expected_returns:
+        errors.append(f"expected {expected_returns} returns, "
+                      f"got {len(rets)}")
+        return {"numerical_pass": False, "contract_errors": errors}
+
+    out_m, lse_m, seed_m, off_m, mq_m, mk_m = rets
+    q_shape = q_meta["shape"]
+    q_dtype = q_meta["dtype"]
+    b, sq, h, d = q_shape
+    sk = k_meta["shape"][1]
+
+    if tuple(out_m["shape"]) != (b, sq, h, d):
+        errors.append(f"output shape {out_m['shape']} != {(b, sq, h, d)}")
+    if out_m["dtype"] != q_dtype:
+        errors.append(f"output dtype {out_m['dtype']} != input dtype "
+                      f"{q_dtype}")
+    if tuple(lse_m["shape"]) not in ((b, h, sq), (b, h, 0)):
+        errors.append(f"lse shape {lse_m['shape']} != "
+                      f"(B,H,Sq)={(b, h, sq)}")
+    if lse_m["dtype"] != "torch.float32":
+        errors.append(f"lse dtype {lse_m['dtype']} != torch.float32")
+    for tag, m in (("philox_seed", seed_m), ("philox_offset", off_m)):
+        if m["shape"] != []:
+            errors.append(f"{tag} shape {m['shape']} != [] (0 维标量)")
+        if m["dtype"] != "torch.int64":
+            errors.append(f"{tag} dtype {m['dtype']} != torch.int64")
+    if int(mq_m) != sq:
+        errors.append(f"max_seqlen_batch_q expected {sq}, got {int(mq_m)}")
+    if int(mk_m) != sk:
+        errors.append(f"max_seqlen_batch_k expected {sk}, got {int(mk_m)}")
+
+    out_all = entry.get("out_rel_all") or [
+        (entry.get("out_vs_ref") or {}).get("rel")]
+    lse_all = entry.get("lse_rel_all") or [
+        (entry.get("lse_vs_ref_natural_log") or {}).get("rel")]
+    # rel 必须**有限且在 [0, limit]**——`v > limit` 会放过 NaN
+    # （NaN 前向的误差归约同样是 NaN；复审 #81 五轮）
+    for field, values, limit in (
+        ("output", out_all, OUT_REL_MAX),
+        ("lse", lse_all, LSE_REL_MAX),
+    ):
+        if not values or any(value is None for value in values):
+            errors.append(f"{field} rel 缺失")
+        elif not all(math.isfinite(value) and 0 <= value <= limit
+                     for value in values):
+            errors.append(f"{field} rel {values} must be finite and "
+                          f"in [0, {limit}]")
+
+    return {"numerical_pass": not errors, "contract_errors": errors}
+
+
+def _numerical(entry: dict, expected_returns: int = 4) -> dict:
     """按预先声明阈值判定；返回 call_ok / numerical_pass / 误差明细。
 
     单次结果与重复序列（out_rel_all/lse_rel_all）都记录；重复调用
@@ -83,9 +148,45 @@ def _numerical(entry: dict) -> dict:
     lse_rel = lse_all[0] if lse_all else None
     # 复审边界: 四返回值 + output/LSE 数值都必须存在；缺 LSE 不得视为
     # “无需检查”而放行。
-    if entry.get("n_returns") != 4 or not entry.get("returns"):
+    if entry.get("n_returns") != expected_returns \
+            or not entry.get("returns"):
         return {"call_ok": True, "numerical_pass": False,
-                "error": "四返回值缺失"}
+                "error": f"{expected_returns} 返回值契约缺失"}
+    # 复审 #81 第 3 点: 六返回值契约逐项核对（形状/dtype/长度值）
+    if expected_returns == 6:
+        rets = entry.get("returns")
+        try:
+            out_m, lse_m, seed_m, off_m, mq_m, mk_m = rets
+            if len(out_m["shape"]) != 4 or len(lse_m["shape"]) != 3:
+                return {"call_ok": True, "numerical_pass": False,
+                        "error": "out/lse 维度契约不符"}
+            if seed_m["shape"] != [] or off_m["shape"] != []:
+                return {"call_ok": True, "numerical_pass": False,
+                        "error": "philox seed/offset 应为 0 维"}
+            if seed_m["dtype"] != "torch.int64" \
+                    or off_m["dtype"] != "torch.int64":
+                return {"call_ok": True, "numerical_pass": False,
+                        "error": "philox seed/offset 应为 int64 标量"}
+            ms = entry.get("max_seqlen")
+            if not (isinstance(ms, list) and len(ms) == 2
+                    and all(isinstance(v, int) for v in ms)
+                    and ms[0] > 0 and ms[1] > 0):
+                return {"call_ok": True, "numerical_pass": False,
+                        "error": "max_seqlen 契约不符"}
+            # 长度值与实际序列一致（dense: out BSHD 的 S、lse (B,H,S) 的 S）
+            out_shape = out_m["shape"]
+            lse_shape = lse_m["shape"]
+            if (out_shape[1] != ms[0] or lse_shape[2] != ms[0]
+                    or ms[1] <= 0):
+                return {"call_ok": True, "numerical_pass": False,
+                        "error": (f"max_seqlen={ms} 与实际序列长 "
+                                  f"out={out_shape}, lse={lse_shape} 不一致")}
+            if not (entry.get("out_dtype") and entry.get("lse_dtype")):
+                return {"call_ok": True, "numerical_pass": False,
+                        "error": "out/lse dtype 缺失"}
+        except (ValueError, KeyError, TypeError):
+            return {"call_ok": True, "numerical_pass": False,
+                    "error": "六返回值元数据不完整"}
     if not entry.get("out_dtype") or not entry.get("lse_dtype"):
         return {"call_ok": True, "numerical_pass": False,
                 "error": "output/LSE dtype 缺失"}
@@ -463,11 +564,167 @@ def item_sdpa_route():
     return out
 
 
+# 命令级负例注入（复审 #81 三轮表 3：测试专用；正常采集不设置
+# PROBE_A1_INJECT）。模式:
+#   fail       → 直调抛异常（用例失败）
+#   drop       → 缺例（causal 用例不执行）
+#   bad_out_dtype → output 返回 fp32（与输入 fp16 dtype 不符）
+#   bad_lse_dtype → LSE 返回 fp64（契约要求 fp32）
+#   bad_k_len     → max_seqlen_batch_k 返回 1（与实际 Sk=64 不符）
+def _maybe_inject(raw_list, dn, causal=False):
+    """负例注入: 直接修改**真实返回值**（返回值元数据由 _t 现场采集，
+    contract 校验据此判定）——ok/all_pass 全部由真实校验逻辑计算,
+    不存在手工置 False 的旁路（复审 #81 四轮）。"""
+    import torch as _t_mod
+    inject = os.environ.get("PROBE_A1_INJECT")
+    if not inject:
+        return
+    if inject == "fail" and dn == "fp16" and not causal:
+        raise RuntimeError("injected failure (PROBE_A1_INJECT=fail)")
+    if inject == "bad_out_dtype":
+        raw_list[0] = raw_list[0].to(_t_mod.float32)
+    elif inject == "bad_lse_dtype":
+        # NPU 不支持 double（dtype cast 回 float 的平台限制）→
+        # 负例张量移到 CPU 再转 fp64（contract 仅核对 dtype/形状元数据）
+        raw_list[1] = raw_list[1].to("cpu").to(_t_mod.float64)
+    elif inject == "bad_k_len":
+        raw_list[5] = 1
+
+
+EXPECTED_A1_CASES = {"base_fp16", "base_bf16", "base_fp32", "causal_fp16"}
+
+
+def gate_a1_registered(result):
+    """a1_registered 项的统一判定（单项/整组命令共用；复审 #81 三轮）。
+
+    返回 (rc, gate_failed)：rc=0 当且仅当四组预期用例齐全且全部
+    numerical_pass（含六返回值契约核对）。
+    """
+    cases = (result or {}).get("cases") or {}
+    missing = sorted(EXPECTED_A1_CASES - set(cases))
+    failed = sorted(k for k, v in cases.items() if not v.get("ok"))
+    all_pass = bool((result or {}).get("all_pass"))
+    if missing or failed or not all_pass:
+        rc = 1
+        gate_failed = failed or missing or ["缺例"]
+    else:
+        rc = 0
+        gate_failed = []
+    return rc, gate_failed
+
+
+def item_a1_registered():
+    """A1 适配注册后直调六返回值主入口（issue #73 收尾验证）。
+
+    注册 `ops/efficient_attention`（双键）后，稠密 BSHD 小张量直调
+    `torch.ops.aten._efficient_attention_forward.default`；记录六返回值
+    契约、输出/有效区 LSE vs CPU fp64、以及调度路径。
+    """
+    torch = _torch()
+    sys.path.insert(0, str(ROOT))
+    import importlib.util
+
+    reg_path = ROOT / "ops" / "efficient_attention" / "register.py"
+    # register.py 为脚本态导入（from kernel import ascend910）→ 需要把
+    # 该算子 OP_DIR 放到 sys.path[0] 并清 kernel 裸名缓存
+    op_dir = reg_path.parent
+    for name in [n for n in list(sys.modules)
+                 if n == "kernel" or n.startswith("kernel.")]:
+        del sys.modules[name]
+    sys.path.insert(0, str(op_dir))
+    spec = importlib.util.spec_from_file_location("_probe_effattn_reg",
+                                                  reg_path)
+    reg = importlib.util.module_from_spec(spec)
+    sys.modules["_probe_effattn_reg"] = reg
+    spec.loader.exec_module(reg)
+    sys.path.remove(str(op_dir))
+    lib = reg.register_a1("AutogradPrivateUse1")
+    out = {"registered": True, "dispatch_key": "AutogradPrivateUse1",
+           "dispatch_path": ("A1 双键 → ops/efficient_attention/"
+                             "kernel/ascend910 组装 → "
+                             "flag_gems _scaled_dot_product_efficient_attention"),
+           "cases": {}}
+    for dn in ("fp16", "bf16", "fp32"):
+        B, S, H, D = 2, 64, 4, 32
+        q = _rand((B, S, H, D), dn, 2000)
+        k = _rand((B, S, H, D), dn, 2001)
+        v = _rand((B, S, H, D), dn, 2002)
+        try:
+            raw = list(torch.ops.aten._efficient_attention_forward.default(
+                q, k, v, None, None, None, None, None, 0.0, 0, True))
+            _maybe_inject(raw, dn)
+            raw = tuple(raw)
+            ref, ref_lse = _attn_ref(q.transpose(1, 2), k.transpose(1, 2),
+                                     v.transpose(1, 2))
+            entry = {
+                "n_returns": len(raw),
+                "returns": [_t(x) for x in raw],
+                "out_dtype": str(raw[0].dtype),
+                "lse_dtype": str(raw[1].dtype),
+                "out_shape": list(raw[0].shape),
+                "lse_shape": list(raw[1].shape),
+                "max_seqlen": [int(raw[4]), int(raw[5])],
+                "philox_seed": _t(raw[2]), "philox_offset": _t(raw[3]),
+                "out_vs_ref": _absrel(raw[0].transpose(1, 2), ref),
+                "lse_vs_ref_natural_log": _absrel(
+                    raw[1].float().cpu().double(), ref_lse),
+            }
+            verdict = _numerical_with_contract(
+                entry, expected_returns=6,
+                q_meta={"shape": [B, S, H, D], "dtype": str(q.dtype)},
+                k_meta={"shape": [B, S, H, D], "dtype": str(k.dtype)})
+            entry["contract_errors"] = verdict["contract_errors"]
+            entry["numerical_pass"] = verdict["numerical_pass"]
+            entry["ok"] = verdict["numerical_pass"]
+            out["cases"][f"base_{dn}"] = entry
+        except Exception as e:  # noqa: BLE001
+            out["cases"][f"base_{dn}"] = {
+                "ok": False, "error": f"{type(e).__name__}: {str(e)[:300]}"}
+    # causal
+    if os.environ.get("PROBE_A1_INJECT") == "drop":
+        # 负例回归: 缺例（causal 用例不执行 → cases 少一项）
+        return out
+    try:
+        q = _rand((2, 64, 4, 32), "fp16", 2010)
+        k = _rand((2, 64, 4, 32), "fp16", 2011)
+        v = _rand((2, 64, 4, 32), "fp16", 2012)
+        raw = list(torch.ops.aten._efficient_attention_forward.default(
+            q, k, v, None, None, None, None, None, 0.0, 1, True))
+        _maybe_inject(raw, "fp16", causal=True)
+        raw = tuple(raw)
+        ref, ref_lse = _attn_ref(q.transpose(1, 2), k.transpose(1, 2),
+                                 v.transpose(1, 2), causal=True)
+        entry = {
+            "n_returns": len(raw), "returns": [_t(x) for x in raw],
+            "out_dtype": str(raw[0].dtype), "lse_dtype": str(raw[1].dtype),
+            "out_shape": list(raw[0].shape), "lse_shape": list(raw[1].shape),
+            "max_seqlen": [int(raw[4]), int(raw[5])],
+            "out_vs_ref": _absrel(raw[0].transpose(1, 2), ref),
+            "lse_vs_ref_natural_log": _absrel(
+                raw[1].float().cpu().double(), ref_lse),
+        }
+        verdict = _numerical_with_contract(
+            entry, expected_returns=6,
+            q_meta={"shape": [2, 64, 4, 32], "dtype": str(q.dtype)},
+            k_meta={"shape": [2, 64, 4, 32], "dtype": str(k.dtype)})
+        entry["contract_errors"] = verdict["contract_errors"]
+        entry["numerical_pass"] = verdict["numerical_pass"]
+        entry["ok"] = verdict["numerical_pass"]
+        out["cases"]["causal_fp16"] = entry
+    except Exception as e:  # noqa: BLE001
+        out["cases"]["causal_fp16"] = {
+            "ok": False, "error": f"{type(e).__name__}: {str(e)[:300]}"}
+    out["all_pass"] = all(v.get("ok") for v in out["cases"].values())
+    out["gate"] = "all_pass"
+    return out
+
+
 ITEM_FUNCS = {
     "env": item_env,
     "schemas": item_schemas,
     "native": item_native,
     "flaggems": item_flaggems,
+    "a1_registered": item_a1_registered,
     "sdpa_route": item_sdpa_route,
 }
 
@@ -479,9 +736,14 @@ def main() -> int:
     args = ap.parse_args()
     if args.item:
         try:
+            result = ITEM_FUNCS[args.item]()
             print("PROBE_JSON " + json.dumps(
-                {"item": args.item, "result": ITEM_FUNCS[args.item]()},
-                ensure_ascii=False))
+                {"item": args.item, "result": result}, ensure_ascii=False))
+            # 单项与整组命令复用同一判定（复审 #81 三轮表 3）：
+            # a1_registered 四组预期用例任一失败/缺例/契约错误 → 非零
+            if args.item == "a1_registered":
+                rc_gate, _ = gate_a1_registered(result)
+                return rc_gate
             return 0
         except Exception:  # noqa: BLE001
             traceback.print_exc()
@@ -511,6 +773,12 @@ def main() -> int:
         rec = json.loads(line[-1][len("PROBE_JSON "):]) if line else {
             "item": name, "error": (proc.stderr or proc.stdout)[-1500:]}
         rec["rc"] = proc.returncode
+        # 已声明支持的用例失败/缺例 → 非零（复审 #81 第 3 点; JSON 保留）
+        if name == "a1_registered":
+            rc_gate, gate_failed = gate_a1_registered(rec.get("result"))
+            if rc_gate != 0:
+                rec["rc"] = rc_gate
+                rec["gate_failed"] = gate_failed
         payload["items"][name] = rec
         failed += proc.returncode != 0
         print(f"[{name}] rc={proc.returncode}")

@@ -1,0 +1,226 @@
+{
+  "op": "sdpa_math",
+  "profile": "cambricon",
+  "consumer_type": "vllm-enginecore",
+  "tier": "C2",
+  "dispatch_key": "AutogradPrivateUse1",
+  "platform": "mlu590",
+  "scope": "ordinary causal prefill only; decode and cache management native",
+  "impl": "mlu590",
+  "run_id": "run_a82ec061e12f41a6b03caac1a22a5579",
+  "script_version": "v6-same-math-audit",
+  "script_sha256": "8a477cefdc4a614a74679a2fff033e062a6b01abef022d8b9309e5d548f7b9a1",
+  "status": "PASS",
+  "model": "/workspace/FlagOS-OP/models/Qwen2.5-0.5B-Instruct",
+  "model_impl": "auto (vLLM default)",
+  "explicit_path": "TMOFlashAttentionImpl.forward -> dense prefill mlu_ops.flash_attention adapter -> aten::_scaled_dot_product_attention_math -> A1 mlu590 in inject only",
+  "baseline_path": "same dense MATH adapter without A1",
+  "prompt_ids": [
+    1,
+    5,
+    6,
+    7
+  ],
+  "max_tokens": 8,
+  "seed": 20260823,
+  "dtype": "float16",
+  "warmup": 1,
+  "repeats": 5,
+  "date": "2026-12-17",
+  "commit_hint": "1f29613fa39c9a11a80e1affec4849f270c75699",
+  "source": {
+    "commit": "1f29613fa39c9a11a80e1affec4849f270c75699",
+    "script_path": "ops/sdpa_math/script/e2e_vllm_c2_mlu590.py",
+    "tracked_clean": true,
+    "script_sha256": "8a477cefdc4a614a74679a2fff033e062a6b01abef022d8b9309e5d548f7b9a1"
+  },
+  "script_copy": "collector.py.txt",
+  "full_evidence": "evidence.json",
+  "timing": "median blocking LLM.generate, includes instrumentation",
+  "baseline": {
+    "token_ids": [
+      [
+        16,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15
+      ]
+    ],
+    "prompt_token_ids": [
+      [
+        1,
+        5,
+        6,
+        7
+      ]
+    ],
+    "aten_hits": {
+      "aten::_scaled_dot_product_attention_math": 0
+    },
+    "elapsed_s": 0.24737345427274704,
+    "aten_hits_by_pid": {
+      "9606": 0,
+      "9780": 0,
+      "9781": 0
+    },
+    "count_shards": [
+      "baseline/aten_hits.9606",
+      "baseline/aten_hits.9780",
+      "baseline/aten_hits.9781"
+    ],
+    "event_files": [
+      "baseline/events.9606.jsonl",
+      "baseline/events.9780.jsonl",
+      "baseline/events.9781.jsonl"
+    ],
+    "processes": {
+      "9606": {
+        "ppid": 9600,
+        "launch_kind": "launcher",
+        "launcher": true,
+        "prefill_calls": 0,
+        "a1_hits": 0,
+        "event_count": 2
+      },
+      "9780": {
+        "ppid": 9606,
+        "launch_kind": "resource_tracker",
+        "launcher": false,
+        "prefill_calls": 0,
+        "a1_hits": 0,
+        "event_count": 2
+      },
+      "9781": {
+        "ppid": 9606,
+        "launch_kind": "spawn_main",
+        "launcher": false,
+        "prefill_calls": 168,
+        "a1_hits": 0,
+        "event_count": 177
+      }
+    }
+  },
+  "injected": {
+    "token_ids": [
+      [
+        16,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15
+      ]
+    ],
+    "prompt_token_ids": [
+      [
+        1,
+        5,
+        6,
+        7
+      ]
+    ],
+    "aten_hits": {
+      "aten::_scaled_dot_product_attention_math": 168
+    },
+    "elapsed_s": 0.26381470169872046,
+    "aten_hits_by_pid": {
+      "10336": 0,
+      "10510": 0,
+      "10511": 168,
+      "10973": 0
+    },
+    "count_shards": [
+      "inject/aten_hits.10336",
+      "inject/aten_hits.10510",
+      "inject/aten_hits.10511",
+      "inject/aten_hits.10973"
+    ],
+    "event_files": [
+      "inject/events.10336.jsonl",
+      "inject/events.10510.jsonl",
+      "inject/events.10511.jsonl",
+      "inject/events.10973.jsonl"
+    ],
+    "processes": {
+      "10336": {
+        "ppid": 9600,
+        "launch_kind": "launcher",
+        "launcher": true,
+        "prefill_calls": 0,
+        "a1_hits": 0,
+        "event_count": 2
+      },
+      "10510": {
+        "ppid": 10336,
+        "launch_kind": "resource_tracker",
+        "launcher": false,
+        "prefill_calls": 0,
+        "a1_hits": 0,
+        "event_count": 2
+      },
+      "10511": {
+        "ppid": 10336,
+        "launch_kind": "spawn_main",
+        "launcher": false,
+        "prefill_calls": 168,
+        "a1_hits": 168,
+        "event_count": 177
+      },
+      "10973": {
+        "ppid": 1,
+        "launch_kind": "other",
+        "launcher": false,
+        "prefill_calls": 0,
+        "a1_hits": 0,
+        "event_count": 2
+      }
+    }
+  },
+  "assertions": {
+    "baseline_worker_observed": true,
+    "baseline_zero_injection": true,
+    "math_hits_gt_0": true,
+    "injected_worker_business_phase_hits": true,
+    "dispatcher_native_baseline_and_injected_changed": true,
+    "same_prompts": true,
+    "same_path_geometry_each_phase": true,
+    "output_tokens_match": true
+  },
+  "injection_hits": {
+    "baseline": 0,
+    "inject": 168
+  },
+  "business_phase_a1_hits": {
+    "baseline": {
+      "correctness": 0,
+      "warmup_0": 0,
+      "measured_0": 0,
+      "measured_1": 0,
+      "measured_2": 0,
+      "measured_3": 0,
+      "measured_4": 0
+    },
+    "inject": {
+      "correctness": 24,
+      "warmup_0": 24,
+      "measured_0": 24,
+      "measured_1": 24,
+      "measured_2": 24,
+      "measured_3": 24,
+      "measured_4": 24
+    }
+  },
+  "performance": {
+    "inject_over_baseline_math": 1.0664632649218933,
+    "speedup": 0.9376788051609438,
+    "gate": "not_required",
+    "baseline_median_s": 0.24737345427274704,
+    "injected_median_s": 0.26381470169872046
+  }
+}

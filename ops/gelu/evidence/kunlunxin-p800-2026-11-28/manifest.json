@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "operator": "aten.gelu",
+  "date": "2026-11-28",
+  "source_code_commit": "9c1b3b4ed1958060f38ae1b73e02cedc9b3e542a",
+  "integration_base": "dd4aece",
+  "profile": "p800-liyanz-gelu-local (uncommitted device-only alias)",
+  "standard_software_lock": "p800-kunlunxin-gems5",
+  "physical_device": "original evidence XPU 1; sync validation XPU 2",
+  "torch_device": "cuda:0",
+  "visible_devices": "original 1; sync validation 2",
+  "container": "liyanz-flaggems-p800",
+  "container_image": "sha256:e180a0dd4267ebdfbce4ea5434710870a6ea7e96118457538cc02442907d54b1",
+  "source_issue": "https://github.com/FLAG-OP/FlagOS-OP/blob/main/docs/known-issues.md#13-flaggems-geluapproximatetanh-在本栈链接失败",
+  "summary": {
+    "kernel": "PASS: 148 cases",
+    "op": "PASS: 14 intercepted calls / 10 valid combinations",
+    "c1": "PASS: 6/6",
+    "golden": "PASS: 360/360",
+    "performance": "COLLECTED: 72/72",
+    "throughput_tanh_triton_native_ratio": "0.597334-0.662507"
+  },
+  "sync_validation_2026_12_04": {
+    "base": "upstream/main dd4aece",
+    "kernel": "PASS: 148 cases, max_abs 6.103515625e-05",
+    "op": "PASS: 14 intercepted / 10 valid",
+    "c1": "PASS: 6/6",
+    "latest_upstream_forward_golden": "PASS: 108/108, observed 6, backward skipped 36",
+    "xpu0_attempt": "RUNTIME_FAIL: error 299 / NOC idle timeout",
+    "xpu2_attempt": "PASS"
+  },
+  "files": [
+    {"path": "three_level_sync_2026-12-04.log", "sha256": "926c866762692a627be25dea27f99357f56be9bbd73eb9fc6bfdcfd5e217ef66", "status": "RUNTIME_FAIL_XPU0_ERROR_299"},
+    {"path": "three_level_sync_xpu2_2026-12-04.log", "sha256": "a173fce81b792373f0c96604878e5d1c4c6460e85feaf0dc579920d9a266efd1", "status": "PASS"},
+    {"path": "golden_sync_xpu2_2026-12-04.log", "sha256": "3fb8bf8ffd7bef77f55ec483eb1a5a535f566495d66b7493997a5e8c1c858e10", "status": "PASS_FORWARD_108_OF_108"},
+    {"path": "unit.log", "sha256": "5dbaa8376b1418384875d88edfb1a56cf2c284af8868101e18d3ad4229b46921"},
+    {"path": "kernel_level.log", "sha256": "67ec2918825225e6e9cb7a797462cc4839e9cf5d88311f341038bed5fda98232"},
+    {"path": "three_level.log", "sha256": "c285b38c8e09517f93912dac63b69abe37fc54d605dbd2931803a89f48077ec7"},
+    {"path": "golden_triton.log", "sha256": "5b6428d9b1e3e1fe6e0af6c29ab7de1573ab9de5f60bf952ab5d12bbb2c6479d"},
+    {"path": "bench_matrix.log", "sha256": "897d620ba931243e623b72aad00001ea0b7ea02dc544ba391e0b7fc898e33c8e"},
+    {"path": "bench_matrix.json", "sha256": "f9032f6aaee60aa475698f2c958da7a739a74a74c5747298762edd0769bf3673"},
+    {"path": "dispatch_none.log", "sha256": "d257bb35c500cf7099678484be0c379d623f1312b0276c47d0ee0a0c753ca97d"},
+    {"path": "dispatch_tanh.log", "sha256": "70b5bedaae6f21a0c3375cbfe0f95d030800f68d9ddf98bdf8dafbc4902befb9"},
+    {"path": "golden_triton.missing-prerequisite.log", "sha256": "4b7f0280d00765119f841f92f14f767c02dd7024c42158e067da6c5d029f796a", "status": "NOT_EXECUTED_MISSING_GOLDEN"},
+    {"path": "three_level.unsupported-local-profile.log", "sha256": "f6f341863f5d1255cc566f0cc1bb6fe9d311752ed2b7e99ba65a504b66402bc2", "status": "BLOCKED_BEFORE_OP_BY_PROFILE_GUARD"}
+  ]
+}

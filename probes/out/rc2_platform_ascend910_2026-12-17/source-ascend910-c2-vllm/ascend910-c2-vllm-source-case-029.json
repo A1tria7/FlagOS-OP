@@ -1,0 +1,16 @@
+{
+  "returncode": 0,
+  "timed_out": false,
+  "stdout": "",
+  "stderr": "/usr/local/python3.11.15/lib/python3.11/site-packages/torch/autograd/__init__.py:230: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at ../torch_npu/csrc/aten/common/TensorFactories.cpp:340.)\n  torch.ones_like(out, memory_format=torch.preserve_format)\n",
+  "result": {
+    "ok": true,
+    "consumer": "mini-attention (QK^T/AV via matmul, bf16)",
+    "out_diff": 0.0,
+    "continuation_match": true,
+    "grad_max_diff": 0.0,
+    "matmul_calls": 16,
+    "source_profile": "ascend910",
+    "selected_environment": "ascend910-c2-vllm"
+  }
+}

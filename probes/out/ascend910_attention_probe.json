@@ -5,8 +5,8 @@
     73
   ],
   "device": "npu:0",
-  "collected_at": "2026-12-08T13:43:03.645282+00:00",
-  "git_commit": "387e66cdd9180e61633debf0a17310e679a1a6dc",
+  "collected_at": "2026-12-10T13:45:46.850202+00:00",
+  "git_commit": "70caefc07ebf0deb68673d8662f4a20fbf5d4e07",
   "items": {
     "env": {
       "item": "env",
@@ -25,8 +25,8 @@
           "NPU   Name                | Health        | Power(W)             Temp(C)                 Hugepages-Usage(page)",
           "Chip  Phy-ID              | Bus-Id        | AICore(%)            Memory-Usage(MB)        HBM-Usage(MB)",
           "===========================+===============+======================================================================",
-          "0     Ascend910           | OK            | 160.8                32                      0    / 0",
-          "0     0                   | 0000:9D:00.0  | 0                    0    / 0                51200/ 65536"
+          "0     Ascend910           | OK            | 176.3                32                      0    / 0",
+          "0     0                   | 0000:9D:00.0  | 0                    0    / 0                4043 / 65536"
         ]
       },
       "rc": 0
@@ -534,12 +534,347 @@
         },
         "_flash_attention_forward": {
           "ok": false,
-          "error": "ValueError: Expected a npu device, but got: cuda\n[ERROR] 2026-12-08-21:43:37 (PID:3749107, Device:0, RankID:-1) ERR00003 PTA invalid value"
+          "error": "ValueError: Expected a npu device, but got: cuda\n[ERROR] 2026-12-10-21:46:20 (PID:1926303, Device:0, RankID:-1) ERR00003 PTA invalid value"
         },
         "_scaled_dot_product_flash_attention": {
           "ok": false,
-          "error": "ValueError: Expected a npu device, but got: cuda\n[ERROR] 2026-12-08-21:43:37 (PID:3749107, Device:0, RankID:-1) ERR00003 PTA invalid value"
+          "error": "ValueError: Expected a npu device, but got: cuda\n[ERROR] 2026-12-10-21:46:20 (PID:1926303, Device:0, RankID:-1) ERR00003 PTA invalid value"
         }
+      },
+      "rc": 0
+    },
+    "a1_registered": {
+      "item": "a1_registered",
+      "result": {
+        "registered": true,
+        "dispatch_key": "AutogradPrivateUse1",
+        "dispatch_path": "A1 双键 → ops/efficient_attention/kernel/ascend910 组装 → flag_gems _scaled_dot_product_efficient_attention",
+        "cases": {
+          "base_fp16": {
+            "n_returns": 6,
+            "returns": [
+              {
+                "shape": [
+                  2,
+                  64,
+                  4,
+                  32
+                ],
+                "dtype": "torch.float16",
+                "stride": [
+                  8192,
+                  128,
+                  32,
+                  1
+                ]
+              },
+              {
+                "shape": [
+                  2,
+                  4,
+                  64
+                ],
+                "dtype": "torch.float32",
+                "stride": [
+                  256,
+                  64,
+                  1
+                ]
+              },
+              {
+                "shape": [],
+                "dtype": "torch.int64",
+                "stride": []
+              },
+              {
+                "shape": [],
+                "dtype": "torch.int64",
+                "stride": []
+              },
+              64,
+              64
+            ],
+            "out_dtype": "torch.float16",
+            "lse_dtype": "torch.float32",
+            "out_shape": [
+              2,
+              64,
+              4,
+              32
+            ],
+            "lse_shape": [
+              2,
+              4,
+              64
+            ],
+            "max_seqlen": [
+              64,
+              64
+            ],
+            "philox_seed": {
+              "shape": [],
+              "dtype": "torch.int64",
+              "stride": []
+            },
+            "philox_offset": {
+              "shape": [],
+              "dtype": "torch.int64",
+              "stride": []
+            },
+            "out_vs_ref": {
+              "max_abs": 0.00035682764520705845,
+              "rel": 0.00033146133895944863
+            },
+            "lse_vs_ref_natural_log": {
+              "max_abs": 6.155999656698441e-07,
+              "rel": 1.1518547088521479e-07
+            },
+            "contract_errors": [],
+            "numerical_pass": true,
+            "ok": true
+          },
+          "base_bf16": {
+            "n_returns": 6,
+            "returns": [
+              {
+                "shape": [
+                  2,
+                  64,
+                  4,
+                  32
+                ],
+                "dtype": "torch.bfloat16",
+                "stride": [
+                  8192,
+                  128,
+                  32,
+                  1
+                ]
+              },
+              {
+                "shape": [
+                  2,
+                  4,
+                  64
+                ],
+                "dtype": "torch.float32",
+                "stride": [
+                  256,
+                  64,
+                  1
+                ]
+              },
+              {
+                "shape": [],
+                "dtype": "torch.int64",
+                "stride": []
+              },
+              {
+                "shape": [],
+                "dtype": "torch.int64",
+                "stride": []
+              },
+              64,
+              64
+            ],
+            "out_dtype": "torch.bfloat16",
+            "lse_dtype": "torch.float32",
+            "out_shape": [
+              2,
+              64,
+              4,
+              32
+            ],
+            "lse_shape": [
+              2,
+              4,
+              64
+            ],
+            "max_seqlen": [
+              64,
+              64
+            ],
+            "philox_seed": {
+              "shape": [],
+              "dtype": "torch.int64",
+              "stride": []
+            },
+            "philox_offset": {
+              "shape": [],
+              "dtype": "torch.int64",
+              "stride": []
+            },
+            "out_vs_ref": {
+              "max_abs": 0.003451844020466943,
+              "rel": 0.0032119942712449056
+            },
+            "lse_vs_ref_natural_log": {
+              "max_abs": 6.213367438334672e-07,
+              "rel": 1.1618264689019026e-07
+            },
+            "contract_errors": [],
+            "numerical_pass": true,
+            "ok": true
+          },
+          "base_fp32": {
+            "n_returns": 6,
+            "returns": [
+              {
+                "shape": [
+                  2,
+                  64,
+                  4,
+                  32
+                ],
+                "dtype": "torch.float32",
+                "stride": [
+                  8192,
+                  128,
+                  32,
+                  1
+                ]
+              },
+              {
+                "shape": [
+                  2,
+                  4,
+                  64
+                ],
+                "dtype": "torch.float32",
+                "stride": [
+                  256,
+                  64,
+                  1
+                ]
+              },
+              {
+                "shape": [],
+                "dtype": "torch.int64",
+                "stride": []
+              },
+              {
+                "shape": [],
+                "dtype": "torch.int64",
+                "stride": []
+              },
+              64,
+              64
+            ],
+            "out_dtype": "torch.float32",
+            "lse_dtype": "torch.float32",
+            "out_shape": [
+              2,
+              64,
+              4,
+              32
+            ],
+            "lse_shape": [
+              2,
+              4,
+              64
+            ],
+            "max_seqlen": [
+              64,
+              64
+            ],
+            "philox_seed": {
+              "shape": [],
+              "dtype": "torch.int64",
+              "stride": []
+            },
+            "philox_offset": {
+              "shape": [],
+              "dtype": "torch.int64",
+              "stride": []
+            },
+            "out_vs_ref": {
+              "max_abs": 3.96230037114087e-07,
+              "rel": 3.6812845809730944e-07
+            },
+            "lse_vs_ref_natural_log": {
+              "max_abs": 5.973053971430886e-07,
+              "rel": 1.117670423268099e-07
+            },
+            "contract_errors": [],
+            "numerical_pass": true,
+            "ok": true
+          },
+          "causal_fp16": {
+            "n_returns": 6,
+            "returns": [
+              {
+                "shape": [
+                  2,
+                  64,
+                  4,
+                  32
+                ],
+                "dtype": "torch.float16",
+                "stride": [
+                  8192,
+                  128,
+                  32,
+                  1
+                ]
+              },
+              {
+                "shape": [
+                  2,
+                  4,
+                  64
+                ],
+                "dtype": "torch.float32",
+                "stride": [
+                  256,
+                  64,
+                  1
+                ]
+              },
+              {
+                "shape": [],
+                "dtype": "torch.int64",
+                "stride": []
+              },
+              {
+                "shape": [],
+                "dtype": "torch.int64",
+                "stride": []
+              },
+              64,
+              64
+            ],
+            "out_dtype": "torch.float16",
+            "lse_dtype": "torch.float32",
+            "out_shape": [
+              2,
+              64,
+              4,
+              32
+            ],
+            "lse_shape": [
+              2,
+              4,
+              64
+            ],
+            "max_seqlen": [
+              64,
+              64
+            ],
+            "out_vs_ref": {
+              "max_abs": 0.0010094597606005173,
+              "rel": 0.00031649932481779845
+            },
+            "lse_vs_ref_natural_log": {
+              "max_abs": 5.356988861393575e-07,
+              "rel": 1.0132178775684597e-07
+            },
+            "contract_errors": [],
+            "numerical_pass": true,
+            "ok": true
+          }
+        },
+        "all_pass": true,
+        "gate": "all_pass"
       },
       "rc": 0
     },

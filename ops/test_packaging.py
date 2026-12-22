@@ -23,7 +23,11 @@ import os
 os.environ.setdefault("SDPA_DISPATCH_MODE", "auto")
 from ops.sdpa.kernel.auto_dispatch import install_patch, stats, reset_stats
 install_patch()
-emb_register_a1("AutogradPrivateUse1", platform="ascend910")
+# 复审 #41: 保存注册 Library 并接入 counter——注册对象释放后可能出现
+# "误差为 0、命中计数为 0" 的假通过；emb_lib 必须存活到 F.embedding 完成
+emb_counter = {}
+emb_lib = emb_register_a1("AutogradPrivateUse1", counter=emb_counter,
+                          platform="ascend910")
 print("[2] sdpa patch + embedding aten 注册 同进程 OK")
 
 # ── 3. 端到端消费: 两算子都被接管且数值正确 ──
@@ -56,7 +60,11 @@ err_s = (oS.float() - rS.float()).abs().max().item()
 assert err_e == 0.0, f"embedding err {err_e}"
 assert err_s < 2e-2, f"sdpa 小S err {err_s}"
 assert stats["routed_native"] >= 1 and stats["routed_triton"] >= 1, stats
-print(f"[3] 双算子消费 OK: embedding err={err_e}, sdpa 小S err={err_s:.2e}")
+# 复审 #41: 实际命中纳入断言——注册实现必须真的被消费
+assert emb_counter.get("n", 0) >= 1, \
+    f"embedding 命中计数 {emb_counter.get('n', 0)} < 1（注册可能未生效）"
+print(f"[3] 双算子消费 OK: embedding err={err_e}, sdpa 小S err={err_s:.2e}, "
+      f"embedding hits={emb_counter['n']}")
 print(f"    sdpa 路由: native={stats['routed_native']} "
       f"triton={stats['routed_triton']}")
 

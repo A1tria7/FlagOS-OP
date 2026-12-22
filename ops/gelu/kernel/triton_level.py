@@ -34,6 +34,9 @@ import torch
 import triton
 import triton.language as tl
 
+PLATFORM = "thead-ppu"          # 平台标识（与各 kernel 模块约定一致;
+                                # register_a1 经 backend.PLATFORM 绑定）
+
 _FALLBACK_KEYSET = torch._C.DispatchKeySet(torch._C.DispatchKey.CUDA)
 _SUPPORTED = (torch.float32, torch.float16, torch.bfloat16)
 _INT32_MAX = 2**31 - 1
@@ -223,3 +226,8 @@ def gelu_backward_triton(
     with _device_ctx(self.device):  # ← 硬约束 #11
         _launch(bwd, n, grad_output, self, dx)
     return dx
+
+
+# 多平台 facade 的中性别名（kernel/platform.py 路由; p800_kunlunxin 同款）
+gelu = gelu_triton
+gelu_backward = gelu_backward_triton

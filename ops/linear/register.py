@@ -17,6 +17,7 @@
 # TP 多 worker 并发写竞争（docs/testing.md「pid 分片」）。
 from __future__ import annotations
 
+import importlib.util
 import json
 import os
 
@@ -28,6 +29,7 @@ COUNT_FILE = f"{_COUNT_BASE}.{os.getpid()}" if _COUNT_BASE else None
 
 _LIB = None
 _KERNEL = None          # 注册时绑定的平台 backend 模块（中性 API）
+_PLATFORM = None
 
 
 def _kernel():
@@ -42,11 +44,13 @@ def _kernel():
 
 
 def _kfn(name):
-    """中性函数名 → backend 函数（thead 保留 *_ppu 历史命名）。"""
+    """中性函数名 → backend 函数（thead 保留 *_ppu 历史命名;
+    p800 直调为 *_p800_direct, issue #64）。"""
     mod = _kernel()
     candidates = [name, f"{name}_ppu"]
     if "_direct" in name:
         candidates.append(name.replace("_direct", "_ppu_direct", 1))
+        candidates.append(name.replace("_direct", "_p800_direct", 1))
     for candidate in candidates:
         fn = getattr(mod, candidate, None)
         if fn is not None:
@@ -56,9 +60,11 @@ def _kfn(name):
 
 try:  # 包态: ops.linear.kernel.*
     from .kernel import ascend910 as _ascend
+    from .kernel import p800_kunlunxin as _p800
     from .kernel import thead_ppu as _thead
 except ImportError:  # 脚本态: OP_DIR 在 sys.path（injection 同款）
     from kernel import ascend910 as _ascend
+    from kernel import p800_kunlunxin as _p800
     from kernel import thead_ppu as _thead
 
 
@@ -76,8 +82,33 @@ def _bump() -> None:
             json.dump(counts, f)
 
 
-# ── 平台选择（thead-ppu 首平台 + ascend910, issue #72）──
-_BACKENDS = {"thead-ppu": _thead, "ascend910": _ascend}
+# ── 平台选择（thead-ppu 首平台 + ascend910 + p800-kunlunxin, #72/#64）──
+_BACKENDS = {"thead-ppu": _thead, "ascend910": _ascend,
+             "p800-kunlunxin": _p800}
+
+# AutogradCUDA/CUDA 双候选（XMLIR 伪装 CUDA / PPU CUDA 兼容层）进程级缓存——
+# 栈身份进程内不变（T1 教训: 无缓存的 find_spec 路由 80-100µs/调用）。
+_CUDA_IMPL = None
+
+
+def _cuda_backend():
+    global _CUDA_IMPL
+    if _CUDA_IMPL is not None:
+        return _CUDA_IMPL
+    if importlib.util.find_spec("torch_xmlir") is not None:
+        try:
+            import torch_xmlir  # noqa: F401
+
+            _CUDA_IMPL = _p800
+            return _CUDA_IMPL
+        except Exception:
+            pass
+    if _thead._has_ppu_stack():
+        _CUDA_IMPL = _thead
+        return _CUDA_IMPL
+    raise RuntimeError(
+        "AutogradCUDA/CUDA 需要 torch_xmlir（P800）或 PPU 栈（thead），"
+        "当前环境两者皆无（或显式传 platform=）")
 
 
 def _backend_for(dispatch_key: str | None, platform=None):
@@ -88,7 +119,7 @@ def _backend_for(dispatch_key: str | None, platform=None):
                 "（新平台接入见 ops/sdpa/PLATFORM.md §5 范式）")
         return _BACKENDS[platform]
     if dispatch_key in ("AutogradCUDA", "CUDA"):
-        return _thead
+        return _cuda_backend()
     if dispatch_key in ("AutogradPrivateUse1", "PrivateUse1"):
         return _ascend
     raise RuntimeError(
@@ -101,6 +132,8 @@ def _probe_ok(backend) -> bool:
         return _ascend._has_ascend_stack()
     if not torch.cuda.is_available():
         return False
+    if backend is _p800:
+        return _p800._has_kunlunxin_stack()
     try:
         return any(
             "PPU" in torch.cuda.get_device_name(i)
@@ -218,13 +251,13 @@ def register_a1(dispatch_key: str = "AutogradCUDA",
     counter: 可选 dict, 命中计数写入 counter["n"]（op 层拦截验证）。
     platform: 显式平台名（多平台时优先于 dispatch_key 推断）。
     """
-    global _LIB, _KERNEL
+    global _LIB, _KERNEL, _PLATFORM
     backend = _backend_for(dispatch_key, platform)
     if not _probe_ok(backend):
         raise RuntimeError(
             f"register_a1 backend={getattr(backend, '__name__', backend)!r}, "
             f"dispatch_key={dispatch_key!r} 需要可用的目标设备")
-    _KERNEL = backend
+    _KERNEL, _PLATFORM = backend, backend.PLATFORM
     # 基键 CUDA → 直调 impl（C2 注入口径; 其余键 → 生产 impl）
     base_fn = linear_direct_aten if dispatch_key == "CUDA" else linear_aten
     fn = base_fn

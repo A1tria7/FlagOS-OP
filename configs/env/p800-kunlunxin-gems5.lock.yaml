@@ -19,6 +19,11 @@ scope:
     /models/random-qwen3-tiny，issue #39；证据见 tests/framework_level/README.md
     与 tests/framework_level/evidence/）"
   - 框架级冒烟（冒烟模型缺失，framework 矩阵未复测，见复测页 §5.5）
+  - "ops/{linear,layer_norm,native_layer_norm,softmax,_softmax,gelu} C1
+    （P0-1124 六入口 native 委托, 真机物理 XPU2, 2026-11-30, issue #64;
+    证据见各 ops/<op>/reports/；aten::linear 的真实引擎落点为 hydrax,
+    routing boundary 见 probes/p800_dense_sparse_probe.py——PR for
+    issue #65 分支）"
 hardware:
   model: P800 OAM
   count: 8
@@ -62,3 +67,11 @@ evidence:
   - path: ops/spmm/reports/test-report.md
     note: "ops/spmm p800-kunlunxin-gems5 三层测试报告（C1 支撑; 前置探针见
       probes/p800_dense_sparse_probe.py, PR for issue #65 分支）"
+  - path: ops/linear/reports/test-report.md
+    note: "ops/linear p800-kunlunxin-gems5 三层测试报告（C1 支撑）"
+  - path: ops/layer_norm/reports/test-report.md
+    note: "ops/layer_norm + native_layer_norm p800-kunlunxin-gems5 三层测试报告（C1 支撑; 配对验证）"
+  - path: ops/softmax/reports/test-report.md
+    note: "ops/softmax + _softmax p800-kunlunxin-gems5 三层测试报告（C1 支撑; 配对验证）"
+  - path: ops/gelu/reports/test-report.md
+    note: "ops/gelu p800-kunlunxin-gems5 三层测试报告（C1 支撑; FlagFix 负尾重放 8/8）"

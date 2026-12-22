@@ -1,0 +1,15 @@
+# efficient_attention 黄金规格（issue #73 收尾; fp64 CPU 参考判卷）
+# 复审 #81 二轮: ≥3 形状（含非整块 S）× ≥3 seeds × 特殊输入（零值/大值）
+op: efficient_attention
+seed_base: 20261210
+B: 2
+H: 4
+D: 32
+shapes:
+  - S: 64        # 整块
+  - S: 50        # 非整块
+  - S: 17        # 非整块（小）
+dtypes: [float16, bfloat16, float32]
+causal: [false, true]
+seeds_per_shape: 3
+specials: [zeros_q, large_values]

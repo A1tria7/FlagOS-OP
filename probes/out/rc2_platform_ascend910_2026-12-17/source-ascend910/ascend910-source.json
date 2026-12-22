@@ -1,0 +1,1045 @@
+{
+  "schema_version": 1,
+  "kind": "platform-source-regression",
+  "family": "ascend",
+  "scope": "source-test-not-installed-wheel-not-engine-c2",
+  "operators": [
+    "efficient_attention",
+    "sdpa",
+    "sdpa_math",
+    "embedding",
+    "linear",
+    "layer_norm",
+    "native_layer_norm",
+    "matmul",
+    "softmax",
+    "_softmax",
+    "gelu",
+    "spmm"
+  ],
+  "operator_count": 12,
+  "repository_operator_count": 25,
+  "cases": [
+    {
+      "operator": "efficient_attention",
+      "profile": "ascend910",
+      "level": "kernel",
+      "source": "ops/efficient_attention/test/kernel_level.py",
+      "sha256": "4aba3a95e01c2d8fb3d099cdad11b42627a495a9f03084d22d894fbf918a6cab",
+      "historical_evidence": {
+        "profile": "ascend910",
+        "level": "C1",
+        "basis": "kernel/op/framework 三层全绿 + 探针 a1_registered 直调六返回值入口（fp16/bf16/fp32/causal fp16 数值通过）；原生路径 CPU fallback NotImplementedError 保留对照；dropout/packed/window/SQ≠SK bottom-right 显式拒绝（范围登记）",
+        "report": "ops/efficient_attention/REPORT.md",
+        "status": "PASS",
+        "review_url": "https://github.com/FLAG-OP/FlagOS-OP/issues/73#issuecomment-7609625831"
+      },
+      "runnable": true,
+      "status": "passed",
+      "reason": "source kernel assertions completed",
+      "scope": "source-test-not-installed-wheel-not-engine-c2",
+      "execution_log": "/tmp/flagos-op-rc2-results/ascend910-source-78urdkfa/evidence/ascend910-source-case-000.json",
+      "returncode": 0,
+      "metrics": {
+        "ok": true,
+        "max_rel_err": 0.0021053,
+        "returns": 6,
+        "lse_dtype": "torch.float32",
+        "sentinel": "deterministic+sensitive",
+        "source_profile": "ascend910",
+        "selected_environment": "ascend910"
+      }
+    },
+    {
+      "operator": "efficient_attention",
+      "profile": "ascend910",
+      "level": "op",
+      "source": "ops/efficient_attention/test/op_level.py",
+      "sha256": "0e1648ff95829775e1934a7b5070bfd58141f8aea32f7344786fffe4b06be038",
+      "historical_evidence": {
+        "profile": "ascend910",
+        "level": "C1",
+        "basis": "kernel/op/framework 三层全绿 + 探针 a1_registered 直调六返回值入口（fp16/bf16/fp32/causal fp16 数值通过）；原生路径 CPU fallback NotImplementedError 保留对照；dropout/packed/window/SQ≠SK bottom-right 显式拒绝（范围登记）",
+        "report": "ops/efficient_attention/REPORT.md",
+        "status": "PASS",
+        "review_url": "https://github.com/FLAG-OP/FlagOS-OP/issues/73#issuecomment-7609625831"
+      },
+      "runnable": true,
+      "status": "passed",
+      "reason": "source assertions and positive injection counter completed",
+      "scope": "source-test-not-installed-wheel-not-engine-c2",
+      "execution_log": "/tmp/flagos-op-rc2-results/ascend910-source-78urdkfa/evidence/ascend910-source-case-001.json",
+      "returncode": 0,
+      "metrics": {
+        "ok": true,
+        "registered": "aten::_efficient_attention_forward@AutogradPrivateUse1+PrivateUse1",
+        "intercepted_calls": 3,
+        "dispatch_path": "A1 双键 → kernel/ascend910 组装 → flag_gems _scaled_dot_product_efficient_attention",
+        "inference_hits": 1,
+        "returns": 6,
+        "source_profile": "ascend910",
+        "selected_environment": "ascend910"
+      }
+    },
+    {
+      "operator": "efficient_attention",
+      "profile": "ascend910",
+      "level": "framework",
+      "source": "ops/efficient_attention/test/framework_level.py",
+      "sha256": "ef098c04028cea0d43c2585f29297158ee887d9a1f0fcfc15ff0f8fedfbc1950",
+      "historical_evidence": {
+        "profile": "ascend910",
+        "level": "C1",
+        "basis": "kernel/op/framework 三层全绿 + 探针 a1_registered 直调六返回值入口（fp16/bf16/fp32/causal fp16 数值通过）；原生路径 CPU fallback NotImplementedError 保留对照；dropout/packed/window/SQ≠SK bottom-right 显式拒绝（范围登记）",
+        "report": "ops/efficient_attention/REPORT.md",
+        "status": "PASS",
+        "review_url": "https://github.com/FLAG-OP/FlagOS-OP/issues/73#issuecomment-7609625831"
+      },
+      "runnable": true,
+      "status": "passed",
+      "reason": "source assertions and positive injection counter completed",
+      "scope": "source-test-not-installed-wheel-not-engine-c2",
+      "execution_log": "/tmp/flagos-op-rc2-results/ascend910-source-78urdkfa/evidence/ascend910-source-case-002.json",
+      "returncode": 0,
+      "metrics": {
+        "ok": true,
+        "consumer": "mini self-attention 直接消费 aten::_efficient_attention_forward 六返回值",
+        "out_rel": 0.00042610836680978537,
+        "next_rel": 0.0004238989786244929,
+        "calls": 3,
+        "source_profile": "ascend910",
+        "selected_environment": "ascend910"
+      }
+    },
+    {
+      "operator": "sdpa",
+      "profile": "ascend910",
+      "level": "kernel",
+      "source": "ops/sdpa/test/kernel_level.py",
+      "sha256": "76cdb81a9fb4c5fd16b27a86a0fd1a895ef6343cba4c9ccb9a205c8505b231e7",
+      "historical_evidence": {
+        "profile": "ascend910",
+        "level": "C1",
+        "basis": "framework_level 基线/注入双跑，mini-decoder 消费 + logits 容差对拍"
+      },
+      "runnable": true,
+      "status": "passed",
+      "reason": "source kernel assertions completed",
+      "scope": "source-test-not-installed-wheel-not-engine-c2",
+      "execution_log": "/tmp/flagos-op-rc2-results/ascend910-source-78urdkfa/evidence/ascend910-source-case-003.json",
+      "returncode": 0,
+      "metrics": {
+        "ok": true,
+        "max_err": 0.00390625,
+        "cases": 37,
+        "sentinel": "deterministic+sensitive",
+        "perf_ms_1k_ctx_d128": 0.5789,
+        "source_profile": "ascend910",
+        "selected_environment": "ascend910"
+      }
+    },
+    {
+      "operator": "sdpa",
+      "profile": "ascend910",
+      "level": "op",
+      "source": "ops/sdpa/test/op_level.py",
+      "sha256": "2c1ff49a6022cbb0e65e54123afc85e155a4e312f246ec3cd25f1da09a4ed3e2",
+      "historical_evidence": {
+        "profile": "ascend910",
+        "level": "C1",
+        "basis": "framework_level 基线/注入双跑，mini-decoder 消费 + logits 容差对拍"
+      },
+      "runnable": true,
+      "status": "passed",
+      "reason": "source assertions and positive injection counter completed",
+      "scope": "source-test-not-installed-wheel-not-engine-c2",
+      "execution_log": "/tmp/flagos-op-rc2-results/ascend910-source-78urdkfa/evidence/ascend910-source-case-004.json",
+      "returncode": 0,
+      "metrics": {
+        "ok": true,
+        "intercepted": 2,
+        "bitwise_vs_direct": true,
+        "max_diff_vs_native": 0.00012207,
+        "grad_check": "vs-native-subprocess",
+        "direct_grad_check": "not-applicable",
+        "nonsq_causal_a1": "not-applicable",
+        "source_profile": "ascend910",
+        "selected_environment": "ascend910"
+      }
+    },
+    {
+      "operator": "sdpa",
+      "profile": "ascend910",
+      "level": "framework",
+      "source": "ops/sdpa/test/framework_level.py",
+      "sha256": "186588cc69584a81aba7c113508ee6fb0d2752010495a1d15dd1a6e91f09063e",
+      "historical_evidence": {
+        "profile": "ascend910",
+        "level": "C1",
+        "basis": "framework_level 基线/注入双跑，mini-decoder 消费 + logits 容差对拍"
+      },
+      "runnable": true,
+      "status": "passed",
+      "reason": "source assertions and positive injection counter completed",
+      "scope": "source-test-not-installed-wheel-not-engine-c2",
+      "execution_log": "/tmp/flagos-op-rc2-results/ascend910-source-78urdkfa/evidence/ascend910-source-case-005.json",
+      "returncode": 0,
+      "metrics": {
+        "ok": true,
+        "intercepted": 28,
+        "logits_max_diff": 0.001953,
+        "top1_rate": 1.0,
+        "greedy_seq_match": 1.0,
+        "consumer": "mini-decoder(4L GQA8/2 causal)",
+        "source_profile": "ascend910",
+        "selected_environment": "ascend910"
+      }
+    },
+    {
+      "operator": "sdpa_math",
+      "profile": "ascend910",
+      "level": "kernel",
+      "source": "ops/sdpa_math/test/kernel_level.py",
+      "sha256": "1f92349100ea15c34f679ac9ef9306a593628cccde2c6d6fc3b49b568b929206",
+      "historical_evidence": {
+        "profile": "ascend910",
+        "level": "C1",
+        "basis": "framework_level 基线/注入双跑，mini-decoder 消费 + 输出对拍"
+      },
+      "runnable": true,
+      "status": "passed",
+      "reason": "source kernel assertions completed",
+      "scope": "source-test-not-installed-wheel-not-engine-c2",
+      "execution_log": "/tmp/flagos-op-rc2-results/ascend910-source-78urdkfa/evidence/ascend910-source-case-006.json",
+      "returncode": 0,
+      "metrics": {
+        "ok": true,
+        "impl": "sdpa_math_triton",
+        "max_err": 0.0078125,
+        "max_probs_err": 0.00012207,
+        "cases": 52,
+        "sentinel": "deterministic+sensitive",
+        "dropout": "explicit+random-stats",
+        "perf_ms_1k_ctx_d128": 0.5543,
+        "source_profile": "ascend910",
+        "selected_environment": "ascend910"
+      }
+    },
+    {
+      "operator": "sdpa_math",
+      "profile": "ascend910",
+      "level": "op",
+      "source": "ops/sdpa_math/test/op_level.py",
+      "sha256": "ff6c143e860d79bce495678e7370d392bd99872fa3004358c10950836292b21b",
+      "historical_evidence": {
+        "profile": "ascend910",
+        "level": "C1",
+        "basis": "framework_level 基线/注入双跑，mini-decoder 消费 + 输出对拍"
+      },
+      "runnable": true,
+      "status": "passed",
+      "reason": "source assertions and positive injection counter completed",
+      "scope": "source-test-not-installed-wheel-not-engine-c2",
+      "execution_log": "/tmp/flagos-op-rc2-results/ascend910-source-78urdkfa/evidence/ascend910-source-case-007.json",
+      "returncode": 0,
+      "metrics": {
+        "ok": true,
+        "dispatch_key": "AutogradPrivateUse1",
+        "impl": "triton",
+        "intercepts": 3822,
+        "gradcheck": "6 cases pass",
+        "cases": 21,
+        "source_profile": "ascend910",
+        "selected_environment": "ascend910"
+      }
+    },
+    {
+      "operator": "sdpa_math",
+      "profile": "ascend910",
+      "level": "framework",
+      "source": "ops/sdpa_math/test/framework_level.py",
+      "sha256": "be96b9f075aa648acbc12d3e9edd7456a787df5f534bb50b41438d2d12b63401",
+      "historical_evidence": {
+        "profile": "ascend910",
+        "level": "C1",
+        "basis": "framework_level 基线/注入双跑，mini-decoder 消费 + 输出对拍"
+      },
+      "runnable": true,
+      "status": "passed",
+      "reason": "source assertions and positive injection counter completed",
+      "scope": "source-test-not-installed-wheel-not-engine-c2",
+      "execution_log": "/tmp/flagos-op-rc2-results/ascend910-source-78urdkfa/evidence/ascend910-source-case-008.json",
+      "returncode": 0,
+      "metrics": {
+        "ok": true,
+        "dispatch_key": "AutogradPrivateUse1",
+        "impl": "triton",
+        "intercepts": 21,
+        "top1": 1.0,
+        "greedy_hit": 1.0,
+        "logit_linf": 1.1e-08,
+        "grad_linf": 0.0,
+        "cases": 8,
+        "source_profile": "ascend910",
+        "selected_environment": "ascend910"
+      }
+    },
+    {
+      "operator": "sdpa_math",
+      "profile": "ascend910-c2-vllm",
+      "level": "kernel",
+      "source": "ops/sdpa_math/test/kernel_level.py",
+      "sha256": "1f92349100ea15c34f679ac9ef9306a593628cccde2c6d6fc3b49b568b929206",
+      "historical_evidence": {
+        "profile": "ascend910-c2-vllm",
+        "level": "C2",
+        "basis": "vLLM-Ascend 真实 EngineCore 三跑 2026-10-31 @1dc1d8c，同路径 baseline_math↔inject token 6/6 位级一致、MATH 路径命中 2880，已按任务 38 验收范围通过审阅",
+        "consumer": "vllm-ascend",
+        "report": "ops/sdpa_math/reports/c2_ascend910.md",
+        "status": "PASS",
+        "review_url": "https://github.com/FLAG-OP/FlagOS-OP/issues/38#issuecomment-6598936875",
+        "redecide": "ops/sdpa_math/reports/c2_ascend910/acceptance_redecide.json"
+      },
+      "runnable": true,
+      "status": "not_selected",
+      "reason": "different software environment; run that profile separately",
+      "scope": "source-test-not-installed-wheel-not-engine-c2"
+    },
+    {
+      "operator": "sdpa_math",
+      "profile": "ascend910-c2-vllm",
+      "level": "op",
+      "source": "ops/sdpa_math/test/op_level.py",
+      "sha256": "ff6c143e860d79bce495678e7370d392bd99872fa3004358c10950836292b21b",
+      "historical_evidence": {
+        "profile": "ascend910-c2-vllm",
+        "level": "C2",
+        "basis": "vLLM-Ascend 真实 EngineCore 三跑 2026-10-31 @1dc1d8c，同路径 baseline_math↔inject token 6/6 位级一致、MATH 路径命中 2880，已按任务 38 验收范围通过审阅",
+        "consumer": "vllm-ascend",
+        "report": "ops/sdpa_math/reports/c2_ascend910.md",
+        "status": "PASS",
+        "review_url": "https://github.com/FLAG-OP/FlagOS-OP/issues/38#issuecomment-6598936875",
+        "redecide": "ops/sdpa_math/reports/c2_ascend910/acceptance_redecide.json"
+      },
+      "runnable": true,
+      "status": "not_selected",
+      "reason": "different software environment; run that profile separately",
+      "scope": "source-test-not-installed-wheel-not-engine-c2"
+    },
+    {
+      "operator": "sdpa_math",
+      "profile": "ascend910-c2-vllm",
+      "level": "framework",
+      "source": "ops/sdpa_math/test/framework_level.py",
+      "sha256": "be96b9f075aa648acbc12d3e9edd7456a787df5f534bb50b41438d2d12b63401",
+      "historical_evidence": {
+        "profile": "ascend910-c2-vllm",
+        "level": "C2",
+        "basis": "vLLM-Ascend 真实 EngineCore 三跑 2026-10-31 @1dc1d8c，同路径 baseline_math↔inject token 6/6 位级一致、MATH 路径命中 2880，已按任务 38 验收范围通过审阅",
+        "consumer": "vllm-ascend",
+        "report": "ops/sdpa_math/reports/c2_ascend910.md",
+        "status": "PASS",
+        "review_url": "https://github.com/FLAG-OP/FlagOS-OP/issues/38#issuecomment-6598936875",
+        "redecide": "ops/sdpa_math/reports/c2_ascend910/acceptance_redecide.json"
+      },
+      "runnable": true,
+      "status": "not_selected",
+      "reason": "different software environment; run that profile separately",
+      "scope": "source-test-not-installed-wheel-not-engine-c2"
+    },
+    {
+      "operator": "embedding",
+      "profile": "ascend910",
+      "level": "kernel",
+      "source": "ops/embedding/test/kernel_level.py",
+      "sha256": "5251b4558abf605cd62d07681ea53d4e6dda8e6ed6c36d2e2dd3891ebcbe3d40",
+      "historical_evidence": {
+        "profile": "ascend910",
+        "level": "C1",
+        "basis": "framework_level 历史实验（2026-09-30）：nn.Embedding+TokenMLP 消费，logits diff=0 · top1=1.0 · 续写一致率 1.0（dev profile 范围，无 C2 声明）"
+      },
+      "runnable": true,
+      "status": "insufficient_evidence",
+      "reason": "source returned ok without numerical or executed-check metrics",
+      "scope": "source-test-not-installed-wheel-not-engine-c2",
+      "execution_log": "/tmp/flagos-op-rc2-results/ascend910-source-78urdkfa/evidence/ascend910-source-case-012.json",
+      "returncode": 0,
+      "metrics": {
+        "ok": true,
+        "forward_cases": 20,
+        "backward_cases": 6,
+        "max_forward_err": 0.0,
+        "max_backward_err": 0.0,
+        "perf_ms_16k_d128": 0.0858,
+        "source_profile": "ascend910",
+        "selected_environment": "ascend910"
+      }
+    },
+    {
+      "operator": "embedding",
+      "profile": "ascend910",
+      "level": "op",
+      "source": "ops/embedding/test/op_level.py",
+      "sha256": "94afc71fcdc5d27696f2fdc32982a1803feeee9de49e77db4412415ad1a4cbd1",
+      "historical_evidence": {
+        "profile": "ascend910",
+        "level": "C1",
+        "basis": "framework_level 历史实验（2026-09-30）：nn.Embedding+TokenMLP 消费，logits diff=0 · top1=1.0 · 续写一致率 1.0（dev profile 范围，无 C2 声明）"
+      },
+      "runnable": true,
+      "status": "passed",
+      "reason": "source assertions and positive injection counter completed",
+      "scope": "source-test-not-installed-wheel-not-engine-c2",
+      "execution_log": "/tmp/flagos-op-rc2-results/ascend910-source-78urdkfa/evidence/ascend910-source-case-013.json",
+      "returncode": 0,
+      "metrics": {
+        "ok": true,
+        "intercepted": 5,
+        "bitwise_vs_direct": true,
+        "dense_grad_err": 0.0,
+        "scale_grad_err": 0.0,
+        "sparse_forward": true,
+        "sparse_backward_guard": true,
+        "source_profile": "ascend910",
+        "selected_environment": "ascend910"
+      }
+    },
+    {
+      "operator": "embedding",
+      "profile": "ascend910",
+      "level": "framework",
+      "source": "ops/embedding/test/framework_level.py",
+      "sha256": "e0696b3914bad31349c28a2274edb54fccd625a0888cb1accbbeac86a3c696fe",
+      "historical_evidence": {
+        "profile": "ascend910",
+        "level": "C1",
+        "basis": "framework_level 历史实验（2026-09-30）：nn.Embedding+TokenMLP 消费，logits diff=0 · top1=1.0 · 续写一致率 1.0（dev profile 范围，无 C2 声明）"
+      },
+      "runnable": true,
+      "status": "passed",
+      "reason": "source assertions and positive injection counter completed",
+      "scope": "source-test-not-installed-wheel-not-engine-c2",
+      "execution_log": "/tmp/flagos-op-rc2-results/ascend910-source-78urdkfa/evidence/ascend910-source-case-014.json",
+      "returncode": 0,
+      "metrics": {
+        "ok": true,
+        "intercepted": 8,
+        "logits_max_diff": 0.0,
+        "top1_rate": 1.0,
+        "greedy_seq_match": 1.0,
+        "embedding_grad_diff": 0.0,
+        "consumer": "nn.Embedding+TokenMLP",
+        "source_profile": "ascend910",
+        "selected_environment": "ascend910"
+      }
+    },
+    {
+      "operator": "embedding",
+      "profile": "ascend910-c2-vllm",
+      "level": "kernel",
+      "source": "ops/embedding/test/kernel_level.py",
+      "sha256": "5251b4558abf605cd62d07681ea53d4e6dda8e6ed6c36d2e2dd3891ebcbe3d40",
+      "historical_evidence": {
+        "profile": "ascend910-c2-vllm",
+        "level": "C2",
+        "basis": "vLLM-Ascend 真实 EngineCore 双跑 2026-10-31 @1dc1d8c，aten::embedding 前向命中 97 次、注入前后 token 逐位一致，已按任务 38 验收范围通过审阅",
+        "consumer": "vllm-ascend",
+        "report": "ops/embedding/reports/c2_ascend910.md",
+        "status": "PASS",
+        "review_url": "https://github.com/FLAG-OP/FlagOS-OP/issues/38#issuecomment-6598936875",
+        "redecide": "ops/embedding/reports/c2_ascend910/acceptance_redecide.json"
+      },
+      "runnable": true,
+      "status": "not_selected",
+      "reason": "different software environment; run that profile separately",
+      "scope": "source-test-not-installed-wheel-not-engine-c2"
+    },
+    {
+      "operator": "embedding",
+      "profile": "ascend910-c2-vllm",
+      "level": "op",
+      "source": "ops/embedding/test/op_level.py",
+      "sha256": "94afc71fcdc5d27696f2fdc32982a1803feeee9de49e77db4412415ad1a4cbd1",
+      "historical_evidence": {
+        "profile": "ascend910-c2-vllm",
+        "level": "C2",
+        "basis": "vLLM-Ascend 真实 EngineCore 双跑 2026-10-31 @1dc1d8c，aten::embedding 前向命中 97 次、注入前后 token 逐位一致，已按任务 38 验收范围通过审阅",
+        "consumer": "vllm-ascend",
+        "report": "ops/embedding/reports/c2_ascend910.md",
+        "status": "PASS",
+        "review_url": "https://github.com/FLAG-OP/FlagOS-OP/issues/38#issuecomment-6598936875",
+        "redecide": "ops/embedding/reports/c2_ascend910/acceptance_redecide.json"
+      },
+      "runnable": true,
+      "status": "not_selected",
+      "reason": "different software environment; run that profile separately",
+      "scope": "source-test-not-installed-wheel-not-engine-c2"
+    },
+    {
+      "operator": "embedding",
+      "profile": "ascend910-c2-vllm",
+      "level": "framework",
+      "source": "ops/embedding/test/framework_level.py",
+      "sha256": "e0696b3914bad31349c28a2274edb54fccd625a0888cb1accbbeac86a3c696fe",
+      "historical_evidence": {
+        "profile": "ascend910-c2-vllm",
+        "level": "C2",
+        "basis": "vLLM-Ascend 真实 EngineCore 双跑 2026-10-31 @1dc1d8c，aten::embedding 前向命中 97 次、注入前后 token 逐位一致，已按任务 38 验收范围通过审阅",
+        "consumer": "vllm-ascend",
+        "report": "ops/embedding/reports/c2_ascend910.md",
+        "status": "PASS",
+        "review_url": "https://github.com/FLAG-OP/FlagOS-OP/issues/38#issuecomment-6598936875",
+        "redecide": "ops/embedding/reports/c2_ascend910/acceptance_redecide.json"
+      },
+      "runnable": true,
+      "status": "not_selected",
+      "reason": "different software environment; run that profile separately",
+      "scope": "source-test-not-installed-wheel-not-engine-c2"
+    },
+    {
+      "operator": "linear",
+      "profile": "ascend910-c2-vllm",
+      "level": "kernel",
+      "source": "ops/linear/test/kernel_level.py",
+      "sha256": "39116a9c7fb19ae532724a71b9d0ab0a62cd2204b0e4d7afcf21af9924a0c4de",
+      "historical_evidence": {
+        "profile": "ascend910-c2-vllm",
+        "level": "C2",
+        "basis": "真实 vLLM-Ascend 双跑 2026-12-08（profile ascend910-c2-vllm, vLLM 0.20.2 + vllm-ascend, SmolLM2-135M + tiny GPT-2, A1 双键注册 PrivateUse1 注入）：baseline/injected token 逐位一致；生成窗口命中 SmolLM2 2057 + GPT-2 153；已按任务 72 验收范围通过审阅",
+        "consumer": "vllm-ascend",
+        "report": "probes/ascend910_dense_p0_report.md",
+        "status": "PASS",
+        "review_url": "https://github.com/FLAG-OP/FlagOS-OP/issues/72#issuecomment-7588851188"
+      },
+      "runnable": true,
+      "status": "not_selected",
+      "reason": "different software environment; run that profile separately",
+      "scope": "source-test-not-installed-wheel-not-engine-c2"
+    },
+    {
+      "operator": "linear",
+      "profile": "ascend910-c2-vllm",
+      "level": "op",
+      "source": "ops/linear/test/op_level.py",
+      "sha256": "b7c3ce6406450d8c2d91ccadf065220642fa2bc1345568e435c69c792cf2f270",
+      "historical_evidence": {
+        "profile": "ascend910-c2-vllm",
+        "level": "C2",
+        "basis": "真实 vLLM-Ascend 双跑 2026-12-08（profile ascend910-c2-vllm, vLLM 0.20.2 + vllm-ascend, SmolLM2-135M + tiny GPT-2, A1 双键注册 PrivateUse1 注入）：baseline/injected token 逐位一致；生成窗口命中 SmolLM2 2057 + GPT-2 153；已按任务 72 验收范围通过审阅",
+        "consumer": "vllm-ascend",
+        "report": "probes/ascend910_dense_p0_report.md",
+        "status": "PASS",
+        "review_url": "https://github.com/FLAG-OP/FlagOS-OP/issues/72#issuecomment-7588851188"
+      },
+      "runnable": true,
+      "status": "not_selected",
+      "reason": "different software environment; run that profile separately",
+      "scope": "source-test-not-installed-wheel-not-engine-c2"
+    },
+    {
+      "operator": "linear",
+      "profile": "ascend910-c2-vllm",
+      "level": "framework",
+      "source": "ops/linear/test/framework_level.py",
+      "sha256": "4c55412762236ac841e5dc63c1f8aaa5e4f5ae6032211391650b7d244634f634",
+      "historical_evidence": {
+        "profile": "ascend910-c2-vllm",
+        "level": "C2",
+        "basis": "真实 vLLM-Ascend 双跑 2026-12-08（profile ascend910-c2-vllm, vLLM 0.20.2 + vllm-ascend, SmolLM2-135M + tiny GPT-2, A1 双键注册 PrivateUse1 注入）：baseline/injected token 逐位一致；生成窗口命中 SmolLM2 2057 + GPT-2 153；已按任务 72 验收范围通过审阅",
+        "consumer": "vllm-ascend",
+        "report": "probes/ascend910_dense_p0_report.md",
+        "status": "PASS",
+        "review_url": "https://github.com/FLAG-OP/FlagOS-OP/issues/72#issuecomment-7588851188"
+      },
+      "runnable": true,
+      "status": "not_selected",
+      "reason": "different software environment; run that profile separately",
+      "scope": "source-test-not-installed-wheel-not-engine-c2"
+    },
+    {
+      "operator": "layer_norm",
+      "profile": "ascend910-c2-vllm",
+      "level": "kernel",
+      "source": "ops/layer_norm/test/kernel_level.py",
+      "sha256": "8f963eb59a4519fd8457084adf2027e70b7de7ff6ad1ca35ba4240e20a14737d",
+      "historical_evidence": {
+        "profile": "ascend910-c2-vllm",
+        "level": "C2",
+        "basis": "真实 vLLM-Ascend 双跑 2026-12-08（profile ascend910-c2-vllm, SmolLM2-135M + tiny GPT-2）：baseline/injected token 逐位一致；tiny GPT-2 生成窗口命中 85；已按任务 72 验收范围通过审阅",
+        "consumer": "vllm-ascend",
+        "report": "probes/ascend910_dense_p0_report.md",
+        "status": "PASS",
+        "review_url": "https://github.com/FLAG-OP/FlagOS-OP/issues/72#issuecomment-7588851188"
+      },
+      "runnable": true,
+      "status": "not_selected",
+      "reason": "different software environment; run that profile separately",
+      "scope": "source-test-not-installed-wheel-not-engine-c2"
+    },
+    {
+      "operator": "layer_norm",
+      "profile": "ascend910-c2-vllm",
+      "level": "op",
+      "source": "ops/layer_norm/test/op_level.py",
+      "sha256": "f48aafebcffa781d9d39ae1f8f56e7c69f6a66e208b05e353b33dbbfdd0ffd2b",
+      "historical_evidence": {
+        "profile": "ascend910-c2-vllm",
+        "level": "C2",
+        "basis": "真实 vLLM-Ascend 双跑 2026-12-08（profile ascend910-c2-vllm, SmolLM2-135M + tiny GPT-2）：baseline/injected token 逐位一致；tiny GPT-2 生成窗口命中 85；已按任务 72 验收范围通过审阅",
+        "consumer": "vllm-ascend",
+        "report": "probes/ascend910_dense_p0_report.md",
+        "status": "PASS",
+        "review_url": "https://github.com/FLAG-OP/FlagOS-OP/issues/72#issuecomment-7588851188"
+      },
+      "runnable": true,
+      "status": "not_selected",
+      "reason": "different software environment; run that profile separately",
+      "scope": "source-test-not-installed-wheel-not-engine-c2"
+    },
+    {
+      "operator": "layer_norm",
+      "profile": "ascend910-c2-vllm",
+      "level": "framework",
+      "source": "ops/layer_norm/test/framework_level.py",
+      "sha256": "a4b659cfcfeae3a5937fdc345c5f7b7896af806ccf217027a108839672796bdc",
+      "historical_evidence": {
+        "profile": "ascend910-c2-vllm",
+        "level": "C2",
+        "basis": "真实 vLLM-Ascend 双跑 2026-12-08（profile ascend910-c2-vllm, SmolLM2-135M + tiny GPT-2）：baseline/injected token 逐位一致；tiny GPT-2 生成窗口命中 85；已按任务 72 验收范围通过审阅",
+        "consumer": "vllm-ascend",
+        "report": "probes/ascend910_dense_p0_report.md",
+        "status": "PASS",
+        "review_url": "https://github.com/FLAG-OP/FlagOS-OP/issues/72#issuecomment-7588851188"
+      },
+      "runnable": true,
+      "status": "not_selected",
+      "reason": "different software environment; run that profile separately",
+      "scope": "source-test-not-installed-wheel-not-engine-c2"
+    },
+    {
+      "operator": "native_layer_norm",
+      "profile": "ascend910-c2-vllm",
+      "level": "kernel",
+      "source": "ops/native_layer_norm/test/kernel_level.py",
+      "sha256": "709d8fd7e7c333a337ad41cdf1d2a4b5f7de25e730925fc9afe48b72b000f8a1",
+      "historical_evidence": {
+        "profile": "ascend910-c2-vllm",
+        "level": "C2-routing-boundary",
+        "basis": "真实 vLLM-Ascend 双跑与引擎内定向探针 2026-12-08（profile ascend910-c2-vllm, 两模型）：baseline/injected token 逐位一致；模型前向绕过该入口（公开 layer_norm 被 A1 拦截走组合），引擎内同输入探针可调通；C2-routing-boundary（非完整 C2，按路由边界验收）",
+        "consumer": "vllm-ascend",
+        "report": "probes/ascend910_dense_p0_report.md",
+        "status": "PASS",
+        "review_url": "https://github.com/FLAG-OP/FlagOS-OP/issues/72#issuecomment-7588851188"
+      },
+      "runnable": true,
+      "status": "not_selected",
+      "reason": "different software environment; run that profile separately",
+      "scope": "source-test-not-installed-wheel-not-engine-c2"
+    },
+    {
+      "operator": "native_layer_norm",
+      "profile": "ascend910-c2-vllm",
+      "level": "op",
+      "source": "ops/native_layer_norm/test/op_level.py",
+      "sha256": "f3e501640b3b4439f5b0b6be71a182e470cf28383cff735db73cdd2c0d097799",
+      "historical_evidence": {
+        "profile": "ascend910-c2-vllm",
+        "level": "C2-routing-boundary",
+        "basis": "真实 vLLM-Ascend 双跑与引擎内定向探针 2026-12-08（profile ascend910-c2-vllm, 两模型）：baseline/injected token 逐位一致；模型前向绕过该入口（公开 layer_norm 被 A1 拦截走组合），引擎内同输入探针可调通；C2-routing-boundary（非完整 C2，按路由边界验收）",
+        "consumer": "vllm-ascend",
+        "report": "probes/ascend910_dense_p0_report.md",
+        "status": "PASS",
+        "review_url": "https://github.com/FLAG-OP/FlagOS-OP/issues/72#issuecomment-7588851188"
+      },
+      "runnable": true,
+      "status": "not_selected",
+      "reason": "different software environment; run that profile separately",
+      "scope": "source-test-not-installed-wheel-not-engine-c2"
+    },
+    {
+      "operator": "native_layer_norm",
+      "profile": "ascend910-c2-vllm",
+      "level": "framework",
+      "source": "ops/native_layer_norm/test/framework_level.py",
+      "sha256": "89a7c54b4e7e2078b9321a0970d368f57b97635c7c6c198ae313c8613770c77e",
+      "historical_evidence": {
+        "profile": "ascend910-c2-vllm",
+        "level": "C2-routing-boundary",
+        "basis": "真实 vLLM-Ascend 双跑与引擎内定向探针 2026-12-08（profile ascend910-c2-vllm, 两模型）：baseline/injected token 逐位一致；模型前向绕过该入口（公开 layer_norm 被 A1 拦截走组合），引擎内同输入探针可调通；C2-routing-boundary（非完整 C2，按路由边界验收）",
+        "consumer": "vllm-ascend",
+        "report": "probes/ascend910_dense_p0_report.md",
+        "status": "PASS",
+        "review_url": "https://github.com/FLAG-OP/FlagOS-OP/issues/72#issuecomment-7588851188"
+      },
+      "runnable": true,
+      "status": "not_selected",
+      "reason": "different software environment; run that profile separately",
+      "scope": "source-test-not-installed-wheel-not-engine-c2"
+    },
+    {
+      "operator": "matmul",
+      "profile": "ascend910-c2-vllm",
+      "level": "kernel",
+      "source": "ops/matmul/test/kernel_level.py",
+      "sha256": "9ead3f901226ec9e6ff568f7ee49da37b101141c7560834c028331bfa1f7c648",
+      "historical_evidence": {
+        "profile": "ascend910-c2-vllm",
+        "level": "C2-routing-boundary",
+        "basis": "真实 vLLM-Ascend 双跑与引擎内定向探针 2026-12-08（profile ascend910-c2-vllm, 两模型）：baseline/injected token 逐位一致；生成窗口 0（注意力走 vendor fused），引擎内定向探针输出逐位一致、warmup 命中 10；C2-routing-boundary（非完整 C2，按路由边界验收）",
+        "consumer": "vllm-ascend",
+        "report": "probes/ascend910_dense_p0_report.md",
+        "status": "PASS",
+        "review_url": "https://github.com/FLAG-OP/FlagOS-OP/issues/72#issuecomment-7588851188"
+      },
+      "runnable": true,
+      "status": "not_selected",
+      "reason": "different software environment; run that profile separately",
+      "scope": "source-test-not-installed-wheel-not-engine-c2"
+    },
+    {
+      "operator": "matmul",
+      "profile": "ascend910-c2-vllm",
+      "level": "op",
+      "source": "ops/matmul/test/op_level.py",
+      "sha256": "9199ec0e563bd638b654f9129dddf2d993f0d6d6012001852206f5e6373a96ce",
+      "historical_evidence": {
+        "profile": "ascend910-c2-vllm",
+        "level": "C2-routing-boundary",
+        "basis": "真实 vLLM-Ascend 双跑与引擎内定向探针 2026-12-08（profile ascend910-c2-vllm, 两模型）：baseline/injected token 逐位一致；生成窗口 0（注意力走 vendor fused），引擎内定向探针输出逐位一致、warmup 命中 10；C2-routing-boundary（非完整 C2，按路由边界验收）",
+        "consumer": "vllm-ascend",
+        "report": "probes/ascend910_dense_p0_report.md",
+        "status": "PASS",
+        "review_url": "https://github.com/FLAG-OP/FlagOS-OP/issues/72#issuecomment-7588851188"
+      },
+      "runnable": true,
+      "status": "not_selected",
+      "reason": "different software environment; run that profile separately",
+      "scope": "source-test-not-installed-wheel-not-engine-c2"
+    },
+    {
+      "operator": "matmul",
+      "profile": "ascend910-c2-vllm",
+      "level": "framework",
+      "source": "ops/matmul/test/framework_level.py",
+      "sha256": "142f1f03532e521a139989025171c9d55745c9eacf3b74cda9b0829864ffa595",
+      "historical_evidence": {
+        "profile": "ascend910-c2-vllm",
+        "level": "C2-routing-boundary",
+        "basis": "真实 vLLM-Ascend 双跑与引擎内定向探针 2026-12-08（profile ascend910-c2-vllm, 两模型）：baseline/injected token 逐位一致；生成窗口 0（注意力走 vendor fused），引擎内定向探针输出逐位一致、warmup 命中 10；C2-routing-boundary（非完整 C2，按路由边界验收）",
+        "consumer": "vllm-ascend",
+        "report": "probes/ascend910_dense_p0_report.md",
+        "status": "PASS",
+        "review_url": "https://github.com/FLAG-OP/FlagOS-OP/issues/72#issuecomment-7588851188"
+      },
+      "runnable": true,
+      "status": "not_selected",
+      "reason": "different software environment; run that profile separately",
+      "scope": "source-test-not-installed-wheel-not-engine-c2"
+    },
+    {
+      "operator": "softmax",
+      "profile": "ascend910-c2-vllm",
+      "level": "kernel",
+      "source": "ops/softmax/test/kernel_level.py",
+      "sha256": "51f84de8e5fe123beba80be9a1753821dfb6445b84955b0802ecf586b912618d",
+      "historical_evidence": {
+        "profile": "ascend910-c2-vllm",
+        "level": "C2-routing-boundary",
+        "basis": "真实 vLLM-Ascend 双跑与引擎内定向探针 2026-12-08（profile ascend910-c2-vllm, 两模型）：baseline/injected token 逐位一致；warmup 命中 3、生成窗口 0（vLLM v1 采样/融合 attention），引擎内探针 rel ~1e-5；C2-routing-boundary（非完整 C2，按路由边界验收）",
+        "consumer": "vllm-ascend",
+        "report": "probes/ascend910_dense_p0_report.md",
+        "status": "PASS",
+        "review_url": "https://github.com/FLAG-OP/FlagOS-OP/issues/72#issuecomment-7588851188"
+      },
+      "runnable": true,
+      "status": "not_selected",
+      "reason": "different software environment; run that profile separately",
+      "scope": "source-test-not-installed-wheel-not-engine-c2"
+    },
+    {
+      "operator": "softmax",
+      "profile": "ascend910-c2-vllm",
+      "level": "op",
+      "source": "ops/softmax/test/op_level.py",
+      "sha256": "669241adef951bf1db236c5de46a55160b87a8a2fe1cf67ef99c35b6aec32ec3",
+      "historical_evidence": {
+        "profile": "ascend910-c2-vllm",
+        "level": "C2-routing-boundary",
+        "basis": "真实 vLLM-Ascend 双跑与引擎内定向探针 2026-12-08（profile ascend910-c2-vllm, 两模型）：baseline/injected token 逐位一致；warmup 命中 3、生成窗口 0（vLLM v1 采样/融合 attention），引擎内探针 rel ~1e-5；C2-routing-boundary（非完整 C2，按路由边界验收）",
+        "consumer": "vllm-ascend",
+        "report": "probes/ascend910_dense_p0_report.md",
+        "status": "PASS",
+        "review_url": "https://github.com/FLAG-OP/FlagOS-OP/issues/72#issuecomment-7588851188"
+      },
+      "runnable": true,
+      "status": "not_selected",
+      "reason": "different software environment; run that profile separately",
+      "scope": "source-test-not-installed-wheel-not-engine-c2"
+    },
+    {
+      "operator": "softmax",
+      "profile": "ascend910-c2-vllm",
+      "level": "framework",
+      "source": "ops/softmax/test/framework_level.py",
+      "sha256": "5c7c72e894801316027a5ac70f5316457d283fcc6161c19ade14ed7206ea31b0",
+      "historical_evidence": {
+        "profile": "ascend910-c2-vllm",
+        "level": "C2-routing-boundary",
+        "basis": "真实 vLLM-Ascend 双跑与引擎内定向探针 2026-12-08（profile ascend910-c2-vllm, 两模型）：baseline/injected token 逐位一致；warmup 命中 3、生成窗口 0（vLLM v1 采样/融合 attention），引擎内探针 rel ~1e-5；C2-routing-boundary（非完整 C2，按路由边界验收）",
+        "consumer": "vllm-ascend",
+        "report": "probes/ascend910_dense_p0_report.md",
+        "status": "PASS",
+        "review_url": "https://github.com/FLAG-OP/FlagOS-OP/issues/72#issuecomment-7588851188"
+      },
+      "runnable": true,
+      "status": "not_selected",
+      "reason": "different software environment; run that profile separately",
+      "scope": "source-test-not-installed-wheel-not-engine-c2"
+    },
+    {
+      "operator": "_softmax",
+      "profile": "ascend910-c2-vllm",
+      "level": "kernel",
+      "source": "ops/_softmax/test/kernel_level.py",
+      "sha256": "0cb65f94e0bfd9a6d706268214b329fd2c5cd70bd1ea6ea2d49c04db095f3139",
+      "historical_evidence": {
+        "profile": "ascend910-c2-vllm",
+        "level": "C2-routing-boundary",
+        "basis": "真实 vLLM-Ascend 双跑与引擎内定向探针 2026-12-08（profile ascend910-c2-vllm, 两模型）：baseline/injected token 逐位一致；生成窗口 0（融合 attention 取代原语），引擎内探针 rel ~3e-4；C2-routing-boundary（非完整 C2，按路由边界验收）",
+        "consumer": "vllm-ascend",
+        "report": "probes/ascend910_dense_p0_report.md",
+        "status": "PASS",
+        "review_url": "https://github.com/FLAG-OP/FlagOS-OP/issues/72#issuecomment-7588851188"
+      },
+      "runnable": true,
+      "status": "not_selected",
+      "reason": "different software environment; run that profile separately",
+      "scope": "source-test-not-installed-wheel-not-engine-c2"
+    },
+    {
+      "operator": "_softmax",
+      "profile": "ascend910-c2-vllm",
+      "level": "op",
+      "source": "ops/_softmax/test/op_level.py",
+      "sha256": "ed87b8707cfec3ca31917135fd98b647814c358be0511439a8f330c08f6387a3",
+      "historical_evidence": {
+        "profile": "ascend910-c2-vllm",
+        "level": "C2-routing-boundary",
+        "basis": "真实 vLLM-Ascend 双跑与引擎内定向探针 2026-12-08（profile ascend910-c2-vllm, 两模型）：baseline/injected token 逐位一致；生成窗口 0（融合 attention 取代原语），引擎内探针 rel ~3e-4；C2-routing-boundary（非完整 C2，按路由边界验收）",
+        "consumer": "vllm-ascend",
+        "report": "probes/ascend910_dense_p0_report.md",
+        "status": "PASS",
+        "review_url": "https://github.com/FLAG-OP/FlagOS-OP/issues/72#issuecomment-7588851188"
+      },
+      "runnable": true,
+      "status": "not_selected",
+      "reason": "different software environment; run that profile separately",
+      "scope": "source-test-not-installed-wheel-not-engine-c2"
+    },
+    {
+      "operator": "_softmax",
+      "profile": "ascend910-c2-vllm",
+      "level": "framework",
+      "source": "ops/_softmax/test/framework_level.py",
+      "sha256": "8b013a78e00b92ea3c4b36137184b642cb31062aca7d7e249bae956b3df8afe4",
+      "historical_evidence": {
+        "profile": "ascend910-c2-vllm",
+        "level": "C2-routing-boundary",
+        "basis": "真实 vLLM-Ascend 双跑与引擎内定向探针 2026-12-08（profile ascend910-c2-vllm, 两模型）：baseline/injected token 逐位一致；生成窗口 0（融合 attention 取代原语），引擎内探针 rel ~3e-4；C2-routing-boundary（非完整 C2，按路由边界验收）",
+        "consumer": "vllm-ascend",
+        "report": "probes/ascend910_dense_p0_report.md",
+        "status": "PASS",
+        "review_url": "https://github.com/FLAG-OP/FlagOS-OP/issues/72#issuecomment-7588851188"
+      },
+      "runnable": true,
+      "status": "not_selected",
+      "reason": "different software environment; run that profile separately",
+      "scope": "source-test-not-installed-wheel-not-engine-c2"
+    },
+    {
+      "operator": "gelu",
+      "profile": "ascend910-c2-vllm",
+      "level": "kernel",
+      "source": "ops/gelu/test/kernel_level.py",
+      "sha256": "311eabf7aef2e1764a4801f78b448c2df92c597bbc73b1810ed9a573e5167139",
+      "historical_evidence": {
+        "profile": "ascend910-c2-vllm",
+        "level": "C2",
+        "basis": "真实 vLLM-Ascend 双跑 2026-12-08（profile ascend910-c2-vllm, SmolLM2-135M + tiny GPT-2）：baseline/injected token 逐位一致；tiny GPT-2 生成窗口命中 34（SmolLM2 hidden_act=silu 未消费）；已按任务 72 验收范围通过审阅",
+        "consumer": "vllm-ascend",
+        "report": "probes/ascend910_dense_p0_report.md",
+        "status": "PASS",
+        "review_url": "https://github.com/FLAG-OP/FlagOS-OP/issues/72#issuecomment-7588851188"
+      },
+      "runnable": true,
+      "status": "not_selected",
+      "reason": "different software environment; run that profile separately",
+      "scope": "source-test-not-installed-wheel-not-engine-c2"
+    },
+    {
+      "operator": "gelu",
+      "profile": "ascend910-c2-vllm",
+      "level": "op",
+      "source": "ops/gelu/test/op_level.py",
+      "sha256": "65adf0e8b0653670361cece87634464363464e17d7a7897bebbfca0738ff3849",
+      "historical_evidence": {
+        "profile": "ascend910-c2-vllm",
+        "level": "C2",
+        "basis": "真实 vLLM-Ascend 双跑 2026-12-08（profile ascend910-c2-vllm, SmolLM2-135M + tiny GPT-2）：baseline/injected token 逐位一致；tiny GPT-2 生成窗口命中 34（SmolLM2 hidden_act=silu 未消费）；已按任务 72 验收范围通过审阅",
+        "consumer": "vllm-ascend",
+        "report": "probes/ascend910_dense_p0_report.md",
+        "status": "PASS",
+        "review_url": "https://github.com/FLAG-OP/FlagOS-OP/issues/72#issuecomment-7588851188"
+      },
+      "runnable": true,
+      "status": "not_selected",
+      "reason": "different software environment; run that profile separately",
+      "scope": "source-test-not-installed-wheel-not-engine-c2"
+    },
+    {
+      "operator": "gelu",
+      "profile": "ascend910-c2-vllm",
+      "level": "framework",
+      "source": "ops/gelu/test/framework_level.py",
+      "sha256": "6409d794a183c9b0044fc5f2c528452bbca6c290d1c63a4cf0a5f5b8b6922223",
+      "historical_evidence": {
+        "profile": "ascend910-c2-vllm",
+        "level": "C2",
+        "basis": "真实 vLLM-Ascend 双跑 2026-12-08（profile ascend910-c2-vllm, SmolLM2-135M + tiny GPT-2）：baseline/injected token 逐位一致；tiny GPT-2 生成窗口命中 34（SmolLM2 hidden_act=silu 未消费）；已按任务 72 验收范围通过审阅",
+        "consumer": "vllm-ascend",
+        "report": "probes/ascend910_dense_p0_report.md",
+        "status": "PASS",
+        "review_url": "https://github.com/FLAG-OP/FlagOS-OP/issues/72#issuecomment-7588851188"
+      },
+      "runnable": true,
+      "status": "not_selected",
+      "reason": "different software environment; run that profile separately",
+      "scope": "source-test-not-installed-wheel-not-engine-c2"
+    },
+    {
+      "operator": "spmm",
+      "profile": "ascend910",
+      "level": "kernel",
+      "source": "ops/spmm/test/kernel_level.py",
+      "sha256": "23249539eb899b341ff95cfa83523eec736a369b7f499d5867d2a990b328402d",
+      "historical_evidence": {
+        "profile": "ascend910",
+        "level": "C1",
+        "basis": "kernel/op/framework 三层测试全绿 + 2 层 GCN consumer 基线/注入双跑（Ascend910_9382, 2026-12-08）；Gowalla 形态小型训练步闭环：同图同权重同优化器，loss/dW/梯度 rel ≤1.9e-2，step 75.2ms vs 历史 index_add 回退 693.1ms，分块峰值 646.5MB vs 不分块 2756.0MB；真实 Gowalla 训练链入口仍待台账方提供",
+        "report": "ops/spmm/reports/ascend910.md",
+        "status": "PASS",
+        "review_url": "https://github.com/FLAG-OP/FlagOS-OP/issues/74#issuecomment-7588854014"
+      },
+      "runnable": true,
+      "status": "passed",
+      "reason": "source kernel assertions completed",
+      "scope": "source-test-not-installed-wheel-not-engine-c2",
+      "execution_log": "/tmp/flagos-op-rc2-results/ascend910-source-78urdkfa/evidence/ascend910-source-case-039.json",
+      "returncode": 0,
+      "metrics": {
+        "ok": true,
+        "max_err": 0.0009302326,
+        "sentinel": "deterministic+sensitive",
+        "nnz": 5330,
+        "latency_ms": 0.4667,
+        "chunking": "chunk4096x16_vs_full_diff=4.77e-07",
+        "GFLOPS": 1.46,
+        "source_profile": "ascend910",
+        "selected_environment": "ascend910"
+      }
+    },
+    {
+      "operator": "spmm",
+      "profile": "ascend910",
+      "level": "op",
+      "source": "ops/spmm/test/op_level.py",
+      "sha256": "b7a6379f13721cc0bce8caf0fdef82b58787a264a4a40d63e47d1d66dc22b10f",
+      "historical_evidence": {
+        "profile": "ascend910",
+        "level": "C1",
+        "basis": "kernel/op/framework 三层测试全绿 + 2 层 GCN consumer 基线/注入双跑（Ascend910_9382, 2026-12-08）；Gowalla 形态小型训练步闭环：同图同权重同优化器，loss/dW/梯度 rel ≤1.9e-2，step 75.2ms vs 历史 index_add 回退 693.1ms，分块峰值 646.5MB vs 不分块 2756.0MB；真实 Gowalla 训练链入口仍待台账方提供",
+        "report": "ops/spmm/reports/ascend910.md",
+        "status": "PASS",
+        "review_url": "https://github.com/FLAG-OP/FlagOS-OP/issues/74#issuecomment-7588854014"
+      },
+      "runnable": true,
+      "status": "passed",
+      "reason": "source assertions and positive injection counter completed",
+      "scope": "source-test-not-installed-wheel-not-engine-c2",
+      "execution_log": "/tmp/flagos-op-rc2-results/ascend910-source-78urdkfa/evidence/ascend910-source-case-040.json",
+      "returncode": 0,
+      "metrics": {
+        "ok": true,
+        "registered": "aten::_sparse_mm@AutogradPrivateUse1",
+        "intercepted_calls": 5,
+        "dense_mm_untouched": true,
+        "inference_mode_note": "inference_mode 命中 0（known-issues #19.3 边界）; inference_mode 调用异常: NotImplementedError: Could not run 'aten::addmm.out' with arguments from the 'SparseCsrnpu' backend. ",
+        "boundary": null,
+        "backward_flags": {
+          "dB_only": true,
+          "dvals_only": true,
+          "neither": true
+        },
+        "source_profile": "ascend910",
+        "selected_environment": "ascend910"
+      }
+    },
+    {
+      "operator": "spmm",
+      "profile": "ascend910",
+      "level": "framework",
+      "source": "ops/spmm/test/framework_level.py",
+      "sha256": "3ee2c9e388bce134080d4d7fbeb867ef4f4de8b343e95af952002a725542d6e7",
+      "historical_evidence": {
+        "profile": "ascend910",
+        "level": "C1",
+        "basis": "kernel/op/framework 三层测试全绿 + 2 层 GCN consumer 基线/注入双跑（Ascend910_9382, 2026-12-08）；Gowalla 形态小型训练步闭环：同图同权重同优化器，loss/dW/梯度 rel ≤1.9e-2，step 75.2ms vs 历史 index_add 回退 693.1ms，分块峰值 646.5MB vs 不分块 2756.0MB；真实 Gowalla 训练链入口仍待台账方提供",
+        "report": "ops/spmm/reports/ascend910.md",
+        "status": "PASS",
+        "review_url": "https://github.com/FLAG-OP/FlagOS-OP/issues/74#issuecomment-7588854014"
+      },
+      "runnable": true,
+      "status": "passed",
+      "reason": "source assertions and positive injection counter completed",
+      "scope": "source-test-not-installed-wheel-not-engine-c2",
+      "execution_log": "/tmp/flagos-op-rc2-results/ascend910-source-78urdkfa/evidence/ascend910-source-case-041.json",
+      "returncode": 0,
+      "metrics": {
+        "ok": true,
+        "consumer": "2-layer GCN feature propagation (fp32, 4k nodes)",
+        "out_diff": 0.0,
+        "propagation_diff": 0.0,
+        "grad_diff": [
+          7.275957614183426e-12,
+          0.0
+        ],
+        "baseline_calls": 0,
+        "injected_calls": 10,
+        "spmm_calls": 10,
+        "source_profile": "ascend910",
+        "selected_environment": "ascend910"
+      }
+    }
+  ],
+  "status": "failed",
+  "errors": [],
+  "environment": {
+    "returncode": 0,
+    "timed_out": false,
+    "stdout": "",
+    "stderr": "/usr/local/python3.11.15/lib/python3.11/site-packages/flag_gems/utils/libentry.py:411: RuntimeWarning: active Triton backend does not provide a replay benchmarker; falling back to event timing\n  resolved_benchmark = resolve_benchmarker(\n/usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/npu/__init__.py:539: UserWarning: You can set the device capability via the environment variable TORCH_NPU_DEVICE_CAPABILITY. The return value of get_device_capability is only for compatibility with PyTorch and does not represent the actual capability of the NPU device.\n  warnings.warn(f\"You can set the device capability via the environment variable TORCH_NPU_DEVICE_CAPABILITY. {warning_str}\")\n/usr/local/python3.11.15/lib/python3.11/site-packages/flag_gems/utils/device_info.py:58: UserWarning: [device_info] torch_device_fn.get_device_capability returned None for device_id=0, fallback to (0, 0).\n  warnings.warn(\n",
+    "result": {
+      "profile": "ascend910",
+      "device": "npu:0",
+      "model": "Ascend910_9382",
+      "versions": {
+        "torch": "2.10.0+cpu",
+        "torch_distribution": "2.10.0+cpu",
+        "flag_gems": "5.3.5",
+        "flag_gems_distribution": "5.3.5"
+      },
+      "family": "ascend"
+    }
+  },
+  "selected_profile": "ascend910"
+}

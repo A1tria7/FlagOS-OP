@@ -64,3 +64,20 @@
 - 性能: 1024×1024 fp16: A1 0.122ms vs 原生 fused 0.019ms（约 6.3x；FlagGems 点式 kernel）（短采样 + 同步；明细 `reports/perf_gelu_ascend910.json`）。
 - 证据等级: 见 `ops/catalog.yaml` 的 ascend 记录（complete-pending-review）；
   原始证据与边界: [probes/ascend910_dense_p0_report.md](../../probes/ascend910_dense_p0_report.md)。
+
+
+## Ascend 910 kernel 反向对拍固定输入（issue #86, 2026-12-17）
+
+- 现象: 源码回归 `ascend910-c2-vllm` 的 kernel 用例在不设种子的反向对拍上间歇失败
+  （候选 worker 路径重复 12 次失败 3 次，fp32 tanh 最大绝对误差 1.00e-5 到 1.22e-5，
+  对阈值 1e-5）。
+- 变更: 反向对拍输入改由固定种子的 CPU 生成器产生；阈值不变（fp32 1e-5、半精度 1e-2）。
+  固定输入后同一命令 12/12 通过；六组回放的最大绝对误差 none fp32 7.15e-7、
+  tanh fp32 7.63e-6、fp16 与 bf16 不超过 9.77e-4。
+- 已知限制（昇腾 tanh FP32）: 最大误差恒出现在 |x| ≈ 5 的 tanh 饱和区，相对误差 3e-6 到 4e-6；
+  按原式 600 次采样中位 7.5e-6、最大 1.5e-5，约一成超过 1e-5。本机 torch_npu 对 double
+  算子按 float 计算，设备侧参考并非 fp64；以 CPU fp64 为真值，kernel 与参考在尾部各偏离
+  5e-6 到 7e-6、方向相反，kernel 不比参考差。
+- 诊断: `probes/ascend910_gelu_bwd_fp32_tail_probe.py` 只记录不判定，输出在
+  `probes/out/`：六组回放、超限样例（种子 14、43）、逐元素“绝对 + 相对”判据评估。
+  是否为昇腾 tanh FP32 单列调整判据，待定。

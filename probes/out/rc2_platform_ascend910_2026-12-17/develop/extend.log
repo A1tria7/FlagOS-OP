@@ -1,0 +1,2 @@
+Created pending workspace: /tmp/flagos-op-rc2-results/ascend910-develop-eui8v1p8/src/ops/clone/reports/ascend/ascend910
+Check documentation: python3 scripts/check_operator_docs.py --operator clone --profile ascend910

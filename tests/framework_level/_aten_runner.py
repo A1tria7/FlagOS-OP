@@ -16,6 +16,8 @@ import os
 import time
 from pathlib import Path
 
+# wt-2026-11-20-fix
+
 
 def main() -> None:
     ap = argparse.ArgumentParser()
@@ -37,27 +39,56 @@ def main() -> None:
             pass
     from vllm import LLM, SamplingParams
 
+    tensor_parallel_size = int(os.environ.get("A1_VLLM_TP", "1"))
+    seed = int(os.environ.get("A1_VLLM_SEED", "0"))
+    logical_device = os.environ.get("FLAGOS_C2_LOGICAL_DEVICE", "cuda:0")
+    if "FLAGOS_C2_LOGICAL_DEVICE" in os.environ and torch.cuda.is_available():
+        torch.cuda.set_device(logical_device)
+    engine_kwargs = {}
+    if tensor_parallel_size > 1:
+        engine_kwargs["distributed_executor_backend"] = os.environ.get(
+            "A1_VLLM_EXECUTOR", "mp")
+    if "A1_VLLM_SEED" in os.environ:
+        engine_kwargs["seed"] = seed
     llm = LLM(model=args.model, enforce_eager=True, max_model_len=128,
-              tensor_parallel_size=1, gpu_memory_utilization=0.2,
-              trust_remote_code=True, disable_log_stats=True)
-    import time as _time
-    gen_start = _time.time()
+              tensor_parallel_size=tensor_parallel_size,
+              gpu_memory_utilization=0.2, trust_remote_code=True,
+              disable_log_stats=True, **engine_kwargs)
+    prompts = ["the future of AI is", "hello world"]
+    generation_started_at = time.time()
     t0 = time.perf_counter()
     outs = llm.generate(
-        ["the future of AI is", "hello world"],
+        prompts,
         SamplingParams(max_tokens=16, temperature=0.0, detokenize=False),
     )
-    gen_end = _time.time()
     latency = time.perf_counter() - t0
+    generation_finished_at = time.time()
+    output_token_ids = [list(o.outputs[0].token_ids) for o in outs]
     result = {
-        "output_token_ids": [list(o.outputs[0].token_ids) for o in outs],
-        "latency_s": round(latency, 4),
-        # runner 主进程 pid: harness 用它把计数记录分成 runner 探针 vs
-        # EngineCore worker 引擎消费（评审 2026-11-30 第 2 点）
         "runner_pid": os.getpid(),
-        # 生成窗口（epoch 秒, 主机时钟）: 供 harness 把 hit_times 归因到
-        # 生成/探针窗口（评审 2026-11-30 第 2 点——生成与探针命中分开记录）
-        "generate_window": [gen_start, gen_end],
+        "run_id": os.environ.get("FLAGOS_C2_RUN_ID"),
+        "injection_enabled": os.environ.get(
+            "FLAGOS_A1_ATEN_INJECT") == "1",
+        "expected_request_count": len(prompts),
+        "generated_request_count": len(output_token_ids),
+        "generated_token_count": sum(len(ids) for ids in output_token_ids),
+        "generation_started_at": round(generation_started_at, 6),
+        "generation_finished_at": round(generation_finished_at, 6),
+        "generate_window": [round(generation_started_at, 6),
+                            round(generation_finished_at, 6)],
+        "tensor_parallel_size": tensor_parallel_size,
+        "seed": seed,
+        "use_flaggems": os.environ.get("USE_FLAGGEMS"),
+        "logical_device": logical_device,
+        "visible_devices": os.environ.get("CUDA_VISIBLE_DEVICES"),
+        "runtime_device_count": torch.cuda.device_count(),
+        "runtime_current_device": (
+            torch.cuda.current_device() if torch.cuda.is_available() else None),
+        "runtime_device_name": (
+            torch.cuda.get_device_name(torch.cuda.current_device())
+            if torch.cuda.is_available() else None),
+        "output_token_ids": output_token_ids,
+        "latency_s": round(latency, 4),
     }
     # sdpa_math 框架级梯度证据（仅注入运行；A1 已由 sitecustomize 注册）
     if (os.environ.get("FLAGOS_A1_ATEN_INJECT") == "1"

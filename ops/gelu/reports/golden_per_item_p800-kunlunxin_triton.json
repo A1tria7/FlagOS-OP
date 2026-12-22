@@ -1,0 +1,1287 @@
+{
+  "impl": "triton",
+  "profile": "p800-kunlunxin",
+  "device": "cuda:1",
+  "items": [
+    {
+      "file": "00000_basic_none_float32.pt",
+      "tag": "basic",
+      "dtype": "float32",
+      "result": "pass",
+      "err": 4.76837158203125e-07,
+      "tol": 1e-05
+    },
+    {
+      "file": "00001_basic_none_float32.pt",
+      "tag": "basic",
+      "dtype": "float32",
+      "result": "pass",
+      "err": 4.76837158203125e-07,
+      "tol": 1e-05
+    },
+    {
+      "file": "00002_basic_none_float32.pt",
+      "tag": "basic",
+      "dtype": "float32",
+      "result": "pass",
+      "err": 4.76837158203125e-07,
+      "tol": 1e-05
+    },
+    {
+      "file": "00003_basic_none_float32.pt",
+      "tag": "basic",
+      "dtype": "float32",
+      "result": "pass",
+      "err": 4.76837158203125e-07,
+      "tol": 1e-05
+    },
+    {
+      "file": "00004_basic_none_float32.pt",
+      "tag": "basic",
+      "dtype": "float32",
+      "result": "pass",
+      "err": 4.76837158203125e-07,
+      "tol": 1e-05
+    },
+    {
+      "file": "00005_basic_none_float32.pt",
+      "tag": "basic",
+      "dtype": "float32",
+      "result": "pass",
+      "err": 4.76837158203125e-07,
+      "tol": 1e-05
+    },
+    {
+      "file": "00006_basic_none_float32.pt",
+      "tag": "basic",
+      "dtype": "float32",
+      "result": "pass",
+      "err": 4.76837158203125e-07,
+      "tol": 1e-05
+    },
+    {
+      "file": "00007_basic_none_float32.pt",
+      "tag": "basic",
+      "dtype": "float32",
+      "result": "pass",
+      "err": 4.76837158203125e-07,
+      "tol": 1e-05
+    },
+    {
+      "file": "00008_basic_none_float32.pt",
+      "tag": "basic",
+      "dtype": "float32",
+      "result": "pass",
+      "err": 4.76837158203125e-07,
+      "tol": 1e-05
+    },
+    {
+      "file": "00009_basic_none_float32.pt",
+      "tag": "basic",
+      "dtype": "float32",
+      "result": "pass",
+      "err": 4.76837158203125e-07,
+      "tol": 1e-05
+    },
+    {
+      "file": "00010_basic_none_float32.pt",
+      "tag": "basic",
+      "dtype": "float32",
+      "result": "pass",
+      "err": 4.76837158203125e-07,
+      "tol": 1e-05
+    },
+    {
+      "file": "00011_basic_none_float32.pt",
+      "tag": "basic",
+      "dtype": "float32",
+      "result": "pass",
+      "err": 4.76837158203125e-07,
+      "tol": 1e-05
+    },
+    {
+      "file": "00012_basic_none_float32.pt",
+      "tag": "basic",
+      "dtype": "float32",
+      "result": "pass",
+      "err": 4.76837158203125e-07,
+      "tol": 1e-05
+    },
+    {
+      "file": "00013_basic_none_float32.pt",
+      "tag": "basic",
+      "dtype": "float32",
+      "result": "pass",
+      "err": 4.76837158203125e-07,
+      "tol": 1e-05
+    },
+    {
+      "file": "00014_basic_none_float32.pt",
+      "tag": "basic",
+      "dtype": "float32",
+      "result": "pass",
+      "err": 4.76837158203125e-07,
+      "tol": 1e-05
+    },
+    {
+      "file": "00015_basic_none_float16.pt",
+      "tag": "basic",
+      "dtype": "float16",
+      "result": "pass",
+      "err": 6.103515625e-05,
+      "tol": 0.01,
+      "ulp_ref": "pass"
+    },
+    {
+      "file": "00016_basic_none_float16.pt",
+      "tag": "basic",
+      "dtype": "float16",
+      "result": "pass",
+      "err": 3.0517578125e-05,
+      "tol": 0.01,
+      "ulp_ref": "pass"
+    },
+    {
+      "file": "00017_basic_none_float16.pt",
+      "tag": "basic",
+      "dtype": "float16",
+      "result": "pass",
+      "err": 6.103515625e-05,
+      "tol": 0.01,
+      "ulp_ref": "pass"
+    },
+    {
+      "file": "00018_basic_none_float16.pt",
+      "tag": "basic",
+      "dtype": "float16",
+      "result": "pass",
+      "err": 6.103515625e-05,
+      "tol": 0.01,
+      "ulp_ref": "pass"
+    },
+    {
+      "file": "00019_basic_none_float16.pt",
+      "tag": "basic",
+      "dtype": "float16",
+      "result": "pass",
+      "err": 3.0517578125e-05,
+      "tol": 0.01,
+      "ulp_ref": "pass"
+    },
+    {
+      "file": "00020_basic_none_float16.pt",
+      "tag": "basic",
+      "dtype": "float16",
+      "result": "pass",
+      "err": 3.0517578125e-05,
+      "tol": 0.01,
+      "ulp_ref": "pass"
+    },
+    {
+      "file": "00021_basic_none_float16.pt",
+      "tag": "basic",
+      "dtype": "float16",
+      "result": "pass",
+      "err": 6.103515625e-05,
+      "tol": 0.01,
+      "ulp_ref": "pass"
+    },
+    {
+      "file": "00022_basic_none_float16.pt",
+      "tag": "basic",
+      "dtype": "float16",
+      "result": "pass",
+      "err": 6.103515625e-05,
+      "tol": 0.01,
+      "ulp_ref": "pass"
+    },
+    {
+      "file": "00023_basic_none_float16.pt",
+      "tag": "basic",
+      "dtype": "float16",
+      "result": "pass",
+      "err": 6.103515625e-05,
+      "tol": 0.01,
+      "ulp_ref": "pass"
+    },
+    {
+      "file": "00024_basic_none_float16.pt",
+      "tag": "basic",
+      "dtype": "float16",
+      "result": "pass",
+      "err": 3.0517578125e-05,
+      "tol": 0.01,
+      "ulp_ref": "pass"
+    },
+    {
+      "file": "00025_basic_none_float16.pt",
+      "tag": "basic",
+      "dtype": "float16",
+      "result": "pass",
+      "err": 6.103515625e-05,
+      "tol": 0.01,
+      "ulp_ref": "pass"
+    },
+    {
+      "file": "00026_basic_none_float16.pt",
+      "tag": "basic",
+      "dtype": "float16",
+      "result": "pass",
+      "err": 6.103515625e-05,
+      "tol": 0.01,
+      "ulp_ref": "pass"
+    },
+    {
+      "file": "00027_basic_none_float16.pt",
+      "tag": "basic",
+      "dtype": "float16",
+      "result": "pass",
+      "err": 3.0517578125e-05,
+      "tol": 0.01,
+      "ulp_ref": "pass"
+    },
+    {
+      "file": "00028_basic_none_float16.pt",
+      "tag": "basic",
+      "dtype": "float16",
+      "result": "pass",
+      "err": 6.103515625e-05,
+      "tol": 0.01,
+      "ulp_ref": "pass"
+    },
+    {
+      "file": "00029_basic_none_float16.pt",
+      "tag": "basic",
+      "dtype": "float16",
+      "result": "pass",
+      "err": 3.0517578125e-05,
+      "tol": 0.01,
+      "ulp_ref": "pass"
+    },
+    {
+      "file": "00030_basic_none_bfloat16.pt",
+      "tag": "basic",
+      "dtype": "bfloat16",
+      "result": "pass",
+      "err": 1.52587890625e-05,
+      "tol": 0.01,
+      "ulp_ref": "pass"
+    },
+    {
+      "file": "00031_basic_none_bfloat16.pt",
+      "tag": "basic",
+      "dtype": "bfloat16",
+      "result": "pass",
+      "err": 1.52587890625e-05,
+      "tol": 0.01,
+      "ulp_ref": "pass"
+    },
+    {
+      "file": "00032_basic_none_bfloat16.pt",
+      "tag": "basic",
+      "dtype": "bfloat16",
+      "result": "pass",
+      "err": 1.52587890625e-05,
+      "tol": 0.01,
+      "ulp_ref": "pass"
+    },
+    {
+      "file": "00033_basic_none_bfloat16.pt",
+      "tag": "basic",
+      "dtype": "bfloat16",
+      "result": "pass",
+      "err": 1.52587890625e-05,
+      "tol": 0.01,
+      "ulp_ref": "pass"
+    },
+    {
+      "file": "00034_basic_none_bfloat16.pt",
+      "tag": "basic",
+      "dtype": "bfloat16",
+      "result": "pass",
+      "err": 1.52587890625e-05,
+      "tol": 0.01,
+      "ulp_ref": "pass"
+    },
+    {
+      "file": "00035_basic_none_bfloat16.pt",
+      "tag": "basic",
+      "dtype": "bfloat16",
+      "result": "pass",
+      "err": 1.52587890625e-05,
+      "tol": 0.01,
+      "ulp_ref": "pass"
+    },
+    {
+      "file": "00036_basic_none_bfloat16.pt",
+      "tag": "basic",
+      "dtype": "bfloat16",
+      "result": "pass",
+      "err": 1.52587890625e-05,
+      "tol": 0.01,
+      "ulp_ref": "pass"
+    },
+    {
+      "file": "00037_basic_none_bfloat16.pt",
+      "tag": "basic",
+      "dtype": "bfloat16",
+      "result": "pass",
+      "err": 1.52587890625e-05,
+      "tol": 0.01,
+      "ulp_ref": "pass"
+    },
+    {
+      "file": "00038_basic_none_bfloat16.pt",
+      "tag": "basic",
+      "dtype": "bfloat16",
+      "result": "pass",
+      "err": 1.52587890625e-05,
+      "tol": 0.01,
+      "ulp_ref": "pass"
+    },
+    {
+      "file": "00039_basic_none_bfloat16.pt",
+      "tag": "basic",
+      "dtype": "bfloat16",
+      "result": "pass",
+      "err": 1.52587890625e-05,
+      "tol": 0.01,
+      "ulp_ref": "pass"
+    },
+    {
+      "file": "00040_basic_none_bfloat16.pt",
+      "tag": "basic",
+      "dtype": "bfloat16",
+      "result": "pass",
+      "err": 1.52587890625e-05,
+      "tol": 0.01,
+      "ulp_ref": "pass"
+    },
+    {
+      "file": "00041_basic_none_bfloat16.pt",
+      "tag": "basic",
+      "dtype": "bfloat16",
+      "result": "pass",
+      "err": 1.52587890625e-05,
+      "tol": 0.01,
+      "ulp_ref": "pass"
+    },
+    {
+      "file": "00042_basic_none_bfloat16.pt",
+      "tag": "basic",
+      "dtype": "bfloat16",
+      "result": "pass",
+      "err": 1.52587890625e-05,
+      "tol": 0.01,
+      "ulp_ref": "pass"
+    },
+    {
+      "file": "00043_basic_none_bfloat16.pt",
+      "tag": "basic",
+      "dtype": "bfloat16",
+      "result": "pass",
+      "err": 1.52587890625e-05,
+      "tol": 0.01,
+      "ulp_ref": "pass"
+    },
+    {
+      "file": "00044_basic_none_bfloat16.pt",
+      "tag": "basic",
+      "dtype": "bfloat16",
+      "result": "pass",
+      "err": 1.52587890625e-05,
+      "tol": 0.01,
+      "ulp_ref": "pass"
+    },
+    {
+      "file": "00045_special_none_float32.pt",
+      "tag": "special",
+      "dtype": "float32",
+      "result": "pass",
+      "err": 5.6858311836549547e-08,
+      "tol": 1e-05
+    },
+    {
+      "file": "00046_special_none_float32.pt",
+      "tag": "special",
+      "dtype": "float32",
+      "result": "pass",
+      "err": 1.73225998878479e-07,
+      "tol": 1e-05
+    },
+    {
+      "file": "00047_nonfinite_none_float32.pt",
+      "tag": "nonfinite",
+      "dtype": "float32",
+      "result": "pass",
+      "err": 0.0
+    },
+    {
+      "file": "00048_inf_info_none_float32.pt",
+      "tag": "inf_info",
+      "dtype": "float32",
+      "result": "observed"
+    },
+    {
+      "file": "00049_special_none_float16.pt",
+      "tag": "special",
+      "dtype": "float16",
+      "result": "pass",
+      "err": 5.960464477539063e-08,
+      "tol": 0.01,
+      "ulp_ref": "pass"
+    },
+    {
+      "file": "00050_special_none_float16.pt",
+      "tag": "special",
+      "dtype": "float16",
+      "result": "pass",
+      "err": 0.0,
+      "tol": 0.01,
+      "ulp_ref": "pass"
+    },
+    {
+      "file": "00051_nonfinite_none_float16.pt",
+      "tag": "nonfinite",
+      "dtype": "float16",
+      "result": "pass",
+      "err": 0.0
+    },
+    {
+      "file": "00052_inf_info_none_float16.pt",
+      "tag": "inf_info",
+      "dtype": "float16",
+      "result": "observed"
+    },
+    {
+      "file": "00053_special_none_bfloat16.pt",
+      "tag": "special",
+      "dtype": "bfloat16",
+      "result": "pass",
+      "err": 5.960464477539063e-08,
+      "tol": 0.01,
+      "ulp_ref": "pass"
+    },
+    {
+      "file": "00054_special_none_bfloat16.pt",
+      "tag": "special",
+      "dtype": "bfloat16",
+      "result": "pass",
+      "err": 4.884981308350689e-15,
+      "tol": 0.01,
+      "ulp_ref": "pass"
+    },
+    {
+      "file": "00055_nonfinite_none_bfloat16.pt",
+      "tag": "nonfinite",
+      "dtype": "bfloat16",
+      "result": "pass",
+      "err": 0.0
+    },
+    {
+      "file": "00056_inf_info_none_bfloat16.pt",
+      "tag": "inf_info",
+      "dtype": "bfloat16",
+      "result": "observed"
+    },
+    {
+      "file": "00057_bwd_none_float32.pt",
+      "tag": "backward",
+      "dtype": "float32",
+      "result": "pass",
+      "err": 7.152557373046875e-07,
+      "tol": 1e-05
+    },
+    {
+      "file": "00058_bwd_none_float32.pt",
+      "tag": "backward",
+      "dtype": "float32",
+      "result": "pass",
+      "err": 7.152557373046875e-07,
+      "tol": 1e-05
+    },
+    {
+      "file": "00059_bwd_none_float32.pt",
+      "tag": "backward",
+      "dtype": "float32",
+      "result": "pass",
+      "err": 7.152557373046875e-07,
+      "tol": 1e-05
+    },
+    {
+      "file": "00060_bwd_none_float32.pt",
+      "tag": "backward",
+      "dtype": "float32",
+      "result": "pass",
+      "err": 4.76837158203125e-07,
+      "tol": 1e-05
+    },
+    {
+      "file": "00061_bwd_none_float32.pt",
+      "tag": "backward",
+      "dtype": "float32",
+      "result": "pass",
+      "err": 7.152557373046875e-07,
+      "tol": 1e-05
+    },
+    {
+      "file": "00062_bwd_none_float32.pt",
+      "tag": "backward",
+      "dtype": "float32",
+      "result": "pass",
+      "err": 5.960464477539062e-07,
+      "tol": 1e-05
+    },
+    {
+      "file": "00063_bwd_none_float16.pt",
+      "tag": "backward",
+      "dtype": "float16",
+      "result": "pass",
+      "err": 0.0009765625,
+      "tol": 0.01,
+      "ulp_ref": "pass"
+    },
+    {
+      "file": "00064_bwd_none_float16.pt",
+      "tag": "backward",
+      "dtype": "float16",
+      "result": "pass",
+      "err": 0.001953125,
+      "tol": 0.01,
+      "ulp_ref": "pass"
+    },
+    {
+      "file": "00065_bwd_none_float16.pt",
+      "tag": "backward",
+      "dtype": "float16",
+      "result": "pass",
+      "err": 0.00048828125,
+      "tol": 0.01,
+      "ulp_ref": "pass"
+    },
+    {
+      "file": "00066_bwd_none_float16.pt",
+      "tag": "backward",
+      "dtype": "float16",
+      "result": "pass",
+      "err": 0.000244140625,
+      "tol": 0.01,
+      "ulp_ref": "pass"
+    },
+    {
+      "file": "00067_bwd_none_float16.pt",
+      "tag": "backward",
+      "dtype": "float16",
+      "result": "pass",
+      "err": 0.001953125,
+      "tol": 0.01,
+      "ulp_ref": "pass"
+    },
+    {
+      "file": "00068_bwd_none_float16.pt",
+      "tag": "backward",
+      "dtype": "float16",
+      "result": "pass",
+      "err": 0.00048828125,
+      "tol": 0.01,
+      "ulp_ref": "pass"
+    },
+    {
+      "file": "00069_bwd_none_bfloat16.pt",
+      "tag": "backward",
+      "dtype": "bfloat16",
+      "result": "pass",
+      "err": 0.001953125,
+      "tol": 0.01,
+      "ulp_ref": "pass"
+    },
+    {
+      "file": "00070_bwd_none_bfloat16.pt",
+      "tag": "backward",
+      "dtype": "bfloat16",
+      "result": "pass",
+      "err": 0.0009765625,
+      "tol": 0.01,
+      "ulp_ref": "pass"
+    },
+    {
+      "file": "00071_bwd_none_bfloat16.pt",
+      "tag": "backward",
+      "dtype": "bfloat16",
+      "result": "pass",
+      "err": 0.0009765625,
+      "tol": 0.01,
+      "ulp_ref": "pass"
+    },
+    {
+      "file": "00072_bwd_none_bfloat16.pt",
+      "tag": "backward",
+      "dtype": "bfloat16",
+      "result": "pass",
+      "err": 0.00048828125,
+      "tol": 0.01,
+      "ulp_ref": "pass"
+    },
+    {
+      "file": "00073_bwd_none_bfloat16.pt",
+      "tag": "backward",
+      "dtype": "bfloat16",
+      "result": "pass",
+      "err": 0.0009765625,
+      "tol": 0.01,
+      "ulp_ref": "pass"
+    },
+    {
+      "file": "00074_bwd_none_bfloat16.pt",
+      "tag": "backward",
+      "dtype": "bfloat16",
+      "result": "pass",
+      "err": 3.0517578125e-05,
+      "tol": 0.01,
+      "ulp_ref": "pass"
+    },
+    {
+      "file": "00075_basic_tanh_float32.pt",
+      "tag": "basic",
+      "dtype": "float32",
+      "result": "pass",
+      "err": 4.76837158203125e-07,
+      "tol": 1e-05
+    },
+    {
+      "file": "00076_basic_tanh_float32.pt",
+      "tag": "basic",
+      "dtype": "float32",
+      "result": "pass",
+      "err": 4.76837158203125e-07,
+      "tol": 1e-05
+    },
+    {
+      "file": "00077_basic_tanh_float32.pt",
+      "tag": "basic",
+      "dtype": "float32",
+      "result": "pass",
+      "err": 4.76837158203125e-07,
+      "tol": 1e-05
+    },
+    {
+      "file": "00078_basic_tanh_float32.pt",
+      "tag": "basic",
+      "dtype": "float32",
+      "result": "pass",
+      "err": 4.76837158203125e-07,
+      "tol": 1e-05
+    },
+    {
+      "file": "00079_basic_tanh_float32.pt",
+      "tag": "basic",
+      "dtype": "float32",
+      "result": "pass",
+      "err": 4.76837158203125e-07,
+      "tol": 1e-05
+    },
+    {
+      "file": "00080_basic_tanh_float32.pt",
+      "tag": "basic",
+      "dtype": "float32",
+      "result": "pass",
+      "err": 4.76837158203125e-07,
+      "tol": 1e-05
+    },
+    {
+      "file": "00081_basic_tanh_float32.pt",
+      "tag": "basic",
+      "dtype": "float32",
+      "result": "pass",
+      "err": 4.76837158203125e-07,
+      "tol": 1e-05
+    },
+    {
+      "file": "00082_basic_tanh_float32.pt",
+      "tag": "basic",
+      "dtype": "float32",
+      "result": "pass",
+      "err": 4.76837158203125e-07,
+      "tol": 1e-05
+    },
+    {
+      "file": "00083_basic_tanh_float32.pt",
+      "tag": "basic",
+      "dtype": "float32",
+      "result": "pass",
+      "err": 4.76837158203125e-07,
+      "tol": 1e-05
+    },
+    {
+      "file": "00084_basic_tanh_float32.pt",
+      "tag": "basic",
+      "dtype": "float32",
+      "result": "pass",
+      "err": 4.76837158203125e-07,
+      "tol": 1e-05
+    },
+    {
+      "file": "00085_basic_tanh_float32.pt",
+      "tag": "basic",
+      "dtype": "float32",
+      "result": "pass",
+      "err": 4.76837158203125e-07,
+      "tol": 1e-05
+    },
+    {
+      "file": "00086_basic_tanh_float32.pt",
+      "tag": "basic",
+      "dtype": "float32",
+      "result": "pass",
+      "err": 4.76837158203125e-07,
+      "tol": 1e-05
+    },
+    {
+      "file": "00087_basic_tanh_float32.pt",
+      "tag": "basic",
+      "dtype": "float32",
+      "result": "pass",
+      "err": 4.76837158203125e-07,
+      "tol": 1e-05
+    },
+    {
+      "file": "00088_basic_tanh_float32.pt",
+      "tag": "basic",
+      "dtype": "float32",
+      "result": "pass",
+      "err": 4.76837158203125e-07,
+      "tol": 1e-05
+    },
+    {
+      "file": "00089_basic_tanh_float32.pt",
+      "tag": "basic",
+      "dtype": "float32",
+      "result": "pass",
+      "err": 4.76837158203125e-07,
+      "tol": 1e-05
+    },
+    {
+      "file": "00090_basic_tanh_float16.pt",
+      "tag": "basic",
+      "dtype": "float16",
+      "result": "pass",
+      "err": 0.0001220703125,
+      "tol": 0.01,
+      "ulp_ref": "pass"
+    },
+    {
+      "file": "00091_basic_tanh_float16.pt",
+      "tag": "basic",
+      "dtype": "float16",
+      "result": "pass",
+      "err": 0.0001220703125,
+      "tol": 0.01,
+      "ulp_ref": "pass"
+    },
+    {
+      "file": "00092_basic_tanh_float16.pt",
+      "tag": "basic",
+      "dtype": "float16",
+      "result": "pass",
+      "err": 0.0001220703125,
+      "tol": 0.01,
+      "ulp_ref": "pass"
+    },
+    {
+      "file": "00093_basic_tanh_float16.pt",
+      "tag": "basic",
+      "dtype": "float16",
+      "result": "pass",
+      "err": 0.0001220703125,
+      "tol": 0.01,
+      "ulp_ref": "pass"
+    },
+    {
+      "file": "00094_basic_tanh_float16.pt",
+      "tag": "basic",
+      "dtype": "float16",
+      "result": "pass",
+      "err": 0.0001220703125,
+      "tol": 0.01,
+      "ulp_ref": "pass"
+    },
+    {
+      "file": "00095_basic_tanh_float16.pt",
+      "tag": "basic",
+      "dtype": "float16",
+      "result": "pass",
+      "err": 0.0001220703125,
+      "tol": 0.01,
+      "ulp_ref": "pass"
+    },
+    {
+      "file": "00096_basic_tanh_float16.pt",
+      "tag": "basic",
+      "dtype": "float16",
+      "result": "pass",
+      "err": 0.0001220703125,
+      "tol": 0.01,
+      "ulp_ref": "pass"
+    },
+    {
+      "file": "00097_basic_tanh_float16.pt",
+      "tag": "basic",
+      "dtype": "float16",
+      "result": "pass",
+      "err": 0.0001220703125,
+      "tol": 0.01,
+      "ulp_ref": "pass"
+    },
+    {
+      "file": "00098_basic_tanh_float16.pt",
+      "tag": "basic",
+      "dtype": "float16",
+      "result": "pass",
+      "err": 0.0001220703125,
+      "tol": 0.01,
+      "ulp_ref": "pass"
+    },
+    {
+      "file": "00099_basic_tanh_float16.pt",
+      "tag": "basic",
+      "dtype": "float16",
+      "result": "pass",
+      "err": 3.0517578125e-05,
+      "tol": 0.01,
+      "ulp_ref": "pass"
+    },
+    {
+      "file": "00100_basic_tanh_float16.pt",
+      "tag": "basic",
+      "dtype": "float16",
+      "result": "pass",
+      "err": 0.0001220703125,
+      "tol": 0.01,
+      "ulp_ref": "pass"
+    },
+    {
+      "file": "00101_basic_tanh_float16.pt",
+      "tag": "basic",
+      "dtype": "float16",
+      "result": "pass",
+      "err": 0.0001220703125,
+      "tol": 0.01,
+      "ulp_ref": "pass"
+    },
+    {
+      "file": "00102_basic_tanh_float16.pt",
+      "tag": "basic",
+      "dtype": "float16",
+      "result": "pass",
+      "err": 3.0517578125e-05,
+      "tol": 0.01,
+      "ulp_ref": "pass"
+    },
+    {
+      "file": "00103_basic_tanh_float16.pt",
+      "tag": "basic",
+      "dtype": "float16",
+      "result": "pass",
+      "err": 9.5367431640625e-07,
+      "tol": 0.01,
+      "ulp_ref": "pass"
+    },
+    {
+      "file": "00104_basic_tanh_float16.pt",
+      "tag": "basic",
+      "dtype": "float16",
+      "result": "pass",
+      "err": 4.76837158203125e-07,
+      "tol": 0.01,
+      "ulp_ref": "pass"
+    },
+    {
+      "file": "00105_basic_tanh_bfloat16.pt",
+      "tag": "basic",
+      "dtype": "bfloat16",
+      "result": "pass",
+      "err": 1.52587890625e-05,
+      "tol": 0.01,
+      "ulp_ref": "pass"
+    },
+    {
+      "file": "00106_basic_tanh_bfloat16.pt",
+      "tag": "basic",
+      "dtype": "bfloat16",
+      "result": "pass",
+      "err": 1.52587890625e-05,
+      "tol": 0.01,
+      "ulp_ref": "pass"
+    },
+    {
+      "file": "00107_basic_tanh_bfloat16.pt",
+      "tag": "basic",
+      "dtype": "bfloat16",
+      "result": "pass",
+      "err": 1.52587890625e-05,
+      "tol": 0.01,
+      "ulp_ref": "pass"
+    },
+    {
+      "file": "00108_basic_tanh_bfloat16.pt",
+      "tag": "basic",
+      "dtype": "bfloat16",
+      "result": "pass",
+      "err": 1.52587890625e-05,
+      "tol": 0.01,
+      "ulp_ref": "pass"
+    },
+    {
+      "file": "00109_basic_tanh_bfloat16.pt",
+      "tag": "basic",
+      "dtype": "bfloat16",
+      "result": "pass",
+      "err": 1.52587890625e-05,
+      "tol": 0.01,
+      "ulp_ref": "pass"
+    },
+    {
+      "file": "00110_basic_tanh_bfloat16.pt",
+      "tag": "basic",
+      "dtype": "bfloat16",
+      "result": "pass",
+      "err": 1.52587890625e-05,
+      "tol": 0.01,
+      "ulp_ref": "pass"
+    },
+    {
+      "file": "00111_basic_tanh_bfloat16.pt",
+      "tag": "basic",
+      "dtype": "bfloat16",
+      "result": "pass",
+      "err": 1.52587890625e-05,
+      "tol": 0.01,
+      "ulp_ref": "pass"
+    },
+    {
+      "file": "00112_basic_tanh_bfloat16.pt",
+      "tag": "basic",
+      "dtype": "bfloat16",
+      "result": "pass",
+      "err": 1.52587890625e-05,
+      "tol": 0.01,
+      "ulp_ref": "pass"
+    },
+    {
+      "file": "00113_basic_tanh_bfloat16.pt",
+      "tag": "basic",
+      "dtype": "bfloat16",
+      "result": "pass",
+      "err": 1.52587890625e-05,
+      "tol": 0.01,
+      "ulp_ref": "pass"
+    },
+    {
+      "file": "00114_basic_tanh_bfloat16.pt",
+      "tag": "basic",
+      "dtype": "bfloat16",
+      "result": "pass",
+      "err": 1.52587890625e-05,
+      "tol": 0.01,
+      "ulp_ref": "pass"
+    },
+    {
+      "file": "00115_basic_tanh_bfloat16.pt",
+      "tag": "basic",
+      "dtype": "bfloat16",
+      "result": "pass",
+      "err": 1.52587890625e-05,
+      "tol": 0.01,
+      "ulp_ref": "pass"
+    },
+    {
+      "file": "00116_basic_tanh_bfloat16.pt",
+      "tag": "basic",
+      "dtype": "bfloat16",
+      "result": "pass",
+      "err": 1.52587890625e-05,
+      "tol": 0.01,
+      "ulp_ref": "pass"
+    },
+    {
+      "file": "00117_basic_tanh_bfloat16.pt",
+      "tag": "basic",
+      "dtype": "bfloat16",
+      "result": "pass",
+      "err": 1.52587890625e-05,
+      "tol": 0.01,
+      "ulp_ref": "pass"
+    },
+    {
+      "file": "00118_basic_tanh_bfloat16.pt",
+      "tag": "basic",
+      "dtype": "bfloat16",
+      "result": "pass",
+      "err": 1.52587890625e-05,
+      "tol": 0.01,
+      "ulp_ref": "pass"
+    },
+    {
+      "file": "00119_basic_tanh_bfloat16.pt",
+      "tag": "basic",
+      "dtype": "bfloat16",
+      "result": "pass",
+      "err": 1.52587890625e-05,
+      "tol": 0.01,
+      "ulp_ref": "pass"
+    },
+    {
+      "file": "00120_special_tanh_float32.pt",
+      "tag": "special",
+      "dtype": "float32",
+      "result": "pass",
+      "err": 4.76837158203125e-07,
+      "tol": 1e-05
+    },
+    {
+      "file": "00121_special_tanh_float32.pt",
+      "tag": "special",
+      "dtype": "float32",
+      "result": "pass",
+      "err": 4.0978193283081055e-08,
+      "tol": 1e-05
+    },
+    {
+      "file": "00122_nonfinite_tanh_float32.pt",
+      "tag": "nonfinite",
+      "dtype": "float32",
+      "result": "pass",
+      "err": 0.0
+    },
+    {
+      "file": "00123_inf_info_tanh_float32.pt",
+      "tag": "inf_info",
+      "dtype": "float32",
+      "result": "observed"
+    },
+    {
+      "file": "00124_special_tanh_float16.pt",
+      "tag": "special",
+      "dtype": "float16",
+      "result": "pass",
+      "err": 5.960464477539063e-08,
+      "tol": 0.01,
+      "ulp_ref": "pass"
+    },
+    {
+      "file": "00125_special_tanh_float16.pt",
+      "tag": "special",
+      "dtype": "float16",
+      "result": "pass",
+      "err": 0.0,
+      "tol": 0.01,
+      "ulp_ref": "pass"
+    },
+    {
+      "file": "00126_nonfinite_tanh_float16.pt",
+      "tag": "nonfinite",
+      "dtype": "float16",
+      "result": "pass",
+      "err": 0.0
+    },
+    {
+      "file": "00127_inf_info_tanh_float16.pt",
+      "tag": "inf_info",
+      "dtype": "float16",
+      "result": "observed"
+    },
+    {
+      "file": "00128_special_tanh_bfloat16.pt",
+      "tag": "special",
+      "dtype": "bfloat16",
+      "result": "pass",
+      "err": 6.891787052154541e-08,
+      "tol": 0.01,
+      "ulp_ref": "pass"
+    },
+    {
+      "file": "00129_special_tanh_bfloat16.pt",
+      "tag": "special",
+      "dtype": "bfloat16",
+      "result": "pass",
+      "err": 0.0,
+      "tol": 0.01,
+      "ulp_ref": "pass"
+    },
+    {
+      "file": "00130_nonfinite_tanh_bfloat16.pt",
+      "tag": "nonfinite",
+      "dtype": "bfloat16",
+      "result": "pass",
+      "err": 0.0
+    },
+    {
+      "file": "00131_inf_info_tanh_bfloat16.pt",
+      "tag": "inf_info",
+      "dtype": "bfloat16",
+      "result": "observed"
+    },
+    {
+      "file": "00132_bwd_tanh_float32.pt",
+      "tag": "backward",
+      "dtype": "float32",
+      "result": "pass",
+      "err": 1.4445008673646953e-06,
+      "tol": 1e-05
+    },
+    {
+      "file": "00133_bwd_tanh_float32.pt",
+      "tag": "backward",
+      "dtype": "float32",
+      "result": "pass",
+      "err": 1.430511474609375e-06,
+      "tol": 1e-05
+    },
+    {
+      "file": "00134_bwd_tanh_float32.pt",
+      "tag": "backward",
+      "dtype": "float32",
+      "result": "pass",
+      "err": 1.4385252598003717e-06,
+      "tol": 1e-05
+    },
+    {
+      "file": "00135_bwd_tanh_float32.pt",
+      "tag": "backward",
+      "dtype": "float32",
+      "result": "pass",
+      "err": 1.430511474609375e-06,
+      "tol": 1e-05
+    },
+    {
+      "file": "00136_bwd_tanh_float32.pt",
+      "tag": "backward",
+      "dtype": "float32",
+      "result": "pass",
+      "err": 1.1920928955078125e-06,
+      "tol": 1e-05
+    },
+    {
+      "file": "00137_bwd_tanh_float32.pt",
+      "tag": "backward",
+      "dtype": "float32",
+      "result": "pass",
+      "err": 1.094727622330538e-06,
+      "tol": 1e-05
+    },
+    {
+      "file": "00138_bwd_tanh_float16.pt",
+      "tag": "backward",
+      "dtype": "float16",
+      "result": "pass",
+      "err": 0.00048828125,
+      "tol": 0.01,
+      "ulp_ref": "pass"
+    },
+    {
+      "file": "00139_bwd_tanh_float16.pt",
+      "tag": "backward",
+      "dtype": "float16",
+      "result": "pass",
+      "err": 0.0009765625,
+      "tol": 0.01,
+      "ulp_ref": "pass"
+    },
+    {
+      "file": "00140_bwd_tanh_float16.pt",
+      "tag": "backward",
+      "dtype": "float16",
+      "result": "pass",
+      "err": 0.00048828125,
+      "tol": 0.01,
+      "ulp_ref": "pass"
+    },
+    {
+      "file": "00141_bwd_tanh_float16.pt",
+      "tag": "backward",
+      "dtype": "float16",
+      "result": "pass",
+      "err": 6.103515625e-05,
+      "tol": 0.01,
+      "ulp_ref": "pass"
+    },
+    {
+      "file": "00142_bwd_tanh_float16.pt",
+      "tag": "backward",
+      "dtype": "float16",
+      "result": "pass",
+      "err": 0.00048828125,
+      "tol": 0.01,
+      "ulp_ref": "pass"
+    },
+    {
+      "file": "00143_bwd_tanh_float16.pt",
+      "tag": "backward",
+      "dtype": "float16",
+      "result": "pass",
+      "err": 0.00048828125,
+      "tol": 0.01,
+      "ulp_ref": "pass"
+    },
+    {
+      "file": "00144_bwd_tanh_bfloat16.pt",
+      "tag": "backward",
+      "dtype": "bfloat16",
+      "result": "pass",
+      "err": 0.000244140625,
+      "tol": 0.01,
+      "ulp_ref": "pass"
+    },
+    {
+      "file": "00145_bwd_tanh_bfloat16.pt",
+      "tag": "backward",
+      "dtype": "bfloat16",
+      "result": "pass",
+      "err": 0.0009765625,
+      "tol": 0.01,
+      "ulp_ref": "pass"
+    },
+    {
+      "file": "00146_bwd_tanh_bfloat16.pt",
+      "tag": "backward",
+      "dtype": "bfloat16",
+      "result": "pass",
+      "err": 0.000244140625,
+      "tol": 0.01,
+      "ulp_ref": "pass"
+    },
+    {
+      "file": "00147_bwd_tanh_bfloat16.pt",
+      "tag": "backward",
+      "dtype": "bfloat16",
+      "result": "pass",
+      "err": 6.103515625e-05,
+      "tol": 0.01,
+      "ulp_ref": "pass"
+    },
+    {
+      "file": "00148_bwd_tanh_bfloat16.pt",
+      "tag": "backward",
+      "dtype": "bfloat16",
+      "result": "pass",
+      "err": 1.52587890625e-05,
+      "tol": 0.01,
+      "ulp_ref": "pass"
+    },
+    {
+      "file": "00149_bwd_tanh_bfloat16.pt",
+      "tag": "backward",
+      "dtype": "bfloat16",
+      "result": "pass",
+      "err": 3.0517578125e-05,
+      "tol": 0.01,
+      "ulp_ref": "pass"
+    }
+  ],
+  "passed": 144,
+  "total": 144,
+  "criterion": "docs/acceptance.md pointwise abs",
+  "ulp_pass": 92,
+  "ulp_total": 92,
+  "ulp_differing": []
+}

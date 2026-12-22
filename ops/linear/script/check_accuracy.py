@@ -32,15 +32,20 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--impl", choices=["native", "torch"], default="native")
     ap.add_argument("--device", default=None)
+    ap.add_argument("--profile", default=None,
+                    help="thead-ppu / ascend910 / p800-kunlunxin（缺省自动探测）")
     args = ap.parse_args()
 
     ref_mod = _load("linear_reference", "reference.py")
     if args.impl == "native":
-        dev_arg = str(args.device or "")
-        impl_path = ("kernel/ascend910.py" if dev_arg.startswith("npu")
-                     else "kernel/thead_ppu.py")
-        impl_mod = _load("linear_native", impl_path)
-        fwd = getattr(impl_mod, "linear_ppu", None) or impl_mod.linear
+        from _profile import load_profile
+        from kernel import platform as pf
+        profile_name = load_profile(args.profile).name
+        if profile_name == "cpu":
+            impl_mod = _load("linear_native", "kernel/thead_ppu.py")
+            fwd = getattr(impl_mod, "linear_ppu", None) or impl_mod.linear
+        else:
+            fwd = pf.backend_fn(pf.get_backend(profile_name), "linear")
     else:
         impl_mod = _load("linear_torch", "kernel/torch_level.py")
         fwd = impl_mod.linear_torch

@@ -1,0 +1,7 @@
+FlagOS-OP-0.17.0rc2-source.tar.gz: OK
+flagos_op-0.17.0rc2-qualification.zip: OK
+installed_checks.py: OK
+run.py: OK
+README.md: OK
+issues/86-ascend.md: OK
+issues/87-thead.md: OK

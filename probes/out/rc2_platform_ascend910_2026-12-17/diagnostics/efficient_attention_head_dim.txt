@@ -1,0 +1,8 @@
+torch.float16    head_dim=8   FAIL CompileTimeAssertionFailure: at 43:4:
+torch.float16    head_dim=16  OK   out=(1, 2, 4, 16)
+torch.float16    head_dim=32  OK   out=(1, 2, 4, 32)
+torch.float16    head_dim=64  OK   out=(1, 2, 4, 64)
+torch.float32    head_dim=8   FAIL CompileTimeAssertionFailure: at 43:4:
+torch.float32    head_dim=16  OK   out=(1, 2, 4, 16)
+torch.float32    head_dim=32  OK   out=(1, 2, 4, 32)
+torch.float32    head_dim=64  OK   out=(1, 2, 4, 64)
