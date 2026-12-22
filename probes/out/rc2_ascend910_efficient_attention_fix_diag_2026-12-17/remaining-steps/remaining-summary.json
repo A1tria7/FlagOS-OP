@@ -1,0 +1,81 @@
+{
+  "kind": "rc2-installed-check-remaining-steps",
+  "issue": 86,
+  "pull": 91,
+  "wheel": "flagos_op-0.17.0rc2-py3-none-any.whl",
+  "wheel_sha256": "663e86be715b6f911cb5166b8fe3a772e0816d2ec200e5768fff60bf4174cff5",
+  "profile": "ascend910",
+  "other_profiles": [
+    "cambricon",
+    "mlu590",
+    "p800-kunlunxin",
+    "p800-kunlunxin-gems5",
+    "thead-ppu-c2"
+  ],
+  "python": "3.11.15",
+  "first_run_report_used": "first-run/ascend910.json (48/49)",
+  "script_differences": [
+    "Step sequence only: preflight, pip-check and verify are not repeated; their first-run logs are archived next to this summary.",
+    "The wheel is installed again with the kit's own install command and prefix.",
+    "qualification and reject-bad-hash use the first run's 48/49 report; the bad-hash copy only replaces wheel_sha256 with zeros.",
+    "restore compares against the first run's preflight record (native result and dispatcher table hashes), captured before the first install.",
+    "check_qualification.py, verify_installed.py and the RESTORE source are the kit's own, invoked unchanged."
+  ],
+  "steps": [
+    {
+      "name": "clean-environment",
+      "returncode": 0,
+      "timed_out": false,
+      "log": "clean-environment.json"
+    },
+    {
+      "name": "install",
+      "returncode": 0,
+      "timed_out": false,
+      "log": "install.json"
+    },
+    {
+      "name": "attached",
+      "returncode": 0,
+      "timed_out": false,
+      "log": "attached.json"
+    },
+    {
+      "name": "qualification",
+      "returncode": 1,
+      "timed_out": false,
+      "log": "qualification.json"
+    },
+    {
+      "name": "reject-bad-hash",
+      "returncode": 1,
+      "timed_out": false,
+      "log": "reject-bad-hash.json"
+    },
+    {
+      "name": "reject-wrong-profile",
+      "returncode": 1,
+      "timed_out": false,
+      "log": "reject-wrong-profile.json"
+    },
+    {
+      "name": "disabled",
+      "returncode": 0,
+      "timed_out": false,
+      "log": "disabled.json"
+    },
+    {
+      "name": "uninstall",
+      "returncode": 0,
+      "timed_out": false,
+      "log": "uninstall.json"
+    },
+    {
+      "name": "restore",
+      "returncode": 0,
+      "timed_out": false,
+      "log": "restore.json"
+    }
+  ],
+  "cleanup": "restored"
+}

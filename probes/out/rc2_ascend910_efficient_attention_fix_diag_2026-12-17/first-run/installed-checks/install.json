@@ -1,0 +1,22 @@
+{
+  "name": "install",
+  "command": [
+    "/root/rc2/rc2fix/bin/python",
+    "-I",
+    "-m",
+    "pip",
+    "--isolated",
+    "--disable-pip-version-check",
+    "install",
+    "--no-user",
+    "--no-index",
+    "--no-deps",
+    "--prefix",
+    "/root/rc2/rc2fix",
+    "/tmp/opencode/rc2fix-qual/flagos_op-0.17.0rc2-py3-none-any.whl"
+  ],
+  "returncode": 0,
+  "timed_out": false,
+  "stdout": "Processing /tmp/opencode/rc2fix-qual/flagos_op-0.17.0rc2-py3-none-any.whl\nInstalling collected packages: flagos-op\nSuccessfully installed flagos-op-0.17.0rc2\n",
+  "stderr": ""
+}
