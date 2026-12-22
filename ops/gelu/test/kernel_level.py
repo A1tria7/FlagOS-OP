@@ -109,11 +109,11 @@ def run(profile):
         max_err = max(max_err, err)
 
     # 2) 反向精度: 解析 backward vs 参考（fp32 全档 + 半精度档）
-    for mode in ("none", "tanh"):
-        for dt in dts:
-            x = (torch.randn(64, 3072, dtype=torch.float32, device=dev) * 2
-                 ).to(dt)
-            g = (torch.randn(64, 3072, dtype=torch.float32, device=dev)).to(dt)
+    for i, mode in enumerate(("none", "tanh")):
+        for j, dt in enumerate(dts):
+            gen = torch.Generator().manual_seed(20261217 + 10 * i + j)
+            x = (torch.randn(64, 3072, generator=gen) * 2).to(dt).to(dev)
+            g = torch.randn(64, 3072, generator=gen).to(dt).to(dev)
             dx = backend.gelu_backward(g, x, mode)
             dx_ref = gelu_backward_reference(g, x, mode)
             if dt is torch.bfloat16 and _bf16_ok(dx, dx_ref):
