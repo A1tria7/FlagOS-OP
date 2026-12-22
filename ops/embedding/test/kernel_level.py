@@ -35,6 +35,23 @@ def _backward_case(device, dtype, scale):
     return weight, indices, grad, num_weights, 3, scale
 
 
+def _result(max_forward_err, max_backward_err, perf):
+    """kernel 层结果（供平台回归落盘）。
+
+    ``max_err`` 取前向、反向最大误差的较大者，是源码回归判定接受的契约键；
+    两个分项误差和用例计数原样保留。
+    """
+    return {
+        "ok": True,
+        "forward_cases": 20,
+        "backward_cases": 6,
+        "max_err": round(max(max_forward_err, max_backward_err), 8),
+        "max_forward_err": max_forward_err,
+        "max_backward_err": round(max_backward_err, 8),
+        "perf_ms_16k_d128": perf,
+    }
+
+
 def run(profile):
     import torch
 
@@ -130,14 +147,7 @@ def run(profile):
     perf = _quick_perf(profile, dev)
     for line in results:
         print(line)
-    return {
-        "ok": True,
-        "forward_cases": 20,
-        "backward_cases": 6,
-        "max_forward_err": max_forward_err,
-        "max_backward_err": round(max_backward_err, 8),
-        "perf_ms_16k_d128": perf,
-    }
+    return _result(max_forward_err, max_backward_err, perf)
 
 
 def _consume(output):
