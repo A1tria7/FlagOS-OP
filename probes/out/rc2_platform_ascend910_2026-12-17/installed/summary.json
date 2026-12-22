@@ -1,0 +1,123 @@
+{
+  "action": "installed",
+  "profile": "ascend910",
+  "status": "failed",
+  "source_commit": "8380a014aa623ad9d5a587e08d56999fbe32a713",
+  "python": "3.11.15",
+  "python_executable": "/root/rc2/rc2inst/bin/python",
+  "hashes": {
+    "FlagOS-OP-0.17.0rc2-source.tar.gz": "c69951af3b19c993bb4db11efb74026963fa555171d45e0700374aea6a1165d8",
+    "flagos_op-0.17.0rc2-qualification.zip": "79a3c7bee44b94d807fefdea6166547c3c86d02a56e4126f7ccb2ccf6ec1d959",
+    "flagos_op-0.17.0rc2-py3-none-any.whl": "94108610594867d3feb5342589adfaeeb4c793e9e6f39e96cca68920777d5e3d"
+  },
+  "commands": [
+    {
+      "name": "kit-integrity",
+      "command": [
+        "sha256sum",
+        "-c",
+        "SHA256SUMS"
+      ],
+      "log": "kit-integrity.log",
+      "stderr": "kit-integrity.err",
+      "cwd": "/root/rc2/FlagOS-OP-0.17.0rc2-platform-tests",
+      "expected": [
+        0
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "extract-source",
+      "command": [
+        "tar",
+        "-xzf",
+        "/root/rc2/FlagOS-OP-0.17.0rc2-platform-tests/FlagOS-OP-0.17.0rc2-source.tar.gz",
+        "--strip-components=1",
+        "--no-same-owner"
+      ],
+      "log": "extract-source.log",
+      "stderr": "extract-source.err",
+      "cwd": "/tmp/flagos-op-rc2-results/ascend910-installed-4lheft7k/src",
+      "expected": [
+        0
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "extract-qual",
+      "command": [
+        "/root/rc2/rc2inst/bin/python",
+        "-I",
+        "-m",
+        "zipfile",
+        "-e",
+        "/root/rc2/FlagOS-OP-0.17.0rc2-platform-tests/flagos_op-0.17.0rc2-qualification.zip",
+        "/tmp/flagos-op-rc2-results/ascend910-installed-4lheft7k/qual"
+      ],
+      "log": "extract-qual.log",
+      "stderr": "extract-qual.err",
+      "cwd": "/tmp/flagos-op-rc2-results/ascend910-installed-4lheft7k/qual",
+      "expected": [
+        0
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "qualification-integrity",
+      "command": [
+        "sha256sum",
+        "-c",
+        "SHA256SUMS"
+      ],
+      "log": "qualification-integrity.log",
+      "stderr": "qualification-integrity.err",
+      "cwd": "/tmp/flagos-op-rc2-results/ascend910-installed-4lheft7k/qual",
+      "expected": [
+        0
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "check-env",
+      "command": [
+        "/root/rc2/rc2inst/bin/python",
+        "scripts/check_env.py",
+        "--device",
+        "ascend910"
+      ],
+      "log": "check-env.log",
+      "stderr": "check-env.err",
+      "cwd": "/tmp/flagos-op-rc2-results/ascend910-installed-4lheft7k/src",
+      "expected": [
+        0,
+        1
+      ],
+      "returncode": 1
+    },
+    {
+      "name": "installed",
+      "command": [
+        "/root/rc2/rc2inst/bin/python",
+        "-I",
+        "/root/rc2/FlagOS-OP-0.17.0rc2-platform-tests/installed_checks.py",
+        "--disposable",
+        "--profile",
+        "ascend910",
+        "--qual",
+        "/tmp/flagos-op-rc2-results/ascend910-installed-4lheft7k/qual",
+        "--out",
+        "/tmp/flagos-op-rc2-results/ascend910-installed-4lheft7k/evidence"
+      ],
+      "log": "installed.log",
+      "stderr": "installed.err",
+      "cwd": "/tmp/flagos-op-rc2-results/ascend910-installed-4lheft7k/qual",
+      "expected": [
+        0,
+        1
+      ],
+      "returncode": 1
+    }
+  ],
+  "environment_review": "Review differences in check-env.log and check-env.err",
+  "error": "Traceback (most recent call last):\n  File \"/root/rc2/FlagOS-OP-0.17.0rc2-platform-tests/run.py\", line 441, in run\n    getattr(self, self.args.action)()\n  File \"/root/rc2/FlagOS-OP-0.17.0rc2-platform-tests/run.py\", line 431, in installed\n    check(\n  File \"/root/rc2/FlagOS-OP-0.17.0rc2-platform-tests/run.py\", line 36, in check\n    raise RuntimeError(reason)\nRuntimeError: Review installed-summary.json and installed-checks/. Confirm cleanup before retrying.\n"
+}

@@ -1,0 +1,1 @@
+{"result": {"ok": true, "max_err": 0.0009765625, "sentinel": "deterministic+sensitive", "latency_ms": 0.1157, "native_latency_ms": 0.0147, "reference_latency_ms": 0.1543, "triton_vs_native": 0.127, "GBps": 2320.98, "source_profile": "ascend910", "selected_environment": "ascend910-c2-vllm"}}

@@ -1,0 +1,16 @@
+{
+  "returncode": 0,
+  "timed_out": false,
+  "stdout": "",
+  "stderr": "/tmp/flagos-source-regression-m7ly7wcx/source/common/ascend_dense.py:247: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at ../torch_npu/csrc/aten/common/TensorFactories.cpp:340.)\n  return torch.empty_like(x, dtype=output_dtype)\n",
+  "result": {
+    "ok": true,
+    "max_err": 2.384e-07,
+    "sentinel": "deterministic+sensitive",
+    "latency_ms": 19.0538,
+    "native_latency_ms": 2.9153,
+    "GBps": 112.71,
+    "source_profile": "ascend910",
+    "selected_environment": "ascend910-c2-vllm"
+  }
+}

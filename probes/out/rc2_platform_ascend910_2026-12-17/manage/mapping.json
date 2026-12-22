@@ -1,0 +1,1164 @@
+{
+  "counts": {
+    "operators": 20,
+    "environments": 6,
+    "combinations": 47,
+    "mapped": 58,
+    "excluded": 10,
+    "unique_source_records": 68
+  },
+  "selected": [
+    {
+      "adapter": "flagos_op.adapters:make",
+      "backend": "ascend910",
+      "evidence_level": "C1",
+      "function_name": "embedding",
+      "operator": "embedding",
+      "profile": "ascend910",
+      "registration": "autograd",
+      "review": null,
+      "schema": "embedding",
+      "scope": "整数索引、稠密查表及一阶权重梯度，含 padding 与重复索引频率缩放",
+      "source": "ops/embedding/reports/ascend/ascend910/manifest.yaml",
+      "source_records": [
+        {
+          "level": "C1",
+          "path": "ops/embedding/reports/ascend/ascend910/manifest.yaml",
+          "profile": "ascend910",
+          "review": null
+        },
+        {
+          "level": "C2",
+          "path": "ops/embedding/reports/ascend/ascend910-c2-vllm/manifest.yaml",
+          "profile": "ascend910-c2-vllm",
+          "reason": "两套环境的设备和框架版本相同，统一在 ascend910 上测试安装。历史引擎行为按原环境单列。",
+          "review": "PASS"
+        }
+      ]
+    },
+    {
+      "adapter": "flagos_op.adapters:make",
+      "backend": "triton_level",
+      "evidence_level": "C1",
+      "function_name": "scaled_dot_product_attention",
+      "operator": "sdpa",
+      "profile": "ascend910",
+      "registration": "paired",
+      "review": null,
+      "schema": "scaled_dot_product_attention",
+      "scope": "稠密前向，安装自测为 dropout=0，带梯度时拒绝非零 dropout",
+      "source": "ops/sdpa/reports/ascend/ascend910/manifest.yaml",
+      "source_records": [
+        {
+          "level": "C1",
+          "path": "ops/sdpa/reports/ascend/ascend910/manifest.yaml",
+          "profile": "ascend910",
+          "review": null
+        }
+      ]
+    },
+    {
+      "adapter": "flagos_op.adapters:make",
+      "backend": "triton_level",
+      "evidence_level": "C1",
+      "function_name": "_scaled_dot_product_attention_math",
+      "operator": "sdpa_math",
+      "profile": "ascend910",
+      "registration": "paired",
+      "review": null,
+      "schema": "_scaled_dot_product_attention_math",
+      "scope": "显式 MATH 入口，输出和概率及其一阶梯度",
+      "source": "ops/sdpa_math/reports/ascend/ascend910/manifest.yaml",
+      "source_records": [
+        {
+          "level": "C1",
+          "path": "ops/sdpa_math/reports/ascend/ascend910/manifest.yaml",
+          "profile": "ascend910",
+          "review": null
+        },
+        {
+          "level": "C2",
+          "path": "ops/sdpa_math/reports/ascend/ascend910-c2-vllm/manifest.yaml",
+          "profile": "ascend910-c2-vllm",
+          "reason": "两套环境的设备和框架版本相同，统一在 ascend910 上测试安装。历史引擎行为按原环境单列。",
+          "review": "PASS"
+        }
+      ]
+    },
+    {
+      "adapter": "flagos_op.adapters:make",
+      "backend": "ascend910",
+      "evidence_level": "C1",
+      "function_name": "_efficient_attention_forward",
+      "operator": "efficient_attention",
+      "profile": "ascend910",
+      "registration": "paired",
+      "review": "PASS",
+      "schema": "_efficient_attention_forward",
+      "scope": "昇腾六返回值，等长稠密 BSHD、无 bias、dropout=0",
+      "source": "ops/efficient_attention/reports/ascend/ascend910/manifest.yaml",
+      "source_records": [
+        {
+          "level": "C1",
+          "path": "ops/efficient_attention/reports/ascend/ascend910/manifest.yaml",
+          "profile": "ascend910",
+          "review": "PASS"
+        }
+      ]
+    },
+    {
+      "adapter": "flagos_op.adapters:make",
+      "backend": "ascend910",
+      "evidence_level": "C2",
+      "function_name": "linear",
+      "operator": "linear",
+      "profile": "ascend910",
+      "registration": "paired",
+      "review": "PASS",
+      "schema": "linear",
+      "scope": "稠密浮点直调，推理前向",
+      "source": "ops/linear/reports/ascend/ascend910-c2-vllm/manifest.yaml",
+      "source_records": [
+        {
+          "level": "C2",
+          "path": "ops/linear/reports/ascend/ascend910-c2-vllm/manifest.yaml",
+          "profile": "ascend910-c2-vllm",
+          "reason": "两套环境的设备和框架版本相同，统一在 ascend910 上测试安装。历史引擎行为按原环境单列。",
+          "review": "PASS"
+        }
+      ]
+    },
+    {
+      "adapter": "flagos_op.adapters:make",
+      "backend": "ascend910",
+      "evidence_level": "C2",
+      "function_name": "layer_norm",
+      "operator": "layer_norm",
+      "profile": "ascend910",
+      "registration": "paired",
+      "review": "PASS",
+      "schema": "layer_norm",
+      "scope": "末维归一化，推理前向",
+      "source": "ops/layer_norm/reports/ascend/ascend910-c2-vllm/manifest.yaml",
+      "source_records": [
+        {
+          "level": "C2",
+          "path": "ops/layer_norm/reports/ascend/ascend910-c2-vllm/manifest.yaml",
+          "profile": "ascend910-c2-vllm",
+          "reason": "两套环境的设备和框架版本相同，统一在 ascend910 上测试安装。历史引擎行为按原环境单列。",
+          "review": "PASS"
+        }
+      ]
+    },
+    {
+      "adapter": "flagos_op.adapters:make",
+      "backend": "ascend910",
+      "evidence_level": "C2-routing-boundary",
+      "function_name": "native_layer_norm",
+      "operator": "native_layer_norm",
+      "profile": "ascend910",
+      "registration": "paired",
+      "review": "PASS",
+      "schema": "native_layer_norm",
+      "scope": "默认入口的输出、均值和倒数标准差",
+      "source": "ops/native_layer_norm/reports/ascend/ascend910-c2-vllm/manifest.yaml",
+      "source_records": [
+        {
+          "direct_evidence": "probes/out/ascend910_dense_p0_probe.json",
+          "level": "C2-routing-boundary",
+          "path": "ops/native_layer_norm/reports/ascend/ascend910-c2-vllm/manifest.yaml",
+          "profile": "ascend910-c2-vllm",
+          "reason": "两套环境的设备和框架版本相同，统一在 ascend910 上测试安装。历史引擎行为按原环境单列。",
+          "review": "PASS"
+        }
+      ]
+    },
+    {
+      "adapter": "flagos_op.adapters:make",
+      "backend": "ascend910",
+      "evidence_level": "C2",
+      "function_name": "gelu",
+      "operator": "gelu",
+      "profile": "ascend910",
+      "registration": "device",
+      "review": "PASS",
+      "schema": "gelu",
+      "scope": "none 和 tanh 推理前向，连续或可连续化的浮点张量",
+      "source": "ops/gelu/reports/ascend/ascend910-c2-vllm/manifest.yaml",
+      "source_records": [
+        {
+          "level": "C2",
+          "path": "ops/gelu/reports/ascend/ascend910-c2-vllm/manifest.yaml",
+          "profile": "ascend910-c2-vllm",
+          "reason": "两套环境的设备和框架版本相同，统一在 ascend910 上测试安装。历史引擎行为按原环境单列。",
+          "review": "PASS"
+        }
+      ]
+    },
+    {
+      "adapter": "flagos_op.adapters:make",
+      "backend": "ascend910",
+      "evidence_level": "C2-routing-boundary",
+      "function_name": "matmul",
+      "operator": "matmul",
+      "profile": "ascend910",
+      "registration": "paired",
+      "review": "PASS",
+      "schema": "matmul",
+      "scope": "稠密浮点矩阵乘法前向",
+      "source": "ops/matmul/reports/ascend/ascend910-c2-vllm/manifest.yaml",
+      "source_records": [
+        {
+          "direct_evidence": "probes/out/ascend910_dense_p0_probe.json",
+          "level": "C2-routing-boundary",
+          "path": "ops/matmul/reports/ascend/ascend910-c2-vllm/manifest.yaml",
+          "profile": "ascend910-c2-vllm",
+          "reason": "两套环境的设备和框架版本相同，统一在 ascend910 上测试安装。历史引擎行为按原环境单列。",
+          "review": "PASS"
+        }
+      ]
+    },
+    {
+      "adapter": "flagos_op.adapters:make",
+      "backend": "ascend910",
+      "evidence_level": "C2-routing-boundary",
+      "function_name": "softmax.int",
+      "operator": "softmax",
+      "profile": "ascend910",
+      "registration": "paired",
+      "review": "PASS",
+      "schema": "softmax.int",
+      "scope": "整数维度的稠密浮点前向",
+      "source": "ops/softmax/reports/ascend/ascend910-c2-vllm/manifest.yaml",
+      "source_records": [
+        {
+          "direct_evidence": "probes/out/ascend910_dense_p0_probe.json",
+          "level": "C2-routing-boundary",
+          "path": "ops/softmax/reports/ascend/ascend910-c2-vllm/manifest.yaml",
+          "profile": "ascend910-c2-vllm",
+          "reason": "两套环境的设备和框架版本相同，统一在 ascend910 上测试安装。历史引擎行为按原环境单列。",
+          "review": "PASS"
+        }
+      ]
+    },
+    {
+      "adapter": "flagos_op.adapters:make",
+      "backend": "ascend910",
+      "evidence_level": "C2-routing-boundary",
+      "function_name": "_softmax",
+      "operator": "_softmax",
+      "profile": "ascend910",
+      "registration": "paired",
+      "review": "PASS",
+      "schema": "_softmax",
+      "scope": "默认入口，half_to_float=False",
+      "source": "ops/_softmax/reports/ascend/ascend910-c2-vllm/manifest.yaml",
+      "source_records": [
+        {
+          "direct_evidence": "probes/out/ascend910_dense_p0_probe.json",
+          "level": "C2-routing-boundary",
+          "path": "ops/_softmax/reports/ascend/ascend910-c2-vllm/manifest.yaml",
+          "profile": "ascend910-c2-vllm",
+          "reason": "两套环境的设备和框架版本相同，统一在 ascend910 上测试安装。历史引擎行为按原环境单列。",
+          "review": "PASS"
+        }
+      ]
+    },
+    {
+      "adapter": "flagos_op.adapters:make",
+      "backend": "ascend910",
+      "evidence_level": "C1",
+      "function_name": "_sparse_mm",
+      "operator": "spmm",
+      "profile": "ascend910",
+      "registration": "autograd",
+      "review": "PASS",
+      "schema": "_sparse_mm",
+      "scope": "仅 CSR 与同类型稠密矩阵，训练步前向和一阶梯度",
+      "source": "ops/spmm/reports/ascend/ascend910/manifest.yaml",
+      "source_records": [
+        {
+          "level": "C1",
+          "path": "ops/spmm/reports/ascend/ascend910/manifest.yaml",
+          "profile": "ascend910",
+          "review": "PASS"
+        }
+      ]
+    },
+    {
+      "adapter": "flagos_op.adapters:make",
+      "backend": "thead_ppu",
+      "evidence_level": "C2",
+      "function_name": "embedding",
+      "operator": "embedding",
+      "profile": "thead-ppu-c2",
+      "registration": "paired",
+      "review": "PASS",
+      "schema": "embedding",
+      "scope": "整数索引、稠密查表及一阶权重梯度，含 padding 与重复索引频率缩放",
+      "source": "ops/embedding/reports/thead/thead-ppu-c2/manifest.yaml",
+      "source_records": [
+        {
+          "level": "C2",
+          "path": "ops/embedding/reports/thead/thead-ppu-c2/manifest.yaml",
+          "profile": "thead-ppu-c2",
+          "review": "PASS"
+        },
+        {
+          "level": "C1",
+          "path": "ops/embedding/reports/thead/thead-ppu/manifest.yaml",
+          "profile": "thead-ppu",
+          "reason": "开发栈没有 FlagGems。SDPA 与 SpMM 仅有开发栈证据，须在新栈复测。其余各项同时保留两栈来源。",
+          "review": null
+        }
+      ]
+    },
+    {
+      "adapter": "flagos_op.adapters:make",
+      "backend": "triton_level",
+      "evidence_level": "C1",
+      "function_name": "scaled_dot_product_attention",
+      "operator": "sdpa",
+      "profile": "thead-ppu-c2",
+      "registration": "paired",
+      "review": null,
+      "schema": "scaled_dot_product_attention",
+      "scope": "稠密前向，安装自测为 dropout=0，带梯度时拒绝非零 dropout",
+      "source": "ops/sdpa/reports/thead/thead-ppu/manifest.yaml",
+      "source_records": [
+        {
+          "level": "C1",
+          "path": "ops/sdpa/reports/thead/thead-ppu/manifest.yaml",
+          "profile": "thead-ppu",
+          "reason": "开发栈没有 FlagGems。SDPA 与 SpMM 仅有开发栈证据，须在新栈复测。其余各项同时保留两栈来源。",
+          "review": null
+        }
+      ]
+    },
+    {
+      "adapter": "flagos_op.adapters:make",
+      "backend": "torch_level",
+      "evidence_level": "C2",
+      "function_name": "_scaled_dot_product_attention_math",
+      "operator": "sdpa_math",
+      "profile": "thead-ppu-c2",
+      "registration": "paired",
+      "review": "PASS",
+      "schema": "_scaled_dot_product_attention_math",
+      "scope": "显式 MATH 入口，输出和概率及其一阶梯度",
+      "source": "ops/sdpa_math/reports/thead/thead-ppu-c2/manifest.yaml",
+      "source_records": [
+        {
+          "level": "C2",
+          "path": "ops/sdpa_math/reports/thead/thead-ppu-c2/manifest.yaml",
+          "profile": "thead-ppu-c2",
+          "review": "PASS"
+        },
+        {
+          "level": "C1",
+          "path": "ops/sdpa_math/reports/thead/thead-ppu/manifest.yaml",
+          "profile": "thead-ppu",
+          "reason": "开发栈没有 FlagGems。SDPA 与 SpMM 仅有开发栈证据，须在新栈复测。其余各项同时保留两栈来源。",
+          "review": null
+        }
+      ]
+    },
+    {
+      "adapter": "flagos_op.adapters:make",
+      "backend": "triton_level",
+      "evidence_level": "C2",
+      "function_name": "gelu",
+      "operator": "gelu",
+      "profile": "thead-ppu-c2",
+      "registration": "device",
+      "review": "PASS",
+      "schema": "gelu",
+      "scope": "none 和 tanh 推理前向，连续或可连续化的浮点张量",
+      "source": "ops/gelu/reports/thead/thead-ppu-c2/manifest.yaml",
+      "source_records": [
+        {
+          "level": "C2",
+          "path": "ops/gelu/reports/thead/thead-ppu-c2/manifest.yaml",
+          "profile": "thead-ppu-c2",
+          "review": "PASS"
+        },
+        {
+          "level": "C1",
+          "path": "ops/gelu/reports/thead/thead-ppu/manifest.yaml",
+          "profile": "thead-ppu",
+          "reason": "开发栈没有 FlagGems。SDPA 与 SpMM 仅有开发栈证据，须在新栈复测。其余各项同时保留两栈来源。",
+          "review": null
+        }
+      ]
+    },
+    {
+      "adapter": "flagos_op.adapters:make",
+      "backend": "thead_ppu",
+      "evidence_level": "C2",
+      "function_name": "linear",
+      "operator": "linear",
+      "profile": "thead-ppu-c2",
+      "registration": "device",
+      "review": "PASS",
+      "schema": "linear",
+      "scope": "稠密浮点直调，推理前向",
+      "source": "ops/linear/reports/thead/thead-ppu-c2/manifest.yaml",
+      "source_records": [
+        {
+          "level": "C2",
+          "path": "ops/linear/reports/thead/thead-ppu-c2/manifest.yaml",
+          "profile": "thead-ppu-c2",
+          "review": "PASS"
+        },
+        {
+          "level": "C1",
+          "path": "ops/linear/reports/thead/thead-ppu/manifest.yaml",
+          "profile": "thead-ppu",
+          "reason": "开发栈没有 FlagGems。SDPA 与 SpMM 仅有开发栈证据，须在新栈复测。其余各项同时保留两栈来源。",
+          "review": null
+        }
+      ]
+    },
+    {
+      "adapter": "flagos_op.adapters:make",
+      "backend": "thead_ppu",
+      "evidence_level": "C2",
+      "function_name": "layer_norm",
+      "operator": "layer_norm",
+      "profile": "thead-ppu-c2",
+      "registration": "device",
+      "review": "PASS",
+      "schema": "layer_norm",
+      "scope": "末维归一化，推理前向",
+      "source": "ops/layer_norm/reports/thead/thead-ppu-c2/manifest.yaml",
+      "source_records": [
+        {
+          "level": "C2",
+          "path": "ops/layer_norm/reports/thead/thead-ppu-c2/manifest.yaml",
+          "profile": "thead-ppu-c2",
+          "review": "PASS"
+        },
+        {
+          "level": "C1",
+          "path": "ops/layer_norm/reports/thead/thead-ppu/manifest.yaml",
+          "profile": "thead-ppu",
+          "reason": "开发栈没有 FlagGems。SDPA 与 SpMM 仅有开发栈证据，须在新栈复测。其余各项同时保留两栈来源。",
+          "review": null
+        }
+      ]
+    },
+    {
+      "adapter": "flagos_op.adapters:make",
+      "backend": "thead_ppu",
+      "evidence_level": "C2",
+      "function_name": "native_layer_norm.out",
+      "operator": "native_layer_norm",
+      "profile": "thead-ppu-c2",
+      "registration": "device",
+      "review": "PASS",
+      "schema": "native_layer_norm.out",
+      "scope": "仅 out 重载，保留 default 原有路径",
+      "source": "ops/native_layer_norm/reports/thead/thead-ppu-c2/manifest.yaml",
+      "source_records": [
+        {
+          "level": "C2",
+          "path": "ops/native_layer_norm/reports/thead/thead-ppu-c2/manifest.yaml",
+          "profile": "thead-ppu-c2",
+          "review": "PASS"
+        },
+        {
+          "level": "C1",
+          "path": "ops/native_layer_norm/reports/thead/thead-ppu/manifest.yaml",
+          "profile": "thead-ppu",
+          "reason": "开发栈没有 FlagGems。SDPA 与 SpMM 仅有开发栈证据，须在新栈复测。其余各项同时保留两栈来源。",
+          "review": null
+        }
+      ]
+    },
+    {
+      "adapter": "flagos_op.adapters:make",
+      "backend": "thead_ppu",
+      "evidence_level": "C2-routing-boundary",
+      "function_name": "matmul",
+      "operator": "matmul",
+      "profile": "thead-ppu-c2",
+      "registration": "device",
+      "review": "PASS",
+      "schema": "matmul",
+      "scope": "稠密浮点矩阵乘法前向",
+      "source": "ops/matmul/reports/thead/thead-ppu-c2/manifest.yaml",
+      "source_records": [
+        {
+          "direct_evidence": "probes/out/thead_dense_p0_probe_full_c2stack_2026-11-28.json",
+          "level": "C2-routing-boundary",
+          "path": "ops/matmul/reports/thead/thead-ppu-c2/manifest.yaml",
+          "profile": "thead-ppu-c2",
+          "review": "PASS"
+        },
+        {
+          "level": "C1",
+          "path": "ops/matmul/reports/thead/thead-ppu/manifest.yaml",
+          "profile": "thead-ppu",
+          "reason": "开发栈没有 FlagGems。SDPA 与 SpMM 仅有开发栈证据，须在新栈复测。其余各项同时保留两栈来源。",
+          "review": null
+        }
+      ]
+    },
+    {
+      "adapter": "flagos_op.adapters:make",
+      "backend": "thead_ppu",
+      "evidence_level": "C2-routing-boundary",
+      "function_name": "softmax.int",
+      "operator": "softmax",
+      "profile": "thead-ppu-c2",
+      "registration": "device",
+      "review": "PASS",
+      "schema": "softmax.int",
+      "scope": "整数维度的稠密浮点前向",
+      "source": "ops/softmax/reports/thead/thead-ppu-c2/manifest.yaml",
+      "source_records": [
+        {
+          "direct_evidence": "probes/out/thead_dense_p0_probe_full_c2stack_2026-11-28.json",
+          "level": "C2-routing-boundary",
+          "path": "ops/softmax/reports/thead/thead-ppu-c2/manifest.yaml",
+          "profile": "thead-ppu-c2",
+          "review": "PASS"
+        },
+        {
+          "level": "C1",
+          "path": "ops/softmax/reports/thead/thead-ppu/manifest.yaml",
+          "profile": "thead-ppu",
+          "reason": "开发栈没有 FlagGems。SDPA 与 SpMM 仅有开发栈证据，须在新栈复测。其余各项同时保留两栈来源。",
+          "review": null
+        }
+      ]
+    },
+    {
+      "adapter": "flagos_op.adapters:make",
+      "backend": "thead_ppu",
+      "evidence_level": "C2-routing-boundary",
+      "function_name": "_softmax.out",
+      "operator": "_softmax",
+      "profile": "thead-ppu-c2",
+      "registration": "device",
+      "review": "PASS",
+      "schema": "_softmax.out",
+      "scope": "仅 out 重载，保留 default 原有路径",
+      "source": "ops/_softmax/reports/thead/thead-ppu-c2/manifest.yaml",
+      "source_records": [
+        {
+          "direct_evidence": "probes/out/thead_dense_p0_probe_full_c2stack_2026-11-28.json",
+          "level": "C2-routing-boundary",
+          "path": "ops/_softmax/reports/thead/thead-ppu-c2/manifest.yaml",
+          "profile": "thead-ppu-c2",
+          "review": "PASS"
+        },
+        {
+          "level": "C1",
+          "path": "ops/_softmax/reports/thead/thead-ppu/manifest.yaml",
+          "profile": "thead-ppu",
+          "reason": "开发栈没有 FlagGems。SDPA 与 SpMM 仅有开发栈证据，须在新栈复测。其余各项同时保留两栈来源。",
+          "review": null
+        }
+      ]
+    },
+    {
+      "adapter": "flagos_op.adapters:make",
+      "backend": "thead_ppu",
+      "evidence_level": "C1",
+      "function_name": "_sparse_mm",
+      "operator": "spmm",
+      "profile": "thead-ppu-c2",
+      "registration": "autograd",
+      "review": null,
+      "schema": "_sparse_mm",
+      "scope": "仅 CSR 与同类型稠密矩阵，训练步前向和一阶梯度",
+      "source": "ops/spmm/reports/thead/thead-ppu/manifest.yaml",
+      "source_records": [
+        {
+          "level": "C1",
+          "path": "ops/spmm/reports/thead/thead-ppu/manifest.yaml",
+          "profile": "thead-ppu",
+          "reason": "开发栈没有 FlagGems。SDPA 与 SpMM 仅有开发栈证据，须在新栈复测。其余各项同时保留两栈来源。",
+          "review": null
+        }
+      ]
+    },
+    {
+      "adapter": "flagos_op.adapters:make",
+      "backend": "p800_kunlunxin",
+      "evidence_level": "C1",
+      "function_name": "embedding",
+      "operator": "embedding",
+      "profile": "p800-kunlunxin",
+      "registration": "paired",
+      "review": null,
+      "schema": "embedding",
+      "scope": "整数索引、稠密查表及一阶权重梯度，含 padding 与重复索引频率缩放",
+      "source": "ops/embedding/reports/kunlunxin/p800-kunlunxin/manifest.yaml",
+      "source_records": [
+        {
+          "level": "C1",
+          "path": "ops/embedding/reports/kunlunxin/p800-kunlunxin/manifest.yaml",
+          "profile": "p800-kunlunxin",
+          "review": null
+        }
+      ]
+    },
+    {
+      "adapter": "flagos_op.adapters:make",
+      "backend": "triton_level",
+      "evidence_level": "C1",
+      "function_name": "scaled_dot_product_attention",
+      "operator": "sdpa",
+      "profile": "p800-kunlunxin",
+      "registration": "paired",
+      "review": null,
+      "schema": "scaled_dot_product_attention",
+      "scope": "稠密前向，安装自测为 dropout=0，带梯度时拒绝非零 dropout",
+      "source": "ops/sdpa/reports/kunlunxin/p800-kunlunxin/manifest.yaml",
+      "source_records": [
+        {
+          "level": "C1",
+          "path": "ops/sdpa/reports/kunlunxin/p800-kunlunxin/manifest.yaml",
+          "profile": "p800-kunlunxin",
+          "review": null
+        }
+      ]
+    },
+    {
+      "adapter": "flagos_op.adapters:make",
+      "backend": "p800_fast_level",
+      "evidence_level": "C1",
+      "function_name": "_scaled_dot_product_attention_math",
+      "operator": "sdpa_math",
+      "profile": "p800-kunlunxin",
+      "registration": "paired",
+      "review": null,
+      "schema": "_scaled_dot_product_attention_math",
+      "scope": "显式 MATH 入口，输出和概率及其一阶梯度",
+      "source": "ops/sdpa_math/reports/kunlunxin/p800-kunlunxin/manifest.yaml",
+      "source_records": [
+        {
+          "level": "C1",
+          "path": "ops/sdpa_math/reports/kunlunxin/p800-kunlunxin/manifest.yaml",
+          "profile": "p800-kunlunxin",
+          "review": null
+        }
+      ]
+    },
+    {
+      "adapter": "flagos_op.foundation:make",
+      "backend": "torch_level",
+      "evidence_level": "C1",
+      "function_name": "type_as",
+      "operator": "type_as",
+      "profile": "p800-kunlunxin",
+      "registration": "autograd",
+      "review": null,
+      "schema": "type_as",
+      "scope": "稠密张量 dtype 与设备转换",
+      "source": "ops/type_as/reports/kunlunxin/p800-kunlunxin/manifest.yaml",
+      "source_records": [
+        {
+          "level": "C1",
+          "path": "ops/type_as/reports/kunlunxin/p800-kunlunxin/manifest.yaml",
+          "profile": "p800-kunlunxin",
+          "review": null
+        }
+      ]
+    },
+    {
+      "adapter": "flagos_op.foundation:make",
+      "backend": "torch_level",
+      "evidence_level": "C1",
+      "function_name": "clone",
+      "operator": "clone",
+      "profile": "p800-kunlunxin",
+      "registration": "autograd",
+      "review": null,
+      "schema": "clone",
+      "scope": "稠密张量复制与内存布局",
+      "source": "ops/clone/reports/kunlunxin/p800-kunlunxin/manifest.yaml",
+      "source_records": [
+        {
+          "level": "C1",
+          "path": "ops/clone/reports/kunlunxin/p800-kunlunxin/manifest.yaml",
+          "profile": "p800-kunlunxin",
+          "review": null
+        }
+      ]
+    },
+    {
+      "adapter": "flagos_op.foundation:make",
+      "backend": "torch_level",
+      "evidence_level": "C2",
+      "function_name": "contiguous",
+      "operator": "contiguous",
+      "profile": "p800-kunlunxin",
+      "registration": "autograd",
+      "review": null,
+      "schema": "contiguous",
+      "scope": "稠密张量转连续存储",
+      "source": "ops/contiguous/reports/kunlunxin/p800-kunlunxin/manifest.yaml",
+      "source_records": [
+        {
+          "level": "C2",
+          "path": "ops/contiguous/reports/kunlunxin/p800-kunlunxin/manifest.yaml",
+          "profile": "p800-kunlunxin",
+          "review": null
+        }
+      ]
+    },
+    {
+      "adapter": "flagos_op.foundation:make",
+      "backend": "torch_level",
+      "evidence_level": "C2",
+      "function_name": "empty_like",
+      "operator": "empty_like",
+      "profile": "p800-kunlunxin",
+      "registration": "autograd",
+      "review": null,
+      "schema": "empty_like",
+      "scope": "稠密 strided 分配，填充后对照数值与步长",
+      "source": "ops/empty_like/reports/kunlunxin/p800-kunlunxin/manifest.yaml",
+      "source_records": [
+        {
+          "level": "C2",
+          "path": "ops/empty_like/reports/kunlunxin/p800-kunlunxin/manifest.yaml",
+          "profile": "p800-kunlunxin",
+          "review": null
+        }
+      ]
+    },
+    {
+      "adapter": "flagos_op.foundation:make",
+      "backend": "torch_level",
+      "evidence_level": "C2",
+      "function_name": "empty_strided",
+      "operator": "empty_strided",
+      "profile": "p800-kunlunxin",
+      "registration": "paired",
+      "review": null,
+      "schema": "empty_strided",
+      "scope": "非负尺寸和步长，填充后校验",
+      "source": "ops/empty_strided/reports/kunlunxin/p800-kunlunxin/manifest.yaml",
+      "source_records": [
+        {
+          "level": "C2",
+          "path": "ops/empty_strided/reports/kunlunxin/p800-kunlunxin/manifest.yaml",
+          "profile": "p800-kunlunxin",
+          "review": null
+        }
+      ]
+    },
+    {
+      "adapter": "flagos_op.foundation:make",
+      "backend": "torch_level",
+      "evidence_level": "C1",
+      "function_name": "detach",
+      "operator": "detach",
+      "profile": "p800-kunlunxin",
+      "registration": "paired",
+      "review": null,
+      "schema": "detach",
+      "scope": "共享存储并断开梯度",
+      "source": "ops/detach/reports/kunlunxin/p800-kunlunxin/manifest.yaml",
+      "source_records": [
+        {
+          "level": "C1",
+          "path": "ops/detach/reports/kunlunxin/p800-kunlunxin/manifest.yaml",
+          "profile": "p800-kunlunxin",
+          "review": null
+        }
+      ]
+    },
+    {
+      "adapter": "flagos_op.foundation:make",
+      "backend": "torch_level",
+      "evidence_level": "C1",
+      "function_name": "item",
+      "operator": "item",
+      "profile": "p800-kunlunxin",
+      "registration": "paired",
+      "review": null,
+      "schema": "item",
+      "scope": "单元素加速器张量提取标量",
+      "source": "ops/item/reports/kunlunxin/p800-kunlunxin/manifest.yaml",
+      "source_records": [
+        {
+          "level": "C1",
+          "path": "ops/item/reports/kunlunxin/p800-kunlunxin/manifest.yaml",
+          "profile": "p800-kunlunxin",
+          "review": null
+        }
+      ]
+    },
+    {
+      "adapter": "flagos_op.foundation:make",
+      "backend": "torch_level",
+      "evidence_level": "C1",
+      "function_name": "_local_scalar_dense",
+      "operator": "_local_scalar_dense",
+      "profile": "p800-kunlunxin",
+      "registration": "paired",
+      "review": null,
+      "schema": "_local_scalar_dense",
+      "scope": "设备标量读回，保留 CPU 原生路径",
+      "source": "ops/_local_scalar_dense/reports/kunlunxin/p800-kunlunxin/manifest.yaml",
+      "source_records": [
+        {
+          "level": "C1",
+          "path": "ops/_local_scalar_dense/reports/kunlunxin/p800-kunlunxin/manifest.yaml",
+          "profile": "p800-kunlunxin",
+          "review": null
+        }
+      ]
+    },
+    {
+      "adapter": "flagos_op.adapters:make",
+      "backend": "p800_kunlunxin",
+      "evidence_level": "C2",
+      "function_name": "embedding",
+      "operator": "embedding",
+      "profile": "p800-kunlunxin-gems5",
+      "registration": "paired",
+      "review": null,
+      "schema": "embedding",
+      "scope": "整数索引、稠密查表及一阶权重梯度，含 padding 与重复索引频率缩放",
+      "source": "ops/embedding/reports/kunlunxin/p800-kunlunxin-gems5/manifest.yaml",
+      "source_records": [
+        {
+          "level": "C2",
+          "path": "ops/embedding/reports/kunlunxin/p800-kunlunxin-gems5/manifest.yaml",
+          "profile": "p800-kunlunxin-gems5",
+          "review": null
+        }
+      ]
+    },
+    {
+      "adapter": "flagos_op.adapters:make",
+      "backend": "p800_fast_level",
+      "evidence_level": "C2",
+      "function_name": "_scaled_dot_product_attention_math",
+      "operator": "sdpa_math",
+      "profile": "p800-kunlunxin-gems5",
+      "registration": "paired",
+      "review": null,
+      "schema": "_scaled_dot_product_attention_math",
+      "scope": "显式 MATH 入口，输出和概率及其一阶梯度",
+      "source": "ops/sdpa_math/reports/kunlunxin/p800-kunlunxin-gems5/manifest.yaml",
+      "source_records": [
+        {
+          "level": "C2",
+          "path": "ops/sdpa_math/reports/kunlunxin/p800-kunlunxin-gems5/manifest.yaml",
+          "profile": "p800-kunlunxin-gems5",
+          "review": null
+        }
+      ]
+    },
+    {
+      "adapter": "flagos_op.adapters:make",
+      "backend": "p800_kunlunxin",
+      "evidence_level": "C1",
+      "function_name": "_sparse_mm",
+      "operator": "spmm",
+      "profile": "p800-kunlunxin-gems5",
+      "registration": "autograd",
+      "review": null,
+      "schema": "_sparse_mm",
+      "scope": "仅 CSR 与同类型稠密矩阵，训练步前向和一阶梯度",
+      "source": "ops/spmm/reports/kunlunxin/p800-kunlunxin-gems5/manifest.yaml",
+      "source_records": [
+        {
+          "level": "C1",
+          "path": "ops/spmm/reports/kunlunxin/p800-kunlunxin-gems5/manifest.yaml",
+          "profile": "p800-kunlunxin-gems5",
+          "review": null
+        }
+      ]
+    },
+    {
+      "adapter": "flagos_op.adapters:make",
+      "backend": "cambricon",
+      "evidence_level": "C1",
+      "function_name": "embedding",
+      "operator": "embedding",
+      "profile": "cambricon",
+      "registration": "autograd",
+      "review": null,
+      "schema": "embedding",
+      "scope": "整数索引、稠密查表及一阶权重梯度，含 padding 与重复索引频率缩放",
+      "source": "ops/embedding/reports/cambricon/cambricon/manifest.yaml",
+      "source_records": [
+        {
+          "level": "C1",
+          "path": "ops/embedding/reports/cambricon/cambricon/manifest.yaml",
+          "profile": "cambricon",
+          "review": null
+        }
+      ]
+    },
+    {
+      "adapter": "flagos_op.foundation:make",
+      "backend": "torch_level",
+      "evidence_level": "C1",
+      "function_name": "type_as",
+      "operator": "type_as",
+      "profile": "cambricon",
+      "registration": "autograd",
+      "review": null,
+      "schema": "type_as",
+      "scope": "稠密张量 dtype 与设备转换",
+      "source": "ops/type_as/reports/cambricon/cambricon/manifest.yaml",
+      "source_records": [
+        {
+          "level": "C1",
+          "path": "ops/type_as/reports/cambricon/cambricon/manifest.yaml",
+          "profile": "cambricon",
+          "review": null
+        }
+      ]
+    },
+    {
+      "adapter": "flagos_op.foundation:make",
+      "backend": "torch_level",
+      "evidence_level": "C1",
+      "function_name": "clone",
+      "operator": "clone",
+      "profile": "cambricon",
+      "registration": "autograd",
+      "review": null,
+      "schema": "clone",
+      "scope": "稠密张量复制与内存布局",
+      "source": "ops/clone/reports/cambricon/cambricon/manifest.yaml",
+      "source_records": [
+        {
+          "level": "C1",
+          "path": "ops/clone/reports/cambricon/cambricon/manifest.yaml",
+          "profile": "cambricon",
+          "review": null
+        }
+      ]
+    },
+    {
+      "adapter": "flagos_op.foundation:make",
+      "backend": "torch_level",
+      "evidence_level": "C1",
+      "function_name": "contiguous",
+      "operator": "contiguous",
+      "profile": "cambricon",
+      "registration": "autograd",
+      "review": null,
+      "schema": "contiguous",
+      "scope": "稠密张量转连续存储",
+      "source": "ops/contiguous/reports/cambricon/cambricon/manifest.yaml",
+      "source_records": [
+        {
+          "level": "C1",
+          "path": "ops/contiguous/reports/cambricon/cambricon/manifest.yaml",
+          "profile": "cambricon",
+          "review": null
+        }
+      ]
+    },
+    {
+      "adapter": "flagos_op.foundation:make",
+      "backend": "torch_level",
+      "evidence_level": "C1",
+      "function_name": "empty_like",
+      "operator": "empty_like",
+      "profile": "cambricon",
+      "registration": "autograd",
+      "review": null,
+      "schema": "empty_like",
+      "scope": "稠密 strided 分配，填充后对照数值与步长",
+      "source": "ops/empty_like/reports/cambricon/cambricon/manifest.yaml",
+      "source_records": [
+        {
+          "level": "C1",
+          "path": "ops/empty_like/reports/cambricon/cambricon/manifest.yaml",
+          "profile": "cambricon",
+          "review": null
+        }
+      ]
+    },
+    {
+      "adapter": "flagos_op.foundation:make",
+      "backend": "torch_level",
+      "evidence_level": "C1",
+      "function_name": "empty_strided",
+      "operator": "empty_strided",
+      "profile": "cambricon",
+      "registration": "paired",
+      "review": null,
+      "schema": "empty_strided",
+      "scope": "非负尺寸和步长，填充后校验",
+      "source": "ops/empty_strided/reports/cambricon/cambricon/manifest.yaml",
+      "source_records": [
+        {
+          "level": "C1",
+          "path": "ops/empty_strided/reports/cambricon/cambricon/manifest.yaml",
+          "profile": "cambricon",
+          "review": null
+        }
+      ]
+    },
+    {
+      "adapter": "flagos_op.foundation:make",
+      "backend": "torch_level",
+      "evidence_level": "C1",
+      "function_name": "detach",
+      "operator": "detach",
+      "profile": "cambricon",
+      "registration": "paired",
+      "review": null,
+      "schema": "detach",
+      "scope": "共享存储并断开梯度",
+      "source": "ops/detach/reports/cambricon/cambricon/manifest.yaml",
+      "source_records": [
+        {
+          "level": "C1",
+          "path": "ops/detach/reports/cambricon/cambricon/manifest.yaml",
+          "profile": "cambricon",
+          "review": null
+        }
+      ]
+    },
+    {
+      "adapter": "flagos_op.foundation:make",
+      "backend": "torch_level",
+      "evidence_level": "C1",
+      "function_name": "item",
+      "operator": "item",
+      "profile": "cambricon",
+      "registration": "paired",
+      "review": null,
+      "schema": "item",
+      "scope": "单元素加速器张量提取标量",
+      "source": "ops/item/reports/cambricon/cambricon/manifest.yaml",
+      "source_records": [
+        {
+          "level": "C1",
+          "path": "ops/item/reports/cambricon/cambricon/manifest.yaml",
+          "profile": "cambricon",
+          "review": null
+        }
+      ]
+    },
+    {
+      "adapter": "flagos_op.foundation:make",
+      "backend": "torch_level",
+      "evidence_level": "C1",
+      "function_name": "_local_scalar_dense",
+      "operator": "_local_scalar_dense",
+      "profile": "cambricon",
+      "registration": "paired",
+      "review": null,
+      "schema": "_local_scalar_dense",
+      "scope": "设备标量读回，保留 CPU 原生路径",
+      "source": "ops/_local_scalar_dense/reports/cambricon/cambricon/manifest.yaml",
+      "source_records": [
+        {
+          "level": "C1",
+          "path": "ops/_local_scalar_dense/reports/cambricon/cambricon/manifest.yaml",
+          "profile": "cambricon",
+          "review": null
+        }
+      ]
+    },
+    {
+      "adapter": "flagos_op.adapters:make",
+      "backend": "triton_level",
+      "evidence_level": "C1",
+      "function_name": "scaled_dot_product_attention",
+      "operator": "sdpa",
+      "profile": "mlu590",
+      "registration": "paired",
+      "review": null,
+      "schema": "scaled_dot_product_attention",
+      "scope": "稠密前向，安装自测为 dropout=0，带梯度时拒绝非零 dropout",
+      "source": "ops/sdpa/reports/cambricon/mlu590/manifest.yaml",
+      "source_records": [
+        {
+          "level": "C1",
+          "path": "ops/sdpa/reports/cambricon/mlu590/manifest.yaml",
+          "profile": "mlu590",
+          "review": null
+        }
+      ]
+    }
+  ],
+  "excluded": [
+    {
+      "evidence_level": "C1",
+      "family": "cambricon",
+      "operator": "copy_",
+      "profile": "cambricon",
+      "reason": "原地拷贝的组合实现会重入自身，Triton 缺少完整的原地梯度语义"
+    },
+    {
+      "evidence_level": "C1",
+      "family": "cambricon",
+      "operator": "dropout",
+      "profile": "cambricon",
+      "reason": "组合实现会重入自身，Triton 缺少训练反向所需的掩码"
+    },
+    {
+      "evidence_level": "C0",
+      "family": "cambricon",
+      "operator": "detach_",
+      "profile": "cambricon",
+      "reason": "仅有 C0 契约，原地入口存在递归风险"
+    },
+    {
+      "evidence_level": "C0",
+      "family": "cambricon",
+      "operator": "empty",
+      "profile": "cambricon",
+      "reason": "仅有 C0 契约，与 empty_strided 同时注册会递归"
+    },
+    {
+      "evidence_level": "C0",
+      "family": "cambricon",
+      "operator": "result_type",
+      "profile": "cambricon",
+      "reason": "仅有 C0 契约，组合路径调用同名入口"
+    },
+    {
+      "evidence_level": "C1",
+      "family": "kunlunxin",
+      "operator": "copy_",
+      "profile": "p800-kunlunxin",
+      "reason": "原地拷贝的组合实现会重入自身，Triton 缺少完整的原地梯度语义"
+    },
+    {
+      "evidence_level": "C1",
+      "family": "kunlunxin",
+      "operator": "dropout",
+      "profile": "p800-kunlunxin",
+      "reason": "组合实现会重入自身，Triton 缺少训练反向所需的掩码"
+    },
+    {
+      "evidence_level": "C0",
+      "family": "kunlunxin",
+      "operator": "detach_",
+      "profile": "p800-kunlunxin",
+      "reason": "仅有 C0 契约，原地入口存在递归风险"
+    },
+    {
+      "evidence_level": "C0",
+      "family": "kunlunxin",
+      "operator": "empty",
+      "profile": "p800-kunlunxin",
+      "reason": "仅有 C0 契约，与 empty_strided 同时注册会递归"
+    },
+    {
+      "evidence_level": "C0",
+      "family": "kunlunxin",
+      "operator": "result_type",
+      "profile": "p800-kunlunxin",
+      "reason": "仅有 C0 契约，组合路径调用同名入口"
+    }
+  ]
+}
