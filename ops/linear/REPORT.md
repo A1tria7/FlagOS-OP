@@ -1,14 +1,18 @@
 # 算子总体报告: linear（aten::linear）
 
-> 交付批次: issue #55（平头哥真武 810E, P0/P1-1124 台账）· 2026-11-25/26
-> 设备: PPU-ZW810E（真武 810E, 卡 6, ppu-smi 空闲确认） · 环境: flagos-ppu-wt-dev 基座: torch 2.10.0 / triton 3.6.0 / flagtree 0.6.1+ppu3.6（wheel 损坏在册）/ python 3.12.3; 无 flag_gems
-> 本页是验证矩阵汇总; 使用入口见 README, 平台绑定见 PLATFORM, 实验数据在 reports/。
+> 多平台交付: thead-ppu、Ascend910、P800-kunlunxin，以及新增的
+> MLU590、Biren166M 后端。各平台结果独立记录；没有真机证据的平台明确
+> 标为待复跑，不把 CPU 回归写成设备验收。
 
 ## 实现矩阵
 
 | 平台 | 级别 | 文件 | 生产路径 | 状态 |
 |---|---|---|---|---|
 | thead-ppu | A1 · native 委托 | kernel/thead_ppu.py + kernel/torch_level.py | 原生委托（CUDA redispatch 下探厂商 addmm/mm; AutogradCUDA + 组合反向） | ✅ |
+| ascend910 | A1 · native 组合 | kernel/ascend910.py | addmm/mm 组合 + 双键注册 | C2-routing-boundary |
+| p800-kunlunxin | A1 · native 委托 | kernel/p800_kunlunxin.py | CUDA 基键组合分解 → 厂商 addmm/mm | C1 |
+| mlu590 | A1 · 原生组合 | kernel/mlu590.py | mm/mv/dot + bias + 双键注册 | C1 兼容性通过；锁定环境待复验 |
+| biren | A1 · 厂商 matmul | kernel/biren.py | SUPA 二维 matmul + bias + 双键注册 | C1 PASS（FP32/BF16）；C2 未做 |
 
 ## 验证矩阵（2026-11-25/26, 真机 卡 6）
 
@@ -50,3 +54,33 @@
 - 性能: fp16 1024×4096: A1 0.129ms ≈ 原生 0.127ms（逐位一致）（短采样 + 同步；明细 `reports/perf_linear_ascend910.json`）。
 - 证据等级: 见 `ops/catalog.yaml` 的 ascend 记录（complete-pending-review）；
   原始证据与边界: [probes/ascend910_dense_p0_report.md](../../probes/ascend910_dense_p0_report.md)。
+
+## MLU590 平台记录（2026-12-22）
+
+- 实现：`kernel/mlu590.py`，用 `mm`、`mv`、`dot` 和 bias 加法组合；
+  底层矩阵乘仍在 MLU 原生实现上执行。
+- 注册：`AutogradPrivateUse1 + PrivateUse1` 双键，训练和推理都实际命中。
+- 真机三层：kernel/op/framework 全绿；`F.linear` 和推理模式命中，
+  mini FFN 输出、续写和梯度相对误差均为 0。
+- 真机黄金：FP32/FP16/BF16 146/146，最坏相对误差 `7.812e-3`。
+- 真机性能：12 条记录全部完成，JSON 已归档。
+- 环境：物理卡 3，镜像 `v26.04.0`，Python 3.12.3、torch 2.10.0+cpu、
+  torch_mlu 1.32.2、Triton 3.4.0；低于 `mlu590.lock.yaml` 的正式锁定栈。
+- 当前结论：**C1 兼容性通过；锁定环境待复验；C2 未做**。
+
+[MLU 平台报告](reports/mlu590.md) · [性能 JSON](reports/perf_linear_mlu590.json)
+
+## Biren166M 平台记录（2026-12-22）
+
+- 实现：`kernel/biren.py`，封装 SUPA 二维矩阵乘，再由公共形状规则处理
+  一维输入、ND 批维和 bias。
+- 反向：Biren 专用二维矩阵乘计算输入、权重和 bias 梯度。
+- 边界：BR10x 仅支持 FP32/BF16，不支持 FP16；触发厂商单次维度超过 8192
+  的限制时自动按 8192 分块。Triton 无可用 backend，FlagGems 未安装。
+- 真机三层：kernel/op/framework 全绿；`F.linear` 和双键推理模式命中，
+  mini FFN 输出、续写和梯度相对误差均为 0。
+- 真机黄金：FP32/BF16 97/97，最坏相对误差 `8.403e-3`。
+- 真机性能：8 条记录全部完成，JSON 已归档；未做 C2。
+- 当前结论：**支持 dtype 的 C1 PASS；C2 未做**。
+
+[Biren 平台报告](reports/biren.md) · [性能 JSON](reports/perf_linear_biren.json)

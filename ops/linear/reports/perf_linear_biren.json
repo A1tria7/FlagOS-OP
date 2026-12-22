@@ -1,0 +1,112 @@
+{
+  "op": "linear",
+  "device": "supa:0",
+  "device_name": "supa:0",
+  "method": "warmup20+iters100+synchronize, no-bias",
+  "rows": [
+    {
+      "M": 4096,
+      "K": 4096,
+      "N": 4096,
+      "dtype": "float32",
+      "native_ms": 5.0196,
+      "native_TFLOPS": 27.38,
+      "torch_ms": 7.0677,
+      "torch_TFLOPS": 19.45,
+      "reference_ms": 7.0746,
+      "reference_TFLOPS": 19.43,
+      "torch_vs_native": 1.408
+    },
+    {
+      "M": 4096,
+      "K": 4096,
+      "N": 4096,
+      "dtype": "bfloat16",
+      "native_ms": 2.5313,
+      "native_TFLOPS": 54.3,
+      "torch_ms": 4.146,
+      "torch_TFLOPS": 33.15,
+      "reference_ms": 7.5445,
+      "reference_TFLOPS": 18.22,
+      "torch_vs_native": 1.638
+    },
+    {
+      "M": 8192,
+      "K": 8192,
+      "N": 8192,
+      "dtype": "float32",
+      "native_ms": 27.4371,
+      "native_TFLOPS": 40.07,
+      "torch_ms": 40.9295,
+      "torch_TFLOPS": 26.86,
+      "reference_ms": 40.9261,
+      "reference_TFLOPS": 26.87,
+      "torch_vs_native": 1.492
+    },
+    {
+      "M": 8192,
+      "K": 8192,
+      "N": 8192,
+      "dtype": "bfloat16",
+      "native_ms": 11.6011,
+      "native_TFLOPS": 94.78,
+      "torch_ms": 23.6048,
+      "torch_TFLOPS": 46.58,
+      "reference_ms": 42.867,
+      "reference_TFLOPS": 25.65,
+      "torch_vs_native": 2.035
+    },
+    {
+      "M": 4096,
+      "K": 11008,
+      "N": 11008,
+      "dtype": "float32",
+      "native_ms": 48.5322,
+      "native_TFLOPS": 20.45,
+      "torch_ms": 33.6497,
+      "torch_TFLOPS": 29.5,
+      "reference_ms": 33.6245,
+      "reference_TFLOPS": 29.52,
+      "torch_vs_native": 0.693
+    },
+    {
+      "M": 4096,
+      "K": 11008,
+      "N": 11008,
+      "dtype": "bfloat16",
+      "native_ms": 36.9007,
+      "native_TFLOPS": 26.9,
+      "torch_ms": 31.3977,
+      "torch_TFLOPS": 31.62,
+      "reference_ms": 38.824,
+      "reference_TFLOPS": 25.57,
+      "torch_vs_native": 0.851
+    },
+    {
+      "M": 1,
+      "K": 4096,
+      "N": 4096,
+      "dtype": "float32",
+      "native_ms": 4.0473,
+      "native_TFLOPS": 0.01,
+      "torch_ms": 4.135,
+      "torch_TFLOPS": 0.01,
+      "reference_ms": 4.1431,
+      "reference_TFLOPS": 0.01,
+      "torch_vs_native": 1.022
+    },
+    {
+      "M": 1,
+      "K": 4096,
+      "N": 4096,
+      "dtype": "bfloat16",
+      "native_ms": 2.1224,
+      "native_TFLOPS": 0.02,
+      "torch_ms": 2.1943,
+      "torch_TFLOPS": 0.02,
+      "reference_ms": 4.4886,
+      "reference_TFLOPS": 0.01,
+      "torch_vs_native": 1.034
+    }
+  ]
+}

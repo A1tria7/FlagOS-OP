@@ -1,0 +1,6 @@
+python 3.10.12
+torch 2.8.0+cpu
+torch_br 1.11.0.20800+br1xx
+triton None
+flag_gems None
+device supa:0 torch.float32

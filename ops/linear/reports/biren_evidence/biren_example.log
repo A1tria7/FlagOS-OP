@@ -1,0 +1,24 @@
+[W1222 23:57:50.777784535 GeneratorForPrivateuseone.cpp:17] Warning: REGISTER_GENERATOR_PRIVATEUSE1 is deprecated.       Please derive PrivateUse1HooksInterface to implememt getNewGenerator instead. (function _GeneratorRegister)
+/usr/local/lib/python3.10/dist-packages/torch_br/__init__.py:152: UserWarning: edgeitems of torch print options has been change to 4 for BR166. If you want to change it, please call torch.set_printoptions.Please NOTE that odd edgeitems can cause error when you print supa tensor on BR166 device.
+  warnings.warn(
+[linear] biren [vendor=biren dev=supa:0 key=AutogradPrivateUse1]
+
+------------------------------------------------------------
+Stage 1/3 算子库层
+------------------------------------------------------------
+[W1222 23:57:52.730983830 Matmul.cpp:287] Warning: br_matmul_with_output will be deprecated, Please use br_fused_matmul_transpose with out instead. (function operator())
+  => 1/3 算子库层 PASS  {'ok': True, 'max_rel_err': 0.008065, 'sentinel': 'deterministic+sensitive', 'latency_ms': 2.541, 'native_latency_ms': 1.8942, 'TFLOPS': 54.09}
+
+------------------------------------------------------------
+Stage 2/3 框架层
+------------------------------------------------------------
+  => 2/3 框架层 PASS  {'ok': True, 'registered': 'aten::linear@AutogradPrivateUse1', 'intercepted_calls': 7, 'flinear_note': 'F.linear 命中', 'inference_mode_note': 'inference_mode 命中 1（双键注册: AutogradPrivateUse1 + PrivateUse1 基键）'}
+
+------------------------------------------------------------
+Stage 3/3 应用层
+------------------------------------------------------------
+  => 3/3 应用层 PASS  {'ok': True, 'consumer': 'mini FFN (Linear+GELU+Linear, bf16)', 'logits_rel': 0.0, 'continuation_rel': 0.0, 'grad_rel': 0.0, 'linear_calls': 16}
+
+[linear] 三层全绿。黄金与分项:
+  python3 script/gen_golden.py --device cpu
+  python3 script/check_accuracy.py --impl native --device supa:0

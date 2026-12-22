@@ -89,6 +89,9 @@ def _sync(device: Optional[str]) -> None:
         # MLU 等 PrivateUse1 后端（cambricon）: torch.cuda 不可用
         if hasattr(torch, "mlu") and torch.mlu.is_available():
             torch.mlu.synchronize()
+            return
+        if device and device.startswith("supa") and hasattr(torch, "supa"):
+            torch.supa.synchronize()
     except Exception:
         pass
 

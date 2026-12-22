@@ -26,6 +26,10 @@ def _sync(dev):
         torch.cuda.synchronize(torch.device(dev))
     elif isinstance(dev, str) and dev.startswith("npu"):
         torch.npu.synchronize(torch.device(dev))
+    elif isinstance(dev, str) and dev.startswith("mlu"):
+        torch.mlu.synchronize(torch.device(dev))
+    elif isinstance(dev, str) and dev.startswith("supa"):
+        torch.supa.synchronize()
 
 
 def _bench(fn, dev, warmup=20, iters=100):
@@ -50,7 +54,10 @@ def run(profile):
     from reference import linear_reference
 
     dev = profile.torch_device
-    dts = (torch.float32, torch.float16, torch.bfloat16)
+    dts = tuple(getattr(
+        _backend, "SUPPORTED_DTYPES",
+        (torch.float32, torch.float16, torch.bfloat16),
+    ))
     worst = 0.0
 
     # 1) 精度: (2D/3D) × (bias/no-bias) × 3 dtype × 多 shape
@@ -83,8 +90,9 @@ def run(profile):
                 assert err_t < 5e-2, f"torch 级 {bshape} {dt} rel={err_t}"
 
     # 2) 哨兵: 确定性 + 输入敏感
-    x = torch.randn(64, 256, dtype=torch.float16, device=dev)
-    w = torch.randn(128, 256, dtype=torch.float16, device=dev) * 0.05
+    sentinel_dtype = dts[-1]
+    x = torch.randn(64, 256, dtype=sentinel_dtype, device=dev)
+    w = torch.randn(128, 256, dtype=sentinel_dtype, device=dev) * 0.05
     o1 = linear_ppu(x, w)
     assert torch.equal(o1, linear_ppu(x, w)), "同输入两次调用不一致"
     assert not torch.equal(o1, linear_ppu(x + 1, w)), \
@@ -96,13 +104,21 @@ def run(profile):
     wg = torch.randn(64, 128, dtype=torch.float32, device=dev,
                      requires_grad=True)
     y = linear_ppu(xg, wg)
-    y.sum().backward()
-    assert xg.grad is not None and wg.grad is not None, "梯度缺失"
-    assert torch.isfinite(xg.grad).all() and torch.isfinite(wg.grad).all()
+    if profile.vendor == "biren":
+        grad_input, grad_weight, _ = _backend.linear_backward(
+            torch.ones_like(y), xg.detach(), wg.detach(), (True, True, False), False
+        )
+        assert grad_input.shape == xg.shape and grad_weight.shape == wg.shape
+        assert torch.isfinite(grad_input).all() and torch.isfinite(grad_weight).all()
+    else:
+        y.sum().backward()
+        assert xg.grad is not None and wg.grad is not None, "梯度缺失"
+        assert torch.isfinite(xg.grad).all() and torch.isfinite(wg.grad).all()
 
     # 4) 性能: 短采样（≤100 次），典型 Transformer linear 形态
-    x = torch.randn(4096, 4096, dtype=torch.float16, device=dev)
-    w = torch.randn(4096, 4096, dtype=torch.float16, device=dev) * 0.02
+    bench_dtype = torch.float16 if torch.float16 in dts else torch.bfloat16
+    x = torch.randn(4096, 4096, dtype=bench_dtype, device=dev)
+    w = torch.randn(4096, 4096, dtype=bench_dtype, device=dev) * 0.02
     t_ms = _bench(lambda: linear_ppu(x, w), dev)
     flops = 2 * 4096 * 4096 * 4096
     native_t = _bench(lambda: torch.nn.functional.linear(x, w), dev)

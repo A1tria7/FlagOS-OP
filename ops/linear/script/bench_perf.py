@@ -10,12 +10,15 @@ from __future__ import annotations
 import argparse
 import importlib.util
 import json
+import sys
 import time
 from pathlib import Path
 
 import torch
 
 HERE = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(HERE.parent.parent))
 SHAPES = [(4096, 4096), (8192, 8192), (4096, 11008), (1, 4096)]
 DTYPES = [torch.float16, torch.bfloat16, torch.float32]
 
@@ -44,25 +47,33 @@ def _sync(dev):
         torch.npu.synchronize(dev)
     elif dtype == "cuda":
         torch.cuda.synchronize(dev)
+    elif dtype == "mlu":
+        torch.mlu.synchronize(dev)
+    elif dtype == "supa":
+        torch.supa.synchronize()
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--device", default="cuda:6")
+    ap.add_argument("--device", default=None)
     ap.add_argument("--profile", default=None,
-                    help="thead-ppu / ascend910 / p800-kunlunxin（缺省自动探测）")
+                    help="thead-ppu / ascend910 / p800 / mlu590 / biren")
     ap.add_argument("--json-out", default=None)
     args = ap.parse_args()
-    dev = torch.device(args.device)
+    from _profile import load_profile
+    profile = load_profile(args.profile)
+    dev = torch.device(args.device or profile.torch_device)
     if dev.type == "cuda":
         torch.cuda.set_device(dev)
     elif dev.type == "npu":
         torch.npu.set_device(dev)
+    elif dev.type == "mlu":
+        torch.mlu.set_device(dev)
 
-    from _profile import load_profile
     from kernel import platform as pf
-    backend = pf.backend_fn(
-        pf.get_backend(load_profile(args.profile).name), "linear")
+    backend_module = pf.get_backend(profile.name)
+    backend = pf.backend_fn(backend_module, "linear")
+    dtypes = tuple(getattr(backend_module, "SUPPORTED_DTYPES", DTYPES))
     torch_mod = _load("linear_torch", "kernel/torch_level.py")
     ref_mod = _load("linear_reference", "reference.py")
     impls = {
@@ -74,7 +85,7 @@ def main() -> int:
     rows = []
     for m, k in SHAPES:
         for n_out in (k,):
-            for dt in DTYPES:
+            for dt in dtypes:
                 x = torch.randn(m, k, dtype=torch.float32, device=dev).to(dt)
                 w = (torch.randn(n_out, k, dtype=torch.float32,
                                  device=dev) * 0.02).to(dt)
@@ -95,10 +106,14 @@ def main() -> int:
                 rows.append(row)
                 print(row)
 
+    if dev.type == "cuda":
+        device_name = torch.cuda.get_device_name(dev)
+    elif dev.type == "npu":
+        device_name = torch.npu.get_device_name(dev)
+    else:
+        device_name = str(dev)
     result = {"op": "linear", "device": str(dev),
-              "device_name": (torch.cuda.get_device_name(dev)
-                              if dev.type == "cuda"
-                              else torch.npu.get_device_name(dev)),
+              "device_name": device_name,
               "method": "warmup20+iters100+synchronize, no-bias",
               "rows": rows}
     if args.json_out:

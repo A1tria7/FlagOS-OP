@@ -1,0 +1,7 @@
+python 3.12.3
+torch 2.10.0+cpu
+torch_mlu 1.32.2+torch2.10.0
+triton ModuleSpec(name='triton', loader=<_frozen_importlib_external.SourceFileLoader object at 0x7f2714de5640>, origin='/torch/venv3/pytorch/lib/python3.12/site-packages/triton/__init__.py', submodule_search_locations=['/torch/venv3/pytorch/lib/python3.12/site-packages/triton'])
+flag_gems None
+mlu_visible 3
+device mlu:0 1

@@ -113,6 +113,40 @@ python3 scripts/build_env_index.py --check
 
 备注：vLLM 为空壳安装，真实 vLLM 框架级与应用级入口不可用；ops/sdpa 使用 kernel 层、op 层、黄金与性能对照收口，并包含 mini-decoder 应用验证。共享 8 卡服务器的绝对延迟存在 ±15µs 级扰动。
 
+<a id="biren"></a>
+### Biren166M SUPA linear C1 environment
+
+| 项 | 声明 |
+|---|---|
+| profile | [`biren`](../configs/devices/biren.yaml) |
+| 平台家族 | `biren` |
+| 硬件 | Biren166M ×1 · 65024 MiB/卡 · 驱动: 1.12.0 · 固件: 1.12.0 · 运行时: SUPA 1.12 · 监控工具: brsmi · 可见设备: 0 |
+| 系统 / 内核 | Linux / 5.15.0-119-generic |
+| Python | `3.10.12` |
+| 声明采集时间 | 软件栈 2026-12-22 · 硬件快照 2026-12-22 |
+| 环境锁 | [`biren.lock.yaml`](../configs/env/biren.lock.yaml) |
+| 基座镜像 | 未登记 |
+
+适用范围：
+
+- ops/linear Biren166M FP32/BF16 kernel, A1, three-layer and performance
+
+| 软件包 / 组件 | 锁定版本 |
+|---|---|
+| `torch` | `2.8.0+cpu` |
+| `torch-br` | `1.11.0.20800+br1xx` |
+| `triton` | `(未安装)` |
+| `flag_gems` | `(未安装)` |
+| `vllm` | `(未安装)` |
+
+证据入口：
+
+- [ops/linear/reports/biren.md](../ops/linear/reports/biren.md)：Biren166M linear C1 真机报告
+- [ops/linear/reports/biren_evidence/biren_example.log](../ops/linear/reports/biren_evidence/biren_example.log)：kernel/op/framework 三层运行日志
+- [ops/linear/reports/biren_evidence/biren_accuracy.log](../ops/linear/reports/biren_evidence/biren_accuracy.log)：97/97 黄金运行日志
+
+备注：Biren166M BR10x supports FP32/BF16 but not FP16. The linear backend uses torch_br and br_generator, registers AutogradPrivateUse1 + PrivateUse1, and tiles vendor calls whose dimension exceeds 8192.
+
 <a id="cambricon"></a>
 ### Cambricon MLU 本地实测版本（v26.08.0 容器）
 

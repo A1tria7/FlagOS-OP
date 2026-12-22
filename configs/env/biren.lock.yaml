@@ -1,0 +1,39 @@
+name: biren
+schema: 1
+description: Biren166M SUPA linear C1 environment
+collected_at: "2026-12-22"
+hardware_collected_at: "2026-12-22"
+family: biren
+scope:
+  - ops/linear Biren166M FP32/BF16 kernel, A1, three-layer and performance
+hardware:
+  model: Biren166M
+  count: 1
+  memory_per_device: 65024 MiB
+  driver: "1.12.0"
+  firmware: "1.12.0"
+  runtime: "SUPA 1.12"
+  monitoring: "brsmi"
+  visible_device: "0"
+system:
+  os: Linux
+  kernel: "5.15.0-119-generic"
+  platform: x86_64
+python: "3.10.12"
+packages:
+  torch: "2.8.0+cpu"
+  torch-br: "1.11.0.20800+br1xx"
+  triton: "(未安装)"
+  flag_gems: "(未安装)"
+  vllm: "(未安装)"
+notes: |-
+  Biren166M BR10x supports FP32/BF16 but not FP16. The linear backend uses
+  torch_br and br_generator, registers AutogradPrivateUse1 + PrivateUse1,
+  and tiles vendor calls whose dimension exceeds 8192.
+evidence:
+  - path: ops/linear/reports/biren.md
+    note: Biren166M linear C1 真机报告
+  - path: ops/linear/reports/biren_evidence/biren_example.log
+    note: kernel/op/framework 三层运行日志
+  - path: ops/linear/reports/biren_evidence/biren_accuracy.log
+    note: 97/97 黄金运行日志

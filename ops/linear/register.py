@@ -60,10 +60,14 @@ def _kfn(name):
 
 try:  # 包态: ops.linear.kernel.*
     from .kernel import ascend910 as _ascend
+    from .kernel import biren as _biren
+    from .kernel import mlu590 as _mlu590
     from .kernel import p800_kunlunxin as _p800
     from .kernel import thead_ppu as _thead
 except ImportError:  # 脚本态: OP_DIR 在 sys.path（injection 同款）
     from kernel import ascend910 as _ascend
+    from kernel import biren as _biren
+    from kernel import mlu590 as _mlu590
     from kernel import p800_kunlunxin as _p800
     from kernel import thead_ppu as _thead
 
@@ -83,8 +87,17 @@ def _bump() -> None:
 
 
 # ── 平台选择（thead-ppu 首平台 + ascend910 + p800-kunlunxin, #72/#64）──
-_BACKENDS = {"thead-ppu": _thead, "ascend910": _ascend,
-             "p800-kunlunxin": _p800}
+_BACKENDS = {
+    "thead-ppu": _thead,
+    "ascend910": _ascend,
+    "p800-kunlunxin": _p800,
+    "mlu590": _mlu590,
+    "cambricon": _mlu590,
+    "mlu-baseline": _mlu590,
+    "biren": _biren,
+    "biren166m": _biren,
+    "biren-c2-vllm": _biren,
+}
 
 # AutogradCUDA/CUDA 双候选（XMLIR 伪装 CUDA / PPU CUDA 兼容层）进程级缓存——
 # 栈身份进程内不变（T1 教训: 无缓存的 find_spec 路由 80-100µs/调用）。
@@ -111,6 +124,14 @@ def _cuda_backend():
         "当前环境两者皆无（或显式传 platform=）")
 
 
+def _privateuse_backend():
+    if importlib.util.find_spec("torch_mlu") is not None:
+        return _mlu590
+    if importlib.util.find_spec("torch_br") is not None:
+        return _biren
+    return _ascend
+
+
 def _backend_for(dispatch_key: str | None, platform=None):
     if platform is not None:
         if platform not in _BACKENDS:
@@ -121,7 +142,7 @@ def _backend_for(dispatch_key: str | None, platform=None):
     if dispatch_key in ("AutogradCUDA", "CUDA"):
         return _cuda_backend()
     if dispatch_key in ("AutogradPrivateUse1", "PrivateUse1"):
-        return _ascend
+        return _privateuse_backend()
     raise RuntimeError(
         f"未知 dispatch_key={dispatch_key!r}; 已支持: AutogradCUDA/CUDA/"
         "AutogradPrivateUse1/PrivateUse1（或显式传 platform）")
@@ -130,6 +151,10 @@ def _backend_for(dispatch_key: str | None, platform=None):
 def _probe_ok(backend) -> bool:
     if backend is _ascend:
         return _ascend._has_ascend_stack()
+    if backend is _mlu590:
+        return _mlu590._has_mlu_stack()
+    if backend is _biren:
+        return _biren._has_biren_stack()
     if not torch.cuda.is_available():
         return False
     if backend is _p800:
@@ -222,6 +247,12 @@ def _linear_backward(grad_out, input, weight, needs_input_grad, has_bias):
     与 PyTorch 2.11 Linear.cpp 展平一致）。原生梯度形状:
     dInput=input.shape、dWeight=weight.shape、dBias=(N,)。
     """
+    backend_backward = getattr(_kernel(), "linear_backward", None)
+    supported_devices = getattr(_kernel(), "SUPPORTED_DEVICE_TYPES", ())
+    if backend_backward is not None and grad_out.device.type in supported_devices:
+        return backend_backward(
+            grad_out, input, weight, needs_input_grad, has_bias
+        )
     matrix_weight = weight.reshape(1, -1) if weight.dim() == 1 else weight
     rows = 1
     for s in input.shape[:-1]:
@@ -266,9 +297,9 @@ def register_a1(dispatch_key: str = "AutogradCUDA",
             counter["n"] = counter.get("n", 0) + 1
             return base_fn(*args, **kwargs)
     _LIB = torch.library.Library("aten", "IMPL")
-    if backend is _ascend:
-        # Ascend 双键: AutogradPrivateUse1 覆盖 grad/no_grad,
-        # PrivateUse1 覆盖 inference_mode（torch_npu 基键）。
+    if backend is _ascend or backend is _mlu590 or backend is _biren:
+        # PrivateUse1 后端的双键：AutogradPrivateUse1 覆盖 grad/no_grad，
+        # PrivateUse1 覆盖 inference_mode。
         for key in ("AutogradPrivateUse1", "PrivateUse1"):
             _LIB.impl("linear", fn, key)
     else:

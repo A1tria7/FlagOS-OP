@@ -3,6 +3,14 @@
 ## [Unreleased]
 
 ### Added
+- **linear 的 MLU590 与 Biren166M 平台实现（2026-12-22）**：新增
+  `ops/linear/kernel/mlu590.py` 与 `ops/linear/kernel/biren.py`，接入平台
+  facade、profile 选择及 `AutogradPrivateUse1 + PrivateUse1` 双键注册。
+  MLU 走原生 `mm/mv/dot + bias` 组合，Biren 走 SUPA 二维 matmul 与专用
+  backward 组合。新增 CPU 形状/反向/双键测试 28 项。Biren 真机三层、
+  完整支持 dtype 黄金 97/97 与 8 条性能记录通过，并修复厂商单次维度
+  超过 8192 时的分块；MLU 兼容性环境三层、完整黄金 146/146 与 12 条
+  性能记录通过，锁定环境仍待复验。
 - **Ascend 910 P0 稠密组七入口平台交付（issue #72，2026-12-08）**：
   `linear/matmul/layer_norm/native_layer_norm/softmax/_softmax/gelu` 新增
   `kernel/ascend910.py` + `kernel/platform.py` + MERGE/PLATFORM 平台分节；

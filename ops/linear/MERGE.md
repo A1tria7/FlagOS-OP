@@ -63,6 +63,11 @@
 | op（ascend910） | `python3 test/op_level.py ascend910` | ✅ 双键拦截; inference_mode 命中 1 |
 | framework（ascend910） | `python3 test/framework_level.py ascend910` | ✅ mini consumer 容差对拍 |
 | 黄金（ascend910） | `script/check_accuracy.py --device npu:0` | ✅（见 reports/accuracy.md） |
+| CPU 路由（mlu590 / biren） | `python -m pytest tests/unit/test_linear_mlu_biren_cpu.py` | ✅ 公共形状、反向公式、双键注册通过 |
+| 三层（biren 真机） | `python3 example.py biren` | ✅ kernel/op/framework 全绿（2026-12-22） |
+| 三层（mlu590 兼容性真机） | `python3 example.py mlu590` | ✅ kernel/op/framework 全绿（2026-12-22） |
+| 黄金（mlu590 兼容性真机） | `script/check_accuracy.py --profile mlu590 --impl native` | ✅ 146/146，worst_rel `7.812e-3` |
+| 黄金（biren 真机） | `script/check_accuracy.py --profile biren --impl native` | ✅ 97/97，worst_rel `8.403e-3` |
 
 ## 合并冲突解决范式
 

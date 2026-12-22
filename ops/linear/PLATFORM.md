@@ -62,3 +62,30 @@
 | 原生精度 | fp16 rel 3.8e-4 / bf16 3.8e-3 / fp32 3.8e-7（含梯度; 2D/3D×bias、非连续、1D 输入、1D weight） |
 | **真实落点** | 本栈 F.linear/nn.Linear 被 torch_xmlir 替换为 hydrax 融合路径——**不经过 aten::linear**（torch.ops.aten.linear 直调命中; C2 按 routing boundary 记录, 探针 §2.2） |
 | 安装版 FlagGems | 无 `_kunlunxin/ops/linear.py`; `flag_gems.enable()` 后 linear→mm/addmm（autotune=0 容器默认下 K∈(64,256) 非整倍数形状算错、fp16 反向 NaN）→ 不路由 |
+
+## mlu590
+
+| 绑定项 | 实现与边界 |
+|---|---|
+| 后端 | `kernel/mlu590.py`，用 `mm`/`mv`/`dot` 加 bias 组合，底层使用 MLU 原生 GEMM |
+| runtime | `torch_mlu`，设备 `mlu:0` |
+| 注册 key | `AutogradPrivateUse1` + `PrivateUse1` 双键，覆盖训练和推理 |
+| 输入 | 同设备、同 dtype 的 FP32/FP16/BF16；支持 1D、2D、ND、有/无 bias、非连续与空维 |
+| 反向 | 公共组合反向；输入、权重和 bias 梯度分别计算 |
+| 验证状态 | 兼容性环境真机三层、黄金 146/146 和 12 条性能通过；锁定环境待复验 |
+
+[实现](kernel/mlu590.py) · [报告](REPORT.md)
+
+## biren / biren-c2-vllm
+
+| 绑定项 | 实现与边界 |
+|---|---|
+| 后端 | `kernel/biren.py`，用 SUPA 二维 matmul 加 bias 组合 |
+| runtime | `torch_br` + `br_generator`，设备 `supa:0` |
+| 注册 key | `AutogradPrivateUse1` + `PrivateUse1` 双键，覆盖训练和推理 |
+| 输入 | FP32/BF16；支持 1D、2D、ND、有/无 bias、非连续与空维 |
+| 反向 | Biren 专用二维 matmul 组合，显式计算输入、权重和 bias 梯度 |
+| 边界 | BR10x 不支持 FP16；Triton 无可用 Biren backend；FlagGems 未安装 |
+| 验证状态 | 真机三层、黄金 97/97 和 8 条性能通过；反向公式和双键注册 CPU 回归通过 |
+
+[实现](kernel/biren.py) · [报告](REPORT.md)

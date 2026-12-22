@@ -96,7 +96,7 @@ revision `74197bf7d4b5dc8cdd3b2b89b15ac3561936dda6`，读取时间 2026-10-16。
 | 昆仑芯 | `kunlun-operator-runtime` | 部分交付 |
 | 平头哥 | `thead-ppu-runtime` | 部分交付 |
 | 燧原 GCU | 未登记 | 规划中 |
-| 壁仞 | 未登记 | 规划中 |
+| 壁仞 | 未登记 | 部分交付 |
 
 <a id="extend"></a>
 ## 平台方扩展方式

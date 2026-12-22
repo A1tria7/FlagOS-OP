@@ -28,3 +28,27 @@ native: [linear:native@cuda:6] 146/146 PASS, worst_rel=7.752e-03
 - 原生 vs CPU fp64 / A1 vs 原生 / FlagGems 对照原始数据:
   `probes/out/ascend910_dense_p0_probe.json`（items.native / a1 / flaggems）。
 - 边界: 非连续 / 2D/3D / bias / 1D 输入均核对。
+
+## MLU590 / Biren166M CPU 路由校验（2026-12-22）
+
+以下结果只验证两个新后端的形状组合和数值公式，不等同于设备精度验收：
+
+| 平台 | CPU 黄金子集 | 通过 | 最坏相对误差 | 说明 |
+|---|---|---:|---:|---|
+| MLU590 CPU 路由 | 非 large 用例，FP32/FP16/BF16 | 144/144 | `7.812e-3` | 真机完整黄金见下 |
+| Biren166M CPU 路由 | 非 large 用例，FP32/BF16 | 96/96 | `7.812e-3` | 真机完整黄金见下 |
+
+CPU 黄金子集覆盖 2D/3D、非整倍数特征维、有/无 bias 和多种随机种子。
+真机完整黄金结果：
+
+- **Biren166M**：`[linear:native@supa:0] 97/97 PASS, worst_rel=8.403e-03`。
+  FP16 因 BR10x 不支持而跳过。
+- **MLU590**：`[linear:native@mlu:0] 146/146 PASS, worst_rel=7.812e-03`
+  （兼容性环境；锁定环境待复验）。
+
+真机复现命令：
+
+```bash
+python ops/linear/script/check_accuracy.py --profile mlu590 --impl native
+python ops/linear/script/check_accuracy.py --profile biren --impl native
+```
