@@ -1,0 +1,12 @@
+XCCL /root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/torch_xmlir/libbkcl.so loaded
+[35mSYMBOL_REWRITE [0m[32mtorch success[0m
+[[31mERROR[0m][XDNN_PYTORCH][/home/agent/xpytorch/workspace/d70b21d9-c373-41eb-b662-6b8b1f5d3ad0/XMLIR/xdnn_pytorch/src/xdnn_pytorch_wrapper/gelu.cpp:47]scalar type of ret : kint32 is unsupported in xdnn_pytorch_wrapper !
+
+[XDNN_UNIMPLEMENTED][/home/agent/xpytorch/workspace/d70b21d9-c373-41eb-b662-6b8b1f5d3ad0/XMLIR/xdnn_pytorch/src/xdnn_pytorch_wrapper/gelu.cpp:47]
+[[31mERROR[0m][XDNN_PYTORCH][/home/agent/xpytorch/workspace/d70b21d9-c373-41eb-b662-6b8b1f5d3ad0/XMLIR/xdnn_pytorch/src/xdnn_pytorch_wrapper/gelu.cpp:47]scalar type of ret : kint64 is unsupported in xdnn_pytorch_wrapper !
+
+[XDNN_UNIMPLEMENTED][/home/agent/xpytorch/workspace/d70b21d9-c373-41eb-b662-6b8b1f5d3ad0/XMLIR/xdnn_pytorch/src/xdnn_pytorch_wrapper/gelu.cpp:47]
+[[31mERROR[0m][XDNN_PYTORCH][/home/agent/xpytorch/workspace/d70b21d9-c373-41eb-b662-6b8b1f5d3ad0/XMLIR/xdnn_pytorch/src/xdnn_pytorch_wrapper/gelu.cpp:47]scalar type of ret : kbool is unsupported in xdnn_pytorch_wrapper !
+
+[XDNN_UNIMPLEMENTED][/home/agent/xpytorch/workspace/d70b21d9-c373-41eb-b662-6b8b1f5d3ad0/XMLIR/xdnn_pytorch/src/xdnn_pytorch_wrapper/gelu.cpp:47]
+{'ok': True, 'cases': 148, 'shape_count': 19, 'modes': ['none', 'tanh'], 'dtypes': ['float16', 'bfloat16', 'float32'], 'fallback_error_dtypes': ['int32', 'int64', 'bool'], 'max_abs': 6.103515625e-05, 'sentinel': 'deterministic+sensitive', 'triton_ms': 0.052439, 'native_ms': 0.024507, 'latency_ratio': 2.1398}

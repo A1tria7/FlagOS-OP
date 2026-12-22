@@ -1,0 +1,30 @@
+[linear] p800-kunlunxin [vendor=kunlunxin dev=cuda:1 key=AutogradCUDA]
+
+------------------------------------------------------------
+Stage 1/3 算子库层
+------------------------------------------------------------
+XCCL /root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/torch_xmlir/libbkcl.so loaded
+[35mSYMBOL_REWRITE [0m[32mtorch success[0m
+  => 1/3 算子库层 PASS  {'ok': True, 'max_rel_err': 0.007812, 'sentinel': 'deterministic+sensitive', 'latency_ms': 0.54, 'native_latency_ms': 0.0727, 'TFLOPS': 254.53}
+
+------------------------------------------------------------
+Stage 2/3 框架层
+------------------------------------------------------------
+  => 2/3 框架层 PASS  {'ok': True, 'registered': 'aten::linear@AutogradCUDA', 'intercepted_calls': 6, 'flinear_note': 'F.linear 0 命中（torch_xmlir 替换 → hydrax, routing boundary）', 'inference_mode_note': 'inference_mode 命中 0（known-issues #19.3 边界）'}
+
+------------------------------------------------------------
+Stage 3/3 应用层
+------------------------------------------------------------
+/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/torch/library.py:364: UserWarning: Warning only once for all operators,  other operators may also be overridden.
+  Overriding a previously registered kernel for the same operator and the same dispatch key
+  operator: aten::linear(Tensor input, Tensor weight, Tensor? bias=None) -> Tensor
+    registered at /pytorch/build/aten/src/ATen/RegisterSchema.cpp:6
+  dispatch key: AutogradCUDA
+  previous kernel: registered at /pytorch/aten/src/ATen/autocast_mode.cpp:169
+       new kernel: registered at /tmp/opencode/p800-work/p64/ops/linear/register.py:245 (Triggered internally at /pytorch/aten/src/ATen/core/dispatch/OperatorEntry.cpp:218.)
+  self.m.impl(
+  => 3/3 应用层 PASS  {'ok': True, 'consumer': 'mini FFN (Linear+GELU+Linear, bf16)', 'logits_diff': 0.0, 'top1_match': True, 'greedy_match': True, 'grad_max_diff': 0.0, 'linear_calls': 8}
+
+[linear] 三层全绿。黄金与分项:
+  python3 script/gen_golden.py --device cpu
+  python3 script/check_accuracy.py --impl native --device cuda:1

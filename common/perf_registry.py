@@ -36,6 +36,8 @@ PROVIDERS = [
     ("ops.item", ROOT / "ops/item/example.py"),
     ("ops._local_scalar_dense", ROOT / "ops/_local_scalar_dense/example.py"),
     ("ops.result_type", ROOT / "ops/result_type/example.py"),
+    # wt-2026-11-09-sigmoid-p800
+    ("ops.sigmoid", ROOT / "ops/sigmoid/example.py"),
     # P0 稠密组 + CSR SpMM（issues #55/#57/#66/#72/#74; example.py 的
     # perf_cases 按 profile 经 kernel.platform facade 选择交付实现）
     ("ops.linear", ROOT / "ops/linear/example.py"),

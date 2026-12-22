@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import importlib.util
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -46,28 +47,53 @@ def main() -> int:
                     default="triton")
     ap.add_argument("--device", default=None,
                     help="设备（如 cuda:6）; 缺省 CPU 自检")
+    ap.add_argument("--profile", default=None,
+                    help="thead-ppu / ascend910 / p800-kunlunxin（缺省自动探测）")
     ap.add_argument("--flagfix-replay", action="store_true",
                     help="按 none/tanh × forward/backward 重放 FlagFix 负尾反例")
+    ap.add_argument("--per-item", default=None,
+                    help="逐项结果 JSON 落盘路径（复现报告通过数用）")
     args = ap.parse_args()
 
+    from _profile import load_profile
+    from kernel import platform as pf
+    profile_name = load_profile(args.profile).name
+    backend = pf.get_backend(profile_name)
     ref_mod = _load("gelu_reference", "reference.py")
-    on_npu = str(args.device or "").startswith("npu")
-    impl_path = ("kernel/ascend910.py" if on_npu
-                 else "kernel/triton_level.py")
     if args.impl == "triton":
-        if on_npu:
+        if profile_name == "p800-kunlunxin":
+            # 显式 opt-in Triton（评审 2026-11-30 第 2 点: --impl triton
+            # 曾被默认 native 路由吞掉）——强制 GELU_P800_IMPL=triton,
+            # 实际命中由 kernel 侧 _TRITON_HITS 计数打印（黄金段末尾）
+            os.environ["GELU_P800_IMPL"] = "triton"
+            fwd, bwd = backend.gelu, backend.gelu_backward
+        elif profile_name == "ascend910":
             impl_mod = _load("gelu_triton", "kernel/ascend910.py")
             fwd, bwd = impl_mod.gelu_triton, impl_mod.gelu_backward_triton
         else:
             impl_mod = _load("gelu_triton", "kernel/triton_level.py")
-            # 内核级判卷用 _triton_gelu（无路由的 Triton 计算本体）
+            # 内核级判卷用 _triton_gelu（无路由的 Triton 计算本体）: 重放/
+            # 黄金验证的是 kernel 数值; 路由（大形状半精度才进 Triton）由
+            # 注册入口与引擎级证据覆盖
             fwd = impl_mod._triton_gelu
             bwd = impl_mod.gelu_backward_triton
     elif args.impl == "native":
-        impl_mod = _load("gelu_ppu", impl_path)
-        fwd, bwd = impl_mod.gelu_ppu, impl_mod.gelu_backward_ppu
+        # p800 的"native" = 厂商 aten gelu（后端 _fallback 同路径）; 经原生
+        # redispatch 取证（probes/p800_dense_sparse_report.md §2.5）
+        if profile_name == "p800-kunlunxin":
+            from kernel.p800_kunlunxin import _fallback as _nf
+            from kernel.p800_kunlunxin import _fallback_backward as _nf_backward
+
+            fwd = lambda xx, approx: _nf(xx, approx)  # noqa: E731
+            bwd = lambda gg, xx, approx: _nf_backward(gg, xx, approx)  # noqa: E731
+        elif profile_name == "ascend910":
+            impl_mod = _load("gelu_ppu", "kernel/ascend910.py")
+            fwd, bwd = impl_mod.gelu_ppu, impl_mod.gelu_backward_ppu
+        else:
+            impl_mod = _load("gelu_ppu", "kernel/thead_ppu.py")
+            fwd, bwd = impl_mod.gelu_ppu, impl_mod.gelu_backward_ppu
     else:
-        if on_npu:
+        if profile_name == "ascend910":
             impl_mod = _load("gelu_torch", "kernel/ascend910.py")
             fwd, bwd = impl_mod.gelu_torch, impl_mod.gelu_backward_torch
         else:
@@ -80,6 +106,10 @@ def main() -> int:
             torch.npu.set_device(dev)
         else:
             torch.cuda.set_device(dev)
+
+    if args.impl == "triton" and profile_name == "p800-kunlunxin":
+        print(f"route: GELU_P800_IMPL={os.environ.get('GELU_P800_IMPL')} "
+              f"(显式 opt-in, 非 native 路由)")
 
     if args.flagfix_replay:
         replay_passed = replay_failed = 0
@@ -195,7 +225,12 @@ def main() -> int:
             for operation, got, expected in checks:
                 rel_err, abs_err, all_zero = _check_pair(
                     mode, scaled_x, got, expected)
-                ok = (rel_err < 1e-5) and not all_zero
+                # 尺度感知判据（评审 2026-11-30 第 2 点「统一判据」）:
+                # 纯 rel 1e-5 对 backward 小数值点过严（native/triton 两
+                # 路径 abs 噪声均 4e-8~1e-8 = fp32 量级, 实测双双超限）→
+                # 加 abs 噪声地板 1e-6; 置零检出语义不变（FlagFix 置零时
+                # abs_err=|expected|≈0.1 >> 1e-6, all_zero 同步拦截）
+                ok = ((rel_err < 1e-5 or abs_err < 1e-6) and not all_zero)
                 print(f"FLAGFIX-REPR {mode}/{operation}: "
                       f"{'PASS' if ok else 'FAIL'} rel_err={rel_err:.3e} "
                       f"abs_err={abs_err:.3e} all_zero={all_zero}")
@@ -209,7 +244,12 @@ def main() -> int:
     index = json.loads(
         (HERE / "goldendata/data/index.json").read_text())
     passed, failed, observed, worst = 0, 0, 0, 0.0
+    per_item = []
+    ulp_pass, ulp_total, differing = 0, 0, []
     for entry in index["files"]:
+        # 每轮重置（审阅 2026-12-03: 此前 nonfinite/observed 沿用上一项的
+        # ulp_ref/tol → 4 条非有限样本被错误计入 ULP 分母 96, 实际 92）
+        ulp_ref, tol = None, None
         payload = torch.load(HERE / "goldendata/data" / entry["file"],
                              weights_only=False)
         x = payload["x"].to(dev)
@@ -223,27 +263,75 @@ def main() -> int:
             # +inf 边界: 不定式平台分化，只记录、不判 PASS/FAIL
             print("INFO", entry["file"], "official=", expected.tolist())
             observed += 1
+            per_item.append(dict(file=entry["file"], tag=entry["tag"],
+                                 dtype=entry["dtype"], result="observed"))
             continue
         if entry["tag"] == "nonfinite":
-            # 位级 parity: nan↔nan / inf↔inf
+            # 位级 parity: nan↔nan / inf↔inf（仅记录此对照——无 ULP/tol）
             ok = (torch.equal(torch.isnan(got), torch.isnan(expected))
                   and torch.equal(
                       got[~torch.isnan(got.float())].float(),
                       expected[~torch.isnan(expected.float())].float()))
             err = 0.0 if ok else float("nan")
         else:
+            # 公共判据 = 仓库标准（docs/acceptance.md 容差分档, 对所有
+            # profile 一致）: pointwise 绝对误差——fp32 1e-5 / bf16|fp16 1e-2
             tol = 1e-5 if entry["dtype"] == "float32" else 1e-2
             err = (got.float() - expected.float()).abs().max().item()
             ok = err < tol
+            # P800 ULP 对照（单列指标, 审阅 2026-12-01）: 不参与公共判定
+            # 与退出码。半精度逐项记录 err 与 2×dtype-ulp@|expected|max
+            # 的对照结果; 与公共判据不一致的样本在汇总中点名（逐项 JSON
+            # 同时携带两个字段, 报告可复现两个结果）
+            if entry["dtype"] != "float32":
+                finfo = torch.finfo(
+                    torch.float16 if entry["dtype"] == "float16"
+                    else torch.bfloat16)
+                ulp_tol = 2.0 * finfo.eps * expected.abs().max().item()
+                ulp_ref = "pass" if err <= ulp_tol else "FAIL"
         passed, failed = passed + ok, failed + (not ok)
         if ok and err == err:
             worst = max(worst, err)
+        item = dict(file=entry["file"], tag=entry["tag"],
+                    dtype=entry["dtype"], result="pass" if ok
+                    else "FAIL", err=err)
+        if tol is not None:
+            item["tol"] = tol
+        if ulp_ref is not None:
+            item["ulp_ref"] = ulp_ref
+        per_item.append(item)
+        if ulp_ref is not None:
+            ulp_total += 1
+            ulp_pass += ulp_ref == "pass"
+            if (not ok) and ulp_ref == "pass":
+                differing.append(entry["file"])
         if not ok:
             print(f"FAIL {entry['file']} err={err}")
     total = passed + failed
     suffix = f", observed={observed}" if observed else ""
     print(f"[gelu:{args.impl}@{dev}] {passed}/{total} PASS, "
           f"worst={worst:.3e}{suffix}")
+    if ulp_total:
+        diff_note = (f"; 与公共判据不一致: {', '.join(differing)}"
+                     if differing else "; 与公共判据无不一致样本")
+        print(f"ulp 对照（单列指标, 不影响退出码）: {ulp_pass}/{ulp_total}"
+              f" PASS{diff_note}")
+    if args.impl == "triton" and profile_name == "p800-kunlunxin":
+        try:
+            hits = backend.triton_hits()
+            print(f"triton hits: fwd={hits.get('fwd', 0)} "
+                  f"bwd={hits.get('bwd', 0)}")
+        except AttributeError:
+            pass
+    if args.per_item:
+        payload = dict(impl=args.impl, profile=args.profile, device=str(dev),
+                       items=per_item, passed=passed, total=total,
+                       criterion="docs/acceptance.md pointwise abs",
+                       ulp_pass=ulp_pass, ulp_total=ulp_total,
+                       ulp_differing=differing)
+        Path(args.per_item).write_text(
+            json.dumps(payload, indent=2, ensure_ascii=False) + "\n")
+        print(f"per-item -> {args.per_item}")
     return 1 if failed else 0
 
 

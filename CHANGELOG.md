@@ -169,6 +169,12 @@
   `reference` 遮蔽约束；backend 导入回归测试同步覆盖 P800 与 MLU
 
 ### Fixed
+- **P800 layer_norm / native_layer_norm 形状契约（issue #88）**：两个后端在委托
+  原生前按 ATen 口径校验 `normalized_shape` 与 weight、bias 并抛 `RuntimeError`；
+  XMLIR 原生对非法形状抛 `ValueError`，对不一致的 weight/bias 不做校验。
+- **spmm 框架层用例子进程沿用父进程设备（issue #88）**：`_run_worker` 显式透传
+  `SPMM_TEST_DEVICE`；此前子进程按硬编码默认 `cuda:1` 重解析设备，`--device 0`
+  或单卡可见时 baseline 子进程非零退出。
 - **embedding PLATFORM 降级对齐（issue #38）**：`ops/embedding/PLATFORM.md`
   头部与 §2 由「三平台交付」改为「两平台交付 + ascend910 历史实验」，
   与 `ops/catalog.yaml` / `ops/README.md` / `REPORT.md` 口径一致

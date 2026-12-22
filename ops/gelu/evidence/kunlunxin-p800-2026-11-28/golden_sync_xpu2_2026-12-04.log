@@ -1,0 +1,9 @@
+XCCL /root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/torch_xmlir/libbkcl.so loaded
+[35mSYMBOL_REWRITE [0m[32mtorch success[0m
+INFO 00048_inf_info_none_float32.pt official= [[inf]]
+INFO 00052_inf_info_none_float16.pt official= [[inf]]
+INFO 00056_inf_info_none_bfloat16.pt official= [[inf]]
+INFO 00123_inf_info_tanh_float32.pt official= [[inf]]
+INFO 00127_inf_info_tanh_float16.pt official= [[inf]]
+INFO 00131_inf_info_tanh_bfloat16.pt official= [[inf]]
+[gelu:triton@cuda:0] 108/108 PASS, worst=1.221e-04, observed=6, skipped_backward=36

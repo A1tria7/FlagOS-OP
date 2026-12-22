@@ -1,0 +1,13 @@
+run	rc	result
+1	0	ok max_err=0.0004882812
+2	0	ok max_err=0.001953125
+3	0	ok max_err=0.0009765625
+4	0	ok max_err=0.001953125
+5	0	ok max_err=0.00390625
+6	0	ok max_err=0.0009765625
+7	1	AssertionError: bwd tanh torch.float32 err=1.0728836059570312e-05
+8	0	ok max_err=0.0004882812
+9	1	AssertionError: bwd tanh torch.float32 err=1.2159347534179688e-05
+10	1	AssertionError: bwd tanh torch.float32 err=1.0013580322265625e-05
+11	0	ok max_err=0.00390625
+12	0	ok max_err=0.0009765625

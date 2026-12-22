@@ -29,7 +29,7 @@ grep -rl my_op . | xargs sed -i 's/my_op/<你的算子名>/g'
 
 ## 平台覆盖口径
 
-目标范围是 **6 个厂商平台家族**。当前登记 **25 个算子**：**4 个核心多平台算子**、**21 个基础 ATen 算子**。
+目标范围是 **6 个厂商平台家族**。当前登记 **26 个算子**：**4 个核心多平台算子**、**22 个基础 ATen 算子**。
 这是一个增量交付子集，不是完整平台矩阵。`planned` 只表示目标范围，
 不表示支持完成；只有进入算子条目并带有测试与报告的平台才计为已交付。
 
@@ -37,7 +37,7 @@ grep -rl my_op . | xargs sed -i 's/my_op/<你的算子名>/g'
 |---|---|---:|---|
 | 华为昇腾（`ascend`） | 部分交付 | 12 | `ascend910` · `ascend910-c2-vllm` |
 | 寒武纪（`cambricon`） | 部分交付 | 16 | `cambricon` · `mlu590` |
-| 昆仑芯（`kunlunxin`） | 部分交付 | 17 | `p800-kunlunxin` · `p800-kunlunxin-gems5` |
+| 昆仑芯（`kunlunxin`） | 部分交付 | 24 | `p800-kunlunxin` · `p800-kunlunxin-gems5` |
 | 平头哥（`thead`） | 部分交付 | 11 | `thead-ppu` · `thead-ppu-c2` |
 | 燧原 GCU（`enflame`） | 规划中 | 0 | 计划覆盖：GCU300 / GCU400 / GCU410 |
 | 壁仞（`biren`） | 规划中 | 0 | 待首个交付算子确定 |
@@ -58,6 +58,14 @@ grep -rl my_op . | xargs sed -i 's/my_op/<你的算子名>/g'
 这些算子主要验证基础语义、执行链路和 A1 注册；应用消费者证据按报告标注为 mini consumer 或真实引擎。
 它们不一定以性能提升为首要目标，因此按用途分组，避免和核心计算
 算子混在同一张长表里。
+
+### 逐元素激活
+
+覆盖常用激活函数的尺寸、dtype、布局、特殊值和 A1 注册范围。
+
+| 算子 | 作用 | 交付路线 | 证据 | 关键结论 |
+|---|---|---|---|---|
+| [sigmoid](sigmoid/) | 标准 aten sigmoid 推理前向，覆盖 LLM 激活形状和安全 dtype 回退。 | A1 · native 默认 / Triton 验证 | C1（p800-kunlunxin-gems5） | 2026-11-27 当前 P800 kernel 75 例、硬件黄金 93/93、C1 三种 dtype 通过；36 项性能中自研 0/12 快于原生，默认保持原生路由。 |
 
 ### 布局、复制与类型转换
 
@@ -106,13 +114,13 @@ grep -rl my_op . | xargs sed -i 's/my_op/<你的算子名>/g'
 
 | 算子 | 作用 | 交付路线 | 证据 | 关键结论 |
 |---|---|---|---|---|
-| [linear](linear/) | aten::linear（affine 变换, 台账调用 74,944 次/427 模型）。 | A1 · native 委托 | C2（ascend910-c2-vllm · thead-ppu-c2） / C1（thead-ppu） | PPU 原生复用 err 0.0/1.5e-5；TFLOPS 133（4096³ fp16）。 |
-| [layer_norm](layer_norm/) | aten::layer_norm 公开 API（台账 13,668 次/325 模型）。 | A1 · native 委托 | C2（ascend910-c2-vllm · thead-ppu-c2） / C1（thead-ppu） | PPU 原生复用 fp16 err=0.0；1.75 TB/s。 |
-| [native_layer_norm](native_layer_norm/) | aten::native_layer_norm 原语（台账 13,593 次; 与 layer_norm 配对验证）。 | A1 · native 委托 | C2（thead-ppu-c2） / C2-routing-boundary（ascend910-c2-vllm） / C1（thead-ppu） | 3 返回值对拍；mean/rstd keepdim 形状平台分化如实登记。 |
+| [linear](linear/) | aten::linear（affine 变换, 台账调用 74,944 次/427 模型）。 | A1 · native 委托 | C2（ascend910-c2-vllm · thead-ppu-c2） / C1（thead-ppu · p800-kunlunxin-gems5） | PPU 原生复用 err 0.0/1.5e-5；TFLOPS 133（4096³ fp16）；p800 原生复用 fp16 rel 3.8e-4；F.linear 落点 hydrax（routing boundary 记录） |
+| [layer_norm](layer_norm/) | aten::layer_norm 公开 API（台账 13,668 次/325 模型）。 | A1 · native 委托 | C2（ascend910-c2-vllm · thead-ppu-c2） / C1（thead-ppu · p800-kunlunxin-gems5） | PPU 原生复用 fp16 err=0.0；1.75 TB/s；p800 原生复用 fp16 3.7e-4；大均值偏移边界登记 + opt-in 稳定路径 |
+| [native_layer_norm](native_layer_norm/) | aten::native_layer_norm 原语（台账 13,593 次; 与 layer_norm 配对验证）。 | A1 · native 委托 | C2（thead-ppu-c2） / C2-routing-boundary（ascend910-c2-vllm） / C1（thead-ppu · p800-kunlunxin-gems5） | 3 返回值对拍；mean/rstd keepdim 形状平台分化如实登记；p800 三返回值 keepdim+fp32 契约；精度同 layer_norm |
 | [matmul](matmul/) | aten::matmul（台账 41,595 次/285 模型; 公共骨架, PPU 首交付）。 | A1 · native 委托 | C2-routing-boundary（ascend910-c2-vllm · thead-ppu-c2） / C1（thead-ppu） | 8 形态×3 dtype 5e-2 rel 内；132 TFLOPS；分形态反向 grad diff=0。 |
-| [softmax](softmax/) | aten::softmax 公开 API（台账 1,598 次/109 模型）。 | A1 · native 委托 | C2-routing-boundary（ascend910-c2-vllm · thead-ppu-c2） / C1（thead-ppu） | 公开 API err=0.0；重载集 int/Dimname/int_out（无 int_dtype）绑定结论。 |
-| [_softmax](_softmax/) | aten::_softmax 私有原语（与 softmax 配对; h2f 边界取证）。 | A1 · native 委托 | C2-routing-boundary（ascend910-c2-vllm · thead-ppu-c2） / C1（thead-ppu） | err=0.0；h2f 仅 Half（平台边界）, 其余 dtype fp32 域回退。 |
-| [gelu](gelu/) | aten::gelu（none/tanh 双模式 + backward; FlagFix | A1 · Triton | C2（ascend910-c2-vllm · thead-ppu-c2） / C1（thead-ppu） | 自研 Triton 1.088x 原生（2.05 TB/s）；解析反向 err<1e-5；恒等消费 8 次。 |
+| [softmax](softmax/) | aten::softmax 公开 API（台账 1,598 次/109 模型）。 | A1 · native 委托 | C2-routing-boundary（ascend910-c2-vllm · thead-ppu-c2） / C1（thead-ppu · p800-kunlunxin-gems5） | 公开 API err=0.0；重载集 int/Dimname/int_out（无 int_dtype）绑定结论；p800 原生复用 fp16 2.4e-4；FlagGems softmax 崩溃（719）不路由 |
+| [_softmax](_softmax/) | aten::_softmax 私有原语（与 softmax 配对; h2f 边界取证）。 | A1 · native 委托 | C2-routing-boundary（ascend910-c2-vllm · thead-ppu-c2） / C1（thead-ppu · p800-kunlunxin-gems5） | err=0.0；h2f 仅 Half（平台边界）, 其余 dtype fp32 域回退；p800 原生复用；h2f 三 dtype 原生可用（与 thead-ppu 仅 Half 不同） |
+| [gelu](gelu/) | aten::gelu（none/tanh 双模式及反向，含 FlagFix #5867 迁移记录）。 | A1 · native 委托（FlagGems 修复实现复用; 双键注册） / A1 · Triton（自研生产路径） / A1 · native 委托（默认, 实测划定; Triton opt-in） | C2（ascend910-c2-vllm · thead-ppu-c2） / C1（thead-ppu · p800-kunlunxin-gems5） | 平头哥自研 Triton 为原生的 1.088 倍（2.05 TB/s），解析反向 err<1e-5，恒等消费 8 次。P800 默认 native，24 组均快于自研 Triton。三路比较中 native 最快 21 组，FlagGems 最快 3 组。FlagGems tanh 饱和时可产生 NaN。自研 Triton 已迁移 FlagFix 修复，可显式启用。 |
 
 ### 稀疏计算
 

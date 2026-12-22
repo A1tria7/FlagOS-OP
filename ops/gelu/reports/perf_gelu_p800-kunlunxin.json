@@ -1,0 +1,200 @@
+{
+  "op": "gelu",
+  "device": "cuda:1",
+  "device_name": "GPU",
+  "method": "warmup20+iters100+synchronize, tanh mode",
+  "rows": [
+    {
+      "shape": [
+        4096,
+        4096
+      ],
+      "dtype": "float16",
+      "triton_ms": 0.7407,
+      "triton_GBps": 90.6,
+      "native_ms": 0.7407,
+      "native_GBps": 90.6,
+      "torch_ms": 0.7403,
+      "torch_GBps": 90.65,
+      "reference_ms": 0.9929,
+      "reference_GBps": 67.59,
+      "triton_vs_native": 1.0
+    },
+    {
+      "shape": [
+        4096,
+        4096
+      ],
+      "dtype": "bfloat16",
+      "triton_ms": 0.7782,
+      "triton_GBps": 86.23,
+      "native_ms": 0.7781,
+      "native_GBps": 86.24,
+      "torch_ms": 0.7783,
+      "torch_GBps": 86.23,
+      "reference_ms": 1.0026,
+      "reference_GBps": 66.93,
+      "triton_vs_native": 1.0
+    },
+    {
+      "shape": [
+        4096,
+        4096
+      ],
+      "dtype": "float32",
+      "triton_ms": 0.7327,
+      "triton_GBps": 183.19,
+      "native_ms": 0.7327,
+      "native_GBps": 183.19,
+      "torch_ms": 0.7325,
+      "torch_GBps": 183.22,
+      "reference_ms": 0.948,
+      "reference_GBps": 141.58,
+      "triton_vs_native": 1.0
+    },
+    {
+      "shape": [
+        8192,
+        8192
+      ],
+      "dtype": "float16",
+      "triton_ms": 2.8881,
+      "triton_GBps": 92.95,
+      "native_ms": 2.8895,
+      "native_GBps": 92.9,
+      "torch_ms": 2.8874,
+      "torch_GBps": 92.97,
+      "reference_ms": 3.835,
+      "reference_GBps": 70.0,
+      "triton_vs_native": 1.0
+    },
+    {
+      "shape": [
+        8192,
+        8192
+      ],
+      "dtype": "bfloat16",
+      "triton_ms": 3.0352,
+      "triton_GBps": 88.44,
+      "native_ms": 3.0348,
+      "native_GBps": 88.45,
+      "torch_ms": 3.0348,
+      "torch_GBps": 88.45,
+      "reference_ms": 3.8777,
+      "reference_GBps": 69.23,
+      "triton_vs_native": 1.0
+    },
+    {
+      "shape": [
+        8192,
+        8192
+      ],
+      "dtype": "float32",
+      "triton_ms": 2.8927,
+      "triton_GBps": 185.6,
+      "native_ms": 2.8925,
+      "native_GBps": 185.61,
+      "torch_ms": 2.8921,
+      "torch_GBps": 185.63,
+      "reference_ms": 3.6707,
+      "reference_GBps": 146.26,
+      "triton_vs_native": 1.0
+    },
+    {
+      "shape": [
+        1,
+        5000
+      ],
+      "dtype": "float16",
+      "triton_ms": 0.0122,
+      "triton_GBps": 1.64,
+      "native_ms": 0.0119,
+      "native_GBps": 1.68,
+      "torch_ms": 0.01,
+      "torch_GBps": 2.0,
+      "reference_ms": 0.1063,
+      "reference_GBps": 0.19,
+      "triton_vs_native": 0.975
+    },
+    {
+      "shape": [
+        1,
+        5000
+      ],
+      "dtype": "bfloat16",
+      "triton_ms": 0.012,
+      "triton_GBps": 1.67,
+      "native_ms": 0.012,
+      "native_GBps": 1.66,
+      "torch_ms": 0.0099,
+      "torch_GBps": 2.01,
+      "reference_ms": 0.1083,
+      "reference_GBps": 0.18,
+      "triton_vs_native": 1.0
+    },
+    {
+      "shape": [
+        1,
+        5000
+      ],
+      "dtype": "float32",
+      "triton_ms": 0.0122,
+      "triton_GBps": 3.28,
+      "native_ms": 0.0119,
+      "native_GBps": 3.35,
+      "torch_ms": 0.0101,
+      "torch_GBps": 3.96,
+      "reference_ms": 0.0994,
+      "reference_GBps": 0.4,
+      "triton_vs_native": 0.975
+    },
+    {
+      "shape": [
+        128,
+        5120
+      ],
+      "dtype": "float16",
+      "triton_ms": 0.0323,
+      "triton_GBps": 81.17,
+      "native_ms": 0.0323,
+      "native_GBps": 81.26,
+      "torch_ms": 0.0322,
+      "torch_GBps": 81.32,
+      "reference_ms": 0.1061,
+      "reference_GBps": 24.7,
+      "triton_vs_native": 1.0
+    },
+    {
+      "shape": [
+        128,
+        5120
+      ],
+      "dtype": "bfloat16",
+      "triton_ms": 0.0339,
+      "triton_GBps": 77.35,
+      "native_ms": 0.034,
+      "native_GBps": 77.12,
+      "torch_ms": 0.0338,
+      "torch_GBps": 77.46,
+      "reference_ms": 0.109,
+      "reference_GBps": 24.04,
+      "triton_vs_native": 1.003
+    },
+    {
+      "shape": [
+        128,
+        5120
+      ],
+      "dtype": "float32",
+      "triton_ms": 0.0373,
+      "triton_GBps": 140.74,
+      "native_ms": 0.0372,
+      "native_GBps": 140.77,
+      "torch_ms": 0.0372,
+      "torch_GBps": 140.93,
+      "reference_ms": 0.0983,
+      "reference_GBps": 53.35,
+      "triton_vs_native": 0.997
+    }
+  ]
+}

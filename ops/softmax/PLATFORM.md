@@ -46,3 +46,13 @@
 - 证据: [probes/ascend910_dense_p0_report.md](../../probes/ascend910_dense_p0_report.md)
   · `probes/out/ascend910_dense_p0_probe.json` · `probes/out/ascend910_dense_c2.json`
   · `reports/perf_softmax_ascend910.json`；C2-routing-boundary：warmup 命中 3、生成 0；引擎内定向探针 rel ~1e-5。
+## 2. p800-kunlunxin（issue #64, 本轮）
+
+> 同上环境; 取证 §2.1/§2.4。
+
+| 绑定项 | 结论 |
+|---|---|
+| 注册 key | `AutogradCUDA`，按 **`softmax.int` 重载名绑定**（本栈重载集 int/Dimname/int_out, 无 int_dtype; 按裸名注册到空壳永不命中——thead 侧同结论） |
+| redispatch 键 | 后端键 CUDA 的 ``softmax.int`` 组合（dtype 转换由组合处理, 真机 rel 2.5e-7） |
+| 原生精度 | fp16 2.4e-4 / bf16 2.0e-3 / fp32 3.6e-7（含反向; 尾块 3072/5000/5120; NaN/-inf/大 logits 边界） |
+| 安装版 FlagGems | `_softmax` kernel (32,3072) fp16 **kernel exception（719）**→ 不路由 |

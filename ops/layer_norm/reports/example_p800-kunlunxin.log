@@ -1,0 +1,30 @@
+[layer_norm] p800-kunlunxin [vendor=kunlunxin dev=cuda:1 key=AutogradCUDA]
+
+------------------------------------------------------------
+Stage 1/3 算子库层
+------------------------------------------------------------
+XCCL /root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/torch_xmlir/libbkcl.so loaded
+[35mSYMBOL_REWRITE [0m[32mtorch success[0m
+  => 1/3 算子库层 PASS  {'ok': True, 'max_err': 0.001953125, 'sentinel': 'deterministic+sensitive', 'latency_ms': 0.057, 'native_latency_ms': 0.0565, 'GBps': 1177.68}
+
+------------------------------------------------------------
+Stage 2/3 框架层
+------------------------------------------------------------
+  => 2/3 框架层 PASS  {'ok': True, 'registered': 'aten::layer_norm@AutogradCUDA', 'intercepted_calls': 7, 'inference_mode_note': 'inference_mode 命中 0（known-issues #19.3 边界）'}
+
+------------------------------------------------------------
+Stage 3/3 应用层
+------------------------------------------------------------
+/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/torch/library.py:364: UserWarning: Warning only once for all operators,  other operators may also be overridden.
+  Overriding a previously registered kernel for the same operator and the same dispatch key
+  operator: aten::layer_norm(Tensor input, SymInt[] normalized_shape, Tensor? weight=None, Tensor? bias=None, float eps=1.0000000000000001e-05, bool cudnn_enable=True) -> Tensor
+    registered at /pytorch/build/aten/src/ATen/RegisterSchema.cpp:6
+  dispatch key: AutogradCUDA
+  previous kernel: registered at /pytorch/aten/src/ATen/autocast_mode.cpp:169
+       new kernel: registered at /tmp/opencode/p800-work/p64/ops/layer_norm/register.py:190 (Triggered internally at /pytorch/aten/src/ATen/core/dispatch/OperatorEntry.cpp:218.)
+  self.m.impl(
+  => 3/3 应用层 PASS  {'ok': True, 'consumer': 'pre-LN block (bf16, 6-step autoreg)', 'logits_diff': 0.0, 'continuation_match': True, 'grad_max_diff': 0.0, 'layer_norm_calls': 8}
+
+[layer_norm] 三层全绿。配对原语: ops/native_layer_norm; 黄金与分项:
+  python3 script/gen_golden.py --device cpu
+  python3 script/check_accuracy.py --impl native --device cuda:1

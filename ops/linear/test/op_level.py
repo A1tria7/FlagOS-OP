@@ -34,9 +34,23 @@ def run(profile):
            ).max().item()
     assert err < 5e-2, f"拦截后精度不一致 rel={err}"
 
-    # 1b) F.linear / nn.functional 路径同样命中（带 bias + None 两种）
-    out2 = torch.nn.functional.linear(x, w)
-    assert reg.CALL_COUNT["linear"] > after, "F.linear 未命中"
+    # 1b) F.linear 路径的平台分化（p800 取证, probes/p800_dense_sparse_report.md
+    #     §2.2）: 本栈 torch.nn.functional.linear 被 torch_xmlir 替换为
+    #     torch_xmlir.nn.linear.linear（默认 hydrax 融合路径）——**不经过
+    #     aten::linear**（thead-ppu 上该断言成立; p800 上如实记录 routing
+    #     boundary, 消费走 torch.ops.aten.linear 直调）
+    out2 = torch.ops.aten.linear(x, w, None)
+    assert reg.CALL_COUNT["linear"] > after, "aten 直调未命中"
+    if profile.name == "p800-kunlunxin":
+        before_f = reg.CALL_COUNT["linear"]
+        torch.nn.functional.linear(x, w)
+        f_hits = reg.CALL_COUNT["linear"] - before_f
+        assert f_hits == 0, f"F.linear 意外命中 {f_hits}（与本栈 hydrax 落点取证矛盾）"
+        flinear_note = "F.linear 0 命中（torch_xmlir 替换 → hydrax, routing boundary）"
+    else:
+        out2 = torch.nn.functional.linear(x, w)
+        assert reg.CALL_COUNT["linear"] > after, "F.linear 未命中"
+        flinear_note = "F.linear 命中"
 
     # 2) 精度: 多 dtype 组合经注册路径不改变语义（GEMM 5e-2 rel）
     for dt in (torch.float32, torch.float16, torch.bfloat16):
@@ -72,6 +86,7 @@ def run(profile):
     return {"ok": True,
             "registered": f"aten::linear@{profile.dispatch_key}",
             "intercepted_calls": reg.CALL_COUNT["linear"],
+            "flinear_note": flinear_note,
             "inference_mode_note": note}
 
 

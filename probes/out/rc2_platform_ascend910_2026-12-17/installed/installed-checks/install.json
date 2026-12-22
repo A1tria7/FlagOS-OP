@@ -1,0 +1,22 @@
+{
+  "name": "install",
+  "command": [
+    "/root/rc2/rc2inst/bin/python",
+    "-I",
+    "-m",
+    "pip",
+    "--isolated",
+    "--disable-pip-version-check",
+    "install",
+    "--no-user",
+    "--no-index",
+    "--no-deps",
+    "--prefix",
+    "/root/rc2/rc2inst",
+    "/tmp/flagos-op-rc2-results/ascend910-installed-4lheft7k/qual/flagos_op-0.17.0rc2-py3-none-any.whl"
+  ],
+  "returncode": 0,
+  "timed_out": false,
+  "stdout": "Processing /tmp/flagos-op-rc2-results/ascend910-installed-4lheft7k/qual/flagos_op-0.17.0rc2-py3-none-any.whl\nInstalling collected packages: flagos-op\nSuccessfully installed flagos-op-0.17.0rc2\n",
+  "stderr": ""
+}

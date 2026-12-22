@@ -1,0 +1,273 @@
+{
+  "action": "develop",
+  "profile": "ascend910",
+  "status": "passed",
+  "source_commit": "8380a014aa623ad9d5a587e08d56999fbe32a713",
+  "python": "3.11.15",
+  "python_executable": "/root/rc2/rc2build/bin/python",
+  "hashes": {
+    "FlagOS-OP-0.17.0rc2-source.tar.gz": "c69951af3b19c993bb4db11efb74026963fa555171d45e0700374aea6a1165d8",
+    "flagos_op-0.17.0rc2-qualification.zip": "79a3c7bee44b94d807fefdea6166547c3c86d02a56e4126f7ccb2ccf6ec1d959"
+  },
+  "commands": [
+    {
+      "name": "kit-integrity",
+      "command": [
+        "sha256sum",
+        "-c",
+        "SHA256SUMS"
+      ],
+      "log": "kit-integrity.log",
+      "stderr": "kit-integrity.err",
+      "cwd": "/root/rc2/FlagOS-OP-0.17.0rc2-platform-tests",
+      "expected": [
+        0
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "extract-source",
+      "command": [
+        "tar",
+        "-xzf",
+        "/root/rc2/FlagOS-OP-0.17.0rc2-platform-tests/FlagOS-OP-0.17.0rc2-source.tar.gz",
+        "--strip-components=1",
+        "--no-same-owner"
+      ],
+      "log": "extract-source.log",
+      "stderr": "extract-source.err",
+      "cwd": "/tmp/flagos-op-rc2-results/ascend910-develop-eui8v1p8/src",
+      "expected": [
+        0
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "embedding",
+      "command": [
+        "/root/rc2/rc2build/bin/python",
+        "scripts/check_operator_docs.py",
+        "--operator",
+        "embedding",
+        "--profile",
+        "ascend910"
+      ],
+      "log": "embedding.log",
+      "stderr": "embedding.err",
+      "cwd": "/tmp/flagos-op-rc2-results/ascend910-develop-eui8v1p8/src",
+      "expected": [
+        0
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "embedding-strict",
+      "command": [
+        "/root/rc2/rc2build/bin/python",
+        "scripts/check_operator_docs.py",
+        "--operator",
+        "embedding",
+        "--profile",
+        "ascend910",
+        "--strict"
+      ],
+      "log": "embedding-strict.log",
+      "stderr": "embedding-strict.err",
+      "cwd": "/tmp/flagos-op-rc2-results/ascend910-develop-eui8v1p8/src",
+      "expected": [
+        0
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "create",
+      "command": [
+        "/root/rc2/rc2build/bin/python",
+        "scripts/new_operator.py",
+        "--operator",
+        "rc_probe_ascend",
+        "--profile",
+        "ascend910"
+      ],
+      "log": "create.log",
+      "stderr": "create.err",
+      "cwd": "/tmp/flagos-op-rc2-results/ascend910-develop-eui8v1p8/src",
+      "expected": [
+        0
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "draft",
+      "command": [
+        "/root/rc2/rc2build/bin/python",
+        "scripts/check_operator_docs.py",
+        "--operator",
+        "rc_probe_ascend",
+        "--profile",
+        "ascend910"
+      ],
+      "log": "draft.log",
+      "stderr": "draft.err",
+      "cwd": "/tmp/flagos-op-rc2-results/ascend910-develop-eui8v1p8/src",
+      "expected": [
+        0
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "draft-strict",
+      "command": [
+        "/root/rc2/rc2build/bin/python",
+        "scripts/check_operator_docs.py",
+        "--operator",
+        "rc_probe_ascend",
+        "--profile",
+        "ascend910",
+        "--strict"
+      ],
+      "log": "draft-strict.log",
+      "stderr": "draft-strict.err",
+      "cwd": "/tmp/flagos-op-rc2-results/ascend910-develop-eui8v1p8/src",
+      "expected": [
+        1
+      ],
+      "returncode": 1
+    },
+    {
+      "name": "duplicate",
+      "command": [
+        "/root/rc2/rc2build/bin/python",
+        "scripts/new_operator.py",
+        "--operator",
+        "rc_probe_ascend",
+        "--profile",
+        "ascend910"
+      ],
+      "log": "duplicate.log",
+      "stderr": "duplicate.err",
+      "cwd": "/tmp/flagos-op-rc2-results/ascend910-develop-eui8v1p8/src",
+      "expected": [
+        2
+      ],
+      "returncode": 2
+    },
+    {
+      "name": "extend",
+      "command": [
+        "/root/rc2/rc2build/bin/python",
+        "scripts/new_operator.py",
+        "--operator",
+        "clone",
+        "--profile",
+        "ascend910"
+      ],
+      "log": "extend.log",
+      "stderr": "extend.err",
+      "cwd": "/tmp/flagos-op-rc2-results/ascend910-develop-eui8v1p8/src",
+      "expected": [
+        0
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "clone-draft",
+      "command": [
+        "/root/rc2/rc2build/bin/python",
+        "scripts/check_operator_docs.py",
+        "--operator",
+        "clone",
+        "--profile",
+        "ascend910"
+      ],
+      "log": "clone-draft.log",
+      "stderr": "clone-draft.err",
+      "cwd": "/tmp/flagos-op-rc2-results/ascend910-develop-eui8v1p8/src",
+      "expected": [
+        0
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "index-check",
+      "command": [
+        "/root/rc2/rc2build/bin/python",
+        "scripts/build_ops_index.py",
+        "--check"
+      ],
+      "log": "index-check.log",
+      "stderr": "index-check.err",
+      "cwd": "/tmp/flagos-op-rc2-results/ascend910-develop-eui8v1p8/src",
+      "expected": [
+        0
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "index-first",
+      "command": [
+        "/root/rc2/rc2build/bin/python",
+        "scripts/build_ops_index.py"
+      ],
+      "log": "index-first.log",
+      "stderr": "index-first.err",
+      "cwd": "/tmp/flagos-op-rc2-results/ascend910-develop-eui8v1p8/src",
+      "expected": [
+        0
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "index-second",
+      "command": [
+        "/root/rc2/rc2build/bin/python",
+        "scripts/build_ops_index.py"
+      ],
+      "log": "index-second.log",
+      "stderr": "index-second.err",
+      "cwd": "/tmp/flagos-op-rc2-results/ascend910-develop-eui8v1p8/src",
+      "expected": [
+        0
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "draft-final",
+      "command": [
+        "/root/rc2/rc2build/bin/python",
+        "scripts/check_operator_docs.py",
+        "--operator",
+        "rc_probe_ascend",
+        "--profile",
+        "ascend910"
+      ],
+      "log": "draft-final.log",
+      "stderr": "draft-final.err",
+      "cwd": "/tmp/flagos-op-rc2-results/ascend910-develop-eui8v1p8/src",
+      "expected": [
+        0
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "template-tests",
+      "command": [
+        "/root/rc2/rc2build/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/unit/test_operator_template.py",
+        "tests/unit/test_new_operator.py",
+        "tests/unit/test_check_operator_docs.py"
+      ],
+      "log": "template-tests.log",
+      "stderr": "template-tests.err",
+      "cwd": "/tmp/flagos-op-rc2-results/ascend910-develop-eui8v1p8/src",
+      "expected": [
+        0
+      ],
+      "returncode": 0
+    }
+  ],
+  "draft": "/tmp/flagos-op-rc2-results/ascend910-develop-eui8v1p8/src/ops/rc_probe_ascend/reports/ascend/ascend910"
+}

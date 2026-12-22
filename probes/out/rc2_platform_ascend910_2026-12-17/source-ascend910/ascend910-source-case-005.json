@@ -1,0 +1,16 @@
+{
+  "returncode": 0,
+  "timed_out": false,
+  "stdout": "  FlagOS stack: flag_gems.only_enable(['gelu']) active\n  \u6d88\u8d39\u65b9: mini-decoder 4\u5c42 GQA8/2 causal float16 (4 prompts \u00d7 48+6 tokens)\n  \u62e6\u622a: count=28 (\u22654 \u5c42\u8c03\u7528)\n  logits max_diff=1.953e-03 (<0.05) \u00b7 top-1 \u4e00\u81f4\u7387 1.00 \u00b7 \u7eed\u5199\u4e00\u81f4\u7387 1.00 (\u22652/3)\n",
+  "stderr": "/tmp/flagos-source-regression-plrf38pr/source/ops/sdpa/kernel/backends/ascend910.py:269: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at ../torch_npu/csrc/aten/common/TensorFactories.cpp:340.)\n  out = torch.empty_like(q)\n/usr/local/python3.11.15/lib/python3.11/site-packages/flag_gems/utils/libentry.py:411: RuntimeWarning: active Triton backend does not provide a replay benchmarker; falling back to event timing\n  resolved_benchmark = resolve_benchmarker(\n/usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/npu/__init__.py:539: UserWarning: You can set the device capability via the environment variable TORCH_NPU_DEVICE_CAPABILITY. The return value of get_device_capability is only for compatibility with PyTorch and does not represent the actual capability of the NPU device.\n  warnings.warn(f\"You can set the device capability via the environment variable TORCH_NPU_DEVICE_CAPABILITY. {warning_str}\")\n/usr/local/python3.11.15/lib/python3.11/site-packages/flag_gems/utils/device_info.py:58: UserWarning: [device_info] torch_device_fn.get_device_capability returned None for device_id=0, fallback to (0, 0).\n  warnings.warn(\n",
+  "result": {
+    "ok": true,
+    "intercepted": 28,
+    "logits_max_diff": 0.001953,
+    "top1_rate": 1.0,
+    "greedy_seq_match": 1.0,
+    "consumer": "mini-decoder(4L GQA8/2 causal)",
+    "source_profile": "ascend910",
+    "selected_environment": "ascend910"
+  }
+}

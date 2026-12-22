@@ -15,6 +15,7 @@
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -134,11 +135,23 @@ def _run_mode(profile, mode):
     }
 
 
+def _worker_env(profile):
+    """子进程沿用父进程选定的设备（issue #88）。
+
+    子进程只按 profile 名重解析设备，``_profile.py`` 对 p800 给出的是硬编码
+    默认 ``cuda:1``；交接包 ``run.py source --device 0`` 只改写父进程的
+    profile。单卡可见时 ``cuda:1`` 不存在，baseline 子进程直接非零退出。
+    显式透传 ``torch_device``；独立运行时它本来就取自同一环境变量，行为不变。
+    """
+    return {**os.environ, "SPMM_TEST_DEVICE": str(profile.torch_device)}
+
+
 def _run_worker(profile, mode):
     command = [sys.executable, str(Path(__file__).resolve()),
                profile.name, mode]
     result = subprocess.run(
-        command, check=True, capture_output=True, text=True)
+        command, check=True, capture_output=True, text=True,
+        env=_worker_env(profile))
     return json.loads(result.stdout.splitlines()[-1])
 
 

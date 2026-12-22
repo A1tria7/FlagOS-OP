@@ -1,0 +1,20 @@
+{
+  "name": "verify",
+  "command": [
+    "/root/rc2/rc2inst/bin/python",
+    "-I",
+    "/tmp/flagos-op-rc2-results/ascend910-installed-4lheft7k/qual/verify_installed.py",
+    "--wheel",
+    "/tmp/flagos-op-rc2-results/ascend910-installed-4lheft7k/qual/flagos_op-0.17.0rc2-py3-none-any.whl",
+    "--profile",
+    "ascend910",
+    "--device",
+    "0",
+    "--output",
+    "/tmp/flagos-op-rc2-results/ascend910-installed-4lheft7k/evidence/installed-checks/ascend910.json"
+  ],
+  "returncode": 1,
+  "timed_out": false,
+  "stdout": "{\"status\": \"failed\", \"output\": \"/tmp/flagos-op-rc2-results/ascend910-installed-4lheft7k/evidence/installed-checks/ascend910.json\", \"error\": \"    ^\"}\n",
+  "stderr": ""
+}

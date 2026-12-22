@@ -1,0 +1,82 @@
+{
+  "schema": 1,
+  "scope": "Publication copies. Local server address, host/container identity, user workspace and host mounts redacted. Software versions, image digest/tag, device indices, commands relative to the workspace, measurements and failure status retained. Interpreter installation paths alone retained. These copies do not constitute a new run. Original digests describe pre-redaction content; source commit history retains original evidence.",
+  "manifest_references_verified": 30,
+  "files": [
+    {
+      "path": "p800-current-validation-2026-11-27/op_level.log",
+      "original_sha256": "652177cd57ec94dc90eb948b4e398a0e689eed807f8247c47f247e0104cf07bd",
+      "redacted_sha256": "e70e7545db45a011c5597ef2b235d4683a530d73d94294cc1b3e3b05b458d931"
+    },
+    {
+      "path": "p800-current-validation-2026-11-27/manifest.json",
+      "original_sha256": "2c65d0208e33934db903b6d0d9b8b0963da1d13af3d6f6a91c816d1573614e3d",
+      "redacted_sha256": "3ca81337ae38c97410b7a443d161e24230f6e8e12730fd10a54cf966485532ea"
+    },
+    {
+      "path": "p800-current-validation-2026-11-27/bench_dispatch.log",
+      "original_sha256": "7ee5e204867924d7b9ab70b7c807bb3578ae7da0f83a0aa810a6dfb57055ed40",
+      "redacted_sha256": "a604060f8e70b50f49a4feacd59513f50fb2472268f844ecd74fdc4bc5ca79aa"
+    },
+    {
+      "path": "p800-current-validation-2026-11-27/framework_level.log",
+      "original_sha256": "bb580834ce5c3d047cce6c39d964b78485d355a6b4f13380da8510bad0d445cf",
+      "redacted_sha256": "3cace75f609ad9459f221357df29106eef692e38e00cd989f7168444f0eca691"
+    },
+    {
+      "path": "p800-runtime-failure-2026-11-27/generic_triton_257.stderr.log",
+      "original_sha256": "2b2bd1df17339bfe230d796428976de759d4534d1bb8455328909414cfeb7b89",
+      "redacted_sha256": "dea2e4246091362264d5611cf7426d9458891d106c5440949abee4d91c970526"
+    },
+    {
+      "path": "p800-runtime-failure-2026-11-27/manifest.json",
+      "original_sha256": "4d656badff0953988415bc4a070456844266691d2106a6dec17ef2f8cfb1a7db",
+      "redacted_sha256": "aeb938fe94d9982fd126e5397fc067e9d0b15bf5b38012c06af8a51630c08d48"
+    },
+    {
+      "path": "p800-runtime-failure-2026-11-27/vllm_tp2_c2.stderr.log",
+      "original_sha256": "e8de8afeb51931f6d45ab8647b46f939059c97b093f9d30953802202f81e2533",
+      "redacted_sha256": "9986fe907d75e20bc34bc73547dd34ae5d5ff3feaba4290e38c51c2f1d949348"
+    },
+    {
+      "path": "p800-runtime-failure-2026-11-27/ANALYSIS.md",
+      "original_sha256": "34650d6df0f79bac971a99f08e24908e95a6e1ef460f4aa3fa52f0cf8c16a3af",
+      "redacted_sha256": "5eaedfe6ce6c3d95447214ae62b16db2776eded6ef710b12b6dfe33e7608d046"
+    },
+    {
+      "path": "p800-tp1-c2-timeout-2026-12-11/container_inspect_after_stop.json",
+      "original_sha256": "e0f333c0893dfd1b7219cd2a549ee4bad88d9a6ea3761755a6d109a5657cda04",
+      "redacted_sha256": "a3047f487e8c585c6b7f3c736899700dc472a22bec1a8bddbe7dbf728710f9ac"
+    },
+    {
+      "path": "p800-tp1-c2-timeout-2026-12-11/ANALYSIS.md",
+      "original_sha256": "c39b363aeff5a12f8d93557d6ae55fd1ee89f61064e68c2547bfe20a12ae40f8",
+      "redacted_sha256": "93e6b4a08cc432935629b8fcb2237093bc22d4c713b2ca33cb50946d7417eb99"
+    },
+    {
+      "path": "p800-tp1-usefg0-card3-2026-12-12/run_baseline_diagnostic.sh",
+      "original_sha256": "a13702af4d7f93dfa6266090d1472529984f0d903e937ca9be9155381f674768",
+      "redacted_sha256": "f794cba700da28e92a7b3724b5ba5e32e45792b0355962a6368a3a4f9aff7927"
+    },
+    {
+      "path": "p800-tp1-usefg0-card3-2026-12-12/container_inspect_after_stop.json",
+      "original_sha256": "ba9a9882f9a9b8aee4ca9694b2e11030106c19d6a1ca3e3d5efc46b347e3fb71",
+      "redacted_sha256": "387396a64b1413c90b60c642dd4245c9696d9d632edd3fdcaa5417e8326fac78"
+    },
+    {
+      "path": "p800-tp1-usefg0-card3-2026-12-12/container_inspect_before_stop.json",
+      "original_sha256": "4e26a1b6c5429404f68fb26626cd9cd38076265ef10fe668ab586e3d933842a1",
+      "redacted_sha256": "0461e810e897972fddb840590089db02465425a3ee00613700d76e89ef83a618"
+    },
+    {
+      "path": "p800-tp1-usefg0-card3-2026-12-12/baseline_runner.log",
+      "original_sha256": "4b4224ae7d0fd429e9dfe0174c3f9a938c0dee6012be7700fc86143e1433954c",
+      "redacted_sha256": "0e6639e7ab07cea20c5c5b538b117e73d16c0adf46650f14180f1e585cda09fe"
+    },
+    {
+      "path": "p800-tp1-usefg0-card3-2026-12-12/ANALYSIS.md",
+      "original_sha256": "eba5d2d34598fa692437358810d26a74ef65bca5ec7212ea24e60305ea9a3185",
+      "redacted_sha256": "fec7aa9b0d7e4e671dc63958e105aa4e259490457cbdc53b40c9702fb8cc3f9e"
+    }
+  ]
+}
