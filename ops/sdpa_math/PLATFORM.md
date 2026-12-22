@@ -122,7 +122,7 @@ vendor O/LSE + exact-P 补偿，新增 `kernel/mlu590_fast_level.py`。
 | qk_scale 范围 | **必须 ∈ (0, 1]**。scale > 1 时 vendor 报 `qk_scale value 8 is not in valid range (0, 1]`，内部返回 inf。`_fast_eligible` 入口拒绝，fallback 到 torch_level |
 | GQA | fused overrideable 无 `enable_gqa` → `repeat_interleave` 扩 KV |
 | causal 且 Sq≠Skv | fused overrideable 语义不匹配 aten math → 回退 torch_level |
-| causal + attn_mask | sdpa_math 全局约束禁止并存（`_validate` 抛 `CAUSAL_MASK_CONFLICT`），`mlu590_fast_level.py` 里那段折叠代码在当前契约下不会执行 |
+| causal + attn_mask | `_validate` 按算子契约拒绝同时传入，抛出 `CAUSAL_MASK_CONFLICT` |
 | bool mask | `_to_bias` 转 additive `-inf`，vendor 不接受 bool |
 | 全遮蔽行 | aten math 语义 out=0/P=0（不是 NaN），vendor 可能返回有限值 → 显式 `masked_fill(0)` |
 | fp32 / dropout_p>0 | 回退 torch_level（fast path 只承接半精度、dropout=0） |
@@ -131,9 +131,9 @@ vendor O/LSE + exact-P 补偿，新增 `kernel/mlu590_fast_level.py`。
 | 性能（中央基线） | `perf/baselines/cambricon.json`：`ops.sdpa_math.mlu590` 2.021 ms vs `ops.sdpa_math.native` 1.066 ms = **0.527×**（独立子进程，单形状 S=1024 D=128 causal）；门禁 FAIL 0 · WARN 0 · NEW 0 |
 | 性能（6 形状参考） | `reports/perf_fp16_mlu590.json`：**0.41–0.44×**（同进程混跑 6 形状，有分配器污染 known-issues #10，仅作参考、不作门禁；修复前 0.577–0.718×） |
 | 显式选择方式 | 1. **代码调用**：需在 `register_a1` 或测试脚本中显式指定 `impl="mlu590"`（或环境变量 `SDPA_MATH_IMPL=mlu590`），即可将该算子挂载为 A1 拦截实现。<br>2. **原生调用**：直接调用 `sdpa_math_mlu590_fast()` 即可命中 vendor 加速。 |
-| 适用范围 | 仅在同时满足以下所有条件时启用：**fp16/bf16**、**dropout=0**、**无 fp32 mask**、**causal 方阵**（Sq==Skv）、**qk_scale ∈ (0,1]**。若业务涉及上述之外的场景（如 fp32、带 mask、非方阵 causal），算子会自动回退到 `torch_level` 兜底实现，以保证正确性。 |
+| 适用范围 | Q/K/V 同为 FP16 或 BF16，`dropout_p=0` 且无 `dropout_mask`，`scale` 默认或在 (0, 1] 内。causal 只支持方阵。非 causal 可带可广播的四维 bool 掩码或与 Q 同类型的浮点掩码。混合精度掩码（包括 FP32 bias）走 `torch_level`，避免低精度转换时丢失差值或溢出。直接调用时，若仅掩码需要梯度，也走 `torch_level`。 |
 | 性能优化方向 | 当前慢因：`_materialize_p` 的 FP32 matmul + 逐元素 exp 未融合进 vendor kernel。方向：P 物化并入 vendor kernel 后处理，或用 Triton 写 fused PV（参考 p800_custom_triton 实验结论，MLU 待验证） |
-| 真实引擎 C2 边界 | `vllm_mlu` 底层会在初始化时抢先注册 `aten::_scaled_dot_product_attention_math` 并直调 C++ PagedAttention，导致 Python 层 A1 拦截失效。 |
+| 真实引擎 C2 边界 | 默认厂商路径不保证命中。`cambricon` profile 的 [单卡双跑](reports/mlu590-c2.md) 验证了 `TMOFlashAttentionImpl` 普通 causal prefill 的显式 MATH 路径。Decode 与 KV Cache 管理保持原生。 |
 
 ## 4. 新平台接入
 

@@ -31,7 +31,7 @@
 > Dispatcher 注册状态与业务阶段命中断言全部通过。
 > 端到端中位延迟 247.373 ms / 263.815 ms = 0.9377×，
 > 性能仅作描述性记录，不设独立性能门禁。
-> **验收状态 complete-pending-review（实验 PASS，证据已采集、待审阅）**。
+> **2026-12-22 复核通过，仅限所测显式 MATH 路径。**
 > 本次仅覆盖普通 causal prefill，Decode 与 KV Cache 管理保持厂商原生实现；
 > 原 mini consumer 结果继续按 C1 使用。
 > 详见 [reports/mlu590-c2.md](reports/mlu590-c2.md)。
@@ -44,7 +44,7 @@
 | 算子名称 | `aten::_scaled_dot_product_attention_math`（SDPA **math 后端**，双输出 `(out, attn_probs)`） |
 | 语义 | [reference.py](reference.py)（GQA / causal / bool·float mask / dropout 双规则 / fp32 内部；P800/MLU590 半精度 fast path 有保守回退） |
 | 目标设备 / 路线 | `ascend910` + `p800-kunlunxin` + `thead-ppu` + `mlu590` + `cpu` / **A1** ☑（aten 拦截，成对注册 `Autograd*` + 纯设备键） |
-| 日期 / 状态 | 2026-10-01 定稿 / 2026-10-12 文档复核 / 2026-10-24 thead-ppu / 2026-10-28 thead-ppu-**c2** 真实 vLLM PASS / 2026-11-25 mlu590 P1-1/P1-2 修复 / 2026-12-17 mlu590-c2 真实 vLLM 实验 PASS（待审阅） |
+| 日期 / 状态 | 2026-10-01 定稿 / 2026-10-12 文档复核 / 2026-10-24 thead-ppu / 2026-10-28 thead-ppu-**c2** 真实 vLLM PASS / 2026-11-25 mlu590 P1-1/P1-2 修复 / 2026-12-17 mlu590-c2 真实 vLLM 实验 PASS（2026-12-22 复核） |
 
 ## 实现矩阵（三级）
 
@@ -79,7 +79,7 @@ thead fast / MLU fast 均过同一 175 组黄金。
 | **真实 vLLM C2** | `python3 script/e2e_vllm_c2.py --model ... --model-impl transformers` | ☑ EngineCore 内 MATH 路径命中 20 · token 与同路径基线一致 · profile `thead-ppu-c2` | [reports/e2e_vllm_c2_thead-ppu-c2.json](reports/e2e_vllm_c2_thead-ppu-c2.json) · [reports/thead-ppu-c2.md](reports/thead-ppu-c2.md) |
 | **真实 vLLM C2（p800 5.0，2026-10-29）** | `tests/framework_level/test_a1_aten_ops.py`（`FLAGOS_A1_OPS=embedding,sdpa_math`） | ☑ 1 passed；等价消费者（真实 prefill 注意力→A1 private math）命中 9（真实消费 8）· 注入前后 token 逐位一致 · 概率图行和偏差 9.9e-3 · 梯度 probe 对 CPU fp64 参照 max_abs≤0.016（issue #39，4.2 侧待复验） | [evidence json](../../tests/framework_level/evidence/p800-kunlunxin-gems5-2026-10-29.json) · [框架级 README](../../tests/framework_level/README.md) |
 | **真实 vLLM C2（ascend910，2026-10-31）** | `ops/sdpa_math/script/c2_real_vllm_ascend.py --mode accept`（profile `ascend910-c2-vllm`） | ☑ 同路径三跑 token 6/6 位级一致 · MATH 路径命中 2880 · prompt logprob max\|Δ\|=0.17 nats · 性能比 1.06 OK · **验收状态 complete-pending-review（证据已采集、待审阅，不写「C2 成立」）** | [reports/c2_ascend910.md](reports/c2_ascend910.md) · [acceptance_redecide.json](reports/c2_ascend910/acceptance_redecide.json) |
-| **真实 vLLM C2（mlu590，2026-12-17）** | `ops/sdpa_math/script/e2e_vllm_c2_mlu590.py --mode accept --model ...`（profile `cambricon`） | ☑ 同 MATH 路径双跑 · baseline 零注入 · injected worker 业务阶段命中 168 次（各轮 24 次）· 输入及生成 token 一致 · Dispatcher 注册状态检查通过 · 实验 PASS · **验收状态 complete-pending-review**；仅普通 causal prefill | [reports/mlu590-c2.md](reports/mlu590-c2.md) · [reports/e2e_vllm_c2_mlu590.json](reports/e2e_vllm_c2_mlu590.json) |
+| **真实 vLLM C2（mlu590，2026-12-17）** | `ops/sdpa_math/script/e2e_vllm_c2_mlu590.py --mode accept --model ...`（profile `cambricon`） | ☑ 同 MATH 路径双跑 · baseline 零注入 · injected worker 业务阶段命中 168 次（各轮 24 次）· 输入及生成 token 一致 · Dispatcher 注册状态检查通过 · **复核通过**；仅普通 causal prefill | [reports/mlu590-c2.md](reports/mlu590-c2.md) · [reports/e2e_vllm_c2_mlu590.json](reports/e2e_vllm_c2_mlu590.json) |
 
 ## 关键数字
 
@@ -110,7 +110,7 @@ MLU590 已补采真实 vLLM EngineCore C2 证据（2026-12-17）：
 同 MATH 路径 baseline/injected 双跑，baseline 零注入，
 injected worker 业务阶段 A1 命中 168 次，相同输入下生成 token
 完全一致，各项验收断言通过，实验 status=PASS。
-验收状态为 **complete-pending-review**，待维护者审阅。
+2026-12-22 已复核上述 `cambricon` profile 的普通 causal prefill 证据。
 原 mini consumer 证据继续按 C1 使用，不以其替代真实引擎 C2 证据。
 
 遗留（有意为之，均有注释与证据）:

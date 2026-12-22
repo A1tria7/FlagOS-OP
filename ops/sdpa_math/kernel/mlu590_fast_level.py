@@ -21,10 +21,10 @@ Driver 6.5.52）:
   - GQA/MQA 通过 repeat_interleave 展 KV（overrideable 无 enable_gqa）。
   - causal 且 Sq≠Skv 时 fused overrideable 语义不匹配 aten math → 回退
     torch_level（与 sdpa/kernel/backends/mlu590.py 同判）。
-  - causal + attn_mask 折叠进单一 mask（对齐 mlu590.py 做法）。
+  - causal 与显式 attn_mask 互斥，由 _validate 检查。
   - 全遮蔽行: aten math 语义 out=0/P=0（不是 NaN），vendor 可能返回有限
     值 → 显式 masked_fill(0)。
-  - fp32 与 dropout_p>0 回退 torch_level（fast path 只承接半精度）。
+  - fp32、与 Q 不同精度的浮点 mask 及 dropout_p>0 回退 torch_level。
 
 A1 集成: register._fwd 以 dropout_p=0 调用本函数；dropout 在 Function
 层落地。direct requires_grad 建图回退 torch_level（同 p800/thead）。
@@ -103,8 +103,6 @@ def _to_bias(attn_mask: torch.Tensor | None, dtype: torch.dtype):
         return None
     if attn_mask.dtype == torch.bool:
         return _bool_to_additive(attn_mask, dtype)
-    if attn_mask.dtype != dtype:
-        return attn_mask.to(dtype)
     return attn_mask
 
 
@@ -149,8 +147,8 @@ def _fast_eligible(query, key, value, attn_mask, dropout_p, is_causal,
         )
         if not _mask_can_broadcast(tuple(attn_mask.shape), target):
             return False
-        if not (attn_mask.dtype == torch.bool
-                or attn_mask.dtype.is_floating_point):
+        # Casting a finite FP32 bias to half can merge logits or turn them into -inf.
+        if attn_mask.dtype not in (torch.bool, query.dtype):
             return False
     # CNNL fused overrideable 的 qk_scale 必须 ∈ (0, 1]（实测报错：
     # "qk_scale value 8 is not in valid range (0, 1]"）。scale > 1 时
@@ -177,7 +175,10 @@ def _materialize_p(query, key, lse, is_causal, scale, bias=None):
     scores = scores * scale
     if bias is not None:
         scores = scores + bias.float()
-    scores = scores - lse.float().unsqueeze(-1)
+    # exp(score - inf) hides an invalid LSE as a row of zeros. Only explicitly
+    # masked positions below may discard a non-finite normalization term.
+    lse = lse.float().masked_fill(~torch.isfinite(lse), float("nan"))
+    scores = scores - lse.unsqueeze(-1)
     P = scores.exp()
 
     if is_causal:
@@ -186,12 +187,11 @@ def _materialize_p(query, key, lse, is_causal, scale, bias=None):
                             device=P.device).tril()
         P = P.masked_fill(~causal, 0.0)
 
-    # 全遮蔽行 exp(-inf - (-inf)) = NaN → 归 0（aten math 语义）
-    P = torch.where(torch.isnan(P), torch.zeros_like(P), P)
+    if bias is not None:
+        P = P.masked_fill(torch.isneginf(bias), 0.0)
     if not torch.isfinite(P).all():
         raise RuntimeError(
-            "P 中出现非有限值（inf）；bias=-inf 位置应为 0，"
-            "有限位置不应溢出。请检查 QK 溢出或 mask 语义。")
+            "P 未遮蔽位置出现 NaN/Inf，请检查 QK、bias 和 LSE。")
     return P.to(query.dtype)
 
 
@@ -237,7 +237,8 @@ def sdpa_math_mlu590_fast(
 
     build_graph_directly = (
         torch.is_grad_enabled()
-        and (query.requires_grad or key.requires_grad or value.requires_grad)
+        and (query.requires_grad or key.requires_grad or value.requires_grad
+             or (attn_mask is not None and attn_mask.requires_grad))
     )
     if not _fast_eligible(
         query, key, value, attn_mask, dropout_p, is_causal,
@@ -262,21 +263,6 @@ def sdpa_math_mlu590_fast(
     )
     if attn_mask is not None and tuple(attn_mask.shape) != target_shape:
         attn_mask = attn_mask.expand(target_shape).contiguous()
-
-    # causal + mask 折叠进单一 mask（对齐 mlu590.py 做法）
-    if is_causal and attn_mask is not None:
-        sq, skv = query.shape[-2], key.shape[-2]
-        if sq == skv:
-            causal = torch.ones(
-                (sq, skv), dtype=torch.bool, device=query.device
-            ).tril()
-            if attn_mask.dtype == torch.bool:
-                attn_mask = attn_mask & causal
-            else:
-                attn_mask = attn_mask + torch.where(
-                    causal, 0.0, float("-inf")
-                ).to(attn_mask.dtype)
-            is_causal = False
 
     query_exp, key_exp, value_exp = _expand_gqa(query, key, value)
     bias = _to_bias(attn_mask, query.dtype)
