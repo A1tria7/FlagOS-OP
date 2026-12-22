@@ -14,9 +14,27 @@
 """
 from __future__ import annotations
 
+import re
+
 import torch
 
 PLATFORM = "thead-ppu"
+
+# ATen 报错消息中的 dtype 名（Blas.cpp TORCH_CHECK 原文用 Half/Float 等
+# 短名, 与 str(dtype) 的 torch.float16 形式不同——校验消息需逐字对齐）。
+_ATEN_DTYPE_NAMES = {
+    torch.float32: "Float", torch.float64: "Double", torch.float16: "Half",
+    torch.bfloat16: "BFloat16", torch.uint8: "Byte", torch.int8: "Char",
+    torch.int16: "Short", torch.int32: "Int", torch.int64: "Long",
+    torch.bool: "Bool", torch.complex64: "ComplexFloat",
+    torch.complex128: "ComplexDouble",
+}
+
+
+def _aten_dtype_name(dtype: torch.dtype) -> str:
+    return _ATEN_DTYPE_NAMES.get(dtype, str(dtype).rsplit(".", 1)[-1].capitalize())
+
+
 SUPPORTED_DEVICE_TYPES = ("cuda",)  # PPU torch 经 CUDA 兼容层直曝 cuda:N
 SUPPORTED_DTYPES = (torch.float32, torch.float16, torch.bfloat16)
 _HAS_PPU_STACK = None
@@ -140,8 +158,48 @@ def _linear_route(input: torch.Tensor, weight: torch.Tensor,
         for s in input.shape[:-1]:
             rows *= s
         input_2d = input.reshape(rows, input.shape[-1])
-        out_2d = torch.addmm(bias, input_2d, weight.t()) \
-            if bias is not None else torch.mm(input_2d, weight.t())
+        if bias is not None and input.shape[-1] < 16:
+            # FlagGems(5.4.0) addmm kernel 经 libentry autotune 在 tl.dot
+            # 处要求 K>=16（PPU triton min_dot_size）——全量启用下 K<16
+            # 的 addmm 直接编译失败（RC2 #87 首错: F.linear x[2,8]@
+            # w[4,8] → addmm K=8）。小 K 提升到 fp32 走 mm + bias、
+            # 末尾单次 cast 回: 与原生 addmm 的 fp32 累加 + bias
+            # epilogue 在原生路径（未启用 FlagGems）下逐位一致
+            # （fp16/bf16/fp32 的输出与输入/权重/bias 梯度在 K=8/15
+            # 真机实测 bitwise 相等）; 全量启用下输出与原生差 <=1 个
+            # fp32 ulp（FlagGems mm kernel 与原生 addmm 的累加序差异,
+            # 真机 fp32 K=8/15 实测 1.5e-8/4.5e-8）, 梯度差为 0。
+            # mm/add 在原生与 FlagGems 全量启用下 K<16 均可用。
+            #
+            # 提升前先对齐原生 addmm 的输入校验（评审 2026-12-17 #89）:
+            # 提升/fp32 cast 会静默吞掉混 dtype 与不可广播 bias——原生
+            # 对无效输入报错, 此处必须同样拒绝。检查顺序与 ATen 一致
+            # （self(bias)↔mat2(weight) dtype → mat1(input)↔mat2 dtype
+            # → self 广播到 (rows, out_features)）; 广播校验用 meta
+            # expand 代理（零计算、不触 dispatcher 接管）, 消息与原生
+            # expand 逐字一致（仅张量类型名替换回真实 dtype 名）。
+            if bias.dtype != weight.dtype:
+                raise RuntimeError(
+                    "self and mat2 must have the same dtype, but got "
+                    f"{_aten_dtype_name(bias.dtype)} and "
+                    f"{_aten_dtype_name(weight.dtype)}")
+            if input.dtype != weight.dtype:
+                raise RuntimeError(
+                    "mat1 and mat2 must have the same dtype, but got "
+                    f"{_aten_dtype_name(input.dtype)} and "
+                    f"{_aten_dtype_name(weight.dtype)}")
+            try:
+                bias.detach().to("meta").expand(rows, weight.shape[0])
+            except RuntimeError as exc:
+                raise RuntimeError(re.sub(
+                    r"expand\(Meta\w+Type\{",
+                    f"expand(torch.{_aten_dtype_name(bias.dtype)}Tensor{{",
+                    str(exc))) from None
+            out_2d = (torch.mm(input_2d.float(), weight.t().float())
+                      + bias.float()).to(input_2d.dtype)
+        else:
+            out_2d = torch.addmm(bias, input_2d, weight.t()) \
+                if bias is not None else torch.mm(input_2d, weight.t())
         return out_2d.reshape(input.shape[:-1] + (weight.shape[0],))
     out = torch.matmul(input, weight.t())
     if bias is not None:
