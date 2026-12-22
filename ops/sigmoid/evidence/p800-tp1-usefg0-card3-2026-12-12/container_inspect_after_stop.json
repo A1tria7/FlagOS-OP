@@ -1,0 +1,223 @@
+[
+  {
+    "Id": "<container-id>",
+    "Created": "2026-12-12T02:21:34.209903714Z",
+    "Path": "/bin/bash",
+    "Args": [
+      "-c",
+      "sleep infinity"
+    ],
+    "State": {
+      "Status": "exited",
+      "Running": false,
+      "Paused": false,
+      "Restarting": false,
+      "OOMKilled": false,
+      "Dead": false,
+      "Pid": 0,
+      "ExitCode": 137,
+      "Error": "",
+      "StartedAt": "2026-12-12T02:21:34.27199843Z",
+      "FinishedAt": "2026-12-12T02:30:21.947368556Z"
+    },
+    "Image": "sha256:e180a0dd4267ebdfbce4ea5434710870a6ea7e96118457538cc02442907d54b1",
+    "ResolvConfPath": "/container-state/<id>/resolv.conf",
+    "HostnamePath": "/container-state/<id>/hostname",
+    "HostsPath": "/container-state/<id>/hosts",
+    "LogPath": "/container-state/<id>/9c102cf569758263064135273e6ea910f21ac4b42acce0d9b56a4be79f58488f-json.log",
+    "Name": "<container-name>",
+    "RestartCount": 0,
+    "Driver": "overlayfs",
+    "Platform": "linux",
+    "MountLabel": "",
+    "ProcessLabel": "",
+    "AppArmorProfile": "unconfined",
+    "ExecIDs": null,
+    "HostConfig": {
+      "Binds": [
+        "/workdir:/workdir",
+        "/home/<user>/flagos-p800-test/random-qwen3-tiny:/models/random-qwen3-tiny:ro"
+      ],
+      "ContainerIDFile": "",
+      "LogConfig": {
+        "Type": "json-file",
+        "Config": {}
+      },
+      "NetworkMode": "host",
+      "PortBindings": {},
+      "RestartPolicy": {
+        "Name": "no",
+        "MaximumRetryCount": 0
+      },
+      "AutoRemove": false,
+      "VolumeDriver": "",
+      "VolumesFrom": null,
+      "ConsoleSize": [
+        0,
+        0
+      ],
+      "CapAdd": null,
+      "CapDrop": null,
+      "CgroupnsMode": "private",
+      "Dns": null,
+      "DnsOptions": [],
+      "DnsSearch": [],
+      "ExtraHosts": null,
+      "GroupAdd": null,
+      "IpcMode": "host",
+      "Cgroup": "",
+      "Links": null,
+      "OomScoreAdj": 0,
+      "PidMode": "",
+      "Privileged": true,
+      "PublishAllPorts": false,
+      "ReadonlyRootfs": false,
+      "SecurityOpt": [
+        "label=disable"
+      ],
+      "UTSMode": "",
+      "UsernsMode": "",
+      "ShmSize": 274877906944,
+      "Runtime": "runc",
+      "Isolation": "",
+      "CpuShares": 0,
+      "Memory": 0,
+      "NanoCpus": 0,
+      "CgroupParent": "",
+      "BlkioWeight": 0,
+      "BlkioWeightDevice": [],
+      "BlkioDeviceReadBps": [],
+      "BlkioDeviceWriteBps": [],
+      "BlkioDeviceReadIOps": [],
+      "BlkioDeviceWriteIOps": [],
+      "CpuPeriod": 0,
+      "CpuQuota": 0,
+      "CpuRealtimePeriod": 0,
+      "CpuRealtimeRuntime": 0,
+      "CpusetCpus": "",
+      "CpusetMems": "",
+      "Devices": [],
+      "DeviceCgroupRules": null,
+      "DeviceRequests": null,
+      "MemoryReservation": 0,
+      "MemorySwap": 0,
+      "MemorySwappiness": null,
+      "OomKillDisable": null,
+      "PidsLimit": null,
+      "Ulimits": [],
+      "CpuCount": 0,
+      "CpuPercent": 0,
+      "IOMaximumIOps": 0,
+      "IOMaximumBandwidth": 0,
+      "MaskedPaths": null,
+      "ReadonlyPaths": null
+    },
+    "Storage": {
+      "RootFS": {
+        "Snapshot": {
+          "Name": "overlayfs"
+        }
+      }
+    },
+    "Mounts": [
+      {
+        "Type": "bind",
+        "Source": "/workdir",
+        "Destination": "/workdir",
+        "Mode": "",
+        "RW": true,
+        "Propagation": "rprivate"
+      },
+      {
+        "Type": "bind",
+        "Source": "/home/<user>/flagos-p800-test/random-qwen3-tiny",
+        "Destination": "/models/random-qwen3-tiny",
+        "Mode": "ro",
+        "RW": false,
+        "Propagation": "rprivate"
+      }
+    ],
+    "Config": {
+      "Hostname": "<hostname>",
+      "Domainname": "",
+      "User": "",
+      "AttachStdin": false,
+      "AttachStdout": false,
+      "AttachStderr": false,
+      "Tty": false,
+      "OpenStdin": false,
+      "StdinOnce": false,
+      "Env": [
+        "HF_HUB_OFFLINE=1",
+        "CUDA_VISIBLE_DEVICES=3",
+        "VLLM_PLUGINS=fl",
+        "USE_FLAGGEMS=0",
+        "FLAGCX_PATH=/env/FlagCX",
+        "VLLM_FL_PLATFORM=kunlunxin",
+        "VLLM_FL_PREFER=flagos",
+        "XPU_EVENT_KL3_ENABLE=1",
+        "TRANSFORMERS_OFFLINE=1",
+        "XPU_VISIBLE_DEVICES=3",
+        "KLX_USE_AUTOTUNE=0",
+        "TZ=Asia/Shanghai",
+        "DO_NOT_TRACK=1",
+        "GEMS_VENDOR=kunlunxin",
+        "PATH=/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/torch_xmlir/xre/bin/:/workspace/xprofiler/bin:/root/.cargo/bin:/usr/local/go/bin:/usr/local/cuda-12.8/bin:/root/miniconda/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+        "LANG=zh_CN.UTF-8",
+        "CONDA_DEFAULT_ENV=python310_torch29_cuda"
+      ],
+      "Cmd": [
+        "-c",
+        "sleep infinity"
+      ],
+      "Image": "harbor.baai.ac.cn/flagrelease-public/kunlunxin001-gems5.0.0-treenone-triton3.0.0-cx0.13.0-plugin0.2.0-vllm0.20.2-cp310-pt29-x64-v5.0.21.43:tele4",
+      "Volumes": null,
+      "WorkingDir": "/workspace",
+      "Entrypoint": [
+        "/bin/bash"
+      ],
+      "Labels": {
+        "build-date": "2026-06-09T11:46:15Z",
+        "description": "xVLLM 0.20.0 branch ubuntu2204 output images",
+        "git-commit": "09935a6b83b9d07025800ebf3d02f33d99714e71",
+        "maintainer": "huangyun <huangyun07@baidu.com>",
+        "org.opencontainers.image.ref.name": "ubuntu",
+        "org.opencontainers.image.version": "22.04",
+        "version": "20260609_26"
+      }
+    },
+    "NetworkSettings": {
+      "SandboxID": "",
+      "SandboxKey": "",
+      "Ports": {},
+      "Networks": {
+        "host": {
+          "IPAMConfig": null,
+          "Links": null,
+          "Aliases": null,
+          "DriverOpts": null,
+          "GwPriority": 0,
+          "NetworkID": "<local-network-id>",
+          "EndpointID": "",
+          "Gateway": "",
+          "IPAddress": "",
+          "MacAddress": "",
+          "IPPrefixLen": 0,
+          "IPv6Gateway": "",
+          "GlobalIPv6Address": "",
+          "GlobalIPv6PrefixLen": 0,
+          "DNSNames": null
+        }
+      }
+    },
+    "ImageManifestDescriptor": {
+      "mediaType": "application/vnd.docker.distribution.manifest.v2+json",
+      "digest": "sha256:e180a0dd4267ebdfbce4ea5434710870a6ea7e96118457538cc02442907d54b1",
+      "size": 5589,
+      "platform": {
+        "architecture": "amd64",
+        "os": "linux"
+      }
+    }
+  }
+]
