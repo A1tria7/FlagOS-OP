@@ -204,12 +204,14 @@ def register_a1(dispatch_key: str = "AutogradCUDA",
     chosen = impl or backend
     name = None if dispatch_key == "AutogradCPU" and platform is None else _backend_for(
         dispatch_key, platform)
-    forward, backward, supports = _implementation(dispatch_key, name, chosen)
     count_legacy = counter is not None and (backend is not None or "forward" in counter)
     trace_file = os.environ.get("MATMUL_A1_TRACE_FILE")
     trace_marker = os.environ.get("MATMUL_A1_TRACE_MARKER")
 
     def make_impl(key):
+        # Ascend's base key is direct. The autograd key needs its own VJP.
+        forward, backward, supports = _implementation(key, name, chosen)
+
         def aten_impl(self, other):
             _bump()
             if counter is not None:
@@ -246,14 +248,15 @@ def register_a1(dispatch_key: str = "AutogradCUDA",
     global _LIB
     lib = torch.library.Library("aten", "IMPL")
     try:
-        lib.impl("matmul", make_impl(dispatch_key), dispatch_key)
+        keys = [dispatch_key]
         inference_key = inference_key_for_backend(name)
-        if (dispatch_key == "AutogradCUDA" and inference_key
-                and include_inference):
-            lib.impl("matmul", make_impl(inference_key), inference_key)
-        if (dispatch_key == "AutogradPrivateUse1" and inference_key
-                and include_inference):
-            lib.impl("matmul", make_impl(inference_key), inference_key)
+        if include_inference and name == "ascend910" and dispatch_key == "PrivateUse1":
+            keys.append("AutogradPrivateUse1")
+        elif (include_inference and inference_key
+              and dispatch_key in ("AutogradCUDA", "AutogradPrivateUse1")):
+            keys.append(inference_key)
+        for key in keys:
+            lib.impl("matmul", make_impl(key), key)
     except Exception:
         lib._destroy()
         raise

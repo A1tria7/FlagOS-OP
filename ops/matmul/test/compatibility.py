@@ -64,6 +64,56 @@ def _check_registration(mode):
     print(f"[matmul] CPU {mode} registration and broadcast gradients PASS")
 
 
+def _check_ascend(entry):
+    """One real dispatcher lifecycle per child. Only the availability probe is simulated."""
+    import json
+    import os
+    import runpy
+    import torch
+    from common import ascend_dense
+    from ops.matmul import register
+
+    def matrix():
+        return {k: torch._C._dispatch_has_kernel_for_dispatch_key("aten::matmul", k)
+                for k in ("PrivateUse1", "AutogradPrivateUse1")}
+
+    before = matrix()
+    assert not any(before.values()), before
+    with patch.object(ascend_dense, "has_ascend_stack", return_value=True):
+        from ops.matmul.kernel.backends import ascend910
+        if entry == "public":
+            sys.path.insert(0, str(ROOT / "injection"))
+            os.environ.pop("A1_DISPATCH_KEY", None)
+            os.environ.update(FLAGOS_A1_ATEN_INJECT="1", FLAGOS_A1_OPS="matmul",
+                              A1_PLATFORM="ascend910", FLAGOS_TEMPLATES_ROOT=str(ROOT))
+            runpy.run_path(str(ROOT / "injection/sitecustomize.py"))
+            import a1_aten_ops
+            lib, = a1_aten_ops._HELD_LIBS
+        else:
+            lib = register.register_a1(entry, platform="ascend910")
+        try:
+            active = matrix()
+            assert (torch.ones(2) @ torch.ones(2)).item() == 2
+        finally:
+            lib._destroy()
+        after = matrix()
+        print(json.dumps(dict(entry=entry, pid=os.getpid(), torch=torch.__version__,
+                              before=before, active=active, after=after)), flush=True)
+        assert after == before and all(active.values()), active
+        if entry != "public":
+            for key in before:
+                single = register.register_a1(key, platform="ascend910", include_inference=False)
+                try:
+                    assert matrix() == {k: k == key for k in before}
+                finally:
+                    single._destroy()
+                assert matrix() == before
+            direct, backward, _ = register._implementation("PrivateUse1", "ascend910", None)
+            assert direct is ascend910.matmul_ascend_direct and backward is None
+            train, backward, _ = register._implementation("AutogradPrivateUse1", "ascend910", None)
+            assert train is ascend910.matmul_ascend and backward is ascend910.matmul_backward_ascend
+
+
 def _check_backend_selection():
     from ops.matmul import register
 
@@ -182,7 +232,7 @@ def _check_p800_audit():
 
 def run():
     # Isolate ATen registration and import state between the two entry points.
-    for mode in ("package", "standalone"):
+    for mode in ("package", "standalone", "PrivateUse1", "AutogradPrivateUse1", "public"):
         subprocess.run([sys.executable, "-B", str(Path(__file__).resolve()), mode],
                        cwd=ROOT, check=True, timeout=60)
     _check_backend_selection()
@@ -194,6 +244,9 @@ def run():
 
 if __name__ == "__main__":
     if len(sys.argv) > 1:
-        _check_registration(sys.argv[1])
+        if sys.argv[1] in ("PrivateUse1", "AutogradPrivateUse1", "public"):
+            _check_ascend(sys.argv[1])
+        else:
+            _check_registration(sys.argv[1])
     else:
         raise SystemExit(run())
