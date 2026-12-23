@@ -123,7 +123,7 @@ python3 scripts/build_env_index.py --check
 | 硬件 | Biren166M ×1 · 65024 MiB/卡 · 驱动: 1.12.0 · 固件: 1.12.0 · 运行时: SUPA 1.12 · 监控工具: brsmi · 可见设备: 0 |
 | 系统 / 内核 | Linux / 5.15.0-119-generic |
 | Python | `3.10.12` |
-| 声明采集时间 | 软件栈 2026-12-09 · 硬件快照 2026-12-09 |
+| 声明采集时间 | 软件栈 2026-12-23 · 硬件快照 2026-12-09 |
 | 环境锁 | [`biren-c2-vllm.lock.yaml`](../configs/env/biren-c2-vllm.lock.yaml) |
 | 基座镜像 | [`biren-br166-vllm-runtime-v1`](base-images.md#biren-br166-vllm-runtime-v1)（版本对齐） |
 
@@ -136,15 +136,17 @@ python3 scripts/build_env_index.py --check
 | `torch` | `2.8.0+cpu` |
 | `torch-br` | `1.8.7.20800+br1xx` |
 | `vllm` | `0.21.0` |
+| `vllm-br` | `0.21.0+br1xx` |
+| `triton` | `3.6.0` |
 | `transformers` | `4.57.5` |
 | `flag_gems` | `(未安装)` |
 | `vllm-plugin-fl` | `(未安装)` |
 
 证据入口：
 
-- [ops/matmul/reports/biren.md](../ops/matmul/reports/biren.md)：C2 尝试记录；厂商运行时阻塞，真实生成阶段 matmul 命中仍为 PENDING
+- [ops/matmul/reports/biren.md](../ops/matmul/reports/biren.md)：Gemma3n BF16 TP=1，真实生成阶段有效命中 48 次，离线复核通过，待复审
 
-备注：Image: birensupa-smartinfer-vllm:26.07.09-py310-pt2.8.0-vllm0.21.0-c066s001t001b24145-br1xx. Device type is supa; both torch_br and br_generator must be loaded. C2 must use an isolated container and a fixed tiny model/weight/input manifest.
+备注：Image: birensupa-smartinfer-vllm:26.07.09-py310-pt2.8.0-vllm0.21.0-c066s001t001b24145-br1xx. Device type is supa; both torch_br and br_generator must be loaded. SDK 1.10.0.0-24145.lkg. SUPA CPU fallback disabled. Triton has no usable BR backend. Matmul uses the locked test-only Gemma3n layout adapters for all three engines. Logical supa:0 maps to the single exposed board. See the report for physical identity.
 
 <a id="biren"></a>
 ### Biren166M torch-level SUPA compatibility environment

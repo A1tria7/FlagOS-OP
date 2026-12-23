@@ -76,5 +76,7 @@ v02 通过全量黄金后，v04 将 MLU 后端设备守卫从 FlagGems 提供的
 2026-12-23 单矩阵路径跳过批量广播与切片，批量路径保留。独立复验见[平台记录](biren.md)。
 
 壁仞最初 7-shape smoke 已扩展到统一 24-shape 规格，支持 FP32/BF16
-144/144；C2 工具链路已建立，但当前 `torch_br 1.8` vLLM 镜像存在
-`SUPARMSNorm`/dummy sampler/设备初始化问题，目标模型 matmul 消费尚未通过。
+直调及 A1 各 144/144。独立 C2 进程在引擎启动前加载厂商插件，使用相同的
+[布局适配](../test/biren_c2.py) 处理 RMSNorm、RoPE、线性层、KV 缓存和分片视图。
+保留 `Gemma3nAltUp.predict` 原始消费点，按 EngineCore、worker、模型栈和 PID 计数交叉复核。
+`brc205` 得到 48 次有效调用，待复审。

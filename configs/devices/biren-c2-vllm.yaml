@@ -15,16 +15,21 @@ device:
 
 framework:
   tensor_parallel_size: 1
-  distributed_executor_backend: mp
-  max_model_len: 256
+  # TP=1 selects UniProcExecutor. Matmul sets VLLM_ENABLE_V1_MULTIPROCESSING=0 before startup.
+  dtype: bfloat16
+  block_size: 128
+  max_model_len: 128
   max_num_seqs: 3
-  max_num_batched_tokens: 256
+  max_num_batched_tokens: 128
   gpu_memory_utilization: 0.05
   enforce_eager: true
   enable_prefix_caching: false
-  load_format: safetensors
-  seed: 20261209
-  model_path: /workspace/tiny-llama-biren-64
+  enable_chunked_prefill: true
+  skip_tokenizer_init: true
+  disable_sliding_window: true
+  max_logprobs: 256
+  seed: 20261104
+  model_path: /work/private/c2/gemma128
   quirks:
     keep_default_prefer: false
     require_two_visible_devices: false

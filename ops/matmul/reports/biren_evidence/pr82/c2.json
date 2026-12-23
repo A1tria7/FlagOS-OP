@@ -1,0 +1,705 @@
+{
+  "status": "PASS",
+  "evidence_level": "C2",
+  "profile": "biren-c2-vllm",
+  "base_commit": "12442ab749368d0398a4d91fc96bc0611639b83c",
+  "working_tree_modified": true,
+  "registration_dispatch_key": "AutogradPrivateUse1",
+  "inference_dispatch_key": "PrivateUse1",
+  "started_at": "2026-12-23T10:56:19.877131+00:00",
+  "model_manifest": {
+    "architecture": "Gemma3nForCausalLM",
+    "weights": "fixed random, NOT pretrained",
+    "seed": 20261104,
+    "parameters": 2907072,
+    "torch": "2.8.0+cpu",
+    "transformers": "4.57.5",
+    "checkpoint_serialization": "original text state_dict names; tied lm_head.weight omitted",
+    "generator_sha256": "90f52ae69f2271fff2c6cb9423882e9bdb090ca5e9aebdd84c82c6edcd3e959e",
+    "files": {
+      "config.json": "046eec1008edd5aaa2eac7741dc27c7f2dd4073cb4487e8236e3d3c8bc236fd7",
+      "generation_config.json": "d10f519918696d4845aa9ff4bffcefca5a1aa4683c8958196fb4e08276f9fbd2",
+      "model.safetensors": "3beb8d655eec53af12d0e23d395a1605d262ed284f708fd5527dfbe9cdddcc90"
+    }
+  },
+  "command": [
+    "ops/matmul/test/real_model.py",
+    "--profile",
+    "biren-c2-vllm",
+    "--tensor-parallel-size",
+    "1",
+    "--dtype",
+    "bfloat16",
+    "--model",
+    "/work/private/c2/gemma128",
+    "--out-dir",
+    "/work/runs/brc205/out",
+    "--ipc-root",
+    "/tmp",
+    "--timeout",
+    "360",
+    "--base-commit",
+    "12442ab749368d0398a4d91fc96bc0611639b83c"
+  ],
+  "software": {
+    "torch": "2.8.0+cpu",
+    "torch-br": "1.8.7.20800+br1xx",
+    "xmlir": null,
+    "triton": "3.6.0",
+    "flag-gems": null,
+    "xtorch-ops": null,
+    "vllm": "0.21.0",
+    "vllm-br": "0.21.0+br1xx",
+    "vllm-plugin-fl": null,
+    "transformers": "4.57.5",
+    "python": "3.10.12"
+  },
+  "source_sha256": {
+    "ops/matmul/__init__.py": "49bb5026fa864801a69acb844ef18c38636994576327a05f612bc5ead2ba041b",
+    "ops/matmul/_profile.py": "2b59a945ab64f376f44896d9c6485e6046b599afcb5ed910fbc507f4ecedf522",
+    "ops/matmul/register.py": "f1f1d88826a436082e3de51634a167b2bb1096ee3b9795736444ee11be3e3bee",
+    "ops/matmul/kernel/_shape.py": "f8f279a57c80f516c795969c8b58b0cb396bb423b63832aa0fcfa88a057dc8c9",
+    "ops/matmul/kernel/torch_level.py": "eca81dbb9a96d70db0a369bfe970a5a7d4d73dff906ab5f7051e1b83bf3262e6",
+    "ops/matmul/kernel/triton_level.py": "e1beefc57985fc6549327c8d69fa30f3bea7b069ac74144314be96c6be92b0be",
+    "ops/matmul/kernel/backends/__init__.py": "587be941acac02ecb34a736e68c736201448085f16ef20b6c9faa6b864b9bd34",
+    "ops/matmul/kernel/backends/p800_kunlunxin.py": "e3e255bf73a14d1440faf692de823750268881eb0b85929660cab9587b42cb04",
+    "ops/matmul/kernel/backends/thead_ppu.py": "43d17297074a048c0105b12d5ec8300cdf2a0d788c669ffa0a96a32281b8801c",
+    "ops/matmul/kernel/backends/mlu590.py": "de742f2e8af5c32c5faeea55de818523ebdc1ae43efff359b29e32496bdef091",
+    "ops/matmul/kernel/backends/biren.py": "585554a2d41bd243fd5f0dcfbf928676ea18098655a7842f54aa5a6cf2e98bc1",
+    "ops/matmul/test/real_model.py": "4a53f1b38d3fc7e3ee3495d9de34ced44504bebc33797705a93a46da4f82dcd0",
+    "ops/matmul/test/real_model_runner.py": "b33f07707b68d9dce1140f10ab61ebfc2e2fbdad9d9872db2de6698bc07b321c",
+    "ops/matmul/test/prepare_c2_model.py": "90f52ae69f2271fff2c6cb9423882e9bdb090ca5e9aebdd84c82c6edcd3e959e",
+    "ops/matmul/test/biren_c2.py": "b8076da16ac573890719f215fdbf73dbed87ac7c795e678ec7ebb7376c5be6f9",
+    "ops/matmul/test/mlu_c2.py": "524058dc61c330cea1e013247e0f984657f3f045a95f83ab19a17e23720294bf",
+    "ops/matmul/test/mlu_worker.py": "775751b88a231f33de5d7c028dd0d950f102080c2ac1b653cc9aec44eb44e988",
+    "injection/sitecustomize.py": "944b3df490b6b4693545862adea35228649c019566d3821c53f1e56755a9f2d8",
+    "injection/a1_aten_ops.py": "da916b6fa51d4fd91788fda97c83132141c12d8cda7b40a0a5fc26fa65e65642"
+  },
+  "environment": {
+    "CUDA_VISIBLE_DEVICES": null,
+    "XMLIR_MATMUL_FAST_MODE": null,
+    "OMP_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": null,
+    "VLLM_FL_FLAGOS_BLACKLIST": "bmm,copy_,lt,maximum",
+    "VLLM_FL_PREFER": null,
+    "VLLM_FL_PLATFORM": null,
+    "VLLM_PLUGINS": null,
+    "USE_FLAGGEMS": null,
+    "VLLM_FL_PER_OP": null,
+    "VLLM_FL_CONFIG": null,
+    "VLLM_FL_FLAGOS_WHITELIST": null,
+    "USE_RESHAPE_AND_CACHE_FLASH": null,
+    "FLAGOS_MATMUL_C2_DEBUG": null,
+    "VLLM_FL_PLUGIN_MODULES": null,
+    "VLLM_FL_STRICT": null,
+    "VLLM_FL_OP_CONFIG": null,
+    "VLLM_WORKER_MULTIPROC_METHOD": null,
+    "VLLM_DISABLE_PYNCCL": null,
+    "BIREN_VISIBLE_DEVICES": "1",
+    "BRTB_ENABLE_SUPA_FALLBACK": "0",
+    "PYTHONHASHSEED": "0",
+    "VLLM_ENABLE_V1_MULTIPROCESSING": "0"
+  },
+  "baseline_stability": {
+    "passed": true,
+    "requests": 3,
+    "exact_token_sequences": 3,
+    "logprobs_compared": 3072,
+    "max_abs_logprob_error": 0.0,
+    "mean_abs_logprob_error": 0.0,
+    "abs_logprob_tolerance": 0.05
+  },
+  "output_comparison": {
+    "passed": true,
+    "requests": 3,
+    "exact_token_sequences": 3,
+    "logprobs_compared": 3072,
+    "max_abs_logprob_error": 0.0,
+    "mean_abs_logprob_error": 0.0,
+    "abs_logprob_tolerance": 0.05
+  },
+  "baseline": {
+    "rc": 0,
+    "ok": true
+  },
+  "baseline_repeat": {
+    "rc": 0,
+    "ok": true
+  },
+  "inject": {
+    "rc": 0,
+    "ok": true
+  },
+  "routing": {
+    "passed": true,
+    "completed_model_calls": 56,
+    "engine_pids": [
+      2018
+    ],
+    "routes": {
+      "PrivateUse1:inference": 56
+    },
+    "input_shapes": {
+      "[[44, 256, 4], [44, 4, 4]]": 14,
+      "[[3, 256, 4], [3, 4, 4]]": 42
+    }
+  },
+  "comparisons": {
+    "baseline": {
+      "exact": true,
+      "passed": true,
+      "max_abs_diff": 0.0,
+      "logprobs": 21504,
+      "prompt_max": 0.0,
+      "prompt_logprobs": 287
+    },
+    "baseline_repeat": {
+      "exact": true,
+      "passed": true,
+      "max_abs_diff": 0.0,
+      "logprobs": 21504,
+      "prompt_max": 0.0,
+      "prompt_logprobs": 287
+    },
+    "injected": {
+      "exact": true,
+      "passed": true,
+      "max_abs_diff": 0.0,
+      "logprobs": 21504,
+      "prompt_max": 0.0,
+      "prompt_logprobs": 287
+    }
+  },
+  "windows": [
+    {
+      "phase": "warmup",
+      "start": 1798023492.3137083,
+      "end": 1798023492.7219174,
+      "calls": 8,
+      "vendor_mm": 106
+    },
+    {
+      "phase": "correctness",
+      "start": 1798023492.723114,
+      "end": 1798023492.908204,
+      "calls": 8,
+      "vendor_mm": 106
+    },
+    {
+      "phase": "measured",
+      "start": 1798023492.9096746,
+      "end": 1798023493.0939658,
+      "calls": 8,
+      "vendor_mm": 106
+    },
+    {
+      "phase": "measured",
+      "start": 1798023493.095466,
+      "end": 1798023493.2807887,
+      "calls": 8,
+      "vendor_mm": 106
+    },
+    {
+      "phase": "measured",
+      "start": 1798023493.2822773,
+      "end": 1798023493.466164,
+      "calls": 8,
+      "vendor_mm": 106
+    },
+    {
+      "phase": "measured",
+      "start": 1798023493.4676726,
+      "end": 1798023493.652339,
+      "calls": 8,
+      "vendor_mm": 106
+    },
+    {
+      "phase": "measured",
+      "start": 1798023493.6538715,
+      "end": 1798023493.8383718,
+      "calls": 8,
+      "vendor_mm": 106
+    }
+  ],
+  "sampling": {
+    "max_tokens": 4,
+    "temperature": 0.0,
+    "detokenize": false,
+    "ignore_eos": true,
+    "seed": 20261104,
+    "logprobs": 256,
+    "prompt_logprobs": 256
+  },
+  "forward_hits": 48,
+  "hit_attribution": {
+    "by_role": {
+      "engine/worker": {
+        "warmup": 8,
+        "correctness": 8,
+        "measured": 40
+      }
+    }
+  },
+  "hit_attribution_check": {
+    "hits_total": 56,
+    "phase_attributed_total": 56,
+    "consistent": true
+  },
+  "correctness": {
+    "evidence_complete": true,
+    "correctness_verdict": "PASS",
+    "prompt_logprob_same_path": {
+      "max_abs_diff": 0.0
+    }
+  },
+  "perf": {
+    "runs": {
+      "baseline": {
+        "seconds": [
+          0.1560630729654804,
+          0.1620155330747366,
+          0.1567919229855761,
+          0.1561146929161623,
+          0.1558640830917284
+        ],
+        "median": 0.1561146929161623,
+        "tokens_per_s": 76.25348286662272,
+        "cv": 0.0148935213752793
+      },
+      "baseline_repeat": {
+        "seconds": [
+          0.16366001800633967,
+          0.1592649349477142,
+          0.15954329492524266,
+          0.15853903500828892,
+          0.16239027702249587
+        ],
+        "median": 0.15954329492524266,
+        "tokens_per_s": 74.68282578144174,
+        "cv": 0.012348348565300598
+      },
+      "injected": {
+        "seconds": [
+          0.1842899490147829,
+          0.1853217789903283,
+          0.18388553999830037,
+          0.18466498900670558,
+          0.18449881009291857
+        ],
+        "median": 0.18449881009291857,
+        "tokens_per_s": 65.02929638982985,
+        "cv": 0.002563687725486407
+      }
+    },
+    "delta": 0.1818157961083091,
+    "gate_verdict": "OK",
+    "rule": "scripts/perf_compare.py defaults vs faster native median, trace included"
+  },
+  "mode": "accept",
+  "collection_status": "completed",
+  "acceptance_status": "complete-pending-review",
+  "failed_checks": [],
+  "warnings": [],
+  "exit_code": 0,
+  "required_runs": [
+    "baseline",
+    "inject"
+  ],
+  "injected_generation": {
+    "driver_pid": 2018,
+    "engine_config": {
+      "model": "/work/private/c2/gemma128",
+      "tensor_parallel_size": 1,
+      "enforce_eager": true,
+      "disable_custom_all_reduce": true,
+      "max_model_len": 128,
+      "max_num_seqs": 3,
+      "max_num_batched_tokens": 128,
+      "gpu_memory_utilization": 0.05,
+      "dtype": "bfloat16",
+      "seed": 20261104,
+      "disable_log_stats": true,
+      "trust_remote_code": false,
+      "skip_tokenizer_init": true,
+      "enable_prefix_caching": false,
+      "enable_chunked_prefill": true,
+      "disable_sliding_window": true,
+      "max_logprobs": 256,
+      "block_size": 128
+    },
+    "started_at_unix": 1798023492.3137083,
+    "finished_at_unix": 1798023493.8383718,
+    "engine_mode": "in-process-v1"
+  },
+  "consumer_type": "vllm-enginecore",
+  "installed_source_sha256": {
+    "torch_br": {
+      "path": "/usr/local/lib/python3.10/dist-packages/torch_br/__init__.py",
+      "sha256": "f81703f01dcc5cc4b5290a43c0d9655d09647a3e2f8d1f1b5cef728b77091e99"
+    },
+    "vllm_br": {
+      "path": "/usr/local/lib/python3.10/dist-packages/vllm_br/__init__.py",
+      "sha256": "50e700ad576d4c6b4893cab753e3bd3d57f0e25ccbdd22f23592e57808cbce1e"
+    },
+    "vllm.v1.engine.core": {
+      "path": "/usr/local/lib/python3.10/dist-packages/vllm/v1/engine/core.py",
+      "sha256": "53ff4df24745e3ac4ac09028ddeb310f6627b90f6374dbfa82548e97c9bc65bc"
+    },
+    "vllm.model_executor.layers.rotary_embedding.base": {
+      "path": "/usr/local/lib/python3.10/dist-packages/vllm/model_executor/layers/rotary_embedding/base.py",
+      "sha256": "32e2145231012f98c8c613cc37dfe621996a3508af77ee7e0265baefde5c1139"
+    },
+    "vllm_br.model_executor.layers.layernorm": {
+      "path": "/usr/local/lib/python3.10/dist-packages/vllm_br/model_executor/layers/layernorm.py",
+      "sha256": "b4764a5b857a1abf87dac6f6fd3d2f85c86a969412b3247ab79710c649a1d2ef"
+    },
+    "vllm_br.model_executor.layers.linear": {
+      "path": "/usr/local/lib/python3.10/dist-packages/vllm_br/model_executor/layers/linear.py",
+      "sha256": "a859f4b7c0725ce3780f0208b466fa30d6bbb497ecf57538d993daffcd45ec3c"
+    },
+    "vllm_br.model_executor.layers.rotary_embedding": {
+      "path": "/usr/local/lib/python3.10/dist-packages/vllm_br/model_executor/layers/rotary_embedding.py",
+      "sha256": "5403c8109f90ccf4f44b39ec5d51c3ffaf19ccc9785447417e79f8e1ec06c926"
+    },
+    "vllm_br.v1.worker": {
+      "path": "/usr/local/lib/python3.10/dist-packages/vllm_br/v1/worker/__init__.py",
+      "sha256": "bf6df386a0c5e6b3dfb54a5ca4f4c99cacd58d2d675fe7e7351c20986dde62ca"
+    },
+    "vllm_br.v1.worker.model_runner": {
+      "path": "/usr/local/lib/python3.10/dist-packages/vllm_br/v1/worker/model_runner.py",
+      "sha256": "72eba8e6cc33deaa30fccadeb32ea39d86ae06aa8b42bbf4967eaeb954d1ba41"
+    },
+    "vllm_br.v1.worker.worker": {
+      "path": "/usr/local/lib/python3.10/dist-packages/vllm_br/v1/worker/worker.py",
+      "sha256": "3cb1dbfab96edbe8c5982e00c55cde5aa8f7d4c6a73896324ab1f2eeaf94d5ed"
+    },
+    "vllm_Gemma3nForCausalLM": {
+      "path": "/usr/local/lib/python3.10/dist-packages/vllm/model_executor/models/gemma3n.py",
+      "sha256": "c9cee6b818dfaec0c839914f5222b865b19ab0667cc159e04d5954e966af96e3"
+    }
+  },
+  "output_token_ids": {
+    "baseline": [
+      [
+        45,
+        45,
+        45,
+        45
+      ],
+      [
+        19,
+        19,
+        19,
+        19
+      ],
+      [
+        57,
+        57,
+        57,
+        57
+      ]
+    ],
+    "baseline_repeat": [
+      [
+        45,
+        45,
+        45,
+        45
+      ],
+      [
+        19,
+        19,
+        19,
+        19
+      ],
+      [
+        57,
+        57,
+        57,
+        57
+      ]
+    ],
+    "injected": [
+      [
+        45,
+        45,
+        45,
+        45
+      ],
+      [
+        19,
+        19,
+        19,
+        19
+      ],
+      [
+        57,
+        57,
+        57,
+        57
+      ]
+    ]
+  },
+  "source_artifacts": {
+    "baseline.json": "9c2e195b201e12e4185b47779ad454ffab261813bf278345f3e793e4f6c9e615",
+    "baseline.log": "337a4fc7563f903770eabeff0ad91ad1c1a480335bbd4a2557dcec9220a20e36",
+    "baseline_repeat.json": "295d15e1662d91a00d4311cf7c113652bb3eba5d7fd82130b71657a366217000",
+    "baseline_repeat.log": "1f0a99b55a1d7810e3cb8ffaa3ac5511fca28accbe1a161edff4504fd402a97a",
+    "hits.2018.jsonl": "f06bdc5c5237be45af01739e899c1de2da9fe0dfd9a67c707e5a3abb52a13899",
+    "injected.json": "7eecb28b5ba7597da5bacf7c48273b339ab85ff69dbe00a83dd3f1dad9372d2a",
+    "injected.log": "949de717272d49d03146eb871b2f8cc11aa5ae5c65eb3785fb6f1e8947a253ce",
+    "count/matmul_hits_2018.json": "65b35c4b798d7dc60d20ce96b43e578c6cc97b0508d1c33a853c852feac39d0f"
+  },
+  "generation_seconds": {
+    "baseline": 1.3342103958129883,
+    "baseline_repeat": 1.3435745239257812,
+    "injected": 1.5246634483337402
+  },
+  "finished_at": "2026-12-23T10:58:15.715366+00:00",
+  "tests": [
+    {
+      "name": "baseline",
+      "command": [
+        "/usr/bin/python3",
+        "-B",
+        "-u",
+        "/work/r09/ops/matmul/test/real_model_runner.py",
+        "--model",
+        "/work/private/c2/gemma128",
+        "--out",
+        "/work/runs/brc205/out/baseline.json",
+        "--tensor-parallel-size",
+        "1",
+        "--dtype",
+        "bfloat16",
+        "--profile",
+        "biren-c2-vllm"
+      ],
+      "exit_code": 0,
+      "seconds": 39.22,
+      "pid": 1919,
+      "engine": {
+        "pid": 1919,
+        "client": "InprocClient",
+        "core": "EngineCore",
+        "executor": "UniProcExecutor"
+      },
+      "before": {
+        "pid": 1919,
+        "info": null,
+        "count": 0
+      },
+      "after": {
+        "pid": 1919,
+        "info": null,
+        "count": 0
+      }
+    },
+    {
+      "name": "baseline_repeat",
+      "command": [
+        "/usr/bin/python3",
+        "-B",
+        "-u",
+        "/work/r09/ops/matmul/test/real_model_runner.py",
+        "--model",
+        "/work/private/c2/gemma128",
+        "--out",
+        "/work/runs/brc205/out/baseline_repeat.json",
+        "--tensor-parallel-size",
+        "1",
+        "--dtype",
+        "bfloat16",
+        "--profile",
+        "biren-c2-vllm"
+      ],
+      "exit_code": 0,
+      "seconds": 38.065,
+      "pid": 1969,
+      "engine": {
+        "pid": 1969,
+        "client": "InprocClient",
+        "core": "EngineCore",
+        "executor": "UniProcExecutor"
+      },
+      "before": {
+        "pid": 1969,
+        "info": null,
+        "count": 0
+      },
+      "after": {
+        "pid": 1969,
+        "info": null,
+        "count": 0
+      }
+    },
+    {
+      "name": "injected",
+      "command": [
+        "/usr/bin/python3",
+        "-B",
+        "-u",
+        "/work/r09/ops/matmul/test/real_model_runner.py",
+        "--model",
+        "/work/private/c2/gemma128",
+        "--out",
+        "/work/runs/brc205/out/injected.json",
+        "--tensor-parallel-size",
+        "1",
+        "--dtype",
+        "bfloat16",
+        "--profile",
+        "biren-c2-vllm",
+        "--marker",
+        "/work/runs/brc205/out/generating"
+      ],
+      "exit_code": 0,
+      "seconds": 38.365,
+      "pid": 2018,
+      "engine": {
+        "pid": 2018,
+        "client": "InprocClient",
+        "core": "EngineCore",
+        "executor": "UniProcExecutor"
+      },
+      "before": {
+        "pid": 2018,
+        "info": {
+          "impl_requested": "native",
+          "impl_applied": true,
+          "counter_requested": true,
+          "counter_passed": true
+        },
+        "count": 8
+      },
+      "after": {
+        "pid": 2018,
+        "info": {
+          "impl_requested": "native",
+          "impl_applied": true,
+          "counter_requested": true,
+          "counter_passed": true
+        },
+        "count": 64
+      }
+    }
+  ],
+  "provenance": {
+    "run": "pr82-br-20261223-1759",
+    "experiment": "brc205",
+    "snapshot": "r09",
+    "source_commit_for_comparison": "be8fffba759828f8f00f9b53dc995841fe73d8ed",
+    "tracked_patch_sha256": "cd73c40e5d8ff444342e40ee552db6102a65dfb9a86e36177310527ea15180ea",
+    "matching_runtime_sources": 19,
+    "device": {
+      "physical": 1,
+      "logical": "supa:0",
+      "pci": "05:00.0",
+      "image": "sha256:081634a335d48760cb10fb240bf3655530b0e2748a46d836e097e6006953281a"
+    },
+    "scope": "Locked Gemma3n, identical process-local layout adapters in all three engines. Not an unmodified vendor runtime.",
+    "archive": "brc205.zip",
+    "archive_sha256": "0dd3200ce2d1989413064cf83efcf6c65593da0ecff4fa97cda642e4a2b05ac4",
+    "raw_summary_sha256": "0c7d0ac1215743ad0f44c7af6e4915b0967b394bf7ba37a836937ff38786ccff",
+    "full_run_backup_sha256": "5a7599e9f08f1134bfcf665cabfb322c236b5d29e3ed182d1c14efbd483789c7"
+  },
+  "phase_details": {
+    "warmup": {
+      "calls": 8,
+      "tokens_per_call": {
+        "44": 2,
+        "3": 6
+      },
+      "vendor_mm": 106,
+      "fallbacks": 0
+    },
+    "correctness": {
+      "calls": 8,
+      "tokens_per_call": {
+        "44": 2,
+        "3": 6
+      },
+      "vendor_mm": 106,
+      "fallbacks": 0
+    },
+    "measured": {
+      "calls": 40,
+      "tokens_per_call": {
+        "44": 10,
+        "3": 30
+      },
+      "vendor_mm": 530,
+      "fallbacks": 0
+    }
+  },
+  "cross_check": {
+    "snapshot": "r11",
+    "tracked_patch_sha256": "6ed51601f24be32125278f07988904d0d0d8804c342d7f3fb8e475292f159dde",
+    "run": "c2cross01",
+    "backup_sha256": "2d3710fa5244fdde6c1f911ae73209c4f621037a25307760c4849d3da717a5da",
+    "golden_index_sha256": "fb92c4bfdeaed58ea9b0501370a39a2062422ead9f8d6b83adb6101332ed1603",
+    "offline_negatives_rejected": 16,
+    "source_sha256": {
+      "configs/devices/biren-c2-vllm.yaml": "0e1182680966132f3a134bf351ca775afa53f3e23833d197c80d3fba5c1bfb96",
+      "configs/env/biren-c2-vllm.lock.yaml": "e284efaa04bbd3bf240c2dff5fd0e3b2bec1182c8a19b5e43658a3c2cab847c6",
+      "ops/matmul/script/check_accuracy.py": "b1fb3d876f065bd60674082c3c03876fe74fdb44fe2e4db1b0a1d2cbef57c356",
+      "ops/matmul/test/biren_replay.py": "42a1e15aa6e007f14dddfb9e9f321eb739d4d733711121b8a3fff02667b70291"
+    },
+    "backend": {
+      "selected": 144,
+      "passed": 144,
+      "hits": 0,
+      "worst": {
+        "out": {
+          "file": "data/singleton_k2_bfloat16_s1.pt",
+          "error": 0.003952569169960474,
+          "zero_reference": false
+        },
+        "dA": {
+          "file": "data/matrix_batch_bfloat16_s0.pt",
+          "error": 0.007352941176470588,
+          "zero_reference": false
+        },
+        "dB": {
+          "file": "data/batch_matrix_bfloat16_s2.pt",
+          "error": 0.007751937984496124,
+          "zero_reference": false
+        }
+      },
+      "raw_sha256": "3dc6ef5e0f2f0e7aa2c2c0a6613e3ab05726095eef07b390f19af5fd61106239"
+    },
+    "a1-backend": {
+      "selected": 144,
+      "passed": 144,
+      "hits": 144,
+      "worst": {
+        "out": {
+          "file": "data/singleton_k2_bfloat16_s1.pt",
+          "error": 0.003952569169960474,
+          "zero_reference": false
+        },
+        "dA": {
+          "file": "data/matrix_batch_bfloat16_s0.pt",
+          "error": 0.007352941176470588,
+          "zero_reference": false
+        },
+        "dB": {
+          "file": "data/batch_matrix_bfloat16_s2.pt",
+          "error": 0.007751937984496124,
+          "zero_reference": false
+        }
+      },
+      "raw_sha256": "cf97817e5cea384c62c3d9a72cf401770dc92fa2310e10da19accbe3a5966196"
+    },
+    "unembed_cpu_control": {
+      "run": "mathcheck01",
+      "log_sha256": "2cf066ef29e05fee5493da5541adc0a361940c4679ca99327c22d43f6c9b3240",
+      "rows": [
+        "CPU torch.bfloat16 3 torch.Size([3, 256]) 0.0",
+        "CPU torch.bfloat16 44 torch.Size([44, 256]) 0.0",
+        "CPU torch.float32 3 torch.Size([3, 256]) 0.0",
+        "CPU torch.float32 44 torch.Size([44, 256]) 0.0"
+      ]
+    }
+  }
+}

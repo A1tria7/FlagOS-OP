@@ -99,7 +99,7 @@ revision `74197bf7d4b5dc8cdd3b2b89b15ac3561936dda6`，读取时间 2026-10-16。
 #### Biren166M real-vLLM EngineCore verification
 
 - Contains vLLM 0.21.0 and torch_br 1.8.7.20800+br1xx.
-- Engine baseline/injected generation infrastructure was exercised, but vendor SUPARMSNorm and dummy-sampler initialization paths currently block valid matmul C2 evidence.
+- Matmul Gemma3n BF16 TP=1 passed the engine checks with process-local layout adapters. See ops/matmul/reports/biren.md for the exact scope and remaining review.
 - 关联环境锁：`biren-c2-vllm`。
 
 <a id="coverage"></a>

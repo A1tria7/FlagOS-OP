@@ -67,6 +67,9 @@ A1 计数为 216。逐样本记录在远程 `preopt/{backend,a1-backend,native}.
 
 2026-12-23 两版各完成直调及 A1 144/144，三项误差与最坏样例见[逐版记录](biren_evidence/pr82/validation.json)。
 
+独立 C2 镜像 `c2cross01` 也完成直调和 A1 各 144/144，分别核对输出和两个输入梯度。
+[固定 Gemma3n](biren_evidence/pr82/c2.json) 三条序列完全一致，正确性窗口每次对比 3072 个全词表值，最大绝对差 0。
+
 2026-12-09 使用统一 24 类输入的扩展黄金，对 BR10x 支持的 FP32/BF16
 执行 144 组（24 × 2 dtype × 3 seed）：
 

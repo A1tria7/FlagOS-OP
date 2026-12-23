@@ -11,7 +11,7 @@ Biren166M，以及主线 thead-ppu。每个平台独立验收；一个平台的�
 | 华为昇腾910 | A1 | `kernel/backends/ascend910.py` | dot/mv/mm/bmm 分形态组合 | C2-routing-boundary |
 | 昆仑芯 P800 | A1 | `kernel/backends/p800_kunlunxin.py` | Triton 矩阵乘与解析反向 | #35 已认可，#82 已复验待审阅 |
 | 寒武纪 MLU590 | A1 | `kernel/backends/mlu590.py` | MLU Triton 与解析反向 | C1，候选全量回执待核 |
-| 壁仞 Biren166M | A1 | `kernel/backends/biren.py` | SUPA 厂商矩阵乘与组合反向 | C1 支持 dtype 通过；C2 PENDING |
+| 壁仞 Biren166M | A1 | `kernel/backends/biren.py` | SUPA 厂商矩阵乘与组合反向 | C1 通过，独立 C2 证据待复审 |
 | 平头哥 thead-ppu | A1 | `kernel/backends/thead_ppu.py` | 原生委托与分形态反向 | C2-routing-boundary |
 
 各平台共用 `register.py` 的注册入口和 `kernel/_shape.py` 的形状、广播
@@ -24,7 +24,7 @@ Biren166M，以及主线 thead-ppu。每个平台独立验收；一个平台的�
 | 华为昇腾910 | FP32 / FP16 / BF16 | 30/30 | PASS | 路由边界证据 | C2-routing-boundary；待审阅 |
 | 昆仑芯 P800 | FP32 / FP16 / BF16 | 216/216 | PASS | 生成阶段命中 24 次 | #82 工作区 C2 实测通过，待复审 |
 | 寒武纪 MLU590 | FP32 / FP16 / BF16 | v02 三路各 216/216 | v02 PASS | 已试跑 | C1，正式 C2 待核 |
-| 壁仞 Biren166M | FP32 / BF16 | 144/144 | PASS | 原生生成不稳定 | C1 支持 dtype 完整通过；C2 PENDING |
+| 壁仞 Biren166M | FP32 / BF16 | 144/144 | PASS | Gemma3n 生成 48 次有效命中 | C2 待复审，算子性能 1 WARN |
 | thead-ppu | FP32 / FP16 / BF16 | 主线骨架 | PASS | 路由边界证据 | C2-routing-boundary |
 
 重要口径：
@@ -36,8 +36,8 @@ Biren166M，以及主线 thead-ppu。每个平台独立验收；一个平台的�
   三模式、实际 Triton 启动与独立性能，验收范围见下文。
 
 - Biren166M 的 FP32/BF16 功能、前向、双输入梯度、三层和性能初始记录
-  已完成。C2 因厂商 vLLM 路由/运行时阻塞，仍为 PENDING；不把 C1
-  写成完整平台验收。
+  已完成。独立 C2 栈在三组引擎启用同一套进程内布局适配，
+  [原始记录与复算入口](reports/biren.md) 仅覆盖锁定的 Gemma3n BF16 TP=1。
 - FP16 不在 Biren BR10x matmul 的支持范围。C2 镜像虽有 Triton 3.6，
   但没有 Biren backend；FlagGems 未安装。
 
@@ -108,7 +108,7 @@ torch `2.8.0+cpu`、torch_br `1.11.0.20800+br1xx`。
 | FP16 | BR10x 返回 `STATUS_NOT_SUPPORTED`，子进程退出 `-6` |
 | Triton | C1 未安装；C2 的 3.6.0 没有可用 Biren backend |
 | FlagGems | 未安装 |
-| 真实 vLLM C2 | PENDING；未见生成阶段有效 matmul 命中 |
+| 真实 vLLM C2 | 原生重跑稳定，注入组正确性 8 次、计时 40 次，生成 logprob 最大绝对差 0，延迟 +18.18% |
 | 48 条性能独立复跑 | 12 月 23 日优化后 47 OK、1 WARN，定向 3 轮均 OK |
 
 #### 反向与边界
@@ -119,7 +119,7 @@ torch `2.8.0+cpu`、torch_br `1.11.0.20800+br1xx`。
   由公共形状规则完成广播梯度归约。
 - BR10x 厂商栈自身不支持一维 matmul；公共层通过升维解决，不能把它
   写成厂商原生一维能力。
-- 早期 Llama 零命中。12 月 23 日 Gemma3n 已生成，原生复跑不稳定，C2 PENDING。
+- 早期 Llama 零命中。Gemma3n 前两轮原生复跑失败，修正 KV 布局与分片写入后 `brc205` 通过自动判定。
 
 完整过程、版本、命令和边界见 [Biren 平台报告](reports/biren.md)；
 11 月历史原始结果见 [biren_evidence](reports/biren_evidence/)。
@@ -179,7 +179,7 @@ python ops/matmul/example.py <profile>
 ## 六、尚未完成与后续
 
 1. MLU590 核对候选后端全量黄金与三层回执，复核 C2 三跑、计时和分片，补充 FlagGems 对照并提交基线评审。
-2. Biren166M 复核原生稳定性和生成阶段模型前向命中，C2 PENDING。
+2. Biren166M 待复审进程内布局适配、真实生成证据与算子性能 WARN。
 3. Biren Triton backend 需要厂商提供可用驱动，FlagGems 需要先完成
    安装与共存验证。
 4. Biren FP16 需等待 BR11x 或后续 SDK 支持。

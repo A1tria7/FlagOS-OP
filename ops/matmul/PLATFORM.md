@@ -94,6 +94,6 @@
 | FP16 | BR10x 明确不支持 |
 | Triton | 3.6 已安装，但无可用 Biren driver |
 | FlagGems | 未安装 |
-| C2 | Gemma3n 原生重跑不稳定。真实引擎已生成，尚无通过验收的注入证据，PENDING |
+| C2 | 独立 `biren-c2-vllm` 栈，三组相同布局适配。Gemma3n BF16 TP=1 真实生成，正确性 8 次、计时 40 次，零回退，待复审 |
 
 [平台记录](reports/biren.md) · [原始证据](reports/biren_evidence/)

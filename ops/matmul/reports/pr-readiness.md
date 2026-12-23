@@ -10,8 +10,8 @@
 |---|---|---|
 | [#82 注册和证据](https://github.com/FLAG-OP/FlagOS-OP/pull/82#issuecomment-7580281930) | `aad2b5b` 恢复双键和正确 VJP，见[真实 CPU dispatcher 矩阵](biren_evidence/pr82/validation.json)及下表 | 昇腾 NPU、P800 和 PPU 整合后硬件回归 |
 | [#82 来源与回贴](https://github.com/FLAG-OP/FlagOS-OP/pull/82#issuecomment-7696532419) | [三条来源](../MERGE.md)，`1764604` 的 PPU、P800、Biren、MLU 注册和隔离回归 | 最终 SHA 的 CI 和维护者复审 |
-| [#58 平台交付](https://github.com/FLAG-OP/FlagOS-OP/pull/58#issuecomment-7431375929) | [两路 144 组与三层](biren.md)，[48 项全量及定向复测](biren_evidence/pr82/perf.md) | 完整性能 WARN。真实生成的原生稳定性未通过，A1 C2 PENDING |
-| [#58 接口](https://github.com/FLAG-OP/FlagOS-OP/pull/58#issuecomment-7431473202) | `platform`、`impl` 和旧 `backend="torch"` 路由及冲突检查，保留厂商版本识别 | 真实引擎和整合 CI 待复审 |
+| [#58 平台交付](https://github.com/FLAG-OP/FlagOS-OP/pull/58#issuecomment-7431375929) | [两路 144 组与三层](biren.md)，[48 项全量及定向复测](biren_evidence/pr82/perf.md) | 完整性能 1 WARN。[真实 C2](biren_evidence/pr82/c2.json) 有效命中 48 次，待复审 |
+| [#58 接口](https://github.com/FLAG-OP/FlagOS-OP/pull/58#issuecomment-7431473202) | `platform`、`impl` 和旧 `backend="torch"` 路由及冲突检查，保留厂商版本识别 | `be8fffb` 三组引擎的布局适配与证据待复审 |
 
 键顺序为 PrivateUse1、AutogradPrivateUse1。Windows CPU torch 2.8.0 下仅模拟设备可用性，
 基键及公共默认入口从 00→10→00 修复到 00→11→00，Autograd 入口保持 00→11→00。
@@ -21,7 +21,7 @@
 |---|---|---|
 | [#35 最终验证](https://github.com/FLAG-OP/FlagOS-OP/blob/5558fb6b5b64d8a7d508d28b3fe749b6243ff8d9/ops/matmul/reports/final_validation_p800-kunlunxin-gems5.json) | 4/9，含专属 kernel、输入规格、公共性能脚本 | 注册、shape、op_level、bench_perf 和 perf_common 变化。10 OK 沿用历史 |
 | [#35 C2](e2e_vllm_c2_p800-kunlunxin-gems5.json) | 2/9，专属 kernel 与 triton_level | 注册、shape、模型准备、两个 runner 和两个注入文件均有差异 |
-| [#82 复验](e2e_vllm_c2_p800-kunlunxin-gems5_pr82.json) | `12442ab` 为 15/16，本阶段为 11/16，含 shape、P800 kernel 和两处公共注入 | register、Biren/MLU 后端、real_model 及 runner 变化，另有 op_level 变动。CPU 重放 2335/2336 两个 worker 各 12 次，未重跑 P800 |
+| [#82 复验](e2e_vllm_c2_p800-kunlunxin-gems5_pr82.json) | `12442ab` 为 15/16，`e4aabc5` 为 11/16，`be8fffb` 为 10/16，含 shape、P800 kernel 和两处公共注入 | register、Biren/MLU 后端、real_model、runner 和模型准备脚本变化（新增可选 head_dim，默认值不变），另有 op_level 变动。CPU 重放 2335/2336 两个 worker 各 12 次，未重跑 P800 |
 
 从仓库根目录运行 `python3 ops/matmul/test/compatibility.py` 和
 `python3 ops/matmul/example.py cpu`。具备对应设备时再执行以下命令，分别核对

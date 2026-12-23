@@ -134,4 +134,4 @@ images:
     flagos_op_relation: version-aligned
     notes:
       - Contains vLLM 0.21.0 and torch_br 1.8.7.20800+br1xx.
-      - Engine baseline/injected generation infrastructure was exercised, but vendor SUPARMSNorm and dummy-sampler initialization paths currently block valid matmul C2 evidence.
+      - Matmul Gemma3n BF16 TP=1 passed the engine checks with process-local layout adapters. See ops/matmul/reports/biren.md for the exact scope and remaining review.

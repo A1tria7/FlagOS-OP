@@ -20,6 +20,13 @@
 | PPU 历史结果 | 8 形态×3 dtype 5e-2 rel 内；132 TFLOPS；分形态反向 grad diff=0 |
 | PPU 历史验证 | 三层全绿 + 黄金 native: matmul: native @ cuda:6 30 / 30 PASS, worst=7.692e-03 + framework 消费取证（2026-11-25/26） |
 
+壁仞 `biren-c2-vllm` 的固定 Gemma3n 在单卡真实生成中取得 48 次有效模型命中，待复审。
+在仓库根目录用 CPU [复算三跑证据](reports/biren_evidence/pr82/c2.json) 并验证 16 个反例。
+
+```bash
+python3 ops/matmul/test/biren_replay.py ops/matmul/reports/biren_evidence/pr82/brc205.zip --negative
+```
+
 ## 快速开始
 
 ```bash
@@ -54,4 +61,4 @@ TP=2 复测命令见 [P800 专项报告](reports/p800-kunlunxin.md)。
 
 ### PR #82 平台复验
 
-[注册兼容与证据归属](reports/pr-readiness.md) · [壁仞 C1、48 项复测和 C2 边界](reports/biren.md) · [寒武纪分版记录](reports/cambricon.md)
+[注册兼容与证据归属](reports/pr-readiness.md) · [壁仞 C1、48 项复测和 C2 复现](reports/biren.md) · [寒武纪分版记录](reports/cambricon.md)

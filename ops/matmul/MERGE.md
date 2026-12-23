@@ -34,7 +34,7 @@ P800 Triton GEMM、XMLIR 守卫、动态 K 和矩阵轴零 stride 处理留在
 |---|---|---|---|
 | #35 `4df994d`、`5558fb6` | 形状规则、解析反向、P800 Triton | 原 216 组黄金、10 OK，#82 历史 24 次引擎命中 | CPU 选键和离线重放通过。当前公共代码需 P800 重跑 |
 | #53 `3307324`、`d93d6d6` | MLU590 Triton 和 PrivateUse1 推理 | 旧 144 组，[v02 三路 216 组](reports/cambricon.md) | `d3c8045` 设备上下文、性能与独立引擎工具。候选全量回执与 C2 待核 |
-| #58 `c6c17ea`、`4e7a2bf` | SUPA 原生组合、布局处理、7 形状 smoke、设备与性能入口 | [历史 96/96](reports/biren_evidence/biren_evidence/)、11 月 48 条基线 | `1764604` 兼容 torch、优化单矩阵，直调及 A1 各 144/144，完整性能 47 OK、1 WARN。[真实 C2 待验](reports/biren.md) |
+| #58 `c6c17ea`、`4e7a2bf` | SUPA 原生组合、布局处理、7 形状 smoke、设备与性能入口 | [历史 96/96](reports/biren_evidence/biren_evidence/)、11 月 48 条基线 | `1764604` 兼容 torch、优化单矩阵，直调及 A1 各 144/144，完整性能 47 OK、1 WARN。`be8fffb` [单卡真实 C2](reports/biren.md) 取得 48 次有效命中，待复审 |
 
 `d93d6d6` 归属 #53。各平台的证据边界和复验命令见[自查表](reports/pr-readiness.md)。
 
