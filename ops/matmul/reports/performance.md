@@ -204,6 +204,51 @@ Triton 和 A1。每条路径预热 20 次、采样 100 次，表中为中位延�
 
 ## 寒武纪 MLU590
 
+### 2026-12-23 独立复测
+
+固定 12 个非空形状 × 3 种 dtype × 前反向。每个实现 72 条，每用例在独立子进程运行。
+父进程在启动子进程前检查 MLU 未初始化。每项先对拍，使用 `common.perf.bench`
+预热 20 次、正式 100 次，计时前后同步。反向计算 dA 和 dB，不计前向。
+计时含 `perf_common.py` 对非空结果的标量读取，不能按纯 kernel 时间解释。
+三模式探针在另一进程执行。
+
+| 输出 | 对照 | OK | WARN | FAIL | NEW |
+|---|---|---:|---:|---:|---:|
+| `perf02/historical.md` | [归档](cambricon_evidence/perf/baselines/mlu590.json) | 72 | 0 | 0 | 72 |
+| `perf02/within.md` | `perf01/records/candidate/mlu590.json` | 143 | 1 | 0 | 0 |
+| `warn01/within.md` | 同一候选参考，定向复测 | 2 | 0 | 0 | 0 |
+
+归档基于 torch 2.10.0，包含 72 条 native 和 72 条 triton。即便形状、dtype、
+方向相同，当前 backend 与历史 triton 也没有同名 ID。当前 `kernel/triton_level.py`
+是 P800 兼容导出，不能借用该入口或改名匹配历史 MLU 实现。历史比较的 72 OK
+均来自额外测量的 native，软件栈有差异。**自研 72 条仍为 NEW**。
+
+同栈唯一 WARN 为 `matrix_tail.float32.backward.native`，从 0.162 ms 到 0.205 ms，
+增加 26.9%。按项目阈值，超过 20% 为 WARN，超过 30% 为 FAIL。新进程复测
+native 0.161301 ms（−0.2%），backend 0.403773 ms（−0.7%）。这对输入上自研耗时
+约为原生的 2.50 倍。参考采集期间观察到其他进程短时使用同卡，不能据此确定
+波动原因，保留首轮 WARN。候选参考只用于同栈复现，尚无批准的 backend 基线。
+FlagGems 横向、微算子分发及 vLLM 整段生成的门禁均不从本表推导。
+
+在仓库根目录运行，`REF` 与 `NEW` 为两个不同的新目录。比较时显式指定归档和候选，
+每次读取同一份新记录，避免写入公共基线。
+
+```bash
+python3 ops/matmul/script/perf_mlu590.py --out "$REF" --reference
+python3 ops/matmul/script/perf_mlu590.py --out "$NEW"
+archive=ops/matmul/reports/cambricon_evidence/perf/baselines/mlu590.json
+for source in historical within; do
+  base="$archive"
+  if [ "$source" = within ]; then base="$REF/candidate/mlu590.json"; fi
+  python3 -c 'import sys,runpy,pathlib; from common import perf; perf.RUN_DIR=pathlib.Path(sys.argv.pop(1)); runpy.run_path("scripts/perf_compare.py",run_name="__main__")' \
+    "$NEW" --device mlu590 --baseline "$base" --out "$NEW/$source.md"
+done
+```
+
+[精简结果](cambricon_evidence/mlu590_pr82.json) · [环境与版本](cambricon.md)
+
+### 2026-11-11 兼容性基线
+
 兼容性环境建立 12 个非空 shape × FP32/FP16/BF16 × 前后向 ×
 自研/原生，共 144 条独立进程记录：
 
@@ -216,9 +261,11 @@ Triton 和 A1。每条路径预热 20 次、采样 100 次，表中为中位延�
 | bfloat16 | 前向 | 0.235–0.307 | 0.041–0.099 | 5.14x |
 | bfloat16 | 反向 | 0.480–0.700 | 0.174–0.306 | 2.45x |
 
-该记录是兼容性基线，锁定环境和独立复跑仍待完成。
+该历史记录保留当时的兼容性基线口径。
 
 ## 壁仞 Biren166M
+
+2026-12-23 对原 48 条独立复测，首轮 2 FAIL、13 WARN。优化后 47 OK、1 WARN，3 轮定向复测均通过。[六轮对照](biren_evidence/pr82/perf.md) 保留全部首轮值。以下为历史汇总。
 
 原 C1 环境建立 12 个非空 shape × FP32/BF16 × 前后向，共 48 条初始记录。
 BF16 `63×127 @ 127×65` 的 native / direct / A1 中位数为

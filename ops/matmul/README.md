@@ -4,6 +4,11 @@
 > 平台实测覆盖 thead-ppu、p800-kunlunxin-gems5、mlu590 与 biren。
 > 各平台证据范围见 REPORT。
 
+[MLU590 复验记录](reports/cambricon.md) · [精简证据](reports/cambricon_evidence/mlu590_pr82.json)
+
+寒武纪现有证据为 C1。设备上下文调整前，直调、A1、原生各通过 216 组黄金和双输入梯度检查。
+候选后端已核实三模式派发。正式 C2 与当前版本全量结果待核对。
+
 ## 一页看全
 
 | 项 | 值 |
@@ -27,7 +32,8 @@ python3 example.py biren                            # Biren 三层
 python3 script/gen_golden.py --device cpu          # 黄金生成
 python3 script/check_accuracy.py --impl native --device cuda:6
 python3 script/check_accuracy.py --impl a1-triton --profile p800-kunlunxin-gems5
-python3 script/check_accuracy.py --impl backend --profile mlu590
+python3 script/check_accuracy.py --impl backend --profile mlu590 --golden "$GOLDEN"
+python3 script/check_accuracy.py --impl a1-backend --profile mlu590 --golden "$GOLDEN"
 python3 script/check_accuracy.py --impl a1-backend --profile biren \
   --dtype float32 --dtype bfloat16
 python3 script/bench_perf.py --device cuda:6 --json-out reports/perf.json
@@ -45,3 +51,7 @@ P800 默认从 `AutogradCUDA` 注册，并为 `inference_mode` 附加 `CUDA`。
 在仓库根目录运行 `python3 ops/matmul/example.py cpu` 可检查注册生命周期和
 C2 审计逻辑。设备上的逐键命中、实际 Triton 启动、五种黄金入口和 Gemma3n
 TP=2 复测命令见 [P800 专项报告](reports/p800-kunlunxin.md)。
+
+### PR #82 平台复验
+
+[注册兼容与证据归属](reports/pr-readiness.md) · [壁仞 C1、48 项复测和 C2 边界](reports/biren.md) · [寒武纪分版记录](reports/cambricon.md)

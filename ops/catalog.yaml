@@ -37,7 +37,7 @@ platform_families:
   cambricon:
     display_name: 寒武纪
     status: partial
-    current_profiles: [cambricon, mlu590]
+    current_profiles: [cambricon, mlu590, cambricon-matmul-c2]
     roadmap_note: 覆盖注意力、embedding 和基础 ATen 算子族。
   kunlunxin:
     display_name: 昆仑芯
@@ -788,7 +788,7 @@ operators:
     purpose: aten::matmul（台账 41,595 次/285 模型; 公共骨架, PPU 首交付）。
     key_result: PPU 8 形态×3 dtype 5e-2 rel 内、132 TFLOPS、分形态反向 grad diff=0。
       P800 Triton 216 组黄金通过，真实引擎 24 次模型前向命中。
-      Ascend910 30/30、MLU 兼容性 144/144；Biren 支持 dtype 144/144，三层 C1 通过。
+      Ascend910 30/30、MLU v02 三路各 216/216，候选三模式零回退。Biren 直调及 A1 各 144/144，三层通过，48 项性能 47 OK、1 WARN。
     evidence: C2
     evidence_basis: "C1 口径: 三层测试 + mini consumer 双跑（thead-ppu dev 栈,
       2026-11-25/26）。C2-routing-boundary 口径: 真实 vLLM EngineCore
@@ -802,6 +802,8 @@ operators:
       逐算子命中与断言见路径。p800-kunlunxin-gems5 的 vLLM Gemma3n TP=2
       实测模型前向命中及输出对拍，待审阅。"
     evidence_paths:
+      - ops/matmul/reports/cambricon.md
+      - ops/matmul/reports/cambricon_evidence/mlu590_pr82.json
       - ops/matmul/reports/e2e_vllm_c2_thead-ppu-c2.json
       - probes/ascend910_dense_p0_report.md
       - probes/out/ascend910_dense_p0_probe.json
@@ -852,15 +854,19 @@ operators:
             status: complete-pending-review
             report: ops/matmul/reports/e2e_vllm_c2_p800-kunlunxin-gems5.json
       cambricon:
-        profiles: [mlu590]
+        profiles: [mlu590, cambricon-matmul-c2]
         implementation: Triton dot + 解析反向，AutogradPrivateUse1 / PrivateUse1
         evidence:
           - profile: mlu590
             level: C1
-            basis: 兼容性环境直调/A1 各 144/144，op/framework 与 144 条初始性能通过；
-              锁定环境与独立性能复跑待完成。
+            basis: 2026-12-23 设备上下文调整前的 v02 直调、A1、原生各 216/216，
+              三层通过，BF16 mini-attention 命中 12 次。候选三模式零回退，全量回执待核。
             consumer: mini-consumer
-            status: compatibility-pass
+            status: complete-pending-review
+            report: ops/matmul/reports/cambricon.md
+          - profile: cambricon-matmul-c2
+            level: C0
+            basis: 独立栈已实测 Gemma3n 生成及模型内 Matmul 调用，正式三跑、性能与离线验收结果待核。
             report: ops/matmul/reports/cambricon.md
       biren:
         profiles: [biren, biren-c2-vllm]
@@ -876,7 +882,7 @@ operators:
           - profile: biren-c2-vllm
             level: C1
             basis: 在 torch_br 1.8.7 的 C2 镜像完成支持 dtype 直调/A1 144/144
-              交叉复验；真实 vLLM 生成阶段尚无有效 matmul 命中，C2 保持 PENDING。
+              交叉复验。Gemma3n 原生重跑不稳定，生成窗口注入待验，C2 PENDING。
             consumer: vllm-enginecore
             status: compatibility-pass
             report: ops/matmul/reports/biren.md

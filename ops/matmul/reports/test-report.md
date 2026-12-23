@@ -55,6 +55,20 @@ CUDA 单独注册在 grad 下能够拦截前向，反向在原生
 
 ## 寒武纪 MLU590
 
+### 2026-12-23 复验
+
+| 版本 | 测项 | 实际结果 |
+|---|---|---|
+| v02 | 黄金 | backend、A1、native 各 216/216，均验证输出和双输入梯度 |
+| v02 | Kernel、Op、Framework | 72 项及哨兵通过，三模式命中，BF16 mini-attention 12 次调用 |
+| v04 | grad / no_grad / inference_mode | 注册各 1 次，后端与 Triton 均为 3/1/1 次，回退均为零，CPU 隔离与注销通过 |
+| v04、v05 | 独立性能 | 首轮 1 WARN、0 FAIL，定向复测 2 OK。正式自研归档为 72 NEW |
+| 独立 C2 环境 | 真实引擎 | 原生和注入已各自生成并观察到目标消费，正式三跑与离线验收待核 |
+
+[原始路径与快照](cambricon.md) · [精简记录](cambricon_evidence/mlu590_pr82.json)
+
+### 2026-11-11 历史兼容性结果
+
 | 层 | 结果 |
 |---|---|
 | kernel | 兼容性环境 144/144 |
@@ -66,6 +80,8 @@ CUDA 单独注册在 grad 下能够拦截前向，反向在原生
 详见 [cambricon.md](cambricon.md)。
 
 ## 壁仞 Biren166M
+
+2026-12-23 优化后复验通过三层、直调和 A1 各 144 组。三模式二维后端调用 3/1/1，注销恢复。C2 原生重跑不一致，见[实机报告](biren.md)。
 
 2026-12-09 在新 `kernel/backends/biren.py` 结构上复跑：
 

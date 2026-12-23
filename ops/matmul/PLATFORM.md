@@ -69,14 +69,13 @@
 
 | 绑定项 | 实现与边界 |
 |---|---|
-| 后端 | `kernel/backends/mlu590.py` 复用公共 Triton dot |
-| runtime | `torch_mlu`，profile 设备 `mlu:0` |
-| 注册 key | `AutogradPrivateUse1`；推理注册 `PrivateUse1` |
+| 后端 | `kernel/backends/mlu590.py` 使用 Triton dot 与公共解析反向，候选使用 `torch.mlu.device` |
+| runtime | `torch_mlu`，单卡可见，逻辑设备 `mlu:0` |
+| 实际派发 | grad/no_grad 为 `AutogradPrivateUse1`，inference_mode 为 `PrivateUse1` |
 | 输入 | 同设备、同 dtype 的 FP32/FP16/BF16，含向量、广播、零 K、空 shape |
-| 精度 | 兼容性环境直调/A1 各 144/144，A1 命中 144 次 |
-| 三层 | kernel/op/framework 兼容性通过 |
-| 性能 | 144/144 初始记录；锁定环境和独立复跑待完成 |
-| 限制 | 当前共享容器版本低于 `configs/env/mlu590.lock.yaml` |
+| 精度与三层 | v02 直调、A1、原生各 216/216，三层通过。v04 候选三模式启动 3/1/1 次，回退均为 0 |
+| 性能 | 同栈 143 OK、1 WARN，定向复测 2 OK。历史归档缺少 72 条 backend ID |
+| 环境差异 | 算子软件匹配 mlu590 锁，驱动与 CNMON 为 6.5.52。独立 cambricon-matmul-c2 环境的真实生成已试跑，C2 待核 |
 
 [平台记录](reports/cambricon.md) · [原始证据](reports/cambricon_evidence/)
 
@@ -91,10 +90,10 @@
 | 反向 | 公共形状规则 + Biren 零 stride 梯度连续化 |
 | 精度 | 统一黄金支持 dtype 直调/A1 各 144/144，A1 命中 144 次 |
 | 三层 | kernel 48/48，op 三模式各 1，framework 两次 matmul 命中 |
-| 性能 | 独立复跑 48/48；最终 0 FAIL / 13 WARN / 0 NEW |
+| 性能 | 12 月 23 日完整复采 47 OK / 1 WARN / 0 FAIL / 0 NEW，定向 3 轮均 OK |
 | FP16 | BR10x 明确不支持 |
 | Triton | 3.6 已安装，但无可用 Biren driver |
 | FlagGems | 未安装 |
-| C2 | vLLM EngineCore 已启动并完成过 Llama baseline/injected 逐位生成；目标模型 matmul 注入受 vendor runtime 阻塞，仍为 PENDING |
+| C2 | Gemma3n 原生重跑不稳定。真实引擎已生成，尚无通过验收的注入证据，PENDING |
 
 [平台记录](reports/biren.md) · [原始证据](reports/biren_evidence/)

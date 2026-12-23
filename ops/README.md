@@ -36,7 +36,7 @@ grep -rl my_op . | xargs sed -i 's/my_op/<你的算子名>/g'
 | 目标平台 | 当前状态 | 已登记算子 | 当前 profile / 型号 |
 |---|---|---:|---|
 | 华为昇腾（`ascend`） | 部分交付 | 12 | `ascend910` · `ascend910-c2-vllm` |
-| 寒武纪（`cambricon`） | 部分交付 | 17 | `cambricon` · `mlu590` |
+| 寒武纪（`cambricon`） | 部分交付 | 17 | `cambricon` · `mlu590` · `cambricon-matmul-c2` |
 | 昆仑芯（`kunlunxin`） | 部分交付 | 25 | `p800-kunlunxin` · `p800-kunlunxin-gems5` |
 | 平头哥（`thead`） | 部分交付 | 11 | `thead-ppu` · `thead-ppu-c2` |
 | 燧原 GCU（`enflame`） | 规划中 | 0 | 计划覆盖：GCU300 / GCU400 / GCU410 |
@@ -117,7 +117,7 @@ grep -rl my_op . | xargs sed -i 's/my_op/<你的算子名>/g'
 | [linear](linear/) | aten::linear（affine 变换, 台账调用 74,944 次/427 模型）。 | A1 · native 委托 | C2（ascend910-c2-vllm · thead-ppu-c2） / C1（thead-ppu · p800-kunlunxin-gems5） | PPU 原生复用 err 0.0/1.5e-5；TFLOPS 133（4096³ fp16）；p800 原生复用 fp16 rel 3.8e-4；F.linear 落点 hydrax（routing boundary 记录） |
 | [layer_norm](layer_norm/) | aten::layer_norm 公开 API（台账 13,668 次/325 模型）。 | A1 · native 委托 | C2（ascend910-c2-vllm · thead-ppu-c2） / C1（thead-ppu · p800-kunlunxin-gems5） | PPU 原生复用 fp16 err=0.0；1.75 TB/s；p800 原生复用 fp16 3.7e-4；大均值偏移边界登记 + opt-in 稳定路径 |
 | [native_layer_norm](native_layer_norm/) | aten::native_layer_norm 原语（台账 13,593 次; 与 layer_norm 配对验证）。 | A1 · native 委托 | C2（thead-ppu-c2） / C2-routing-boundary（ascend910-c2-vllm） / C1（thead-ppu · p800-kunlunxin-gems5） | 3 返回值对拍；mean/rstd keepdim 形状平台分化如实登记；p800 三返回值 keepdim+fp32 契约；精度同 layer_norm |
-| [matmul](matmul/) | aten::matmul（台账 41,595 次/285 模型; 公共骨架, PPU 首交付）。 | A1 · Ascend 组合 / PPU native / P800+MLU Triton / Biren native | C2（p800-kunlunxin-gems5） / C2-routing-boundary（ascend910-c2-vllm · thead-ppu-c2） / C1（thead-ppu · mlu590 · biren · biren-c2-vllm） | PPU 8 形态×3 dtype 5e-2 rel 内、132 TFLOPS、分形态反向 grad diff=0。 P800 Triton 216 组黄金通过，真实引擎 24 次模型前向命中。 Ascend910 30/30、MLU 兼容性 144/144；Biren 支持 dtype 144/144，三层 C1 通过。 |
+| [matmul](matmul/) | aten::matmul（台账 41,595 次/285 模型; 公共骨架, PPU 首交付）。 | A1 · Ascend 组合 / PPU native / P800+MLU Triton / Biren native | C2（p800-kunlunxin-gems5） / C2-routing-boundary（ascend910-c2-vllm · thead-ppu-c2） / C1（thead-ppu · mlu590 · biren · biren-c2-vllm） / C0（cambricon-matmul-c2） | PPU 8 形态×3 dtype 5e-2 rel 内、132 TFLOPS、分形态反向 grad diff=0。 P800 Triton 216 组黄金通过，真实引擎 24 次模型前向命中。 Ascend910 30/30、MLU v02 三路各 216/216，候选三模式零回退。Biren 直调及 A1 各 144/144，三层通过，48 项性能 47 OK、1 WARN。 |
 | [softmax](softmax/) | aten::softmax 公开 API（台账 1,598 次/109 模型）。 | A1 · native 委托 | C2-routing-boundary（ascend910-c2-vllm · thead-ppu-c2） / C1（thead-ppu · p800-kunlunxin-gems5） | 公开 API err=0.0；重载集 int/Dimname/int_out（无 int_dtype）绑定结论；p800 原生复用 fp16 2.4e-4；FlagGems softmax 崩溃（719）不路由 |
 | [_softmax](_softmax/) | aten::_softmax 私有原语（与 softmax 配对; h2f 边界取证）。 | A1 · native 委托 | C2-routing-boundary（ascend910-c2-vllm · thead-ppu-c2） / C1（thead-ppu · p800-kunlunxin-gems5） | err=0.0；h2f 仅 Half（平台边界）, 其余 dtype fp32 域回退；p800 原生复用；h2f 三 dtype 原生可用（与 thead-ppu 仅 Half 不同） |
 | [gelu](gelu/) | aten::gelu（none/tanh 双模式及反向，含 FlagFix #5867 迁移记录）。 | A1 · native 委托（FlagGems 修复实现复用; 双键注册） / A1 · Triton（自研生产路径） / A1 · native 委托（默认, 实测划定; Triton opt-in） | C2（ascend910-c2-vllm · thead-ppu-c2） / C1（thead-ppu · p800-kunlunxin-gems5） | 平头哥自研 Triton 为原生的 1.088 倍（2.05 TB/s），解析反向 err<1e-5，恒等消费 8 次。P800 默认 native，24 组均快于自研 Triton。三路比较中 native 最快 21 组，FlagGems 最快 3 组。FlagGems tanh 饱和时可产生 NaN。自研 Triton 已迁移 FlagFix 修复，可显式启用。 |

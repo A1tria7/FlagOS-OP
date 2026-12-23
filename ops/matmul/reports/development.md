@@ -59,6 +59,22 @@ kernel，使用公共 shape 处理与显式一阶反向。PPU 和 P800 共享 CP
 `register_a1` 同时保留主线 `platform=`、旧 `backend=` 和新的 `impl=`
 调用，避免破坏 P800/PPU 已有入口。
 
+### MLU590 设备上下文与引擎适配
+
+v02 通过全量黄金后，v04 将 MLU 后端设备守卫从 FlagGems 提供的
+`torch_device_fn.device` 切换到 `torch.mlu.device`，避免在 EngineCore 首个前向中
+引入整套 FlagGems。Triton dot、梯度归约和公共注册策略保持不变。已用独立的
+[派发测试](../test/mlu_dispatch.py) 验证候选真实双键、启动次数及注销。
+
+独立 C2 栈中，Transformers 5.11 校验 Gemma3n 的整数窗口，MLU 分支保留原值。
+厂商融合 RMSNorm 要求末维连续，三个进程组统一应用布局处理。调用来自实际
+`AltUp.predict` 和 logits 计算。两次调试的首个错误分别见 `engine01` 和 `engine02`。
+[平台报告](cambricon.md) 区分试跑与正式验收。
+
+### Biren166M
+
+2026-12-23 单矩阵路径跳过批量广播与切片，批量路径保留。独立复验见[平台记录](biren.md)。
+
 壁仞最初 7-shape smoke 已扩展到统一 24-shape 规格，支持 FP32/BF16
 144/144；C2 工具链路已建立，但当前 `torch_br 1.8` vLLM 镜像存在
 `SUPARMSNorm`/dummy sampler/设备初始化问题，目标模型 matmul 消费尚未通过。

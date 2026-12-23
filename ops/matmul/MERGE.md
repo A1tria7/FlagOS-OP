@@ -22,11 +22,21 @@ P800 Triton GEMM、XMLIR 守卫、动态 K 和矩阵轴零 stride 处理留在
 [#82 复审](https://github.com/FLAG-OP/FlagOS-OP/pull/82#issuecomment-7696532419)
 仅补齐 P800 逐键断言、生成期路由审计及版本追踪。注册与审计复用
 `register.inference_key_for_backend`，不移入旧分支的私有注入。
-[#35 最终验证 JSON](https://github.com/A1tria7/FlagOS-OP/blob/5558fb6b5b64d8a7d508d28b3fe749b6243ff8d9/ops/matmul/reports/final_validation_p800-kunlunxin-gems5.json)
+[#35 最终验证 JSON](https://github.com/FLAG-OP/FlagOS-OP/blob/5558fb6b5b64d8a7d508d28b3fe749b6243ff8d9/ops/matmul/reports/final_validation_p800-kunlunxin-gems5.json)
 用于历史对照。源码差异与新实测见 [P800 专项报告](reports/p800-kunlunxin.md)。
 
-后续分别核验昇腾双键兼容、平头哥整合回归及寒武纪、壁仞各自的验收项。
-本阶段不改变这些平台的结论。
+## #82 统一承接表 · 2026-12-23
+
+不整支合入历史 PR。上游基准 `79f1af2` 保留平头哥、#78 及公共厂商版本识别。
+`aad2b5b` 恢复昇腾从任一入口注册双键。显式单键、推理直调和训练反向分别验证。
+
+| 来源 | 已迁入 | 沿用证据 | 本轮修订及待复验 |
+|---|---|---|---|
+| #35 `4df994d`、`5558fb6` | 形状规则、解析反向、P800 Triton | 原 216 组黄金、10 OK，#82 历史 24 次引擎命中 | CPU 选键和离线重放通过。当前公共代码需 P800 重跑 |
+| #53 `3307324`、`d93d6d6` | MLU590 Triton 和 PrivateUse1 推理 | 旧 144 组，[v02 三路 216 组](reports/cambricon.md) | `d3c8045` 设备上下文、性能与独立引擎工具。候选全量回执与 C2 待核 |
+| #58 `c6c17ea`、`4e7a2bf` | SUPA 原生组合、布局处理、7 形状 smoke、设备与性能入口 | [历史 96/96](reports/biren_evidence/biren_evidence/)、11 月 48 条基线 | `1764604` 兼容 torch、优化单矩阵，直调及 A1 各 144/144，完整性能 47 OK、1 WARN。[真实 C2 待验](reports/biren.md) |
+
+`d93d6d6` 归属 #53。各平台的证据边界和复验命令见[自查表](reports/pr-readiness.md)。
 
 ## #35、#53、#58 原承接顺序与验收职责
 

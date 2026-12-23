@@ -10,7 +10,7 @@ Biren166M，以及主线 thead-ppu。每个平台独立验收；一个平台的�
 |---|---|---|---|---|
 | 华为昇腾910 | A1 | `kernel/backends/ascend910.py` | dot/mv/mm/bmm 分形态组合 | C2-routing-boundary |
 | 昆仑芯 P800 | A1 | `kernel/backends/p800_kunlunxin.py` | Triton 矩阵乘与解析反向 | #35 已认可，#82 已复验待审阅 |
-| 寒武纪 MLU590 | A1 | `kernel/backends/mlu590.py` | MLU Triton 与解析反向 | C1 兼容性 |
+| 寒武纪 MLU590 | A1 | `kernel/backends/mlu590.py` | MLU Triton 与解析反向 | C1，候选全量回执待核 |
 | 壁仞 Biren166M | A1 | `kernel/backends/biren.py` | SUPA 厂商矩阵乘与组合反向 | C1 支持 dtype 通过；C2 PENDING |
 | 平头哥 thead-ppu | A1 | `kernel/backends/thead_ppu.py` | 原生委托与分形态反向 | C2-routing-boundary |
 
@@ -23,8 +23,8 @@ Biren166M，以及主线 thead-ppu。每个平台独立验收；一个平台的�
 |---|---|---|---|---|---|
 | 华为昇腾910 | FP32 / FP16 / BF16 | 30/30 | PASS | 路由边界证据 | C2-routing-boundary；待审阅 |
 | 昆仑芯 P800 | FP32 / FP16 / BF16 | 216/216 | PASS | 生成阶段命中 24 次 | #82 工作区 C2 实测通过，待复审 |
-| 寒武纪 MLU590 | FP32 / FP16 / BF16 | 兼容性环境 144/144 | PASS | 未做 | C1 兼容性；锁定环境待复验 |
-| 壁仞 Biren166M | FP32 / BF16 | 144/144 | PASS | 厂商运行时阻塞 | C1 支持 dtype 完整通过；C2 PENDING |
+| 寒武纪 MLU590 | FP32 / FP16 / BF16 | v02 三路各 216/216 | v02 PASS | 已试跑 | C1，正式 C2 待核 |
+| 壁仞 Biren166M | FP32 / BF16 | 144/144 | PASS | 原生生成不稳定 | C1 支持 dtype 完整通过；C2 PENDING |
 | thead-ppu | FP32 / FP16 / BF16 | 主线骨架 | PASS | 路由边界证据 | C2-routing-boundary |
 
 重要口径：
@@ -32,9 +32,9 @@ Biren166M，以及主线 thead-ppu。每个平台独立验收；一个平台的�
 - P800 已有真实 vLLM `baseline / repeat / injected` 三轮生成证据；
   `injected` 在 worker 模型前向实际命中 matmul 24 次。当前只差维护者
   审阅，不再登记为“未做 C2”。
-- MLU590 的功能、反向、三层和初始性能来自兼容性容器。迁移后的
-  `kernel/backends/mlu590.py` 尚未在 MLU 真机复跑，测试容器版本也
-  低于环境锁，因此不能写为锁定环境正式 PASS。
+- MLU590 的完整 C1 对应设备上下文调整前的后端。候选后端已核实双键、
+  三模式、实际 Triton 启动与独立性能，验收范围见下文。
+
 - Biren166M 的 FP32/BF16 功能、前向、双输入梯度、三层和性能初始记录
   已完成。C2 因厂商 vLLM 路由/运行时阻塞，仍为 PENDING；不把 C1
   写成完整平台验收。
@@ -78,23 +78,17 @@ Biren166M，以及主线 thead-ppu。每个平台独立验收；一个平台的�
 
 ### 3.2 寒武纪 MLU590
 
-MLU 使用 `kernel/backends/mlu590.py` 复用统一 Triton dot 主体；
-`AutogradPrivateUse1` 负责训练反向，`PrivateUse1` 覆盖推理派发。
-
-| 项目 | 结果 |
+| 证据范围 | 结果 |
 |---|---|
-| 环境 | 2026-11-11，兼容性容器 `mlu-baseline` |
-| dtype | FP32 / FP16 / BF16 |
-| 统一黄金 | Triton 直调与 A1 各 144/144；A1 命中 144 次 |
-| 最坏误差 | 前向 `6.26e-3`；反向 `7.41e-3` |
-| kernel / op / framework | PASS；framework 命中 2 次 |
-| op 模式 | `grad`、`no_grad`、`inference_mode` 均实际命中 |
-| 性能 | 144/144 初始记录，0 跳过 |
+| 算子环境 | mlu590 软件包检查通过，驱动 6.5.52 与锁中 6.2.29 有差异 |
+| v02 黄金 | 直调、A1、原生各 216/216，均含输出、dA、dB。最坏误差依次为 0.007752、0.007752、0.007407 |
+| v02 三层 | Kernel 72 项与哨兵通过，Op 覆盖三模式，BF16 mini-attention 12 次调用 |
+| v04 候选 | grad/no_grad 走 AutogradPrivateUse1，推理走 PrivateUse1。Triton 启动 3/1/1，均无回退 |
+| v04/v05 性能 | 同栈复跑 143 OK、1 WARN、0 FAIL，警告定向复测 2 OK。归档中 backend 为 72 NEW |
+| 独立引擎栈 | Gemma3n TP=1 已实际生成，观察到自然模型消费。正式三跑、性能及离线判定待核对 |
 
-当前测试容器的 PyTorch、torch_mlu、Triton 和 Python 版本低于
-`mlu590` 环境锁；新的公共 backend 结构也只在 CPU 兼容层和源码层完成
-迁移。锁定环境真机复跑和独立性能复跑仍为 PENDING。完整记录见
-[MLU590 报告](reports/cambricon.md)。
+[MLU590 报告](reports/cambricon.md) 收录软件版本、快照、命令与证据范围。
+2026-11-11 的 144 组历史兼容性数据另行保留。
 
 ### 3.3 壁仞 Biren166M
 
@@ -115,7 +109,7 @@ torch `2.8.0+cpu`、torch_br `1.11.0.20800+br1xx`。
 | Triton | C1 未安装；C2 的 3.6.0 没有可用 Biren backend |
 | FlagGems | 未安装 |
 | 真实 vLLM C2 | PENDING；未见生成阶段有效 matmul 命中 |
-| 48 条性能独立复跑 | 48/48 成功；首轮 1 FAIL，定向复测后 0 FAIL / 13 WARN / 0 NEW |
+| 48 条性能独立复跑 | 12 月 23 日优化后 47 OK、1 WARN，定向 3 轮均 OK |
 
 #### 反向与边界
 
@@ -125,10 +119,7 @@ torch `2.8.0+cpu`、torch_br `1.11.0.20800+br1xx`。
   由公共形状规则完成广播梯度归约。
 - BR10x 厂商栈自身不支持一维 matmul；公共层通过升维解决，不能把它
   写成厂商原生一维能力。
-- 真实 vLLM 已尝试 Llama、Gemma3n 和 GPT-2 路径。Llama 小模型曾完成
-  三轮逐位生成，但 injected 没有目标 matmul trace；Gemma3n 被
-  `SUPARMSNorm` 设备检查阻塞，GPT-2 被厂商 dummy sampler 阻塞。
-  这些失败不能算 C2 PASS。
+- 早期 Llama 零命中。12 月 23 日 Gemma3n 已生成，原生复跑不稳定，C2 PENDING。
 
 完整过程、版本、命令和边界见 [Biren 平台报告](reports/biren.md)；
 11 月历史原始结果见 [biren_evidence](reports/biren_evidence/)。
@@ -162,10 +153,10 @@ torch `2.8.0+cpu`、torch_br `1.11.0.20800+br1xx`。
 
 | 层级 | Ascend910 | P800 | MLU590 | Biren166M |
 |---|---|---|---|---|
-| kernel | PASS，30 组黄金 | PASS，72 组代表输入 | PASS，兼容性环境 144 组 | PASS，48 组统一子集 |
+| kernel | PASS，30 组黄金 | PASS，72 组代表输入 | v02 PASS，72 项及哨兵 | PASS，48 组统一子集 |
 | op / A1 | PASS，三模式命中 | PASS，三模式命中 | PASS，三模式命中 | PASS，三模式各 1 次命中 |
-| framework | PASS | PASS，mini-attention | PASS，2 次命中 | PASS，2 次命中 |
-| 统一黄金 | 30/30 | 216/216 | 144/144 | 144/144 |
+| framework | PASS | PASS，mini-attention | v02 PASS，12 次命中 | PASS，2 次命中 |
+| 统一黄金 | 30/30 | 216/216 | v02 各 216/216 | 144/144 |
 
 对应入口：
 
@@ -182,16 +173,13 @@ python ops/matmul/example.py <profile>
 
 - P800：#35 Gems 5 历史中央门禁 **10 OK / 0 WARN / 0 FAIL**，
   另有 144 条同口径 Native/Triton 横向数据。
-- MLU590：兼容性环境 144/144 初始记录；锁定环境独立复跑待做。
-- Biren166M：原 48 条基线保留；2026-12-09 独立复跑 48/48，
-  首轮 1 FAIL 经三次定向复测后，最终 **0 FAIL / 13 WARN / 0 NEW**。
+- MLU590 已完成两轮各 144 条独立采集和 WARN 定向复测。正式 backend 历史基线待评审。
+- Biren166M 保留原 48 条基线。12 月 23 日首轮 2 FAIL、13 WARN，优化后完整复采 47 OK、1 WARN，见[逐项记录](reports/biren_evidence/pr82/perf.md)。
 
 ## 六、尚未完成与后续
 
-1. MLU590 在锁定环境复跑新的 `kernel/backends/mlu590.py`，并独立
-   重采/比较 144 条性能记录。
-2. Biren166M 等待厂商修复 `torch_br 1.8 + vLLM` 的运行时问题后补
-   真实生成阶段 C2；当前保持 PENDING。
+1. MLU590 核对候选后端全量黄金与三层回执，复核 C2 三跑、计时和分片，补充 FlagGems 对照并提交基线评审。
+2. Biren166M 复核原生稳定性和生成阶段模型前向命中，C2 PENDING。
 3. Biren Triton backend 需要厂商提供可用驱动，FlagGems 需要先完成
    安装与共存验证。
 4. Biren FP16 需等待 BR11x 或后续 SDK 支持。

@@ -2,11 +2,64 @@
 
 <!-- tyf-2026-10-23-fix; tyf <tyanfeng@mail.ustc.edu.cn> -->
 
+## 2026-12-23 · #82 阶段提交
+
+<!-- tyf-2026-12-23-fix -->
+
+| 审阅 | 已交付 | 仍需复核 |
+|---|---|---|
+| [#82 注册和证据](https://github.com/FLAG-OP/FlagOS-OP/pull/82#issuecomment-7580281930) | `aad2b5b` 恢复双键和正确 VJP，见[真实 CPU dispatcher 矩阵](biren_evidence/pr82/validation.json)及下表 | 昇腾 NPU、P800 和 PPU 整合后硬件回归 |
+| [#82 来源与回贴](https://github.com/FLAG-OP/FlagOS-OP/pull/82#issuecomment-7696532419) | [三条来源](../MERGE.md)，`1764604` 的 PPU、P800、Biren、MLU 注册和隔离回归 | 最终 SHA 的 CI 和维护者复审 |
+| [#58 平台交付](https://github.com/FLAG-OP/FlagOS-OP/pull/58#issuecomment-7431375929) | [两路 144 组与三层](biren.md)，[48 项全量及定向复测](biren_evidence/pr82/perf.md) | 完整性能 WARN。真实生成的原生稳定性未通过，A1 C2 PENDING |
+| [#58 接口](https://github.com/FLAG-OP/FlagOS-OP/pull/58#issuecomment-7431473202) | `platform`、`impl` 和旧 `backend="torch"` 路由及冲突检查，保留厂商版本识别 | 真实引擎和整合 CI 待复审 |
+
+键顺序为 PrivateUse1、AutogradPrivateUse1。Windows CPU torch 2.8.0 下仅模拟设备可用性，
+基键及公共默认入口从 00→10→00 修复到 00→11→00，Autograd 入口保持 00→11→00。
+显式单键控制保留。各入口独立进程查询真实注册，销毁后恢复。未在 NPU 跑梯度。
+
+| P800 哈希范围 | 与本阶段文件一致 | 差异和复核 |
+|---|---|---|
+| [#35 最终验证](https://github.com/FLAG-OP/FlagOS-OP/blob/5558fb6b5b64d8a7d508d28b3fe749b6243ff8d9/ops/matmul/reports/final_validation_p800-kunlunxin-gems5.json) | 4/9，含专属 kernel、输入规格、公共性能脚本 | 注册、shape、op_level、bench_perf 和 perf_common 变化。10 OK 沿用历史 |
+| [#35 C2](e2e_vllm_c2_p800-kunlunxin-gems5.json) | 2/9，专属 kernel 与 triton_level | 注册、shape、模型准备、两个 runner 和两个注入文件均有差异 |
+| [#82 复验](e2e_vllm_c2_p800-kunlunxin-gems5_pr82.json) | `12442ab` 为 15/16，本阶段为 11/16，含 shape、P800 kernel 和两处公共注入 | register、Biren/MLU 后端、real_model 及 runner 变化，另有 op_level 变动。CPU 重放 2335/2336 两个 worker 各 12 次，未重跑 P800 |
+
+从仓库根目录运行 `python3 ops/matmul/test/compatibility.py` 和
+`python3 ops/matmul/example.py cpu`。具备对应设备时再执行以下命令，分别核对
+三层、双输入梯度、CUDA 基键、Triton 启动及生成窗口命中。
+
+```bash
+python3 ops/matmul/example.py ascend910
+python3 ops/test_packaging.py
+python3 ops/matmul/example.py thead-ppu
+python3 ops/matmul/example.py p800-kunlunxin-gems5
+python3 ops/matmul/test/real_model.py --profile p800-kunlunxin-gems5 --tensor-parallel-size 2 --dtype bfloat16 --model "$MODEL" --out-dir "$OUT"
+```
+
+## 2026-12-23 · #82 寒武纪阶段（早于上述整合）
+
+| 评审事项 | 结论 | 核对依据 |
+|---|---|---|
+| #35、#53、#58 来源与 `d93d6d6` | 已核对 | [迁入关系](../MERGE.md) 与 [候选实机派发](cambricon.md) |
+| 算子精度与三层 | v02 C1 通过 | [三路各 216/216](accuracy.md)，候选设备守卫变化后的全量回执待核 |
+| 候选键与执行路径 | 已验证 | 三模式后端和 Triton 均为 3/1/1 次，零回退，CPU 隔离和注销通过 |
+| 独立性能 | 部分完成 | [同栈 143 OK、1 WARN，定向 2 OK](performance.md)。历史 backend 为 72 NEW |
+| 真实 C2 | 待核 | Gemma3n 已真实生成，待取回三跑结果、同路径性能、离线复算和负例 |
+| CPU 回归 | 阶段通过 | `cpu01` 容器内 CPU 示例、兼容测试通过，单测 509 通过、8 跳过。发生在后续 C2 脚本调整前 |
+| 本地门禁 | 通过 | 3 个索引、包化导入 26/26、Markdown 链接和锚点、Python 语法、YAML、性能基线结构与 `git diff --check` |
+| 证据检查 | LF 副本通过 | Windows 直接检查因既有 SDPA Math 和 Embedding 两个昇腾 summary 的 CRLF 出现哈希差异。仅在临时副本按 Git LF 验证，未改历史文件 |
+| 独立待办 | 未解决 | [昇腾双键评审](https://github.com/FLAG-OP/FlagOS-OP/pull/82#issuecomment-7696532419)、PPU 回归、Biren 待办及其他平台真机复验 |
+
+对照 [P800 复验证据](e2e_vllm_c2_p800-kunlunxin-gems5_pr82.json) 的 16 项
+`source_sha256`，Git 基准匹配 15 项，已变化的是有离线复核记录的 `test/real_model.py`。
+寒武纪阶段当时的工作区按 LF 匹配 13 项，另外两处差异为 `kernel/backends/mlu590.py` 与
+`test/real_model_runner.py`。P800 专属实现和 `register.py` 未改动。原 24 次模型命中、
+黄金及历史 10 OK 仅作原版本证据。修订 SHA、远端 CI 和维护者复审均待补。
+
 ## 2026-12-22 · #82 第一阶段 P800
 
 | 检查 | 状态 | 范围 |
 |---|---|---|
-| #35 已认可证据 | 历史 | [最终验证 JSON](https://github.com/A1tria7/FlagOS-OP/blob/5558fb6b5b64d8a7d508d28b3fe749b6243ff8d9/ops/matmul/reports/final_validation_p800-kunlunxin-gems5.json)，沿用 Gems 5 的 10 OK，Gems 4.2 异常仅保留历史记录 |
+| #35 已认可证据 | 历史 | [最终验证 JSON](https://github.com/FLAG-OP/FlagOS-OP/blob/5558fb6b5b64d8a7d508d28b3fe749b6243ff8d9/ops/matmul/reports/final_validation_p800-kunlunxin-gems5.json)，沿用 Gems 5 的 10 OK，Gems 4.2 异常仅保留历史记录 |
 | #82 版本 | 已核对 | `197ffa4` + 未提交修改。真机运行保留原 16 项 C2 和 Op 指纹，12 月 23 日测试脚本修订另见 `offline_audit` |
 | P800 离线复核 | PASS | 新版审计重放原始 24 条调用，核实两张卡及 FlagGems 上下文内外两组日志，未重跑引擎 |
 | CPU | PASS | 实际 PyTorch dispatcher 注册与注销、兼容入口和 C2 审计正反例 |

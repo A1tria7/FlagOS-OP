@@ -1,11 +1,87 @@
 # matmul 壁仞 Biren166M 平台报告
 
-状态：**C1 PASS / FP32、BF16 支持 dtype 完整黄金及三层通过；
-vLLM C2 受厂商运行时阻塞，非 Triton、FlagGems 或完整平台验收**
+## 2026-12-23 · #82 阶段复验
+
+**C1 通过，C2 PENDING，完整性能门禁 WARN。** 下方第 1 至 9 节保留早期实验口径。
+[两版精度、三层及来源](biren_evidence/pr82/validation.json) ·
+[48 项和全部复测](biren_evidence/pr82/perf.md) ·
+[原基线](biren_evidence/biren_evidence/perf/baselines/biren.json)
+
+两套单卡容器均使用现有镜像，宿主驱动和 SUPA 为 1.12.0，Python 3.10.12，
+torch 2.8.0+cpu。计算设备均核对为唯一可见的 `supa:0`，禁用 CPU fallback。
+C1 为物理 5（85:00.0），torch-br 1.11.0.20800+br1xx。
+C2 为物理 1（05:00.0），torch-br 1.8.7.20800+br1xx，vLLM 0.21.0，
+vllm-br 0.21.0+br1xx，transformers 4.57.5。两套环境分别加载 torch_br、
+br_generator，通过各自的 check_env。FP16、Triton、FlagGems 限制不变。
+
+### 正确性和路由
+
+基准为 `12442ab749368d0398a4d91fc96bc0611639b83c` 加补丁，算子修订为
+`1764604`。实验根目录 `~/matmul-biren/pr82-br-20261223-1759/runs/`。
+各轮保留命令、退出码、源文件摘要和原始结果。快照含未交付的独立试验，
+以清单中的逐文件 SHA-256 对应提交。两轮均用 `gold01` 的 CPU 216 组清单，
+过滤 72 组不支持的 FP16。逐项核对 24 形状 × 2 dtype × 3 种子，未跳过支持项。
+
+| 项目 | r01、r03 实测 |
+|---|---|
+| `c1suite01`、`c1suite03` | 直调和 A1 各 144/144，逐组检查输出、dA、dB，A1 各 144 次 |
+| r03 最坏误差 | 输出 0.003953、dA 0.007353、dB 0.007752，见 JSON 的 worst |
+| smoke | native 2/2、direct 14/14，三模式各 14 次 |
+| 三层 | kernel 48/48 且确定性和敏感性通过，op 三模式计数各 1、二维后端调用 3/1/1，CPU 隔离与注销通过，framework 2 次，最大误差 9.454e-5 |
+
+公共入口独立探针 `probe_old` 证实原 `impl="backend"` 已能注册，旧日志保留了请求名。
+`probe_new` 用真实 BF16 输入验证推理派发 `PrivateUse1`、实现 `native`。
+注册键为 `AutogradPrivateUse1`，兼容 `backend="torch"`。探针不计入引擎命中。
+
+### 独立性能
+
+原始 48 个 `.torch` ID 与两次完整复采的集合相等。后缀沿用原厂商组合实现命名，
+实际入口是 backend。12 个非空形状、2 种 dtype、前向和双输入反向各一进程，
+预热 20、迭代 100，沿用公共同步和计时策略。原基线标记为 `d93d6d6` 加未提交变更，
+不能据此还原当时完整源码。12 月 9 日的两轮 JSON 与 13 条 WARN 的原件未在归档中找到。
+
+| 轮次 | OK / WARN / FAIL / NEW | 观察 |
+|---|---|---|
+| brperf01 | 33 / 13 / 2 / 0 | large_input FP32 反向 +31.1%，matrix_vector FP32 前向 +33.8% |
+| brperf02 | 3 / 10 / 2 / 0 | 全部 15 项复测，FAIL 转至 noncontiguous FP32 前向和 zero_input FP32 反向 |
+| brperf03 | 47 / 1 / 0 / 0 | 单矩阵绕过广播、批次视图及切片后完整重采。batch_tail FP32 反向 2.412 ms，+27.8% |
+| brperf04–06 | 每轮 2 / 0 / 0 / 0 | batch_tail 反向 2.134、2.093、2.124 ms，zero_input 反向 0.844、0.846、0.847 ms |
+
+批量路径未应用单矩阵优化，尾块 WARN 未稳定复现。首轮失败项在 r03 分别为
++6.0% 和 −7.1%。保留原判定，未更新基线。共享宿主机的运行时波动未做因果归因。
+
+### 真实引擎边界
+
+`brc201` 与 `brc202` 在独立开发副本中以固定 Gemma3n、TP=1、BF16 实际运行
+进程内 EngineCore。两次原生生成均无注入，但 3 条序列均不一致，3072 个生成
+logprob 最大绝对差 2.390617，大于 0.05。正确性 FAIL，注入轮被拦截。
+固定 Python 哈希种子未解决。独立诊断观察到 attention 输入相同而输出不同，
+调整 KV 布局后还观察到 AltUp 分片写入差异。诊断不作为正式 C2 证据。
+当前缺少稳定三跑、真实模型前向注入计数、同路径计时及离线验收。
+
+### 复现 C1
+
+从全新的实验副本根目录执行，设置 RUN 为本轮空目录。每次完整测量前归档旧结果。
+
+```bash
+source /usr/local/birensupa/br_container_tools/brsw_set_env.sh
+export PYTHONPATH="$PWD${PYTHONPATH:+:$PYTHONPATH}" BRTB_ENABLE_SUPA_FALLBACK=0
+python3 scripts/check_env.py --device biren
+python3 ops/matmul/script/gen_golden.py --device cpu --out "$RUN/golden"
+python3 ops/matmul/test/biren_smoke.py
+python3 ops/matmul/example.py biren
+for impl in backend a1-backend; do
+  python3 ops/matmul/script/check_accuracy.py --profile biren --impl "$impl"     --dtype float32 --dtype bfloat16 --golden "$RUN/golden" --details "$RUN/$impl.json"
+done
+BASE=ops/matmul/reports/biren_evidence/biren_evidence/perf/baselines/biren.json
+python3 scripts/perf_run.py --device biren --pattern ops.matmul. --list
+python3 scripts/perf_run.py --device biren --pattern ops.matmul.
+python3 scripts/perf_compare.py --device biren --baseline "$BASE" --out "$RUN/comparison.md"
+```
 
 壁仞移植与复验：赵俊堯、张哲、张子煜、赵炳凯。
 
-## 1. 环境
+## 1. 环境（以下为历史记录）
 
 | 项 | 实际值 |
 |---|---|
@@ -132,8 +208,7 @@ torch-level `0.380200 ms`，A1 `0.395256 ms`；A1 比直调多
 `+20.2%` 至 `+26.8%`。该卡为共享设备，且未做 profiler 分解，
 只登记回归波动，不声明优化收益。
 
-基线、两轮 48 条原始 JSON、三次定向复测和比较报告位于
-`biren_evidence/perf/`。
+可核实的原基线位于 `biren_evidence/biren_evidence/perf/baselines/biren.json`。12 月 9 日复跑的完整原件待补。
 
 ## 7. 复现
 
@@ -164,11 +239,11 @@ PYTHONPATH=/workspace/FlagOS-OP:$PYTHONPATH \
 
 `biren-c2-vllm` 使用独立容器和固定随机权重 Llama/GPT-2 checkpoint。
 Llama baseline、重复和 injected 三次生成曾完成 token/logprob 逐位一致，
-但没有 matmul trace；原因确认为 `torch_br 1.8` 与 `vllm_br` 在设备初始化、
+但没有 matmul trace。另有试验观察到 `torch_br 1.8` 与 `vllm_br` 在设备初始化、
 `SUPARMSNorm` 或 dummy sampler 预热上的厂商栈问题。Gemma3n 和 GPT-2
 探针均保留失败日志。
 
-该结果不记为 C2 通过。完整 C2 需要厂商修复后的 vLLM 镜像，随后使用同一
+该结果不记为 C2 通过。后续仍需使用同一
 模型、权重、输入重跑 baseline/injected，并在 worker 模型阶段确认 matmul
 实际命中。
 
