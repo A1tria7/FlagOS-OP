@@ -20,7 +20,11 @@ def main() -> None:
     ap.add_argument("--seed", type=int, default=20261104)
     ap.add_argument("--arch", choices=("gemma3n", "llama", "gpt2"),
                     default="gemma3n")
+    ap.add_argument("--gemma3n-head-dim", type=int, choices=(64, 128), default=64,
+                    help="128 selects a wider 8-query/4-KV-head Gemma3n for SUPA")
     args = ap.parse_args()
+    if args.arch != "gemma3n" and args.gemma3n_head_dim != 64:
+        ap.error("--gemma3n-head-dim requires gemma3n")
     if args.out.exists() and any(args.out.iterdir()):
         ap.error("--out must be empty; existing checkpoints are never overwritten")
 
@@ -38,7 +42,8 @@ def main() -> None:
             vocab_size=256, vocab_size_per_layer_input=256,
             hidden_size=256, hidden_size_per_layer_input=32,
             intermediate_size=512, num_hidden_layers=2,
-            num_attention_heads=4, num_key_value_heads=2, head_dim=64,
+            num_attention_heads=args.gemma3n_head_dim // 16,
+            num_key_value_heads=args.gemma3n_head_dim // 32, head_dim=args.gemma3n_head_dim,
             max_position_embeddings=256, sliding_window=128,
             layer_types=["full_attention", "full_attention"],
             num_kv_shared_layers=0, altup_num_inputs=4, laurel_rank=16,

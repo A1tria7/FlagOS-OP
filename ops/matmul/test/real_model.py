@@ -89,7 +89,7 @@ def compare_outputs(baseline: dict, candidate: dict, *, vocab_size: int,
 
 def audit_hits(records: list[dict], injected: dict, engine_pids: set[int],
                expected_dispatch_key: str, expected_backend: str, *,
-               p800: bool = False,
+               p800: bool = False, biren: bool = False,
                worker_device_maps: dict[int, dict[str, int]] | None = None) -> dict:
     """For per-worker visibility, supply verified PID -> logical -> physical maps."""
     shapes = Counter()
@@ -97,6 +97,9 @@ def audit_hits(records: list[dict], injected: dict, engine_pids: set[int],
     calls = []
     devices = {}
     for entry in records:
+        if biren:
+            from ops.matmul.test.biren_c2 import validate_hit
+            validate_hit(entry, injected)
         stack = entry["stack"]
         if not any("/vllm/model_executor/models/" in f["file"] for f in stack):
             continue
@@ -139,6 +142,8 @@ def audit_hits(records: list[dict], injected: dict, engine_pids: set[int],
             )
         pids.add(pid)
         shapes[str([t["shape"] for t in entry["inputs"]])] += 1
+    if biren and len(records) != injected["after"]["count"] - injected["before"]["count"]:
+        raise ValueError("A1 counter delta disagrees with generation trace")
     if not shapes:
         raise ValueError("no model-stage matmul trace calls in the generation window")
     result = {"passed": True, "completed_model_calls": sum(shapes.values()),
@@ -190,10 +195,14 @@ def main() -> int:
 
     profile = load_profile("mlu590" if args.profile == "cambricon-matmul-c2" else args.profile)
     p800 = profile.vendor == "kunlunxin"
+    biren = profile.vendor == "biren"
     inference_key = profile.dispatch_key
-    if p800:
+    if p800 or biren:
         from ops.matmul.register import backends, inference_key_for_backend
         inference_key = inference_key_for_backend(backends.backend_name(profile.name))
+    if biren and (args.tensor_parallel_size != 1 or args.dtype != "bfloat16"):
+        ap.error("Biren C2 requires TP=1 and bfloat16")
+    if p800:
         if args.tensor_parallel_size != 2 or args.dtype != "bfloat16":
             ap.error("P800 C2 requires TP=2 and bfloat16")
     manifest = json.loads((model / 'manifest.json').read_text())
@@ -202,7 +211,7 @@ def main() -> int:
                  or "model.safetensors" not in manifest["files"]):
         ap.error("P800 C2 requires the fixed random Gemma3n checkpoint")
     try:
-        identity = source_identity(args.base_commit if p800 else None)
+        identity = source_identity(args.base_commit if p800 or biren else None)
     except ValueError as exc:
         ap.error(str(exc))
     if p800 and not identity["base_commit"]:
@@ -216,6 +225,10 @@ def main() -> int:
         from ops.matmul.test.mlu_c2 import collect
         return collect(args, manifest)
     vocab_size = json.loads((model / 'config.json').read_text())['vocab_size']
+    if biren and (vocab_size != 256 or manifest.get("seed") != 20261104
+                  or manifest.get("weights") != "fixed random, NOT pretrained"
+                  or "model.safetensors" not in manifest["files"]):
+        ap.error("Biren requires the fixed random 256-token checkpoint")
     run_dir = args.out_dir.resolve()
     ipc_root = args.ipc_root or run_dir / 'ipc'
     try:
@@ -233,7 +246,7 @@ def main() -> int:
     report['software'] = {}
     for name in (
         "torch", "torch-br", "xmlir", "triton", "flag-gems", "xtorch-ops",
-        "vllm", "vllm-plugin-fl", "transformers",
+        "vllm", "vllm-br", "vllm-plugin-fl", "transformers",
     ):
         try:
             report['software'][name] = metadata.version(name)
@@ -248,6 +261,8 @@ def main() -> int:
         'test/real_model.py', 'test/real_model_runner.py',
         'test/prepare_c2_model.py',
     ]
+    if biren:
+        sources.extend(["test/biren_c2.py", "test/mlu_c2.py", "test/mlu_worker.py"])
     report['source_sha256'] = {str(Path('ops/matmul') / p):
                               hashlib.sha256((HERE / p).read_bytes()).hexdigest()
                               for p in sources}
@@ -258,6 +273,11 @@ def main() -> int:
     for key in ("FLAGOS_A1_ATEN_INJECT", "FLAGOS_C2_COUNT_DIR",
                 "MATMUL_A1_TRACE_FILE", "MATMUL_A1_TRACE_MARKER"):
         base_env.pop(key, None)
+    if biren:
+        for key in ("FLAGOS_A1_IMPL", "FLAGOS_A1_OPS", "A1_PLATFORM", "A1_DISPATCH_KEY"):
+            base_env.pop(key, None)
+        base_env.update(VLLM_ENABLE_V1_MULTIPROCESSING="0", VLLM_HOST_IP="127.0.0.1",
+                        BRTB_ENABLE_SUPA_FALLBACK="0", PYTHONHASHSEED="0")
     inherited_pythonpath = os.environ.get('PYTHONPATH', '')
     base_env.update({'PYTHONPATH': os.pathsep.join(
                          p for p in (str(ROOT), inherited_pythonpath) if p),
@@ -275,12 +295,15 @@ def main() -> int:
                 'FLAGOS_MATMUL_C2_DEBUG', 'VLLM_FL_PLUGIN_MODULES', 'VLLM_FL_STRICT',
                 'VLLM_FL_OP_CONFIG', 'VLLM_WORKER_MULTIPROC_METHOD',
                 'VLLM_DISABLE_PYNCCL']
+    if biren:
+        env_keys.extend(["BIREN_VISIBLE_DEVICES", "BRTB_ENABLE_SUPA_FALLBACK", "PYTHONHASHSEED",
+                         "VLLM_ENABLE_V1_MULTIPROCESSING"])
     report['environment'] = {k: base_env.get(k) for k in env_keys}
 
     def save_report():
         (run_dir / 'summary.json').write_text(json.dumps(report, indent=2) + '\n')
 
-    a1_impl = "triton" if profile.vendor == "kunlunxin" else "backend"
+    a1_impl = "triton" if p800 else "native" if biren else "backend"
 
     def run(name: str, injected: bool = False):
         env = base_env.copy()
@@ -346,7 +369,17 @@ def main() -> int:
         save_report()
         if code or record.get('timeout'):
             raise RuntimeError(f'{name} failed, exit={code}; see {name}.log')
-        return json.loads((run_dir / (name + '.json')).read_text())
+        data = json.loads((run_dir / (name + '.json')).read_text())
+        if biren:
+            from ops.matmul.test.biren_c2 import validate_engine
+            from ops.matmul.test.real_model_runner import PROMPTS
+            if data["driver_pid"] != process.pid or data["model_manifest"] != manifest:
+                raise ValueError("Biren PID or checkpoint mismatch")
+            validate_engine(data, injected, PROMPTS)
+            record["pid"] = process.pid
+            record.update({k: data[k] for k in ("engine", "before", "after")})
+            save_report()
+        return data
 
     save_report()
     try:
@@ -355,19 +388,28 @@ def main() -> int:
         report['baseline_stability'] = compare_outputs(baseline, repeated, vocab_size=vocab_size)
         if not report['baseline_stability']['passed']:
             raise ValueError('baseline stability check failed')
+        if biren:
+            from ops.matmul.test.mlu_c2 import compare
+            if not all(compare(baseline, run_data)["passed"] for run_data in (baseline, repeated)):
+                raise ValueError("native outputs unstable across generation windows")
         injected = run('injected', True)
         report['output_comparison'] = compare_outputs(baseline, injected, vocab_size=vocab_size)
-        records = [json.loads(line) for f in sorted(run_dir.glob('hits.*.jsonl'))
-                   for line in f.read_text().splitlines()]
-        log = (run_dir / 'injected.log').read_text()
-        pattern = r'Worker[^\n]*?pid=(\d+)' if p800 else r'(?:EngineCore|Worker)[^\n]*?pid=(\d+)'
-        engine_pids = {int(p) for p in re.findall(pattern, log)}
-        report['routing'] = audit_hits(
-            records, injected, engine_pids,
-            inference_key, a1_impl, p800=p800,
-        )
+        if biren:
+            from ops.matmul.test.biren_c2 import evaluate
+            report.update(evaluate(run_dir, report["tests"]))
+        else:
+            records = [json.loads(line) for f in sorted(run_dir.glob('hits.*.jsonl'))
+                       for line in f.read_text().splitlines()]
+            log = (run_dir / 'injected.log').read_text()
+            pattern = r'Worker[^\n]*?pid=(\d+)' if p800 else r'(?:EngineCore|Worker)[^\n]*?pid=(\d+)'
+            engine_pids = {int(p) for p in re.findall(pattern, log)}
+            report["routing"] = audit_hits(
+                records, injected, engine_pids,
+                inference_key, a1_impl, p800=p800,
+            )
         if p800:
             report['worker_model_calls'] = report['routing'].pop('worker_model_calls')
+        if p800 or biren:
             report['injected_generation'] = {
                 key: injected[key] for key in ('driver_pid', 'engine_config', 'started_at_unix',
                                                'finished_at_unix', 'engine_mode')}
@@ -381,12 +423,18 @@ def main() -> int:
                 path.name: hashlib.sha256(path.read_bytes()).hexdigest()
                 for path in sorted(run_dir.iterdir())
                 if path.suffix in ('.json', '.jsonl', '.log') and path.name != 'summary.json'}
+            if biren:
+                for path in sorted((run_dir / "count").glob("*.json")):
+                    report["source_artifacts"]["count/" + path.name] = hashlib.sha256(
+                        path.read_bytes()).hexdigest()
         report['generation_seconds'] = {
             label: run['finished_at_unix'] - run['started_at_unix']
             for label, run in (('baseline', baseline), ('baseline_repeat', repeated),
                                ('injected', injected))
         }
         report['status'] = 'PASS' if report['output_comparison']['passed'] else 'FAIL'
+        if biren and report["exit_code"]:
+            report["status"] = "PENDING" if report["correctness"]["correctness_verdict"] == "PASS" else "FAIL"
     except (OSError, ValueError, KeyError, RuntimeError) as exc:
         report.update(status='FAIL', error=str(exc))
     report['finished_at'] = datetime.now(timezone.utc).isoformat()

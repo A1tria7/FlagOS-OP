@@ -281,6 +281,52 @@ def _check_p800_audit():
         audit([hit])
 
 
+def _check_biren_audit():
+    from unittest import TestCase
+    from ops.matmul.test.biren_c2 import validate_engine
+    from ops.matmul.test.real_model import audit_hits
+
+    info = dict(impl_requested="native", impl_applied=True, counter_passed=True)
+    run = dict(engine_mode="in-process-v1", driver_pid=2,
+               device_count=1, engine=dict(pid=2, client="InprocClient", core="EngineCore",
+                                           executor="UniProcExecutor"),
+               engine_config=dict(dtype="bfloat16", tensor_parallel_size=1),
+               before=dict(pid=2, count=8, info=info), after=dict(pid=2, count=9, info=info),
+               results=[dict(prompt_token_ids=[2], output_token_ids=[1, 2, 3, 4])],
+               started_at_unix=10, finished_at_unix=12)
+    frame = dict(file="/pkg/vllm/model_executor/models/gemma3n.py", function="predict")
+    stack = [dict(file="/pkg/vllm/v1/engine/core.py", function="step"),
+             dict(file="/pkg/vllm_br/worker/model_runner.py", function="execute_model"), frame]
+    x = dict(shape=[1, 4, 4], stride=[16, 4, 1], device="supa:0", dtype="torch.bfloat16")
+    hit = dict(pid=2, op="aten::matmul", inputs=[x, x], output_shape=x["shape"],
+               dispatch_key="PrivateUse1", backend="native", inference=True,
+               implementation="kernel.backends.biren.matmul_biren", stack=stack,
+               vendor_mm=1, fallback=None,
+               started_at=10.1, finished_at=10.2)
+
+    def audit(records):
+        return audit_hits(records, run, set(), "PrivateUse1", "native", biren=True)
+
+    validate_engine(run, True, [[2]])
+    assert audit([hit])["completed_model_calls"] == 1
+    for change in (dict(pid=3), dict(started_at=9), dict(dispatch_key="AutogradPrivateUse1"),
+                   dict(backend="backend"), dict(implementation="torch.matmul"),
+                   dict(vendor_mm=0), dict(fallback="aten"),
+                   dict(inputs=[x, dict(x, device="cpu")]), dict(stack=stack[1:]),
+                   dict(stack=[frame]), dict(stack=stack + [dict(frame, function="warmup")])):
+        with TestCase().assertRaises(ValueError):
+            audit([dict(hit, **change)])
+    for records in ([], [hit, hit]):
+        with TestCase().assertRaises(ValueError):
+            audit(records)
+    for results in ([], run["results"] * 2, [dict(run["results"][0], output_token_ids=[])]):
+        with TestCase().assertRaises(ValueError):
+            validate_engine(dict(run, results=results), True, [[2]])
+    with TestCase().assertRaises(ValueError):
+        validate_engine(run, False, [[2]])
+    print("[matmul] CPU Biren in-process C2 audit and negative cases PASS")
+
+
 def run():
     # Isolate ATen registration and import state between the two entry points.
     for mode in ("package", "standalone", "PrivateUse1", "AutogradPrivateUse1", "public"):
@@ -290,6 +336,7 @@ def run():
     _check_platform_lifecycle()
     _check_p800_dispatcher()
     _check_p800_audit()
+    _check_biren_audit()
     print("[matmul] CPU P800 dispatcher lifecycle and C2 audit PASS")
     print("[matmul] CPU backend selection PASS")
 
