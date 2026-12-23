@@ -2,7 +2,22 @@
 
 <!-- tyf-2026-10-23-fix; tyf <tyanfeng@mail.ustc.edu.cn> -->
 
-## 2026-12-09 · 主线整合复验
+## 2026-12-22 · #82 第一阶段 P800
+
+| 检查 | 状态 | 范围 |
+|---|---|---|
+| #35 已认可证据 | 历史 | [最终验证 JSON](https://github.com/A1tria7/FlagOS-OP/blob/5558fb6b5b64d8a7d508d28b3fe749b6243ff8d9/ops/matmul/reports/final_validation_p800-kunlunxin-gems5.json)，沿用 Gems 5 的 10 OK，Gems 4.2 异常仅保留历史记录 |
+| #82 版本 | 已核对 | `197ffa4` + 未提交修改。真机运行保留原 16 项 C2 和 Op 指纹，12 月 23 日测试脚本修订另见 `offline_audit` |
+| P800 离线复核 | PASS | 新版审计重放原始 24 条调用，核实两张卡及 FlagGems 上下文内外两组日志，未重跑引擎 |
+| CPU | PASS | 实际 PyTorch dispatcher 注册与注销、兼容入口和 C2 审计正反例 |
+| 仓库单测 | 有条件通过 | 稀疏检出下 508 通过、8 跳过，1 项因 efficient_attention 缺少已排除的黄金文件失败。隔离副本仅补回 HEAD 的首份样本后 509 通过、8 跳过 |
+| P800 真机 | PASS | 三层、三种注册策略、FlagGems 共存、五种黄金入口各 216/216 |
+| P800 C2 | 实测通过，待复审 | [本轮记录](e2e_vllm_c2_p800-kunlunxin-gems5_pr82.json)，两名 worker 生成期共 24 次，3/3 token 序列一致 |
+| 整体合并 | PENDING | 本轮没有新提交或远端 CI 结果。昇腾双键、PPU 回归、寒武纪与壁仞独立验收另行处理 |
+
+环境、版本差异及命令见 [P800 专项报告](p800-kunlunxin.md)。
+
+## 2026-12-09 · #35 主线整合复验（以下为当时记录）
 
 | 项目 | 结果 |
 |---|---|

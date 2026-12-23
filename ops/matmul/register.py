@@ -53,6 +53,15 @@ def dispatch_key_for_profile(profile) -> str:
     return "AutogradCUDA" if profile.vendor == "kunlunxin" else profile.dispatch_key
 
 
+def inference_key_for_backend(name):
+    return {
+        "ascend910": "PrivateUse1",
+        "p800_kunlunxin": "CUDA",
+        "mlu590": "PrivateUse1",
+        "biren": "PrivateUse1",
+    }.get(name)
+
+
 def _matmul_backward(g, a, b, need_a, need_b):
     return matmul_backward(a, b, g, torch.matmul, need_a, need_b)
 
@@ -126,6 +135,8 @@ def _implementation(dispatch_key, name, impl):
             return module.matmul_ascend_direct, None, module.supports
         return module.matmul_ascend, module.matmul_backward_ascend, module.supports
     if name == "p800_kunlunxin":
+        if dispatch_key not in ("AutogradCUDA", "CUDA"):
+            raise ValueError(f"P800 does not support dispatch key {dispatch_key!r}")
         if impl in (None, "triton"):
             return module.matmul_p800, module.matmul_backward_p800, module.supports
         if impl == "native":
@@ -236,12 +247,7 @@ def register_a1(dispatch_key: str = "AutogradCUDA",
     lib = torch.library.Library("aten", "IMPL")
     try:
         lib.impl("matmul", make_impl(dispatch_key), dispatch_key)
-        inference_key = {
-            "ascend910": "PrivateUse1",
-            "p800_kunlunxin": "CUDA",
-            "mlu590": "PrivateUse1",
-            "biren": "PrivateUse1",
-        }.get(name)
+        inference_key = inference_key_for_backend(name)
         if (dispatch_key == "AutogradCUDA" and inference_key
                 and include_inference):
             lib.impl("matmul", make_impl(inference_key), inference_key)

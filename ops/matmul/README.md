@@ -40,3 +40,8 @@ P800 算子脚本可用 `MATMUL_TEST_DEVICE` 指定进程内逻辑设备。现�
 `script/bench_perf.py --profile p800-kunlunxin-gems5`。中央回归用仓库的
 `scripts/perf_run.py` 和 `scripts/perf_compare.py`，共登记 10 条代表用例。
 [性能口径和复现命令](reports/performance.md)
+
+P800 默认从 `AutogradCUDA` 注册，并为 `inference_mode` 附加 `CUDA`。
+在仓库根目录运行 `python3 ops/matmul/example.py cpu` 可检查注册生命周期和
+C2 审计逻辑。设备上的逐键命中、实际 Triton 启动、五种黄金入口和 Gemma3n
+TP=2 复测命令见 [P800 专项报告](reports/p800-kunlunxin.md)。

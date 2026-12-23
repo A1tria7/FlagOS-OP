@@ -5,10 +5,14 @@ import importlib
 from pathlib import Path
 import subprocess
 import sys
+from types import SimpleNamespace
+from unittest import TestCase
 from unittest.mock import patch
 
 OP_DIR = Path(__file__).resolve().parents[1]
 ROOT = OP_DIR.parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
 
 class _NoHardwareImports:
@@ -84,12 +88,107 @@ def _check_backend_selection():
             raise AssertionError("autodetect accepted a missing matmul backend")
 
 
+def _check_p800_dispatcher():
+    import torch
+    from ops.matmul import register
+    from ops.matmul._profile import load_profile
+
+    def kernels():
+        return {key for key in ("CUDA", "AutogradCUDA")
+                if torch._C._dispatch_has_kernel_for_dispatch_key("aten::matmul", key)}
+
+    def unavailable(*args):
+        raise AssertionError("CPU isolation failed")
+
+    hardware = SimpleNamespace(matmul_p800=unavailable, matmul_backward_p800=unavailable,
+                               supports=unavailable)
+    assert not kernels(), "P800 lifecycle test needs unregistered CUDA keys"
+    with patch.object(register.backends, "probe_ok", side_effect=lambda name: name == "p800_kunlunxin"), \
+            patch.object(register.backends, "load_backend", return_value=hardware) as load:
+        for platform in ("p800-kunlunxin", "p800-kunlunxin-gems5"):
+            profile = load_profile(platform)
+            assert profile.dispatch_key == "AutogradCUDA"
+            assert register._backend_for(profile.dispatch_key, platform) == "p800_kunlunxin"
+        for options, expected in (
+            ({}, {"AutogradCUDA", "CUDA"}),
+            (dict(platform="p800-kunlunxin", include_inference=False,
+                  backend="triton"), {"AutogradCUDA"}),
+            (dict(platform="p800-kunlunxin-gems5", dispatch_key="CUDA",
+                  impl="triton"), {"CUDA"}),
+            (dict(platform="p800-kunlunxin-gems5", impl="backend"), {"AutogradCUDA", "CUDA"}),
+        ):
+            counter = {"n": 0}
+            lib = register.register_a1(counter=counter, **options)
+            try:
+                load.assert_called_with("p800_kunlunxin")
+                assert kernels() == expected
+                assert lib is register._LIB
+                assert (torch.ones(2) @ torch.ones(2)).item() == 2 and counter["n"] == 0
+            finally:
+                lib._destroy()
+            assert not kernels()
+        with TestCase().assertRaisesRegex(ValueError, "conflicting"):
+            register.register_a1(backend="torch", impl="triton")
+        assert not kernels()
+
+
+def _check_p800_audit():
+    from ops.matmul.test.real_model import audit_hits
+
+    run = {"driver_pid": 1, "started_at_unix": 10, "finished_at_unix": 20,
+           "engine_config": {"tensor_parallel_size": 2}}
+    frame = {"file": "/vllm/model_executor/models/gemma3n.py", "function": "predict"}
+    hit = {"pid": 2, "stack": [frame], "op": "aten::matmul", "dispatch_key": "CUDA",
+           "inference": True, "backend": "triton", "started_at": 12, "finished_at": 13,
+           "inputs": [{"dtype": "torch.bfloat16", "device": "cuda:0",
+                       "shape": [3, 256, 4], "stride": [1024, 4, 1]},
+                      {"dtype": "torch.bfloat16", "device": "cuda:0",
+                       "shape": [3, 4, 4], "stride": [16, 1, 4]}],
+           "output_shape": [3, 256, 4]}
+    peer = dict(hit, pid=3, inputs=[dict(t, device="cuda:1") for t in hit["inputs"]])
+
+    def audit(records, maps=None):
+        return audit_hits(records, run, {2, 3}, "CUDA", "triton", p800=True,
+                          worker_device_maps=maps)
+
+    assert audit([hit, peer])["completed_model_calls"] == 2
+    local_peer = dict(hit, pid=3)
+    maps = {2: {"cuda:0": 4}, 3: {"cuda:0": 7}}
+    result = audit([hit, local_peer], maps)
+    assert [w["physical_device"] for w in result["worker_devices"]] == [4, 7]
+    with TestCase().assertRaisesRegex(ValueError, "share a device"):
+        audit([hit, local_peer])
+    with TestCase().assertRaisesRegex(ValueError, "share a device"):
+        audit([hit, peer], {2: {"cuda:0": 4}, 3: {"cuda:1": 4}})
+    with TestCase().assertRaisesRegex(ValueError, "physical device mapping"):
+        audit([hit, local_peer], {2: maps[2]})
+    with TestCase().assertRaisesRegex(ValueError, "changed logical device"):
+        audit([hit, dict(peer, pid=2), peer])
+    for function in ("_profile_run", "profile_run", "profiling", "_dummy_run",
+                     "dummy_run", "warmup", "warm_up_model"):
+        with TestCase().assertRaisesRegex(ValueError, "startup calls"):
+            audit([dict(hit, stack=[frame, dict(frame, function=function)]), peer])
+    normal = dict(hit, stack=[frame, dict(frame, function="profiled_forward")])
+    assert audit([normal, peer])["passed"]
+    for change in (dict(pid=1), dict(pid=4), dict(dispatch_key="AutogradCUDA"),
+                   dict(backend="native"), dict(inference=False), dict(started_at=9),
+                   dict(inputs=[hit["inputs"][0], peer["inputs"][1]]),
+                   dict(stack=[dict(frame, function="forward")])):
+        with TestCase().assertRaises(ValueError):
+            audit([dict(hit, **change), peer])
+    with TestCase().assertRaises(ValueError):
+        audit([hit])
+
+
 def run():
     # Isolate ATen registration and import state between the two entry points.
     for mode in ("package", "standalone"):
         subprocess.run([sys.executable, "-B", str(Path(__file__).resolve()), mode],
                        cwd=ROOT, check=True, timeout=60)
     _check_backend_selection()
+    _check_p800_dispatcher()
+    _check_p800_audit()
+    print("[matmul] CPU P800 dispatcher lifecycle and C2 audit PASS")
     print("[matmul] CPU backend selection PASS")
 
 

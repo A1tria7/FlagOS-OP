@@ -16,7 +16,19 @@ P800 Triton GEMM、XMLIR 守卫、动态 K 和矩阵轴零 stride 处理留在
 `kernel/backends/p800_kunlunxin.py`。P800 的 CUDA / AutogradCUDA 注册策略
 和 FlagGems 对照结果按该平台记录。
 
-## #35、#53、#58 承接顺序与验收职责
+## #82 第一阶段 · P800
+
+在 `197ffa4` 上保留现有统一后端和公共形状逻辑。按
+[#82 复审](https://github.com/FLAG-OP/FlagOS-OP/pull/82#issuecomment-7696532419)
+仅补齐 P800 逐键断言、生成期路由审计及版本追踪。注册与审计复用
+`register.inference_key_for_backend`，不移入旧分支的私有注入。
+[#35 最终验证 JSON](https://github.com/A1tria7/FlagOS-OP/blob/5558fb6b5b64d8a7d508d28b3fe749b6243ff8d9/ops/matmul/reports/final_validation_p800-kunlunxin-gems5.json)
+用于历史对照。源码差异与新实测见 [P800 专项报告](reports/p800-kunlunxin.md)。
+
+后续分别核验昇腾双键兼容、平头哥整合回归及寒武纪、壁仞各自的验收项。
+本阶段不改变这些平台的结论。
+
+## #35、#53、#58 原承接顺序与验收职责
 
 目前 #53 的 `3307324` 和 #58 的 `4e7a2bf` 均继承 #35 的旧提交
 `4df994d`，#58 还包含 #53 与后续 MLU 修正 `d93d6d6`。

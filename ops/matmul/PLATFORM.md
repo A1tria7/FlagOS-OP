@@ -54,12 +54,13 @@
 |---|---|
 | 后端 | `kernel/backends/p800_kunlunxin.py`，XMLIR 与 FlagGems vendor 守卫 |
 | 生产注册 | `AutogradCUDA` 处理有梯度和普通 no_grad，配套 `CUDA` 覆盖 inference_mode |
-| 基键直调 | `CUDA` 可单独注册供推理和公共 C2 注入，计算直接调用 Triton |
+| 单键诊断 | `include_inference=False` 可只注册 AutogradCUDA。单独注册 CUDA 时三种模式前向均命中，当前 XMLIR 的 `aten::matmul_backward` 缺少 CPU 实现，不用于训练 |
+| C2 | 公共注入传入 `AutogradCUDA`，默认附加 `inference_key_for_backend("p800_kunlunxin")` 返回的 `CUDA`。只认生成窗口内两个 worker 的 `CUDA → triton` 模型调用 |
 | 输入 | 同设备、同 dtype 的 strided FP32/FP16/BF16，向量、矩阵、批维广播 |
 | 反向 | 显式一阶反向，按输入形状归约广播维，支持其中一侧需要梯度 |
 | 特殊形态 | K=0 与空输出直接构造，矩阵轴零 stride 实化，非连续输入通过 stride 参数计算 |
 | 编译 | 保留动态 K 的 BF16 K=1 修复和原 32³ tile |
-| 回退 | 注册入口遇到不适用的输入，交给不同名的 ATen 分形态组合，计为入口命中。C2 kernel 日志只记录已完成的计算 |
+| 回退 | 不支持的输入走不同名的 ATen 组合，只计入口命中。C2 trace 记录成功返回的后端调用。Op 测试独立统计前向 Triton 启动，例如 K=0 有一次 CUDA 命中、零次启动 |
 | 精度边界 | Triton 自定义反向支持一阶梯度，各软件 profile 分别实测登记 |
 
 [实测记录](reports/p800-kunlunxin.md) · [K=1 根因](reports/k1_root_cause.md)

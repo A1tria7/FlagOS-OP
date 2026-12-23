@@ -9,7 +9,7 @@ Biren166M，以及主线 thead-ppu。每个平台独立验收；一个平台的�
 | 平台 | 级别 | 实现文件 | 平台路线 | 状态 |
 |---|---|---|---|---|
 | 华为昇腾910 | A1 | `kernel/backends/ascend910.py` | dot/mv/mm/bmm 分形态组合 | C2-routing-boundary |
-| 昆仑芯 P800 | A1 | `kernel/backends/p800_kunlunxin.py` | Triton 矩阵乘与解析反向 | C2 已实测，待审阅 |
+| 昆仑芯 P800 | A1 | `kernel/backends/p800_kunlunxin.py` | Triton 矩阵乘与解析反向 | #35 已认可，#82 已复验待审阅 |
 | 寒武纪 MLU590 | A1 | `kernel/backends/mlu590.py` | MLU Triton 与解析反向 | C1 兼容性 |
 | 壁仞 Biren166M | A1 | `kernel/backends/biren.py` | SUPA 厂商矩阵乘与组合反向 | C1 支持 dtype 通过；C2 PENDING |
 | 平头哥 thead-ppu | A1 | `kernel/backends/thead_ppu.py` | 原生委托与分形态反向 | C2-routing-boundary |
@@ -22,7 +22,7 @@ Biren166M，以及主线 thead-ppu。每个平台独立验收；一个平台的�
 | 平台 | 支持 dtype | 统一黄金与反向 | 三层测试 | 真实 vLLM | 当前结论 |
 |---|---|---|---|---|---|
 | 华为昇腾910 | FP32 / FP16 / BF16 | 30/30 | PASS | 路由边界证据 | C2-routing-boundary；待审阅 |
-| 昆仑芯 P800 | FP32 / FP16 / BF16 | 216/216 | PASS | 生成阶段命中 24 次 | C2 已实测，待维护者审阅 |
+| 昆仑芯 P800 | FP32 / FP16 / BF16 | 216/216 | PASS | 生成阶段命中 24 次 | #82 工作区 C2 实测通过，待复审 |
 | 寒武纪 MLU590 | FP32 / FP16 / BF16 | 兼容性环境 144/144 | PASS | 未做 | C1 兼容性；锁定环境待复验 |
 | 壁仞 Biren166M | FP32 / BF16 | 144/144 | PASS | 厂商运行时阻塞 | C1 支持 dtype 完整通过；C2 PENDING |
 | thead-ppu | FP32 / FP16 / BF16 | 主线骨架 | PASS | 路由边界证据 | C2-routing-boundary |
@@ -57,23 +57,24 @@ Biren166M，以及主线 thead-ppu。每个平台独立验收；一个平台的�
 
 ### 3.1 昆仑芯 P800
 
+2026-12-22 在 #82 合并提交 `197ffa4` 加本轮未提交修改上复验。
 环境为 `p800-kunlunxin-gems5`：PyTorch 2.9.0+cu129、XMLIR
 1.0.0.1、Triton 3.0.0+f69a5406、FlagGems 5.0.0。
 
 | 项目 | 结果 |
 |---|---|
-| 统一黄金 | Triton 直调、A1、Torch 组合各 216/216；最坏误差 `7.752e-3` |
+| 统一黄金 | triton、a1-triton、torch、backend、a1-backend 各 216/216，最坏误差 `7.752e-3` |
 | 反向 | 双输入梯度通过；覆盖空批维、零 stride、批广播、非连续输入和 `K=0/1/2` |
 | kernel / op / framework | PASS |
-| 注册模式 | `grad`、`no_grad`、`inference_mode` 均实际命中 |
+| 注册模式 | 双键下 grad 和 no_grad 走 AutogradCUDA，inference_mode 走 CUDA。普通非空输入各启动一次 Triton，K=0 推理启动零次 |
 | mini-attention | 命中 12 次 |
 | `p800-kunlunxin-gems5` 真实 vLLM C2 | Gemma3n、BF16、TP=2；两个 worker 模型前向共命中 24 次 |
 | C2 生成对照 | token 一致；3072 个 logprob 最大绝对差 `0.004652` |
-| 性能 | 中央基线 10 OK / 0 WARN / 0 FAIL |
+| 性能 | 沿用 #35 冻结基线的 10 OK / 0 WARN / 0 FAIL，本轮未重测性能 |
 
 详细命令和限制见 [P800 实测](reports/p800-kunlunxin.md)，
-结构化 C2 结果见
-[e2e_vllm_c2_p800-kunlunxin-gems5.json](reports/e2e_vllm_c2_p800-kunlunxin-gems5.json)。
+分开查阅 [#82 工作区复验](reports/e2e_vllm_c2_p800-kunlunxin-gems5_pr82.json)
+和 [#35 历史 C2](reports/e2e_vllm_c2_p800-kunlunxin-gems5.json)。
 
 ### 3.2 寒武纪 MLU590
 
@@ -179,7 +180,7 @@ python ops/matmul/example.py <profile>
 
 完整数据、环境和复现命令见 [性能分册](reports/performance.md)。
 
-- P800：中央基线与独立复测均为 **10 OK / 0 WARN / 0 FAIL**；
+- P800：#35 Gems 5 历史中央门禁 **10 OK / 0 WARN / 0 FAIL**，
   另有 144 条同口径 Native/Triton 横向数据。
 - MLU590：兼容性环境 144/144 初始记录；锁定环境独立复跑待做。
 - Biren166M：原 48 条基线保留；2026-12-09 独立复跑 48/48，

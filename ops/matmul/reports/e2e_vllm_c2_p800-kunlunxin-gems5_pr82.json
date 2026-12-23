@@ -1,0 +1,816 @@
+{
+  "status": "PASS",
+  "evidence_level": "C2",
+  "profile": "p800-kunlunxin-gems5",
+  "base_commit": "197ffa428f596fe07deb721b8416176f6f47ba46",
+  "working_tree_modified": true,
+  "registration_dispatch_key": "AutogradCUDA",
+  "inference_dispatch_key": "CUDA",
+  "started_at": "2026-12-22T15:09:48.087863+00:00",
+  "model_manifest": {
+    "architecture": "Gemma3nForCausalLM",
+    "weights": "fixed random, NOT pretrained",
+    "seed": 20261104,
+    "parameters": 1727168,
+    "torch": "2.9.0+cu129",
+    "transformers": "4.57.6",
+    "checkpoint_serialization": "original text state_dict names; tied lm_head.weight omitted",
+    "generator_sha256": "d436421ec907372d7dcdd64470759d143c1af69f0ebc417a822511bfed6b0403",
+    "files": {
+      "config.json": "3f9f09c8e0260c01fcc71ccba8ca25ae2759f01c955387af70b33760b60573d2",
+      "generation_config.json": "83c41244d156220bfebdfa0ba2b9b8e649f8f26aca7842238dd45259662d3176",
+      "model.safetensors": "dba53cc31169a2e131d52df908d66cac3348e47f5acf58f8513271218df07603"
+    }
+  },
+  "tests": [
+    {
+      "name": "baseline",
+      "command": [
+        "/root/miniconda/envs/python310_torch29_cuda/bin/python3",
+        "-B",
+        "-u",
+        "/work/FlagOS-OP/ops/matmul/test/real_model_runner.py",
+        "--model",
+        "/work/model82",
+        "--out",
+        "/work/c2-82-7/baseline.json",
+        "--tensor-parallel-size",
+        "2",
+        "--dtype",
+        "bfloat16",
+        "--profile",
+        "p800-kunlunxin-gems5"
+      ],
+      "env_overrides": {
+        "TMPDIR": "/work/c2-82-7/runtime/baseline/tmp",
+        "TRITON_CACHE_DIR": "/work/c2-82-7/runtime/baseline/triton",
+        "XDG_CACHE_HOME": "/work/c2-82-7/runtime/baseline/cache",
+        "VLLM_RPC_BASE_PATH": "/work/ipc/35cd390f3089/baseline",
+        "HF_HOME": "/work/c2-82-7/runtime/baseline/hf"
+      },
+      "exit_code": 0,
+      "seconds": 43.338
+    },
+    {
+      "name": "baseline_repeat",
+      "command": [
+        "/root/miniconda/envs/python310_torch29_cuda/bin/python3",
+        "-B",
+        "-u",
+        "/work/FlagOS-OP/ops/matmul/test/real_model_runner.py",
+        "--model",
+        "/work/model82",
+        "--out",
+        "/work/c2-82-7/baseline_repeat.json",
+        "--tensor-parallel-size",
+        "2",
+        "--dtype",
+        "bfloat16",
+        "--profile",
+        "p800-kunlunxin-gems5"
+      ],
+      "env_overrides": {
+        "TMPDIR": "/work/c2-82-7/runtime/baseline_repeat/tmp",
+        "TRITON_CACHE_DIR": "/work/c2-82-7/runtime/baseline_repeat/triton",
+        "XDG_CACHE_HOME": "/work/c2-82-7/runtime/baseline_repeat/cache",
+        "VLLM_RPC_BASE_PATH": "/work/ipc/35cd390f3089/baseline_repeat",
+        "HF_HOME": "/work/c2-82-7/runtime/baseline_repeat/hf"
+      },
+      "exit_code": 0,
+      "seconds": 46
+    },
+    {
+      "name": "injected",
+      "command": [
+        "/root/miniconda/envs/python310_torch29_cuda/bin/python3",
+        "-B",
+        "-u",
+        "/work/FlagOS-OP/ops/matmul/test/real_model_runner.py",
+        "--model",
+        "/work/model82",
+        "--out",
+        "/work/c2-82-7/injected.json",
+        "--tensor-parallel-size",
+        "2",
+        "--dtype",
+        "bfloat16",
+        "--profile",
+        "p800-kunlunxin-gems5",
+        "--marker",
+        "/work/c2-82-7/generating"
+      ],
+      "env_overrides": {
+        "TMPDIR": "/work/c2-82-7/runtime/injected/tmp",
+        "TRITON_CACHE_DIR": "/work/c2-82-7/runtime/injected/triton",
+        "XDG_CACHE_HOME": "/work/c2-82-7/runtime/injected/cache",
+        "PYTHONPATH": "/work/FlagOS-OP/injection:/work/FlagOS-OP",
+        "VLLM_RPC_BASE_PATH": "/work/ipc/35cd390f3089/injected",
+        "HF_HOME": "/work/c2-82-7/runtime/injected/hf",
+        "FLAGOS_A1_ATEN_INJECT": "1",
+        "FLAGOS_A1_OPS": "matmul",
+        "FLAGOS_TEMPLATES_ROOT": "/work/FlagOS-OP",
+        "A1_PLATFORM": "p800-kunlunxin-gems5",
+        "A1_DISPATCH_KEY": "AutogradCUDA",
+        "FLAGOS_A1_IMPL": "triton",
+        "FLAGOS_C2_COUNT_DIR": "/work/c2-82-7/count",
+        "FLAGOS_C2_DUMP_MODE": "atexit",
+        "MATMUL_A1_TRACE_FILE": "/work/c2-82-7/hits.{pid}.jsonl",
+        "MATMUL_A1_TRACE_MARKER": "/work/c2-82-7/generating"
+      },
+      "exit_code": 0,
+      "seconds": 47.097
+    }
+  ],
+  "command": [
+    "ops/matmul/test/real_model.py",
+    "--model",
+    "/work/model82",
+    "--profile",
+    "p800-kunlunxin-gems5",
+    "--tensor-parallel-size",
+    "2",
+    "--dtype",
+    "bfloat16",
+    "--out-dir",
+    "/work/c2-82-7",
+    "--ipc-root",
+    "/work/ipc",
+    "--base-commit",
+    "197ffa428f596fe07deb721b8416176f6f47ba46",
+    "--timeout",
+    "240"
+  ],
+  "software": {
+    "torch": "2.9.0+cu129",
+    "torch-br": null,
+    "xmlir": "1.0.0.1",
+    "triton": "3.0.0+f69a5406",
+    "flag-gems": "5.0.0",
+    "xtorch-ops": "0.1.2935+50a5d6a4",
+    "vllm": "0.20.2+empty",
+    "vllm-plugin-fl": "0.2.0+g38e7dbc",
+    "transformers": "4.57.6",
+    "python": "3.10.18"
+  },
+  "source_sha256": {
+    "ops/matmul/__init__.py": "49bb5026fa864801a69acb844ef18c38636994576327a05f612bc5ead2ba041b",
+    "ops/matmul/_profile.py": "2b59a945ab64f376f44896d9c6485e6046b599afcb5ed910fbc507f4ecedf522",
+    "ops/matmul/register.py": "6104ae8d03f0466735dbdfd33fbbd366164ae743b70c755d98e2e67f6694d09a",
+    "ops/matmul/kernel/_shape.py": "f8f279a57c80f516c795969c8b58b0cb396bb423b63832aa0fcfa88a057dc8c9",
+    "ops/matmul/kernel/torch_level.py": "eca81dbb9a96d70db0a369bfe970a5a7d4d73dff906ab5f7051e1b83bf3262e6",
+    "ops/matmul/kernel/triton_level.py": "e1beefc57985fc6549327c8d69fa30f3bea7b069ac74144314be96c6be92b0be",
+    "ops/matmul/kernel/backends/__init__.py": "587be941acac02ecb34a736e68c736201448085f16ef20b6c9faa6b864b9bd34",
+    "ops/matmul/kernel/backends/p800_kunlunxin.py": "e3e255bf73a14d1440faf692de823750268881eb0b85929660cab9587b42cb04",
+    "ops/matmul/kernel/backends/thead_ppu.py": "43d17297074a048c0105b12d5ec8300cdf2a0d788c669ffa0a96a32281b8801c",
+    "ops/matmul/kernel/backends/mlu590.py": "2680d7cdf0fe8444447a69b325083f9c60f03765c79c928e285ec65128eed752",
+    "ops/matmul/kernel/backends/biren.py": "fe9e80cbba5fae303bd70eca98abb5b2e82384b615eda60400706f07f9086dbe",
+    "ops/matmul/test/real_model.py": "0e7c038df8cc52804071123ddb450c05c2ba121cbb927d7d55105ee855c1a2a3",
+    "ops/matmul/test/real_model_runner.py": "9a03c2b26425a2dac4764c110dacc19ff68cd9efac210b921279d356946f897b",
+    "ops/matmul/test/prepare_c2_model.py": "d436421ec907372d7dcdd64470759d143c1af69f0ebc417a822511bfed6b0403",
+    "injection/sitecustomize.py": "944b3df490b6b4693545862adea35228649c019566d3821c53f1e56755a9f2d8",
+    "injection/a1_aten_ops.py": "da916b6fa51d4fd91788fda97c83132141c12d8cda7b40a0a5fc26fa65e65642"
+  },
+  "environment": {
+    "CUDA_VISIBLE_DEVICES": "2,3",
+    "XMLIR_MATMUL_FAST_MODE": null,
+    "OMP_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "VLLM_FL_FLAGOS_BLACKLIST": "bmm,copy_,lt,maximum",
+    "VLLM_FL_PREFER": "vendor",
+    "VLLM_FL_PLATFORM": "kunlunxin",
+    "VLLM_PLUGINS": "fl",
+    "USE_FLAGGEMS": "0",
+    "VLLM_FL_PER_OP": "attention_backend=vendor;rms_norm=reference;rotary_embedding=reference",
+    "VLLM_FL_CONFIG": null,
+    "VLLM_FL_FLAGOS_WHITELIST": null,
+    "USE_RESHAPE_AND_CACHE_FLASH": null,
+    "FLAGOS_MATMUL_C2_DEBUG": null,
+    "VLLM_FL_PLUGIN_MODULES": null,
+    "VLLM_FL_STRICT": null,
+    "VLLM_FL_OP_CONFIG": null,
+    "VLLM_WORKER_MULTIPROC_METHOD": "spawn",
+    "VLLM_DISABLE_PYNCCL": "1"
+  },
+  "baseline_stability": {
+    "passed": true,
+    "requests": 3,
+    "exact_token_sequences": 3,
+    "logprobs_compared": 3072,
+    "max_abs_logprob_error": 0,
+    "mean_abs_logprob_error": 0,
+    "abs_logprob_tolerance": 0.05
+  },
+  "output_comparison": {
+    "passed": true,
+    "requests": 3,
+    "exact_token_sequences": 3,
+    "logprobs_compared": 3072,
+    "max_abs_logprob_error": 0.0046520233154296875,
+    "mean_abs_logprob_error": 0.00010536362727483113,
+    "abs_logprob_tolerance": 0.05
+  },
+  "routing": {
+    "passed": true,
+    "completed_model_calls": 24,
+    "engine_pids": [
+      2335,
+      2336
+    ],
+    "routes": {
+      "CUDA:inference": 24
+    },
+    "input_shapes": {
+      "[[4, 256, 4], [4, 4, 4]]": 4,
+      "[[1, 256, 4], [1, 4, 4]]": 4,
+      "[[41, 256, 4], [41, 4, 4]]": 4,
+      "[[3, 256, 4], [3, 4, 4]]": 4,
+      "[[2, 256, 4], [2, 4, 4]]": 8
+    }
+  },
+  "worker_model_calls": [
+    {"pid":2335,"op":"aten::matmul","dispatch_key":"CUDA","backend":"triton","inference":true,"inputs":[{"shape":[4,256,4],"stride":[1024,4,1],"dtype":"torch.bfloat16","device":"cuda:0"},{"shape":[4,4,4],"stride":[16,1,4],"dtype":"torch.bfloat16","device":"cuda:0"}],"stack":[{"file":"/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/vllm/model_executor/models/gemma3n.py","function":"predict"}],"started_at":1797952318.2559237,"finished_at":1797952318.256302,"output_shape":[4,256,4]},
+    {"pid":2335,"op":"aten::matmul","dispatch_key":"CUDA","backend":"triton","inference":true,"inputs":[{"shape":[4,256,4],"stride":[256,1,1024],"dtype":"torch.bfloat16","device":"cuda:0"},{"shape":[4,4,4],"stride":[16,1,4],"dtype":"torch.bfloat16","device":"cuda:0"}],"stack":[{"file":"/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/vllm/model_executor/models/gemma3n.py","function":"predict"}],"started_at":1797952318.2681475,"finished_at":1797952318.268509,"output_shape":[4,256,4]},
+    {"pid":2335,"op":"aten::matmul","dispatch_key":"CUDA","backend":"triton","inference":true,"inputs":[{"shape":[1,256,4],"stride":[1024,4,1],"dtype":"torch.bfloat16","device":"cuda:0"},{"shape":[1,4,4],"stride":[16,1,4],"dtype":"torch.bfloat16","device":"cuda:0"}],"stack":[{"file":"/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/vllm/model_executor/models/gemma3n.py","function":"predict"}],"started_at":1797952318.2922542,"finished_at":1797952318.9411685,"output_shape":[1,256,4]},
+    {"pid":2335,"op":"aten::matmul","dispatch_key":"CUDA","backend":"triton","inference":true,"inputs":[{"shape":[1,256,4],"stride":[256,1,256],"dtype":"torch.bfloat16","device":"cuda:0"},{"shape":[1,4,4],"stride":[16,1,4],"dtype":"torch.bfloat16","device":"cuda:0"}],"stack":[{"file":"/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/vllm/model_executor/models/gemma3n.py","function":"predict"}],"started_at":1797952318.9480896,"finished_at":1797952319.570225,"output_shape":[1,256,4]},
+    {"pid":2335,"op":"aten::matmul","dispatch_key":"CUDA","backend":"triton","inference":true,"inputs":[{"shape":[41,256,4],"stride":[1024,4,1],"dtype":"torch.bfloat16","device":"cuda:0"},{"shape":[41,4,4],"stride":[16,1,4],"dtype":"torch.bfloat16","device":"cuda:0"}],"stack":[{"file":"/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/vllm/model_executor/models/gemma3n.py","function":"predict"}],"started_at":1797952319.5948963,"finished_at":1797952319.595068,"output_shape":[41,256,4]},
+    {"pid":2335,"op":"aten::matmul","dispatch_key":"CUDA","backend":"triton","inference":true,"inputs":[{"shape":[41,256,4],"stride":[256,1,10496],"dtype":"torch.bfloat16","device":"cuda:0"},{"shape":[41,4,4],"stride":[16,1,4],"dtype":"torch.bfloat16","device":"cuda:0"}],"stack":[{"file":"/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/vllm/model_executor/models/gemma3n.py","function":"predict"}],"started_at":1797952319.6027877,"finished_at":1797952319.6029809,"output_shape":[41,256,4]},
+    {"pid":2335,"op":"aten::matmul","dispatch_key":"CUDA","backend":"triton","inference":true,"inputs":[{"shape":[3,256,4],"stride":[1024,4,1],"dtype":"torch.bfloat16","device":"cuda:0"},{"shape":[3,4,4],"stride":[16,1,4],"dtype":"torch.bfloat16","device":"cuda:0"}],"stack":[{"file":"/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/vllm/model_executor/models/gemma3n.py","function":"predict"}],"started_at":1797952319.6159265,"finished_at":1797952319.6160593,"output_shape":[3,256,4]},
+    {"pid":2335,"op":"aten::matmul","dispatch_key":"CUDA","backend":"triton","inference":true,"inputs":[{"shape":[3,256,4],"stride":[256,1,768],"dtype":"torch.bfloat16","device":"cuda:0"},{"shape":[3,4,4],"stride":[16,1,4],"dtype":"torch.bfloat16","device":"cuda:0"}],"stack":[{"file":"/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/vllm/model_executor/models/gemma3n.py","function":"predict"}],"started_at":1797952319.6217043,"finished_at":1797952319.6218379,"output_shape":[3,256,4]},
+    {"pid":2335,"op":"aten::matmul","dispatch_key":"CUDA","backend":"triton","inference":true,"inputs":[{"shape":[2,256,4],"stride":[1024,4,1],"dtype":"torch.bfloat16","device":"cuda:0"},{"shape":[2,4,4],"stride":[16,1,4],"dtype":"torch.bfloat16","device":"cuda:0"}],"stack":[{"file":"/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/vllm/model_executor/models/gemma3n.py","function":"predict"}],"started_at":1797952319.6344335,"finished_at":1797952319.6345646,"output_shape":[2,256,4]},
+    {"pid":2335,"op":"aten::matmul","dispatch_key":"CUDA","backend":"triton","inference":true,"inputs":[{"shape":[2,256,4],"stride":[256,1,512],"dtype":"torch.bfloat16","device":"cuda:0"},{"shape":[2,4,4],"stride":[16,1,4],"dtype":"torch.bfloat16","device":"cuda:0"}],"stack":[{"file":"/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/vllm/model_executor/models/gemma3n.py","function":"predict"}],"started_at":1797952319.6403313,"finished_at":1797952319.6405163,"output_shape":[2,256,4]},
+    {"pid":2335,"op":"aten::matmul","dispatch_key":"CUDA","backend":"triton","inference":true,"inputs":[{"shape":[2,256,4],"stride":[1024,4,1],"dtype":"torch.bfloat16","device":"cuda:0"},{"shape":[2,4,4],"stride":[16,1,4],"dtype":"torch.bfloat16","device":"cuda:0"}],"stack":[{"file":"/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/vllm/model_executor/models/gemma3n.py","function":"predict"}],"started_at":1797952319.6527152,"finished_at":1797952319.6528463,"output_shape":[2,256,4]},
+    {"pid":2335,"op":"aten::matmul","dispatch_key":"CUDA","backend":"triton","inference":true,"inputs":[{"shape":[2,256,4],"stride":[256,1,512],"dtype":"torch.bfloat16","device":"cuda:0"},{"shape":[2,4,4],"stride":[16,1,4],"dtype":"torch.bfloat16","device":"cuda:0"}],"stack":[{"file":"/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/vllm/model_executor/models/gemma3n.py","function":"predict"}],"started_at":1797952319.6603637,"finished_at":1797952319.6605136,"output_shape":[2,256,4]},
+    {"pid":2336,"op":"aten::matmul","dispatch_key":"CUDA","backend":"triton","inference":true,"inputs":[{"shape":[4,256,4],"stride":[1024,4,1],"dtype":"torch.bfloat16","device":"cuda:1"},{"shape":[4,4,4],"stride":[16,1,4],"dtype":"torch.bfloat16","device":"cuda:1"}],"stack":[{"file":"/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/vllm/model_executor/models/gemma3n.py","function":"predict"}],"started_at":1797952318.2521236,"finished_at":1797952318.2525382,"output_shape":[4,256,4]},
+    {"pid":2336,"op":"aten::matmul","dispatch_key":"CUDA","backend":"triton","inference":true,"inputs":[{"shape":[4,256,4],"stride":[256,1,1024],"dtype":"torch.bfloat16","device":"cuda:1"},{"shape":[4,4,4],"stride":[16,1,4],"dtype":"torch.bfloat16","device":"cuda:1"}],"stack":[{"file":"/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/vllm/model_executor/models/gemma3n.py","function":"predict"}],"started_at":1797952318.262447,"finished_at":1797952318.2627342,"output_shape":[4,256,4]},
+    {"pid":2336,"op":"aten::matmul","dispatch_key":"CUDA","backend":"triton","inference":true,"inputs":[{"shape":[1,256,4],"stride":[1024,4,1],"dtype":"torch.bfloat16","device":"cuda:1"},{"shape":[1,4,4],"stride":[16,1,4],"dtype":"torch.bfloat16","device":"cuda:1"}],"stack":[{"file":"/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/vllm/model_executor/models/gemma3n.py","function":"predict"}],"started_at":1797952318.2853055,"finished_at":1797952318.9285407,"output_shape":[1,256,4]},
+    {"pid":2336,"op":"aten::matmul","dispatch_key":"CUDA","backend":"triton","inference":true,"inputs":[{"shape":[1,256,4],"stride":[256,1,256],"dtype":"torch.bfloat16","device":"cuda:1"},{"shape":[1,4,4],"stride":[16,1,4],"dtype":"torch.bfloat16","device":"cuda:1"}],"stack":[{"file":"/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/vllm/model_executor/models/gemma3n.py","function":"predict"}],"started_at":1797952318.9475527,"finished_at":1797952319.58087,"output_shape":[1,256,4]},
+    {"pid":2336,"op":"aten::matmul","dispatch_key":"CUDA","backend":"triton","inference":true,"inputs":[{"shape":[41,256,4],"stride":[1024,4,1],"dtype":"torch.bfloat16","device":"cuda:1"},{"shape":[41,4,4],"stride":[16,1,4],"dtype":"torch.bfloat16","device":"cuda:1"}],"stack":[{"file":"/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/vllm/model_executor/models/gemma3n.py","function":"predict"}],"started_at":1797952319.5977829,"finished_at":1797952319.5980322,"output_shape":[41,256,4]},
+    {"pid":2336,"op":"aten::matmul","dispatch_key":"CUDA","backend":"triton","inference":true,"inputs":[{"shape":[41,256,4],"stride":[256,1,10496],"dtype":"torch.bfloat16","device":"cuda:1"},{"shape":[41,4,4],"stride":[16,1,4],"dtype":"torch.bfloat16","device":"cuda:1"}],"stack":[{"file":"/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/vllm/model_executor/models/gemma3n.py","function":"predict"}],"started_at":1797952319.6041422,"finished_at":1797952319.6043425,"output_shape":[41,256,4]},
+    {"pid":2336,"op":"aten::matmul","dispatch_key":"CUDA","backend":"triton","inference":true,"inputs":[{"shape":[3,256,4],"stride":[1024,4,1],"dtype":"torch.bfloat16","device":"cuda:1"},{"shape":[3,4,4],"stride":[16,1,4],"dtype":"torch.bfloat16","device":"cuda:1"}],"stack":[{"file":"/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/vllm/model_executor/models/gemma3n.py","function":"predict"}],"started_at":1797952319.616567,"finished_at":1797952319.6167045,"output_shape":[3,256,4]},
+    {"pid":2336,"op":"aten::matmul","dispatch_key":"CUDA","backend":"triton","inference":true,"inputs":[{"shape":[3,256,4],"stride":[256,1,768],"dtype":"torch.bfloat16","device":"cuda:1"},{"shape":[3,4,4],"stride":[16,1,4],"dtype":"torch.bfloat16","device":"cuda:1"}],"stack":[{"file":"/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/vllm/model_executor/models/gemma3n.py","function":"predict"}],"started_at":1797952319.6224177,"finished_at":1797952319.622553,"output_shape":[3,256,4]},
+    {"pid":2336,"op":"aten::matmul","dispatch_key":"CUDA","backend":"triton","inference":true,"inputs":[{"shape":[2,256,4],"stride":[1024,4,1],"dtype":"torch.bfloat16","device":"cuda:1"},{"shape":[2,4,4],"stride":[16,1,4],"dtype":"torch.bfloat16","device":"cuda:1"}],"stack":[{"file":"/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/vllm/model_executor/models/gemma3n.py","function":"predict"}],"started_at":1797952319.6346858,"finished_at":1797952319.6348176,"output_shape":[2,256,4]},
+    {"pid":2336,"op":"aten::matmul","dispatch_key":"CUDA","backend":"triton","inference":true,"inputs":[{"shape":[2,256,4],"stride":[256,1,512],"dtype":"torch.bfloat16","device":"cuda:1"},{"shape":[2,4,4],"stride":[16,1,4],"dtype":"torch.bfloat16","device":"cuda:1"}],"stack":[{"file":"/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/vllm/model_executor/models/gemma3n.py","function":"predict"}],"started_at":1797952319.640593,"finished_at":1797952319.6407883,"output_shape":[2,256,4]},
+    {"pid":2336,"op":"aten::matmul","dispatch_key":"CUDA","backend":"triton","inference":true,"inputs":[{"shape":[2,256,4],"stride":[1024,4,1],"dtype":"torch.bfloat16","device":"cuda:1"},{"shape":[2,4,4],"stride":[16,1,4],"dtype":"torch.bfloat16","device":"cuda:1"}],"stack":[{"file":"/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/vllm/model_executor/models/gemma3n.py","function":"predict"}],"started_at":1797952319.6524434,"finished_at":1797952319.6525736,"output_shape":[2,256,4]},
+    {"pid":2336,"op":"aten::matmul","dispatch_key":"CUDA","backend":"triton","inference":true,"inputs":[{"shape":[2,256,4],"stride":[256,1,512],"dtype":"torch.bfloat16","device":"cuda:1"},{"shape":[2,4,4],"stride":[16,1,4],"dtype":"torch.bfloat16","device":"cuda:1"}],"stack":[{"file":"/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/vllm/model_executor/models/gemma3n.py","function":"predict"}],"started_at":1797952319.6582232,"finished_at":1797952319.6583521,"output_shape":[2,256,4]}
+  ],
+  "injected_generation": {
+    "driver_pid": 2240,
+    "engine_config": {
+      "model": "/work/model82",
+      "tensor_parallel_size": 2,
+      "enforce_eager": true,
+      "disable_custom_all_reduce": true,
+      "max_model_len": 128,
+      "max_num_seqs": 3,
+      "max_num_batched_tokens": 128,
+      "gpu_memory_utilization": 0.05,
+      "dtype": "bfloat16",
+      "seed": 20261104,
+      "disable_log_stats": true,
+      "trust_remote_code": false,
+      "skip_tokenizer_init": true,
+      "enable_prefix_caching": false,
+      "enable_chunked_prefill": true,
+      "disable_sliding_window": true,
+      "max_logprobs": 256
+    },
+    "started_at_unix": 1797952318.219397,
+    "finished_at_unix": 1797952319.672215,
+    "engine_mode": "multiprocess-v1"
+  },
+  "consumer_type": "vllm-enginecore",
+  "installed_source_sha256": {
+    "vllm_Gemma3nForCausalLM": {
+      "path": "/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/vllm/model_executor/models/gemma3n.py",
+      "sha256": "c9cee6b818dfaec0c839914f5222b865b19ab0667cc159e04d5954e966af96e3"
+    },
+    "vllm_fl_model_runner": {
+      "path": "/workspace/vllm-plugin-FL/vllm_fl/worker/model_runner.py",
+      "sha256": "ba1b46b7676b0920cf1383995a9f5d205f02c5aba6a25ae630782d5b4ed398db"
+    },
+    "vllm_fl_policy": {
+      "path": "/workspace/vllm-plugin-FL/vllm_fl/dispatch/config/kunlunxin.yaml",
+      "sha256": "29fa0ee419e10d4c03339ca3d0adaf4abe81fbf198a7177f331e88634adfbba3"
+    }
+  },
+  "output_token_ids": {
+    "baseline": [
+      [
+        45,
+        23,
+        23,
+        23
+      ],
+      [
+        167,
+        167,
+        167,
+        167
+      ],
+      [
+        57,
+        57,
+        57,
+        57
+      ]
+    ],
+    "baseline_repeat": [
+      [
+        45,
+        23,
+        23,
+        23
+      ],
+      [
+        167,
+        167,
+        167,
+        167
+      ],
+      [
+        57,
+        57,
+        57,
+        57
+      ]
+    ],
+    "injected": [
+      [
+        45,
+        23,
+        23,
+        23
+      ],
+      [
+        167,
+        167,
+        167,
+        167
+      ],
+      [
+        57,
+        57,
+        57,
+        57
+      ]
+    ]
+  },
+  "source_artifacts": {
+    "baseline.json": "33152af80786382cf7f18b095cc1c765eba6723897bab204f4df7ba2433381c2",
+    "baseline.log": "c7d047201306db5cbf3a91ad562b15092cae60165d01203a85e528945d67bd7f",
+    "baseline_repeat.json": "3261ea9d159c22f8dd6b272d93e0cc553e24df5eb1d0d6d986bbf5311c82acb9",
+    "baseline_repeat.log": "8941ad671388599d58e59a9d504c2fa5a6be0849f4e744488874b8f43924afba",
+    "hits.2335.jsonl": "9d64636dcbc577b581437d8164ac64488147512935e1e1096f2eb286c92fbbe6",
+    "hits.2336.jsonl": "7931b6826da664784a031160fff1d2293c66c848cb4ebee5a30c3d53fe2d5c5a",
+    "injected.json": "a57490ec82d26ee808ff2a602949e13d6a362e05db087996d0bb826c3211183f",
+    "injected.log": "883f7c5ac95fd1d28300a582c63607dc143a56f7e34c1430e737b31c454891ef"
+  },
+  "generation_seconds": {
+    "baseline": 0.25368237495422363,
+    "baseline_repeat": 0.23296689987182617,
+    "injected": 1.4528179168701172
+  },
+  "finished_at": "2026-12-22T15:12:04.549311+00:00",
+  "summary_sha256": "d4ec1d45ca2e2e1d31654f260b857c8b12f2c5136369a535aabaf52996729c9e",
+  "archive_note": "C2 summary plus independent Op and golden results from separate processes.",
+  "dispatch_validation": {
+    "source_sha256": {
+      "ops/matmul/test/op_level.py": "c652cb85fc3a6160b0080ba8f2a767da2e1abbe79e396bb14095bf47b89a8063"
+    },
+    "runs": {
+      "AutogradCUDA": {
+        "log_sha256": "b23c9af7170da11f1062c2237fe1bf044a979e4c9b3bbb717d2e65158181e895",
+        "result": {
+          "ok": true,
+          "dispatch_hits": {
+            "AutogradCUDA": {
+              "grad": {
+                "registration_hits": {
+                  "CUDA": 0,
+                  "AutogradCUDA": 1
+                },
+                "triton_launches": 1,
+                "output_error": 0.004048582995951417,
+                "gradient_errors": [
+                  0.00398406374501992,
+                  0.0031847133757961785
+                ]
+              },
+              "no_grad": {
+                "registration_hits": {
+                  "CUDA": 0,
+                  "AutogradCUDA": 1
+                },
+                "triton_launches": 1,
+                "output_error": 0.004048582995951417
+              },
+              "inference_mode": {
+                "registration_hits": {
+                  "CUDA": 0,
+                  "AutogradCUDA": 0
+                },
+                "triton_launches": 0,
+                "output_error": 0.0010121457489878543
+              }
+            }
+          },
+          "counter_after_cleanup": 2
+        }
+      },
+      "CUDA": {
+        "log_sha256": "8e38e37588e1bcc59d5d7814c7fa4cedd3d578f00c4be4498c1d6eee13de4f8a",
+        "result": {
+          "ok": true,
+          "dispatch_hits": {
+            "CUDA": {
+              "grad": {
+                "registration_hits": {
+                  "CUDA": 1,
+                  "AutogradCUDA": 0
+                },
+                "triton_launches": 1,
+                "output_error": 0.004048582995951417,
+                "gradient_error": "Could not run 'aten::matmul_backward' with arguments from the 'CPU' backend"
+              },
+              "no_grad": {
+                "registration_hits": {
+                  "CUDA": 1,
+                  "AutogradCUDA": 0
+                },
+                "triton_launches": 1,
+                "output_error": 0.004048582995951417
+              },
+              "inference_mode": {
+                "registration_hits": {
+                  "CUDA": 1,
+                  "AutogradCUDA": 0
+                },
+                "triton_launches": 1,
+                "output_error": 0.004048582995951417
+              }
+            }
+          },
+          "counter_after_cleanup": 3
+        }
+      },
+      "AutogradCUDA+CUDA": {
+        "log_sha256": "0609ebe06eeb5129f0491834237fc8500b143f9dc4fd32374493a6cf68ecc15e",
+        "result": {
+          "ok": true,
+          "dispatch_hits": {
+            "AutogradCUDA+CUDA": {
+              "grad": {
+                "registration_hits": {
+                  "CUDA": 0,
+                  "AutogradCUDA": 1
+                },
+                "triton_launches": 1,
+                "output_error": 0.004048582995951417,
+                "gradient_errors": [
+                  0.00398406374501992,
+                  0.0031847133757961785
+                ]
+              },
+              "no_grad": {
+                "registration_hits": {
+                  "CUDA": 0,
+                  "AutogradCUDA": 1
+                },
+                "triton_launches": 1,
+                "output_error": 0.004048582995951417
+              },
+              "inference_mode": {
+                "registration_hits": {
+                  "CUDA": 1,
+                  "AutogradCUDA": 0
+                },
+                "triton_launches": 1,
+                "output_error": 0.004048582995951417
+              },
+              "zero_k_inference": {
+                "registration_hits": {
+                  "CUDA": 1,
+                  "AutogradCUDA": 0
+                },
+                "triton_launches": 0,
+                "output_error": 0
+              },
+              "right_only": {
+                "registration_hits": {
+                  "CUDA": 0,
+                  "AutogradCUDA": 1
+                },
+                "triton_launches": 1
+              },
+              "right_only_error": 0.0031847133757961785,
+              "left_only": {
+                "registration_hits": {
+                  "CUDA": 0,
+                  "AutogradCUDA": 1
+                },
+                "triton_launches": 1
+              },
+              "left_only_error": 0.00398406374501992
+            }
+          },
+          "counter_after_cleanup": 6
+        }
+      },
+      "with_flaggems": {
+        "log": "gelu.log",
+        "line": 24,
+        "log_sha256": "83c38bad0d47b889e41c9e7b77851f23493e9ebe48b011bf3012793af5931ffc",
+        "result": {
+          "ok": true,
+          "dispatch_hits": {
+            "AutogradCUDA": {
+              "grad": {
+                "registration_hits": {
+                  "CUDA": 0,
+                  "AutogradCUDA": 1
+                },
+                "triton_launches": 1,
+                "output_error": 0.004048582995951417,
+                "gradient_errors": [
+                  0.00398406374501992,
+                  0.0031847133757961785
+                ]
+              },
+              "no_grad": {
+                "registration_hits": {
+                  "CUDA": 0,
+                  "AutogradCUDA": 1
+                },
+                "triton_launches": 1,
+                "output_error": 0.004048582995951417
+              },
+              "inference_mode": {
+                "registration_hits": {
+                  "CUDA": 0,
+                  "AutogradCUDA": 0
+                },
+                "triton_launches": 0,
+                "output_error": 0.0010121457489878543
+              }
+            },
+            "CUDA": {
+              "grad": {
+                "registration_hits": {
+                  "CUDA": 1,
+                  "AutogradCUDA": 0
+                },
+                "triton_launches": 1,
+                "output_error": 0.004048582995951417,
+                "gradient_error": "Could not run 'aten::matmul_backward' with arguments from the 'CPU' backend"
+              },
+              "no_grad": {
+                "registration_hits": {
+                  "CUDA": 1,
+                  "AutogradCUDA": 0
+                },
+                "triton_launches": 1,
+                "output_error": 0.004048582995951417
+              },
+              "inference_mode": {
+                "registration_hits": {
+                  "CUDA": 1,
+                  "AutogradCUDA": 0
+                },
+                "triton_launches": 1,
+                "output_error": 0.004048582995951417
+              }
+            },
+            "AutogradCUDA+CUDA": {
+              "grad": {
+                "registration_hits": {
+                  "CUDA": 0,
+                  "AutogradCUDA": 1
+                },
+                "triton_launches": 1,
+                "output_error": 0.004048582995951417,
+                "gradient_errors": [
+                  0.00398406374501992,
+                  0.0031847133757961785
+                ]
+              },
+              "no_grad": {
+                "registration_hits": {
+                  "CUDA": 0,
+                  "AutogradCUDA": 1
+                },
+                "triton_launches": 1,
+                "output_error": 0.004048582995951417
+              },
+              "inference_mode": {
+                "registration_hits": {
+                  "CUDA": 1,
+                  "AutogradCUDA": 0
+                },
+                "triton_launches": 1,
+                "output_error": 0.004048582995951417
+              },
+              "zero_k_inference": {
+                "registration_hits": {
+                  "CUDA": 1,
+                  "AutogradCUDA": 0
+                },
+                "triton_launches": 0,
+                "output_error": 0
+              },
+              "right_only": {
+                "registration_hits": {
+                  "CUDA": 0,
+                  "AutogradCUDA": 1
+                },
+                "triton_launches": 1
+              },
+              "right_only_error": 0.0031847133757961785,
+              "left_only": {
+                "registration_hits": {
+                  "CUDA": 0,
+                  "AutogradCUDA": 1
+                },
+                "triton_launches": 1
+              },
+              "left_only_error": 0.00398406374501992
+            }
+          },
+          "counter_after_cleanup": 11
+        }
+      },
+      "after_flaggems": {
+        "log": "gelu.log",
+        "line": 25,
+        "log_sha256": "83c38bad0d47b889e41c9e7b77851f23493e9ebe48b011bf3012793af5931ffc",
+        "result": {
+          "ok": true,
+          "dispatch_hits": {
+            "AutogradCUDA+CUDA": {
+              "grad": {
+                "registration_hits": {
+                  "CUDA": 0,
+                  "AutogradCUDA": 1
+                },
+                "triton_launches": 1,
+                "output_error": 0.004048582995951417,
+                "gradient_errors": [
+                  0.00398406374501992,
+                  0.0031847133757961785
+                ]
+              },
+              "no_grad": {
+                "registration_hits": {
+                  "CUDA": 0,
+                  "AutogradCUDA": 1
+                },
+                "triton_launches": 1,
+                "output_error": 0.004048582995951417
+              },
+              "inference_mode": {
+                "registration_hits": {
+                  "CUDA": 1,
+                  "AutogradCUDA": 0
+                },
+                "triton_launches": 1,
+                "output_error": 0.004048582995951417
+              },
+              "zero_k_inference": {
+                "registration_hits": {
+                  "CUDA": 1,
+                  "AutogradCUDA": 0
+                },
+                "triton_launches": 0,
+                "output_error": 0
+              },
+              "right_only": {
+                "registration_hits": {
+                  "CUDA": 0,
+                  "AutogradCUDA": 1
+                },
+                "triton_launches": 1
+              },
+              "right_only_error": 0.0031847133757961785,
+              "left_only": {
+                "registration_hits": {
+                  "CUDA": 0,
+                  "AutogradCUDA": 1
+                },
+                "triton_launches": 1
+              },
+              "left_only_error": 0.00398406374501992
+            }
+          },
+          "counter_after_cleanup": 6
+        }
+      }
+    }
+  },
+  "golden_validation": {
+    "triton": {
+      "log_sha256": "50714ea9848f65e6d64452e8203cdf1adcf8d051540e3e4988cbf7209c7efef2",
+      "result": [
+        "matmul triton @ cuda:1: 216/216 PASS, worst=7.752e-03"
+      ]
+    },
+    "a1-triton": {
+      "log_sha256": "cee8710c910c67df535b2d5003ee61162491ea3605a809556455caae416a73b9",
+      "result": [
+        "matmul a1-triton @ cuda:1: 216/216 PASS, worst=7.752e-03, A1 hits=216"
+      ]
+    },
+    "torch": {
+      "log_sha256": "18cb95d412417205dd82d609c4dcc89a0471a482f384df9209ca610ad8607ad7",
+      "result": [
+        "matmul torch @ cuda:1: 216/216 PASS, worst=7.752e-03"
+      ]
+    },
+    "backend": {
+      "log_sha256": "d0ccf04ef4c551027a2e98a73f87610e5f3254402cfb06f9cc9b3fde71635e0d",
+      "result": [
+        "matmul backend @ cuda:1: 216/216 PASS, worst=7.752e-03"
+      ]
+    },
+    "a1-backend": {
+      "log_sha256": "ba88e2951e398b319d849462b006b8182704416124b838b27c3dbabcd8e50a98",
+      "result": [
+        "matmul a1-backend @ cuda:1: 216/216 PASS, worst=7.752e-03, A1 hits=216"
+      ]
+    }
+  },
+  "hardware": {
+    "model": "Kunlunxin P800 OAM",
+    "host_driver": "5.0.21.47",
+    "xpu_smi_header_rt": "5.0.21",
+    "xpu_smi_query_rt": "10.2",
+    "source": "Post-run host/container xpu-smi PCI and minor numbers matched to logged CUDA_VISIBLE_DEVICES and worker input devices.",
+    "CUDA_VISIBLE_DEVICES": "2,3",
+    "c2_devices": [
+      {
+        "logical_device": "cuda:0",
+        "physical_device": 6,
+        "device_node": "/dev/xpu5",
+        "pci_bus_id": "00000000:B6:00.0"
+      },
+      {
+        "logical_device": "cuda:1",
+        "physical_device": 7,
+        "device_node": "/dev/xpu6",
+        "pci_bus_id": "00000000:BB:00.0"
+      }
+    ],
+    "op_and_golden": {
+      "physical_device": 5,
+      "logical_device": "cuda:1",
+      "device_node": "/dev/xpu7",
+      "pci_bus_id": "00000000:9C:00.0",
+      "CUDA_VISIBLE_DEVICES": "0,1"
+    }
+  },
+  "offline_audit": {
+    "reviewed_at": "2026-12-22T16:04:32.770816+00:00",
+    "method": "Replay of original hits.*.jsonl against injected.json and Worker PIDs in injected.log. Shared logical devices checked first, then verified physical maps. No model rerun.",
+    "original_archive_sha256": "e64732cd70ce76dacd2efa670bcb7751d15ceed98fce0b0530521bc7a89a9673",
+    "original_test_sha256": {
+      "ops/matmul/test/real_model.py": "0e7c038df8cc52804071123ddb450c05c2ba121cbb927d7d55105ee855c1a2a3",
+      "ops/matmul/test/compatibility.py": "f6ac6a4384aee6958b4aab779dd838c67e11379c5221aa65d7ca78e35d3831cd",
+      "ops/matmul/test/op_level.py": "c652cb85fc3a6160b0080ba8f2a767da2e1abbe79e396bb14095bf47b89a8063"
+    },
+    "review_source_sha256": {
+      "ops/matmul/test/real_model.py": "d972d3dc4fc0ba462a46c3921a949aa92e82a8a29c5814c2a40ac6fce2e45bd2",
+      "ops/matmul/test/compatibility.py": "9ef7095b306e0e213cd3d23ee47dc1d5a886c30deb07f8279dcacab33cebe802",
+      "ops/matmul/test/op_level.py": "bf443132869cdf27b16f1aaaaae0e065c544c0af366fecf833406130d210ed15"
+    },
+    "routing": {
+      "passed": true,
+      "completed_model_calls": 24,
+      "engine_pids": [
+        2335,
+        2336
+      ],
+      "routes": {
+        "CUDA:inference": 24
+      },
+      "input_shapes": {
+        "[[4, 256, 4], [4, 4, 4]]": 4,
+        "[[1, 256, 4], [1, 4, 4]]": 4,
+        "[[41, 256, 4], [41, 4, 4]]": 4,
+        "[[3, 256, 4], [3, 4, 4]]": 4,
+        "[[2, 256, 4], [2, 4, 4]]": 8
+      },
+      "worker_devices": [
+        {
+          "pid": 2335,
+          "logical_device": "cuda:0",
+          "physical_device": 6,
+          "calls": 12
+        },
+        {
+          "pid": 2336,
+          "logical_device": "cuda:1",
+          "physical_device": 7,
+          "calls": 12
+        }
+      ]
+    }
+  }
+}

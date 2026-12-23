@@ -71,8 +71,11 @@ def _run_thead(profile):
 
 
 def _run_p800(profile, registration=None):
+    from collections import Counter
+    from unittest.mock import patch
+
     import torch
-    from ops.matmul.kernel.backends.p800_kunlunxin import matmul_p800
+    from ops.matmul.kernel.backends import p800_kunlunxin as backend
     from ops.matmul.reference import matmul_backward_reference, matmul_reference
     from ops.matmul.register import register_a1
     from ops.matmul.script.check_accuracy import error
@@ -93,6 +96,48 @@ def _run_p800(profile, registration=None):
     check(native, expected)
     counter = {"n": 0}
     observations = {}
+    dispatch_hits = Counter()
+    launcher = backend._matmul_kernel
+    launches = 0
+
+    class CountedKernel:
+        def __getitem__(self, grid):
+            launch = launcher[grid]
+
+            def counted_launch(*args, **kwargs):
+                nonlocal launches
+                result = launch(*args, **kwargs)
+                launches += 1
+                return result
+
+            return counted_launch
+
+    original_impl = torch.library.Library.impl
+
+    def register_counted(lib, name, fn, dispatch_key="", **kwargs):
+        if lib.ns != "aten" or name != "matmul":
+            return original_impl(lib, name, fn, dispatch_key, **kwargs)
+
+        def counted_dispatch(*args):
+            dispatch_hits[dispatch_key] += 1
+            return fn(*args)
+
+        return original_impl(lib, name, counted_dispatch, dispatch_key, **kwargs)
+
+    def measured_forward(left, right, expected_key, expected_launches):
+        before = dispatch_hits.copy()
+        before_launches = launches
+        before_total = counter["n"]
+        with patch.object(backend, "_matmul_kernel", CountedKernel()):
+            output = torch.ops.aten.matmul.default(left, right)
+            torch.cuda.synchronize(dev)
+        routes = dispatch_hits - before
+        assert routes == ({expected_key: 1} if expected_key else {}), routes
+        assert launches - before_launches == expected_launches, launches - before_launches
+        assert counter["n"] - before_total == routes.total()
+        return output, {"registration_hits": {key: routes[key] for key in ("CUDA", "AutogradCUDA")},
+                        "triton_launches": launches - before_launches}
+
     for label, key, pair in (("AutogradCUDA", "AutogradCUDA", False),
                               ("CUDA", "CUDA", False),
                               ("AutogradCUDA+CUDA", "AutogradCUDA", True)):
@@ -100,39 +145,47 @@ def _run_p800(profile, registration=None):
             continue
         libraries = []
         try:
-            libraries.append(register_a1(key, counter=counter, platform=profile.name,
-                                         include_inference=pair))
+            with patch.object(torch.library.Library, "impl", register_counted):
+                libraries.append(register_a1(key, counter=counter, platform=profile.name,
+                                             include_inference=pair))
             hits = {}
             for name, mode in (("grad", torch.enable_grad()), ("no_grad", torch.no_grad()),
                                ("inference_mode", torch.inference_mode())):
                 with mode:
                     left = a.detach().requires_grad_(name == "grad")
                     right = b.detach().requires_grad_(name == "grad")
-                    before = counter["n"]
-                    output = torch.ops.aten.matmul.default(left, right)
-                    hits[name] = counter["n"] - before
-                    if hits[name]:
-                        assert torch.equal(output.detach(), matmul_p800(a, b))
-                    check(output, expected)
+                    expected_key = key
+                    if name == "inference_mode" and key == "AutogradCUDA":
+                        expected_key = "CUDA" if pair else None
+                    output, hits[name] = measured_forward(left, right, expected_key, int(expected_key is not None))
+                    hits[name]["output_error"] = check(output, expected)
                     if name == "grad":
                         try:
                             grads = torch.autograd.grad(output, (left, right), gradient.to(dev))
                         except RuntimeError as exc:
-                            if key != "CUDA":
+                            known_error = ("Could not run 'aten::matmul_backward' "
+                                           "with arguments from the 'CPU' backend")
+                            if key != "CUDA" or not str(exc).startswith(known_error):
                                 raise
-                            hits["grad_error"] = str(exc).splitlines()[0]
+                            hits[name]["gradient_error"] = str(exc).splitlines()[0].split(". This could be", 1)[0]
                         else:
-                            for grad, gold in zip(grads, expected_grad):
-                                check(grad, gold)
+                            hits[name]["gradient_errors"] = [check(grad, gold) for grad, gold in zip(grads, expected_grad)]
             if pair:
-                assert all(hits.values()), hits
+                with torch.inference_mode():
+                    left = torch.empty((3, 0), device=dev, dtype=a.dtype)
+                    right = torch.empty((0, 5), device=dev, dtype=b.dtype)
+                    out, hits["zero_k_inference"] = measured_forward(left, right, "CUDA", 0)
+                    assert torch.count_nonzero(out.cpu()).item() == 0
+                    hits["zero_k_inference"]["output_error"] = check(out, torch.zeros((3, 5), dtype=a.dtype))
                 for need_left in (False, True):
                     left = a.detach().requires_grad_(need_left)
                     right = b.detach().requires_grad_(not need_left)
-                    out = left @ right
+                    out, route = measured_forward(left, right, "AutogradCUDA", 1)
+                    hits["left_only" if need_left else "right_only"] = route
                     value, = torch.autograd.grad(out, (left if need_left else right,),
                                                  gradient.to(dev))
-                    check(value, expected_grad[0 if need_left else 1])
+                    side = "left" if need_left else "right"
+                    hits[f"{side}_only_error"] = check(value, expected_grad[0 if need_left else 1])
             before = counter["n"]
             assert torch.equal(torch.ones(2, 3) @ torch.ones(3, 2), torch.full((2, 2), 3.0))
             assert counter["n"] == before
@@ -233,11 +286,12 @@ if __name__ == "__main__":
             activation = torch.linspace(-2, 2, 128, device=profile.torch_device)
             expected_gelu = torch.nn.functional.gelu(activation)
             with use_gems(include=["gelu"]):
-                print(_run_p800(profile, args.registration))
+                with_flaggems = _run_p800(profile, args.registration)
                 actual_gelu = torch.nn.functional.gelu(activation)
                 torch.testing.assert_close(actual_gelu, expected_gelu, rtol=5e-3, atol=1e-4)
+                print({"with_flaggems": with_flaggems})
             torch.testing.assert_close(torch.nn.functional.gelu(activation), expected_gelu)
-            print(_run_p800(profile, "AutogradCUDA+CUDA"))
+            print({"after_flaggems": _run_p800(profile, "AutogradCUDA+CUDA")})
         else:
             print(_run_p800(profile, args.registration))
     else:

@@ -20,6 +20,23 @@ import time
 # tyf-2026-11-04-fix; tyf <tyanfeng@mail.ustc.edu.cn>
 HERE = Path(__file__).resolve().parents[1]
 ROOT = HERE.parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+
+def source_identity(requested_commit):
+    """Report the checkout that supplied the runner, including unstaged changes."""
+    def git(*args):
+        return subprocess.check_output(["git", *args], cwd=ROOT, text=True).strip()
+
+    try:
+        head = git("rev-parse", "HEAD")
+        modified = bool(git("status", "--porcelain", "--untracked-files=normal"))
+    except (FileNotFoundError, subprocess.CalledProcessError):
+        return {"base_commit": None, "working_tree_modified": None}
+    if requested_commit and not head.startswith(requested_commit):
+        raise ValueError("--base-commit does not match the tested checkout")
+    return {"base_commit": head, "working_tree_modified": modified}
 
 
 def ipc_directory(root: Path, run_dir: Path, phase: str) -> Path:
@@ -71,15 +88,43 @@ def compare_outputs(baseline: dict, candidate: dict, *, vocab_size: int,
 
 
 def audit_hits(records: list[dict], injected: dict, engine_pids: set[int],
-               expected_dispatch_key: str, expected_backend: str) -> dict:
-    """Reject startup-only, driver-only, unmatched and non-model routing evidence."""
+               expected_dispatch_key: str, expected_backend: str, *,
+               p800: bool = False,
+               worker_device_maps: dict[int, dict[str, int]] | None = None) -> dict:
+    """For per-worker visibility, supply verified PID -> logical -> physical maps."""
     shapes = Counter()
     pids = set()
+    calls = []
+    devices = {}
     for entry in records:
         stack = entry["stack"]
         if not any("/vllm/model_executor/models/" in f["file"] for f in stack):
             continue
         pid = entry["pid"]
+        if p800:
+            if pid == injected["driver_pid"] or pid not in engine_pids:
+                raise ValueError("P800 requires a logged worker PID, not the driver")
+            if not any(f["file"].endswith("/vllm/model_executor/models/gemma3n.py")
+                       and f["function"] == "predict" for f in stack):
+                raise ValueError("missing Gemma3nAltUp.predict frame")
+            if any(re.search(r"(?:^|_)(?:profile|profiling|dummy_run|warm_?up)(?:_|$)",
+                             f["function"], re.IGNORECASE) for f in stack):
+                raise ValueError("startup calls do not count as generation")
+            left, right = entry["inputs"]
+            tokens = left["shape"][0]
+            if (entry["op"] != "aten::matmul" or tokens <= 0
+                    or left["shape"] != [tokens, 256, 4] or right["shape"] != [tokens, 4, 4]
+                    or entry["output_shape"] != left["shape"]
+                    or left["device"] != right["device"]
+                    or any(t["dtype"] != "torch.bfloat16" or len(t["stride"]) != 3
+                           or not re.fullmatch(r"cuda:(?:0|[1-9][0-9]*)", t["device"])
+                           for t in (left, right))):
+                raise ValueError("unexpected Gemma3n matmul inputs or output")
+            device = left["device"]
+            if devices.setdefault(pid, device) != device:
+                raise ValueError("P800 worker changed logical device")
+            calls.append({**entry, "stack": [f for f in stack if f["file"].endswith("/gemma3n.py")
+                                             and f["function"] == "predict"]})
         if pid != injected["driver_pid"] and pid not in engine_pids:
             raise ValueError("A1 hits must be in the observed EngineCore process")
         if not (injected["started_at_unix"] <= entry["started_at"]
@@ -96,10 +141,30 @@ def audit_hits(records: list[dict], injected: dict, engine_pids: set[int],
         shapes[str([t["shape"] for t in entry["inputs"]])] += 1
     if not shapes:
         raise ValueError("no model-stage matmul trace calls in the generation window")
-    return {"passed": True, "completed_model_calls": sum(shapes.values()),
-            "engine_pids": sorted(pids),
-            "routes": {f"{expected_dispatch_key}:inference": sum(shapes.values())},
-            "input_shapes": dict(shapes)}
+    result = {"passed": True, "completed_model_calls": sum(shapes.values()),
+              "engine_pids": sorted(pids),
+              "routes": {f"{expected_dispatch_key}:inference": sum(shapes.values())},
+              "input_shapes": dict(shapes)}
+    if p800:
+        if len(pids) != injected["engine_config"]["tensor_parallel_size"]:
+            raise ValueError("incomplete TP worker coverage")
+        # A process-local cuda:0 is only distinguishable with a verified map.
+        seen = set()
+        result["worker_devices"] = []
+        for pid, logical in sorted(devices.items()):
+            physical = None
+            if worker_device_maps is not None:
+                physical = worker_device_maps.get(pid, {}).get(logical)
+                if type(physical) is not int or physical < 0:
+                    raise ValueError("missing or invalid physical device mapping")
+            identity = logical if physical is None else physical
+            if identity in seen:
+                raise ValueError("TP workers share a device")
+            seen.add(identity)
+            result["worker_devices"].append(
+                {"pid": pid, "logical_device": logical, "physical_device": physical})
+        result["worker_model_calls"] = calls
+    return result
 
 
 def main() -> int:
@@ -112,7 +177,7 @@ def main() -> int:
     ap.add_argument('--tensor-parallel-size', type=int, default=2)
     ap.add_argument('--dtype', choices=['bfloat16', 'float16', 'float32'], default='bfloat16')
     ap.add_argument('--timeout', type=int, default=300)
-    ap.add_argument('--base-commit', default='unknown')
+    ap.add_argument('--base-commit', help='optional expected Git HEAD (full SHA or prefix)')
     ap.add_argument('--ipc-root', type=Path,
                     help='short personal directory for vLLM Unix sockets')
     args = ap.parse_args()
@@ -124,7 +189,26 @@ def main() -> int:
     from ops.matmul._profile import load_profile
 
     profile = load_profile(args.profile)
+    p800 = profile.vendor == "kunlunxin"
+    inference_key = profile.dispatch_key
+    if p800:
+        from ops.matmul.register import backends, inference_key_for_backend
+        inference_key = inference_key_for_backend(backends.backend_name(profile.name))
+        if args.tensor_parallel_size != 2 or args.dtype != "bfloat16":
+            ap.error("P800 C2 requires TP=2 and bfloat16")
     manifest = json.loads((model / 'manifest.json').read_text())
+    if p800 and (manifest["architecture"] != "Gemma3nForCausalLM"
+                 or manifest["weights"] != "fixed random, NOT pretrained"
+                 or "model.safetensors" not in manifest["files"]):
+        ap.error("P800 C2 requires the fixed random Gemma3n checkpoint")
+    try:
+        identity = source_identity(args.base_commit if p800 else None)
+    except ValueError as exc:
+        ap.error(str(exc))
+    if p800 and not identity["base_commit"]:
+        ap.error("P800 C2 requires a Git checkout to identify the tested sources")
+    if not identity["base_commit"] and args.base_commit:
+        identity["base_commit"] = args.base_commit
     for name, expected in manifest['files'].items():
         if hashlib.sha256((model / name).read_bytes()).hexdigest() != expected:
             ap.error('model hash mismatch: ' + name)
@@ -138,7 +222,8 @@ def main() -> int:
         ap.error(str(exc))
     run_dir.mkdir(parents=True, exist_ok=True)
     report = {'status': 'RUNNING', 'evidence_level': 'C2', 'profile': args.profile,
-              'base_commit': args.base_commit, 'working_tree_modified': True,
+              **identity, 'registration_dispatch_key': profile.dispatch_key,
+              'inference_dispatch_key': inference_key,
               'started_at': datetime.now(timezone.utc).isoformat(),
               'model_manifest': manifest, 'tests': []}
     report['command'] = sys.argv
@@ -153,7 +238,7 @@ def main() -> int:
             report['software'][name] = None
     report['software']['python'] = sys.version.split()[0]
     sources = [
-        'register.py', 'kernel/_shape.py', 'kernel/torch_level.py',
+        '__init__.py', '_profile.py', 'register.py', 'kernel/_shape.py', 'kernel/torch_level.py',
         'kernel/triton_level.py', 'kernel/backends/__init__.py',
         'kernel/backends/p800_kunlunxin.py', 'kernel/backends/thead_ppu.py',
         'kernel/backends/mlu590.py', 'kernel/backends/biren.py',
@@ -216,9 +301,9 @@ def main() -> int:
                             ) if p),
                         'FLAGOS_A1_ATEN_INJECT': '1', 'FLAGOS_A1_OPS': 'matmul',
                         'FLAGOS_TEMPLATES_ROOT': str(ROOT),
-                'A1_PLATFORM': args.profile,
-                'A1_DISPATCH_KEY': profile.dispatch_key,
-                'FLAGOS_A1_IMPL': a1_impl,
+                        'A1_PLATFORM': args.profile,
+                        'A1_DISPATCH_KEY': profile.dispatch_key,
+                        'FLAGOS_A1_IMPL': a1_impl,
                         'FLAGOS_C2_COUNT_DIR': str(run_dir / 'count'),
                         'FLAGOS_C2_DUMP_MODE': 'atexit',
                         'MATMUL_A1_TRACE_FILE': str(run_dir / 'hits.{pid}.jsonl'),
@@ -271,12 +356,28 @@ def main() -> int:
         report['output_comparison'] = compare_outputs(baseline, injected, vocab_size=vocab_size)
         records = [json.loads(line) for f in sorted(run_dir.glob('hits.*.jsonl'))
                    for line in f.read_text().splitlines()]
-        engine_pids = {int(p) for p in re.findall(r'(?:EngineCore|Worker)[^\n]*?pid=(\d+)',
-                                                 (run_dir / 'injected.log').read_text())}
+        log = (run_dir / 'injected.log').read_text()
+        pattern = r'Worker[^\n]*?pid=(\d+)' if p800 else r'(?:EngineCore|Worker)[^\n]*?pid=(\d+)'
+        engine_pids = {int(p) for p in re.findall(pattern, log)}
         report['routing'] = audit_hits(
             records, injected, engine_pids,
-            profile.dispatch_key, a1_impl,
+            inference_key, a1_impl, p800=p800,
         )
+        if p800:
+            report['worker_model_calls'] = report['routing'].pop('worker_model_calls')
+            report['injected_generation'] = {
+                key: injected[key] for key in ('driver_pid', 'engine_config', 'started_at_unix',
+                                               'finished_at_unix', 'engine_mode')}
+            report['consumer_type'] = 'vllm-enginecore'
+            report['installed_source_sha256'] = injected['installed_source_sha256']
+            report['output_token_ids'] = {
+                phase: [r['output_token_ids'] for r in data['results']]
+                for phase, data in (('baseline', baseline), ('baseline_repeat', repeated),
+                                    ('injected', injected))}
+            report['source_artifacts'] = {
+                path.name: hashlib.sha256(path.read_bytes()).hexdigest()
+                for path in sorted(run_dir.iterdir())
+                if path.suffix in ('.json', '.jsonl', '.log') and path.name != 'summary.json'}
         report['generation_seconds'] = {
             label: run['finished_at_unix'] - run['started_at_unix']
             for label, run in (('baseline', baseline), ('baseline_repeat', repeated),
