@@ -188,7 +188,7 @@ def main() -> int:
     model = args.model.resolve()
     from ops.matmul._profile import load_profile
 
-    profile = load_profile(args.profile)
+    profile = load_profile("mlu590" if args.profile == "cambricon-matmul-c2" else args.profile)
     p800 = profile.vendor == "kunlunxin"
     inference_key = profile.dispatch_key
     if p800:
@@ -212,6 +212,9 @@ def main() -> int:
     for name, expected in manifest['files'].items():
         if hashlib.sha256((model / name).read_bytes()).hexdigest() != expected:
             ap.error('model hash mismatch: ' + name)
+    if profile.vendor == "cambricon":
+        from ops.matmul.test.mlu_c2 import collect
+        return collect(args, manifest)
     vocab_size = json.loads((model / 'config.json').read_text())['vocab_size']
     run_dir = args.out_dir.resolve()
     ipc_root = args.ipc_root or run_dir / 'ipc'

@@ -23,6 +23,27 @@ PROMPTS = [[2, 17, 31, 45],
            [2] + list(range(30, 58))]
 
 
+def mlu_worker():
+    """Apply the same layout-only adapter in all spawned MLU engine processes."""
+    import torch_mlu_ops
+    original = torch_mlu_ops.fused_rms_norm
+
+    def aligned(x, residual, *args, **kwargs):
+        if residual is None and x.stride(-1) != 1:
+            x = x.contiguous()
+        return original(x, residual, *args, **kwargs)
+
+    torch_mlu_ops.fused_rms_norm = aligned
+    print(f"MLU layout adapter pid={os.getpid()}", flush=True)
+
+
+if __name__ == "__mp_main__" and os.environ.get("MATMUL_MLU_RUNNER") == "1":
+    mlu_worker()
+    if "MATMUL_MLU_AUDIT" in os.environ:
+        from ops.matmul.test.mlu_worker import install
+        install(Path(os.environ["MATMUL_MLU_AUDIT"]), os.environ["MATMUL_MLU_A1"] == "1")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--model", required=True)
@@ -35,6 +56,8 @@ def main() -> None:
     ap.add_argument("--profile", default="p800-kunlunxin-gems5")
     args = ap.parse_args()
 
+    if args.profile in ("mlu590", "cambricon"):
+        os.environ["MATMUL_MLU_RUNNER"] = "1"
     import torch
     import vllm
     from vllm import LLM, SamplingParams
@@ -55,12 +78,17 @@ def main() -> None:
         enable_prefix_caching=False, enable_chunked_prefill=True,
         # Both checkpoint layers use full_attention. Its unused HF window
         # field otherwise propagates into the vendor cache configuration.
-        disable_sliding_window=True,
+        # Transformers 5 validates Gemma3n's integer window. Both layers
+        # use full attention. Keep its config intact on MLU.
+        disable_sliding_window=args.profile not in ("mlu590", "cambricon"),
         max_logprobs=256,
     )
     print("C2 engine config: " + json.dumps(kwargs), flush=True)
     llm = LLM(**kwargs)
     print("C2 EngineCore ready; starting measured generation", flush=True)
+    if args.profile in ("mlu590", "cambricon") and "MATMUL_MLU_AUDIT" in os.environ:
+        from ops.matmul.test.mlu_worker import generate
+        return generate(llm, SamplingParams, PROMPTS, kwargs, args)
     start = time.time()
     if args.marker is not None:
         args.marker.write_text(json.dumps({"driver_pid": os.getpid(), "start": start}))

@@ -97,9 +97,9 @@ def matmul_mlu(a: torch.Tensor, b: torch.Tensor) -> torch.Tensor:
 
     out = torch.empty((batches, m, n), device=a.device, dtype=a.dtype)
     grid = (triton.cdiv(m, 32) * triton.cdiv(n, 32), batches)
-    from flag_gems.runtime import torch_device_fn
-
-    with torch_device_fn.device(a.device):
+    # Bind the device directly. Importing the whole FlagGems runtime during
+    # an EngineCore forward may trigger unrelated backend discovery.
+    with torch.mlu.device(a.device):
         _matmul_kernel[grid](
             left, right, out, m, n, k,
             *left.stride(), *right.stride(), *out.stride(),

@@ -178,6 +178,41 @@ python3 scripts/build_env_index.py --check
 
 备注：Image: birensupa-pytorch:26.05.rc1-py310-pt2.8.0-br1xx. Device type is supa; both torch_br and br_generator must be imported. BR10x matmul supports FP32/BF16 but not FP16. This lock covers the torch-level compatibility environment only. The 2026-12-09 final C1 and performance rerun used torch_br 1.11.0. A separate vLLM C2 profile covers the torch_br 1.8.7 real-engine verification environment.
 
+<a id="cambricon-matmul-c2"></a>
+### Cambricon MLU590-M9 Matmul vLLM TP=1 (pytorch_infer)
+
+| 项 | 声明 |
+|---|---|
+| profile | [`cambricon-matmul-c2`](../configs/devices/cambricon-matmul-c2.yaml) |
+| 平台家族 | `cambricon` |
+| 硬件 | MLU590-M9 ×8 · 96 GiB/卡 · 驱动: 6.5.52 · 固件: v1.5.0 · 运行时: CNRT 7.7.3 · CNNL 2.2.18 · CNNLExtra 2.5.0 · CNCL 1.30.10 · 监控工具: CNMON v6.5.52 · 可见设备: card 2 only, MLU_VISIBLE_DEVICES=0 → mlu:0 |
+| 系统 / 内核 | Ubuntu 24.04.3 LTS / 5.15.0-139-generic |
+| Python | `3.12.3` |
+| 声明采集时间 | 软件栈 2026-12-23 · 硬件快照 2026-12-23 |
+| 环境锁 | [`cambricon-matmul-c2.lock.yaml`](../configs/env/cambricon-matmul-c2.lock.yaml) |
+| 基座镜像 | 未登记 |
+
+适用范围：
+
+- ops/matmul Gemma3n C2
+
+| 软件包 / 组件 | 锁定版本 |
+|---|---|
+| `torch` | `2.12.1+cpu` |
+| `torch_mlu` | `1.34.1+torch2.12.1` |
+| `triton` | `3.4.0+mlu2.1.3` |
+| `flag_gems` | `5.3.5` |
+| `numpy` | `2.2.6` |
+| `vllm` | `0.25.1+empty` |
+| `vllm_mlu` | `0.25.1+mlu0.16.0.pt212` |
+| `transformers` | `5.11.0` |
+
+证据入口：
+
+- [ops/matmul/reports/cambricon.md](../ops/matmul/reports/cambricon.md)：Gemma3n TP=1, physical card 2
+
+备注：cambricon-base/pytorch:v26.08.0-torch2.12.1-torchmlu1.34.1-ubuntu24.04-py312 pytorch_infer + isolated FlagGems 5.3.5 from the operator image. Versions describe this experiment only. The Triton kernel uses torch.mlu.device.
+
 <a id="cambricon"></a>
 ### Cambricon MLU 本地实测版本（v26.08.0 容器）
 

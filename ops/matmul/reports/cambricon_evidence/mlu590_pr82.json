@@ -1,0 +1,425 @@
+{
+  "schema": 1,
+  "op": "matmul",
+  "profile": "mlu590",
+  "evidence_level": "C1",
+  "date": "2026-12-23",
+  "base_commit": "12442ab749368d0398a4d91fc96bc0611639b83c",
+  "revision_commit": null,
+  "working_tree_modified": true,
+  "raw_root": "~/matmul-mlu590/artifacts/mlu82-20261223-1648",
+  "snapshots_incremental": {
+    "v02": {
+      "snapshot_sha256": "55b743d891d4aed9a6dd7e4012af2068792dbba680dc909517b95680e5f457cc",
+      "tracked_diff_sha256": "46d1f6853fbb75f5c9b82c1c0ecf76f8cfa084596c13ce030f2bb9124985e417",
+      "files": {
+        "ops/matmul/script/check_accuracy.py": "b1fb3d876f065bd60674082c3c03876fe74fdb44fe2e4db1b0a1d2cbef57c356",
+        "ops/matmul/script/perf_mlu590.py": "bd6d2207fe60628ace904746df39bedf6ba0788ef4ca582a5bc4a092549c9843",
+        "ops/matmul/test/real_model_runner.py": "d260d6204e34ed55f99b2031cc2b16a53d238025844490a8cc6577169a4d2f36"
+      }
+    },
+    "v03": {
+      "snapshot_sha256": "b8c92d5dcb2718ca6a2b65785b72bc31f83e66d3752262ceffb4c53716f31dea",
+      "tracked_diff_sha256": "de5a50ed6adc49a3cc98c7c59c279ddc835543afa620468c01a8a78ed188265d",
+      "files": {
+        "ops/matmul/test/mlu_dispatch.py": "5036b9f31ec34880319410866653bc5286967c029b4f1a9812245d63321fea3d",
+        "ops/matmul/test/real_model_runner.py": "8b377b0a0f95936512685f8ec059ecd1d05eb77d0762a6bc7c7ab4d2bd5ea19f"
+      }
+    },
+    "v04": {
+      "snapshot_sha256": "c25488e527fe76c6a167c011913df5461b4c1a80f53c4077874c308bd86272a4",
+      "tracked_diff_sha256": "c86d9e128d85e924d55079f3b53c2f15d56ec556aa043429a8b3d78f39c6c306",
+      "files": {
+        "ops/matmul/kernel/backends/mlu590.py": "de742f2e8af5c32c5faeea55de818523ebdc1ae43efff359b29e32496bdef091",
+        "ops/matmul/script/perf_mlu590.py": "423f9ef041d15b38d12dcd9d4f4e2dc05bac2bd0779f0951af82b1b8cd9e8c1d",
+        "ops/matmul/test/mlu_worker.py": "72aa7c4887f14fb3e935983e325172dc2f4f8dbd1fafefd7011d7b7bbd232dee",
+        "ops/matmul/test/real_model_runner.py": "6321e3613ff8beb5aa8866a8d58c12430ab88c2fa1191b6ff79a945e4405b039"
+      }
+    },
+    "v05": {
+      "snapshot_sha256": "f41145476c15b863661dec87136274b59e69e715bb41d2b03bd8cd1d0d4c9245",
+      "tracked_diff_sha256": "c86d9e128d85e924d55079f3b53c2f15d56ec556aa043429a8b3d78f39c6c306",
+      "files": {
+        "ops/matmul/test/mlu_worker.py": "4beb510ab64757e248a370856c044deedcf98491ccfa1f031a6627c48d3fc8d9"
+      }
+    },
+    "v07": {
+      "snapshot_sha256": "7519c0094b46fd5cbba93b3791d88e2e075a8a94164e08648ce859aebe98f2a2",
+      "tracked_diff_sha256": "89774b3c60326e9c61493c5de2f088486f5cc058b858e38da595ca2e5f6ce00f",
+      "files": {
+        "configs/devices/cambricon-matmul-c2.yaml": "f6b1b0c7c37a541f2dc8701069ffe843cf34759e1a08ab0a6b2c76ddce69790c",
+        "configs/env/cambricon-matmul-c2.lock.yaml": "5d0fd8019834ebf2978233e0d67314a8509c91c66625d4deaf54fb8fd84ac99f",
+        "ops/matmul/test/mlu_c2.py": "524058dc61c330cea1e013247e0f984657f3f045a95f83ab19a17e23720294bf",
+        "ops/matmul/test/mlu_worker.py": "775751b88a231f33de5d7c028dd0d950f102080c2ac1b653cc9aec44eb44e988",
+        "ops/matmul/test/real_model.py": "f674cdee47d31cc08c8e602c03b9fd9ba30f928e849f70a9ef666ed9454572fc"
+      }
+    }
+  },
+  "completed_job_snapshot": {
+    "baseline01": "HEAD",
+    "golden": "HEAD",
+    "preopt": "v02",
+    "cpu01": "v02",
+    "engine03": "v03",
+    "perf01": "v04",
+    "inj01": "v05",
+    "perf02": "v05",
+    "warn01": "v05"
+  },
+  "base_sources": {
+    "kernel/backends/mlu590.py": "2680d7cdf0fe8444447a69b325083f9c60f03765c79c928e285ec65128eed752",
+    "register.py": "6104ae8d03f0466735dbdfd33fbbd366164ae743b70c755d98e2e67f6694d09a",
+    "kernel/_shape.py": "f8f279a57c80f516c795969c8b58b0cb396bb423b63832aa0fcfa88a057dc8c9",
+    "script/perf_common.py": "5c497aba6bce1bd82fac42e6df71121941f3a491aa231ae9fe501027e353bbb9",
+    "goldendata/inputs_spec.yaml": "6ac6e18331a48f00a33128ecb92da2e59993d2da90b39bfb2df5026de7f2a668",
+    "script/gen_golden.py": "3fb2c00152a23af97ff39ea87926ff2ba7329bc72ec3a19e078c7b28a4462373",
+    "test/prepare_c2_model.py": "d436421ec907372d7dcdd64470759d143c1af69f0ebc417a822511bfed6b0403"
+  },
+  "hardware": {
+    "card": 0,
+    "uuid": "94003027-2300-0380-0000-000000000000",
+    "pci": "0000:4F:00.0",
+    "device": "mlu:0",
+    "visible": 1,
+    "model": "MLU590-M9",
+    "driver": "6.5.52",
+    "cnmon": "6.5.52",
+    "firmware": "1.5.0",
+    "lock_driver": "6.2.29",
+    "lock_cnmon": "6.5.48"
+  },
+  "operator_stack": {
+    "image": "sha256:9ea0e3138915e42a942d02e8cef59702cbae6a86c718722709555aabfa28e151",
+    "python": "3.12.13",
+    "torch": "2.11.0+cpu",
+    "torch_mlu": "1.33.1+torch2.11.0",
+    "triton": "3.4.0+mlu2.1.1",
+    "flag_gems": "5.3.5",
+    "flag_gems_tree_sha256": "3293cad85f1ac2813ddb6d40ff3df2d8ab28a7e67edb634bb90831c895dd1fd0",
+    "cnrt": "7.7.2",
+    "cnnl": "2.2.14",
+    "cnnlextra": "2.4.0",
+    "cncl": "1.30.8"
+  },
+  "golden": {
+    "job": "preopt",
+    "backend_source": "HEAD",
+    "checks": [
+      "out",
+      "dA",
+      "dB"
+    ],
+    "index_sha256": "fb92c4bfdeaed58ea9b0501370a39a2062422ead9f8d6b83adb6101332ed1603",
+    "shapes": 24,
+    "dtypes": [
+      "float32",
+      "float16",
+      "bfloat16"
+    ],
+    "seeds_per_case": 3,
+    "tolerance": {
+      "gemm_rel": 0.05,
+      "zero_abs": {
+        "float32": 1e-05,
+        "float16": 0.01,
+        "bfloat16": 0.01
+      }
+    },
+    "results": {
+      "backend": {
+        "passed": 216,
+        "selected": 216,
+        "worst_printed": 0.007752
+      },
+      "a1-backend": {
+        "passed": 216,
+        "selected": 216,
+        "worst_printed": 0.007752,
+        "a1_hits": 216
+      },
+      "native": {
+        "passed": 216,
+        "selected": 216,
+        "worst_printed": 0.007407
+      }
+    }
+  },
+  "layers": {
+    "kernel": {
+      "ok": true,
+      "checked": 72,
+      "max_error": 0.006134969325153374,
+      "sentinel": "deterministic+sensitive"
+    },
+    "op": {
+      "ok": true,
+      "dispatch_key": "AutogradPrivateUse1",
+      "dispatch_hits": {
+        "grad": 1,
+        "no_grad": 1,
+        "inference_mode": 1
+      },
+      "cpu_isolation": true
+    },
+    "framework": {
+      "ok": true,
+      "consumer": "mini-attention (QK^T/AV via matmul, bf16)",
+      "out_rel": 0.0,
+      "continuation_rel": 0.0,
+      "grad_rel": 0.0,
+      "matmul_calls": 12
+    }
+  },
+  "dispatch_perf01": {
+    "grad": {
+      "key": {
+        "AutogradPrivateUse1": 1
+      },
+      "registered": 1,
+      "backend": 3,
+      "launched": 3,
+      "fallback": 0,
+      "relative_errors": [
+        0.0002550704521127045,
+        0.00034441103343851864,
+        0.000427171093178913
+      ]
+    },
+    "no_grad": {
+      "key": {
+        "AutogradPrivateUse1": 1
+      },
+      "registered": 1,
+      "backend": 1,
+      "launched": 1,
+      "fallback": 0,
+      "relative_errors": [
+        0.0002550704521127045
+      ]
+    },
+    "inference_mode": {
+      "key": {
+        "PrivateUse1": 1
+      },
+      "registered": 1,
+      "backend": 1,
+      "launched": 1,
+      "fallback": 0,
+      "relative_errors": [
+        0.0002550704521127045
+      ]
+    }
+  },
+  "perf": {
+    "jobs": [
+      "perf01",
+      "perf02"
+    ],
+    "warmup": 20,
+    "iters": 100,
+    "process_per_case": true,
+    "archive_sha256": "de5c1545d51407ee6d811126c22108bd3d9258d8aeba721b4ac5173f17b53048",
+    "archived_native": 72,
+    "archived_triton": 72,
+    "archived_backend_intersection": 0,
+    "vs_archive": {
+      "total": 144,
+      "OK": 72,
+      "WARN": 0,
+      "FAIL": 0,
+      "NEW": 72
+    },
+    "vs_unapproved_candidate": {
+      "total": 144,
+      "OK": 143,
+      "WARN": 1,
+      "FAIL": 0,
+      "NEW": 0
+    },
+    "shared_card_activity_seen_during_reference": true,
+    "warning": {
+      "case": "ops.matmul.matrix_tail.float32.backward.native",
+      "reference_ms_rounded": 0.162,
+      "repeat_ms_rounded": 0.205,
+      "percent": 26.9
+    },
+    "targeted_retest": {
+      "job": "warn01",
+      "backend_ms": 0.403773,
+      "native_ms": 0.161301,
+      "vs_candidate": {
+        "total": 2,
+        "OK": 2,
+        "WARN": 0,
+        "FAIL": 0,
+        "NEW": 0
+      }
+    },
+    "approved_backend_gate": "NEW"
+  },
+  "cpu01": {
+    "unit_passed": 509,
+    "unit_skipped": 8,
+    "example": true,
+    "compatibility": true
+  },
+  "engine_smoke_only": {
+    "profile": "cambricon-matmul-c2",
+    "acceptance_status": "unverified",
+    "image": "sha256:bce98ce8bcda66c13da12adbb938c4c727644bc1135ba05fd7424c2d46def57e",
+    "model": "Gemma3nForCausalLM",
+    "seed": 20261104,
+    "parameters": 1727168,
+    "weights_sha256": "dba53cc31169a2e131d52df908d66cac3348e47f5acf58f8513271218df07603",
+    "tp": 1,
+    "dtype": "bfloat16",
+    "platform": "MLUPlatform",
+    "native_pid": 410,
+    "injected_pid": 572,
+    "native_tokens": [
+      [
+        45,
+        45,
+        45,
+        45
+      ],
+      [
+        167,
+        167,
+        167,
+        167
+      ],
+      [
+        57,
+        57,
+        57,
+        57
+      ]
+    ],
+    "injected_tokens": [
+      [
+        45,
+        45,
+        45,
+        45
+      ],
+      [
+        167,
+        167,
+        167,
+        167
+      ],
+      [
+        57,
+        57,
+        57,
+        57
+      ]
+    ],
+    "event_excerpt": [
+      {
+        "pid": 572,
+        "time": 1798016854.5675442,
+        "kind": "matmul",
+        "start": 1798016854.567191,
+        "site": 1,
+        "n": 130,
+        "key": "PrivateUse1",
+        "backend": "ops.matmul.kernel.backends.mlu590.matmul_mlu",
+        "launches": 1,
+        "shape": [
+          [
+            2,
+            256,
+            4
+          ],
+          [
+            2,
+            4,
+            4
+          ]
+        ],
+        "output": [
+          2,
+          256,
+          4
+        ],
+        "dtype": "torch.bfloat16",
+        "device": "mlu:0",
+        "inference": true
+      },
+      {
+        "pid": 572,
+        "time": 1798016854.5717375,
+        "kind": "matmul",
+        "start": 1798016854.5714219,
+        "site": 1,
+        "n": 131,
+        "key": "PrivateUse1",
+        "backend": "ops.matmul.kernel.backends.mlu590.matmul_mlu",
+        "launches": 1,
+        "shape": [
+          [
+            2,
+            256,
+            4
+          ],
+          [
+            2,
+            4,
+            4
+          ]
+        ],
+        "output": [
+          2,
+          256,
+          4
+        ],
+        "dtype": "torch.bfloat16",
+        "device": "mlu:0",
+        "inference": true
+      },
+      {
+        "pid": 572,
+        "time": 1798016854.576796,
+        "kind": "matmul",
+        "start": 1798016854.5764315,
+        "site": 4,
+        "n": 132,
+        "key": "PrivateUse1",
+        "backend": "ops.matmul.kernel.backends.mlu590.matmul_mlu",
+        "launches": 1,
+        "shape": [
+          [
+            2,
+            256
+          ],
+          [
+            256,
+            256
+          ]
+        ],
+        "output": [
+          2,
+          256
+        ],
+        "dtype": "torch.bfloat16",
+        "device": "mlu:0",
+        "inference": true
+      }
+    ],
+    "formal_run": "c202/accept",
+    "formal_result_verified": false
+  },
+  "p800_provenance": {
+    "archived_files": 16,
+    "different_at_base": [
+      "ops/matmul/test/real_model.py"
+    ],
+    "different_in_candidate": [
+      "ops/matmul/kernel/backends/mlu590.py",
+      "ops/matmul/test/real_model.py",
+      "ops/matmul/test/real_model_runner.py"
+    ]
+  }
+}

@@ -1,0 +1,26 @@
+name: cambricon-matmul-c2
+vendor: cambricon
+perf_implementations: [backend]
+auto_detect:
+  enabled: false
+  module: torch_mlu
+device:
+  torch_device: "mlu:0"
+  visible_devices: "0"
+  dispatch_key: AutogradPrivateUse1
+framework:
+  tensor_parallel_size: 1
+  max_model_len: 128
+  max_num_seqs: 3
+  max_num_batched_tokens: 128
+  gpu_memory_utilization: 0.15
+  enforce_eager: true
+  enable_prefix_caching: false
+  load_format: safetensors
+  seed: 20261104
+  model_path: /path/to/model
+  quirks:
+    require_two_visible_devices: false
+vendor_delegate: null
+reference_fallback: reference.torch
+vendor_kernels: []

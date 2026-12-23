@@ -1,0 +1,36 @@
+name: cambricon-matmul-c2
+schema: 1
+description: Cambricon MLU590-M9 Matmul vLLM TP=1 (pytorch_infer)
+collected_at: "2026-12-23"
+family: cambricon
+scope:
+  - ops/matmul Gemma3n C2
+hardware:
+  model: MLU590-M9
+  count: 8
+  memory_per_device: 96 GiB
+  driver: "6.5.52"
+  firmware: "v1.5.0"
+  monitoring: "CNMON v6.5.52"
+  runtime: "CNRT 7.7.3 · CNNL 2.2.18 · CNNLExtra 2.5.0 · CNCL 1.30.10"
+  visible_device: "card 2 only, MLU_VISIBLE_DEVICES=0 → mlu:0"
+system:
+  os: Ubuntu 24.04.3 LTS
+  kernel: 5.15.0-139-generic
+python: "3.12.3"
+packages:
+  torch: "2.12.1+cpu"
+  torch_mlu: "1.34.1+torch2.12.1"
+  triton: "3.4.0+mlu2.1.3"
+  flag_gems: "5.3.5"
+  numpy: "2.2.6"
+  vllm: "0.25.1+empty"
+  vllm_mlu: "0.25.1+mlu0.16.0.pt212"
+  transformers: "5.11.0"
+notes: |-
+  cambricon-base/pytorch:v26.08.0-torch2.12.1-torchmlu1.34.1-ubuntu24.04-py312
+  pytorch_infer + isolated FlagGems 5.3.5 from the operator image.
+  Versions describe this experiment only. The Triton kernel uses torch.mlu.device.
+evidence:
+  - path: ops/matmul/reports/cambricon.md
+    note: Gemma3n TP=1, physical card 2
