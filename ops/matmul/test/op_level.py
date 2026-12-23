@@ -199,7 +199,24 @@ def _run_p800(profile, registration=None):
     return {"ok": True, "dispatch_hits": observations, "counter_after_cleanup": counter["n"]}
 
 
-def _run_private_use1(profile):
+def _run_biren(profile):
+    """Count completed vendor calls independently of pre-supports A1 counts."""
+    import torch
+    from unittest.mock import patch
+    from ops.matmul.kernel.backends import biren
+
+    def keys():
+        return {k for k in ("PrivateUse1", "AutogradPrivateUse1")
+                if torch._C._dispatch_has_kernel_for_dispatch_key("aten::matmul", k)}
+
+    before = keys()
+    with patch.object(biren, "_vendor_mm", wraps=biren._vendor_mm) as mm:
+        result = _run_private_use1(profile, mm)
+    assert keys() == before, "registration leaked"
+    return dict(result, restored=True)
+
+
+def _run_private_use1(profile, vendor_mm=None):
     import torch
 
     from ops.matmul.reference import matmul_backward_reference, matmul_reference
@@ -223,10 +240,12 @@ def _run_private_use1(profile):
     counter = {"n": 0}
     lib = register_a1(profile.dispatch_key, counter=counter,
                       platform=profile.name)
-    hits = {}
+    hits, completed = {}, {}
     try:
         for mode in ("grad", "no_grad", "inference_mode"):
             before = counter["n"]
+            if vendor_mm is not None:
+                vendor_mm.reset_mock()
             if mode == "grad":
                 left = a.detach().requires_grad_(True)
                 right = b.detach().requires_grad_(True)
@@ -240,6 +259,9 @@ def _run_private_use1(profile):
             else:
                 with torch.inference_mode():
                     out = torch.ops.aten.matmul.default(a, b)
+            if vendor_mm is not None:
+                completed[mode] = vendor_mm.call_count
+                assert completed[mode] == (3 if mode == "grad" else 1), completed
             hits[mode] = counter["n"] - before
             assert hits[mode] == 1, (profile.name, mode, hits)
             assert error(out, expected)[0] <= 5e-2, (profile.name, mode)
@@ -253,13 +275,16 @@ def _run_private_use1(profile):
     finally:
         lib._destroy()
     return {"ok": True, "dispatch_key": profile.dispatch_key,
-            "dispatch_hits": hits, "cpu_isolation": True}
+            "dispatch_hits": hits, "cpu_isolation": True,
+            **({"vendor_mm_calls": completed} if vendor_mm is not None else {})}
 
 
 def run(profile):
     if profile.vendor == "kunlunxin":
         return _run_p800(profile)
-    if profile.vendor in ("cambricon", "biren", "ascend"):
+    if profile.vendor == "biren":
+        return _run_biren(profile)
+    if profile.vendor in ("cambricon", "ascend"):
         return _run_private_use1(profile)
     if profile.vendor == "thead":
         return _run_thead(profile)

@@ -39,7 +39,7 @@ def to_device(tensor, device):
     return tensor[index].to(device).expand(tensor.shape)
 
 
-def run(profile, impl, golden, dtypes=None):
+def run(profile, impl, golden, dtypes=None, details=None):
     from ops.matmul.register import direct_implementation, register_a1
 
     path = golden / "index.json"
@@ -71,6 +71,7 @@ def run(profile, impl, golden, dtypes=None):
     passed = 0
     worst = 0.0
     selected = 0
+    rows = []
     try:
         for entry in index["files"]:
             payload_path = path.parent / entry["file"]
@@ -99,12 +100,18 @@ def run(profile, impl, golden, dtypes=None):
             except RuntimeError as exc:
                 print(f"FAIL {entry['file']} {tuple(a.shape)} @ {tuple(b.shape)}: "
                       f"{str(exc).splitlines()[0]}")
+                rows.append(dict(file=entry["file"], passed=False, exception=str(exc)))
                 continue
             errors = [error(actual, expected) for actual, expected in comparisons]
             zero_tol = tolerance["zero_abs"][str(a.dtype).removeprefix("torch.")]
             ok = all(e <= (zero_tol if zero else tolerance["gemm_rel"]) for e, zero in errors)
             if registration is not None and counter["n"] <= before:
                 ok = False
+            if details is not None:
+                rows.append(dict(file=entry["file"], passed=ok, seed=item.get("seed"),
+                                 hits=counter["n"] - before,
+                                 checks={key: dict(error=value, zero_reference=zero)
+                                         for key, (value, zero) in zip(("out", "dA", "dB"), errors)}))
             if ok:
                 passed += 1
             else:
@@ -113,6 +120,10 @@ def run(profile, impl, golden, dtypes=None):
     finally:
         if registration is not None:
             registration._destroy()
+    if details is not None:
+        with Path(details).open("x") as stream:
+            json.dump(dict(impl=impl, selected=selected, passed=passed,
+                           cases=rows), stream, indent=2, allow_nan=False)
     total = selected
     calls = f", A1 hits={counter['n']}" if registration is not None else ""
     print(f"matmul {impl} @ {profile.torch_device}: "
@@ -122,6 +133,7 @@ def run(profile, impl, golden, dtypes=None):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--details", type=Path, help="new file for per-case output and gradient errors")
     ap.add_argument("--profile")
     ap.add_argument("--device", help="Torch device or local profile name")
     ap.add_argument("--impl", choices=(
@@ -140,7 +152,7 @@ def main():
     profile = load_profile(args.profile or ("cpu" if device == "cpu" else None))
     if device:
         profile.torch_device = device
-    return 0 if run(profile, args.impl, args.golden, dtypes=set(args.dtype or ())) else 1
+    return 0 if run(profile, args.impl, args.golden, dtypes=set(args.dtype or ()), details=args.details) else 1
 
 
 if __name__ == "__main__":

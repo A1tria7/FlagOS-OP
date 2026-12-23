@@ -19,8 +19,8 @@ def has_biren_stack() -> bool:
     if find_spec("torch_br") is None or find_spec("br_generator") is None:
         return False
     try:
-        import br_generator  # noqa: F401
         import torch_br  # noqa: F401
+        import br_generator  # noqa: F401
     except (ImportError, RuntimeError, OSError):
         return False
     return True
@@ -39,14 +39,17 @@ def _validate(a: torch.Tensor, b: torch.Tensor) -> None:
         )
 
 
-def _vendor_mm(a: torch.Tensor, b: torch.Tensor) -> torch.Tensor:
+def _vendor_mm(a: torch.Tensor, b: torch.Tensor, trace=None) -> torch.Tensor:
     out = torch.empty((a.shape[-2], b.shape[-1]),
                       device=a.device, dtype=a.dtype)
     with torch.no_grad():
         try:
-            return torch.ops.supa.br_matmul_with_output(
+            result = torch.ops.supa.br_matmul_with_output(
                 a, b, False, False, out
             )
+            if trace is not None:
+                trace["vendor_mm"] += 1
+            return result
         except RuntimeError as exc:
             # torch_br 1.8 split-die runtime rejects some fused-linear output
             # layouts with "SimplyMemCpyAsync ... different mem_arch". The
@@ -55,11 +58,31 @@ def _vendor_mm(a: torch.Tensor, b: torch.Tensor) -> torch.Tensor:
                     and "different mem_arch" not in str(exc)
                     and "_matchExprByCostFunc failed" not in str(exc)):
                 raise
+            if trace is not None:
+                trace["fallback"] = "torch.mm"
             return torch.mm(a, b)
 
 
-def matmul_biren(a: torch.Tensor, b: torch.Tensor) -> torch.Tensor:
+def matmul_biren(a: torch.Tensor, b: torch.Tensor, *, trace=None) -> torch.Tensor:
     _validate(a, b)
+    if trace is not None:
+        trace.update(vendor_mm=0, fallback=None)
+    # A single GEMM needs no broadcast, batch view or select. In particular
+    # dA/dB have transposed inputs, so avoid the extra split-die batch views.
+    if (1 <= a.ndim <= 2 and 1 <= b.ndim <= 2 and a.numel() and b.numel()
+            and a.shape[-1] == b.shape[0]):
+        left = a.unsqueeze(0) if a.ndim == 1 else a
+        right = b.unsqueeze(1) if b.ndim == 1 else b
+        try:
+            result = _vendor_mm(left.contiguous(), right.contiguous(), trace)
+        except RuntimeError as exc:
+            if "BR TORCH INTERNAL" not in str(exc):
+                raise
+            if trace is not None:
+                trace["fallback"] = "aten"
+            return _matmul_route(a, b)
+        return restore_output(result, a.ndim == 1, b.ndim == 1)
+
     left, right, batch_shape, a_vector, b_vector = matrix_inputs(a, b)
     m, k, n = left.shape[-2], left.shape[-1], right.shape[-1]
     batches = math.prod(batch_shape)
@@ -79,12 +102,12 @@ def matmul_biren(a: torch.Tensor, b: torch.Tensor) -> torch.Tensor:
         left_batch = left.reshape(batches, m, k).contiguous()
         right_batch = right.reshape(batches, k, n).contiguous()
         if batches == 1:
-            out = _vendor_mm(left_batch[0], right_batch[0])
+            out = _vendor_mm(left_batch[0], right_batch[0], trace)
         else:
             # torch_br 1.8 cannot copy a vendor result into a split batch view.
             # Materialize each contiguous 2-D result, then stack outside vendor.
             out = torch.stack([
-                _vendor_mm(left_batch[index], right_batch[index])
+                _vendor_mm(left_batch[index], right_batch[index], trace)
                 for index in range(batches)
             ])
     except RuntimeError as exc:
@@ -93,6 +116,8 @@ def matmul_biren(a: torch.Tensor, b: torch.Tensor) -> torch.Tensor:
         # Fused-linear outputs can retain split-die metadata that the 2-D
         # vendor entry rejects. ATen's same-dtype mm/bmm decomposition keeps
         # the computation on the native Biren backend.
+        if trace is not None:
+            trace["fallback"] = "aten"
         out = _matmul_route(a, b)
         return restore_output(out, a_vector, b_vector)
     return restore_output(out.reshape(out_shape), a_vector, b_vector)

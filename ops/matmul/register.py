@@ -1,4 +1,4 @@
-"""A1 registration of aten::matmul for the PPU and P800 backends."""
+"""A1 registration of aten::matmul for the supported device backends."""
 from __future__ import annotations
 
 import json
@@ -153,7 +153,8 @@ def _implementation(dispatch_key, name, impl):
             return matmul_torch, matmul_backward_torch, module.supports
         raise ValueError(f"unsupported MLU matmul implementation {impl!r}")
     if name == "biren":
-        if impl not in (None, "native"):
+        # PR #58 used backend="torch" for the SUPA composition.
+        if impl not in (None, "native", "torch"):
             raise ValueError("biren supports the vendor-native implementation")
         return module.matmul_biren, module.matmul_backward_biren, module.supports
     raise ValueError(f"unsupported matmul backend {name!r}")
@@ -175,6 +176,7 @@ def _trace_call(path, key, implementation, forward, a, b):
     import traceback
 
     with open(path.replace("{pid}", str(os.getpid())), "a", encoding="utf-8") as log:
+        is_biren = forward.__name__ == "matmul_biren"
         record = {
             "pid": os.getpid(), "op": "aten::matmul", "dispatch_key": key,
             "backend": implementation,
@@ -182,10 +184,12 @@ def _trace_call(path, key, implementation, forward, a, b):
             "inputs": [{"shape": list(t.shape), "stride": list(t.stride()),
                         "dtype": str(t.dtype), "device": str(t.device)} for t in (a, b)],
             "stack": [{"file": f.filename, "function": f.name}
-                      for f in traceback.extract_stack(limit=32)[:-1]],
+                      for f in traceback.extract_stack(limit=96 if is_biren else 32)[:-1]],
             "started_at": time.time(),
         }
-        result = forward(a, b)
+        if is_biren:
+            record["implementation"] = forward.__module__ + "." + forward.__name__
+        result = forward(a, b, trace=record) if is_biren else forward(a, b)
         record["finished_at"] = time.time()
         record["output_shape"] = list(result.shape)
         log.write(json.dumps(record) + "\n")
@@ -204,6 +208,8 @@ def register_a1(dispatch_key: str = "AutogradCUDA",
     chosen = impl or backend
     name = None if dispatch_key == "AutogradCPU" and platform is None else _backend_for(
         dispatch_key, platform)
+    if name == "biren" and chosen in (None, "backend", "torch"):
+        chosen = "native"
     count_legacy = counter is not None and (backend is not None or "forward" in counter)
     trace_file = os.environ.get("MATMUL_A1_TRACE_FILE")
     trace_marker = os.environ.get("MATMUL_A1_TRACE_MARKER")
@@ -257,7 +263,12 @@ def register_a1(dispatch_key: str = "AutogradCUDA",
             keys.append(inference_key)
         for key in keys:
             lib.impl("matmul", make_impl(key), key)
-    except Exception:
+    except Exception as exc:
+        if name == "biren" and trace_file:
+            # The public bootstrap tolerates failed optional operators.
+            import sys
+            print(f"Matmul A1 registration failed: {type(exc).__name__}: {exc}",
+                  file=sys.stderr, flush=True)
         lib._destroy()
         raise
     _LIB = lib

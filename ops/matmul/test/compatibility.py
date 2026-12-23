@@ -138,6 +138,57 @@ def _check_backend_selection():
             raise AssertionError("autodetect accepted a missing matmul backend")
 
 
+def _check_platform_lifecycle():
+    import torch
+    from ops.matmul import register
+    from ops.matmul.kernel.backends import biren, thead_ppu
+
+    def keys():
+        return {k for k in ("CUDA", "AutogradCUDA", "PrivateUse1", "AutogradPrivateUse1")
+                if torch._C._dispatch_has_kernel_for_dispatch_key("aten::matmul", k)}
+
+    def exercise(entry, expected, **options):
+        before, counter = keys(), {}
+        lib = register.register_a1(entry, counter=counter, **options)
+        try:
+            assert keys() == before | expected
+            assert (torch.ones(2) @ torch.ones(2)).item() == 2 and not counter
+        finally:
+            lib._destroy()
+        assert keys() == before
+
+    with patch.object(register.backends, "probe_ok", return_value=True):
+        for key in ("AutogradCUDA", "CUDA"):
+            exercise(key, {key}, platform="thead-ppu", impl="native")
+            fn, backward, _ = register._implementation(key, "thead_ppu", "native")
+            if key == "CUDA":
+                assert fn is thead_ppu.matmul_ppu_direct and backward is None
+            else:
+                assert fn is thead_ppu.matmul_ppu and callable(backward)
+        dual = {"PrivateUse1", "AutogradPrivateUse1"}
+        for options in (dict(backend="torch"), dict(impl="backend"), dict(impl="native")):
+            exercise("AutogradPrivateUse1", dual, platform="biren-c2-vllm", **options)
+        exercise("PrivateUse1", {"PrivateUse1"}, platform="biren", backend="torch")
+        assert register._implementation("AutogradPrivateUse1", "biren", "torch")[:2] == (
+            biren.matmul_biren, biren.matmul_backward_biren)
+        with TestCase().assertRaisesRegex(ValueError, "biren"):
+            register.register_a1("PrivateUse1", platform="biren", backend="triton")
+        with TestCase().assertRaisesRegex(ValueError, "conflicting"):
+            register.register_a1("PrivateUse1", platform="biren", backend="torch", impl="native")
+        # CPU installations need not include Triton. No simulated kernel may run.
+        def unavailable(*args):
+            raise AssertionError("MLU kernel invoked on CPU")
+
+        mlu = SimpleNamespace(matmul_mlu=unavailable, matmul_backward_mlu=unavailable,
+                              supports=unavailable)
+        with patch.object(register.backends, "load_backend", return_value=mlu) as load:
+            exercise("AutogradPrivateUse1", dual, platform="mlu590", impl="triton")
+            load.assert_called_with("mlu590")
+            exercise("AutogradPrivateUse1", {"AutogradPrivateUse1"}, platform="cambricon",
+                     include_inference=False)
+    print("[matmul] CPU PPU, Biren and MLU dispatcher lifecycle PASS")
+
+
 def _check_p800_dispatcher():
     import torch
     from ops.matmul import register
@@ -236,6 +287,7 @@ def run():
         subprocess.run([sys.executable, "-B", str(Path(__file__).resolve()), mode],
                        cwd=ROOT, check=True, timeout=60)
     _check_backend_selection()
+    _check_platform_lifecycle()
     _check_p800_dispatcher()
     _check_p800_audit()
     print("[matmul] CPU P800 dispatcher lifecycle and C2 audit PASS")
