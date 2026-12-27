@@ -1,0 +1,108 @@
+{
+  "kind": "ascend910-efficient-attention-head-dim-boundary-probe",
+  "issue": 86,
+  "records_only_no_verdict": true,
+  "started_at": "2026-12-26T21:55:47+08:00",
+  "finished_at": "2026-12-26T21:57:16+08:00",
+  "mode": "candidate",
+  "head_dims": [
+    4,
+    8,
+    16,
+    128,
+    192,
+    256
+  ],
+  "runs": [
+    {
+      "mode": "candidate",
+      "head_dim": 4,
+      "shape": {
+        "B": 2,
+        "H": 4,
+        "S": 32
+      },
+      "out_finite": true,
+      "num_outputs": 6,
+      "hits": {},
+      "ok": true,
+      "seconds": 5.41,
+      "child_returncode": 0
+    },
+    {
+      "mode": "candidate",
+      "head_dim": 8,
+      "shape": {
+        "B": 2,
+        "H": 4,
+        "S": 32
+      },
+      "out_finite": true,
+      "num_outputs": 6,
+      "hits": {},
+      "ok": true,
+      "seconds": 5.48,
+      "child_returncode": 0
+    },
+    {
+      "mode": "candidate",
+      "head_dim": 16,
+      "shape": {
+        "B": 2,
+        "H": 4,
+        "S": 32
+      },
+      "out_finite": true,
+      "num_outputs": 6,
+      "hits": {},
+      "ok": true,
+      "seconds": 5.17,
+      "child_returncode": 0
+    },
+    {
+      "mode": "candidate",
+      "head_dim": 128,
+      "shape": {
+        "B": 2,
+        "H": 4,
+        "S": 32
+      },
+      "out_finite": true,
+      "num_outputs": 6,
+      "hits": {},
+      "ok": true,
+      "seconds": 5.64,
+      "child_returncode": 0
+    },
+    {
+      "mode": "candidate",
+      "head_dim": 192,
+      "shape": {
+        "B": 2,
+        "H": 4,
+        "S": 32
+      },
+      "ok": false,
+      "error_type": "MLIRCompilationError",
+      "error_first_line": "",
+      "trace_tail": "///------------------[ERROR][Triton][END]------------------",
+      "seconds": 6.47,
+      "child_returncode": 0
+    },
+    {
+      "mode": "candidate",
+      "head_dim": 256,
+      "shape": {
+        "B": 2,
+        "H": 4,
+        "S": 32
+      },
+      "ok": false,
+      "error_type": "MLIRCompilationError",
+      "error_first_line": "",
+      "trace_tail": "///------------------[ERROR][Triton][END]------------------",
+      "seconds": 6.71,
+      "child_returncode": 0
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "returncode": 0,
+  "timed_out": false,
+  "stdout": "  interception count=5; hooked=direct bitwise; dense grad err=0.000e+00; scale_freq grad err=0.000e+00; sparse fwd OK; sparse bwd rejected\n",
+  "stderr": "<sys.prefix>/lib/python3.11/site-packages/torch/autograd/__init__.py:230: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at ../torch_npu/csrc/aten/common/TensorFactories.cpp:340.)\n  torch.ones_like(out, memory_format=torch.preserve_format)\n",
+  "result": {
+    "ok": true,
+    "intercepted": 5,
+    "bitwise_vs_direct": true,
+    "dense_grad_err": 0.0,
+    "scale_grad_err": 0.0,
+    "sparse_forward": true,
+    "sparse_backward_guard": true,
+    "source_profile": "ascend910",
+    "selected_environment": "ascend910-c2-vllm"
+  }
+}

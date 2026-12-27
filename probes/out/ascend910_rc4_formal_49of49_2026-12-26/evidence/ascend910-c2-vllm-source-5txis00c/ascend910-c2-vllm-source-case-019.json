@@ -1,0 +1,15 @@
+{
+  "returncode": 0,
+  "timed_out": false,
+  "stdout": "",
+  "stderr": "",
+  "result": {
+    "ok": true,
+    "registered": "aten::linear@AutogradPrivateUse1",
+    "intercepted_calls": 8,
+    "flinear_note": "F.linear \u547d\u4e2d",
+    "inference_mode_note": "inference_mode \u547d\u4e2d 1\uff08\u53cc\u952e\u6ce8\u518c: AutogradPrivateUse1 + PrivateUse1 \u57fa\u952e\uff09",
+    "source_profile": "ascend910",
+    "selected_environment": "ascend910-c2-vllm"
+  }
+}

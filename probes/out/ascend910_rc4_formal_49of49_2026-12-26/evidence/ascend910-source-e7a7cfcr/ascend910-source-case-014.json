@@ -1,0 +1,17 @@
+{
+  "returncode": 0,
+  "timed_out": false,
+  "stdout": "  FlagOS stack: flag_gems.only_enable(['gelu']) active\n  consumer: nn.Embedding + 2-layer MLP, bf16, 4 prompts \u00d7 48 tokens\n  interception count=8; logits diff=0.000e+00; greedy seq match=1.00\n  embedding grad diff=0.000e+00; first-linear grad diff=0.000e+00\n",
+  "stderr": "<sys.prefix>/lib/python3.11/site-packages/flag_gems/utils/libentry.py:411: RuntimeWarning: active Triton backend does not provide a replay benchmarker; falling back to event timing\n  resolved_benchmark = resolve_benchmarker(\n<sys.prefix>/lib/python3.11/site-packages/torch_npu/npu/__init__.py:539: UserWarning: You can set the device capability via the environment variable TORCH_NPU_DEVICE_CAPABILITY. The return value of get_device_capability is only for compatibility with PyTorch and does not represent the actual capability of the NPU device.\n  warnings.warn(f\"You can set the device capability via the environment variable TORCH_NPU_DEVICE_CAPABILITY. {warning_str}\")\n<sys.prefix>/lib/python3.11/site-packages/flag_gems/utils/device_info.py:58: UserWarning: [device_info] torch_device_fn.get_device_capability returned None for device_id=0, fallback to (0, 0).\n  warnings.warn(\n<sys.prefix>/lib/python3.11/site-packages/flag_gems/utils/pointwise_dynamic.py:1553: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at ../torch_npu/csrc/aten/common/TensorFactories.cpp:340.)\n  torch.empty_like(tensors[0], dtype=dtype)\n",
+  "result": {
+    "ok": true,
+    "intercepted": 8,
+    "logits_max_diff": 0.0,
+    "top1_rate": 1.0,
+    "greedy_seq_match": 1.0,
+    "embedding_grad_diff": 0.0,
+    "consumer": "nn.Embedding+TokenMLP",
+    "source_profile": "ascend910",
+    "selected_environment": "ascend910"
+  }
+}

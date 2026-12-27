@@ -1,0 +1,17 @@
+{
+  "returncode": 0,
+  "timed_out": false,
+  "stdout": "",
+  "stderr": "<sys.prefix>/lib/python3.11/site-packages/flag_gems/utils/libentry.py:411: RuntimeWarning: active Triton backend does not provide a replay benchmarker; falling back to event timing\n  resolved_benchmark = resolve_benchmarker(\n<sys.prefix>/lib/python3.11/site-packages/torch_npu/npu/__init__.py:539: UserWarning: You can set the device capability via the environment variable TORCH_NPU_DEVICE_CAPABILITY. The return value of get_device_capability is only for compatibility with PyTorch and does not represent the actual capability of the NPU device.\n  warnings.warn(f\"You can set the device capability via the environment variable TORCH_NPU_DEVICE_CAPABILITY. {warning_str}\")\n<sys.prefix>/lib/python3.11/site-packages/flag_gems/utils/device_info.py:58: UserWarning: [device_info] torch_device_fn.get_device_capability returned None for device_id=0, fallback to (0, 0).\n  warnings.warn(\n<sys.prefix>/lib/python3.11/site-packages/torch/autograd/__init__.py:230: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at ../torch_npu/csrc/aten/common/TensorFactories.cpp:340.)\n  torch.ones_like(out, memory_format=torch.preserve_format)\n",
+  "result": {
+    "ok": true,
+    "consumer": "mini FFN (Linear+GELU+Linear, bf16, 6-step autoreg)",
+    "logits_diff": 0.00390625,
+    "top1_match": true,
+    "continuation_match": true,
+    "grad_max_diff": 1.9073486328125e-06,
+    "gelu_calls": 8,
+    "source_profile": "ascend910",
+    "selected_environment": "ascend910-c2-vllm"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "returncode": 0,
+  "timed_out": false,
+  "stdout": "  [OK  ] \u6d88\u8d39\u8005 A+B \u524d\u5411\u547d\u4e2d\u672c\u7b97\u5b50 \u2014 intercept=3\n  [OK  ] logits \u4e0e\u539f\u751f\u57fa\u7ebf\u4e00\u81f4 \u2014 L\u221e=1.12e-08\n  [OK  ] top-1 \u547d\u4e2d\u7387 \u2265 0.95 \u2014 top1=1.000\n  [OK  ] \u6982\u7387\u56fe\u4e0e\u539f\u751f\u57fa\u7ebf\u4e00\u81f4 \u2014 P L\u221e=2.98e-08\n  [OK  ] \u5168\u6743\u91cd\u68af\u5ea6\uff08\u542b dprobs \u901a\u8def\uff09= \u539f\u751f\u57fa\u7ebf \u2014 \u2207 L\u221e=3.64e-11\n  [OK  ] \u8d2a\u5fc3\u5e8f\u5217\u9010\u6b65\u547d\u4e2d \u2265 2/3 \u2014 1.000 seq=[14, 11, 11, 11, 11, 11, 11, 11] vs [14, 11, 11, 11, 11, 11, 11, 11]\n  [OK  ] inference_mode \u6d88\u8d39\u65b9\u547d\u4e2d \u2014 +2\n  [OK  ] lib \u5f15\u7528\u4fdd\u7559\uff08\u6ce8\u518c\u672a\u88ab GC\uff09\n",
+  "stderr": "<sys.prefix>/lib/python3.11/site-packages/torch/autograd/__init__.py:230: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at ../torch_npu/csrc/aten/common/TensorFactories.cpp:340.)\n  torch.ones_like(out, memory_format=torch.preserve_format)\n<sys.prefix>/lib/python3.11/site-packages/flag_gems/utils/libentry.py:411: RuntimeWarning: active Triton backend does not provide a replay benchmarker; falling back to event timing\n  resolved_benchmark = resolve_benchmarker(\n<sys.prefix>/lib/python3.11/site-packages/torch_npu/npu/__init__.py:539: UserWarning: You can set the device capability via the environment variable TORCH_NPU_DEVICE_CAPABILITY. The return value of get_device_capability is only for compatibility with PyTorch and does not represent the actual capability of the NPU device.\n  warnings.warn(f\"You can set the device capability via the environment variable TORCH_NPU_DEVICE_CAPABILITY. {warning_str}\")\n<sys.prefix>/lib/python3.11/site-packages/flag_gems/utils/device_info.py:58: UserWarning: [device_info] torch_device_fn.get_device_capability returned None for device_id=0, fallback to (0, 0).\n  warnings.warn(\n",
+  "result": {
+    "ok": true,
+    "dispatch_key": "AutogradPrivateUse1",
+    "impl": "triton",
+    "intercepts": 21,
+    "top1": 1.0,
+    "greedy_hit": 1.0,
+    "logit_linf": 1.1e-08,
+    "grad_linf": 0.0,
+    "cases": 8,
+    "source_profile": "ascend910",
+    "selected_environment": "ascend910"
+  }
+}

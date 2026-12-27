@@ -1,0 +1,13 @@
+{
+  "name": "attached",
+  "command": [
+    "<workdir>/venv-installed/bin/python",
+    "-I",
+    "-c",
+    "import torch; import torch_npu\nimport flag_gems,flagos_op,sysconfig; from pathlib import Path; s=flagos_op.status(); print(s);\nif not Path(flagos_op.__file__).resolve().is_relative_to(Path(sysconfig.get_path('purelib')).resolve()): raise RuntimeError('Installed outside selected interpreter')\nif not s['attached'] or s['operators']: raise RuntimeError('Integration not attached or registered early')"
+  ],
+  "returncode": 0,
+  "timed_out": false,
+  "stdout": "{'attached': True, 'profile': 'ascend910', 'reason': None, 'versions': {'flag_gems': ['5.3.5'], 'torch': ['2.10.0+cpu']}, 'hardware': {'vendor_name': 'ascend', 'device_name': 'npu', 'model_name': 'Ascend910_9382', 'model_error': None}, 'operators': {}, 'registrations': 0, 'native_preserved': {}, 'autograd_companions': {}}\n",
+  "stderr": "<sys.prefix>/lib/python3.11/site-packages/flag_gems/utils/libentry.py:411: RuntimeWarning: active Triton backend does not provide a replay benchmarker; falling back to event timing\n  resolved_benchmark = resolve_benchmarker(\n<sys.prefix>/lib/python3.11/site-packages/torch_npu/npu/__init__.py:539: UserWarning: You can set the device capability via the environment variable TORCH_NPU_DEVICE_CAPABILITY. The return value of get_device_capability is only for compatibility with PyTorch and does not represent the actual capability of the NPU device.\n  warnings.warn(f\"You can set the device capability via the environment variable TORCH_NPU_DEVICE_CAPABILITY. {warning_str}\")\n<sys.prefix>/lib/python3.11/site-packages/flag_gems/utils/device_info.py:58: UserWarning: [device_info] torch_device_fn.get_device_capability returned None for device_id=0, fallback to (0, 0).\n  warnings.warn(\n"
+}

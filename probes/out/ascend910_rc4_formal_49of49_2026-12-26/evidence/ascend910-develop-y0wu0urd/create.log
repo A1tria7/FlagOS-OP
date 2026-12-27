@@ -1,0 +1,2 @@
+Created pending workspace: <workdir>/results/ascend910-develop-y0wu0urd/src/ops/rc_probe_ascend
+Check documentation: python3 scripts/check_operator_docs.py --operator rc_probe_ascend --profile ascend910

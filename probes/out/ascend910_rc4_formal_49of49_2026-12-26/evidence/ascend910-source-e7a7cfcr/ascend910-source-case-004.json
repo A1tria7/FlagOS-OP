@@ -1,0 +1,17 @@
+{
+  "returncode": 0,
+  "timed_out": false,
+  "stdout": "  grad dq: max_err_vs_native=4.883e-04\n  grad dk: max_err_vs_native=4.883e-04\n  grad dv: max_err_vs_native=3.906e-03\n  \u62e6\u622a\u547d\u4e2d count=2; \u6ce8\u518c=\u76f4\u8c03(\u9010\u4f4d); vs \u539f\u751f max_diff=1.221e-04; autograd \u524d\u53cd\u5411 OK\n",
+  "stderr": "<kit-source-dir>/source/ops/sdpa/kernel/backends/ascend910.py:269: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at ../torch_npu/csrc/aten/common/TensorFactories.cpp:340.)\n  out = torch.empty_like(q)\n<sys.prefix>/lib/python3.11/site-packages/flag_gems/utils/libentry.py:411: RuntimeWarning: active Triton backend does not provide a replay benchmarker; falling back to event timing\n  resolved_benchmark = resolve_benchmarker(\n<sys.prefix>/lib/python3.11/site-packages/torch_npu/npu/__init__.py:539: UserWarning: You can set the device capability via the environment variable TORCH_NPU_DEVICE_CAPABILITY. The return value of get_device_capability is only for compatibility with PyTorch and does not represent the actual capability of the NPU device.\n  warnings.warn(f\"You can set the device capability via the environment variable TORCH_NPU_DEVICE_CAPABILITY. {warning_str}\")\n<sys.prefix>/lib/python3.11/site-packages/flag_gems/utils/device_info.py:58: UserWarning: [device_info] torch_device_fn.get_device_capability returned None for device_id=0, fallback to (0, 0).\n  warnings.warn(\n",
+  "result": {
+    "ok": true,
+    "intercepted": 2,
+    "bitwise_vs_direct": true,
+    "max_diff_vs_native": 0.00012207,
+    "grad_check": "vs-native-subprocess",
+    "direct_grad_check": "not-applicable",
+    "nonsq_causal_a1": "not-applicable",
+    "source_profile": "ascend910",
+    "selected_environment": "ascend910"
+  }
+}
