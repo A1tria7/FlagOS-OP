@@ -1,0 +1,7 @@
+companions: {'square': {'state': 'offered', 'keys': ['AutogradCUDA', 'CUDA']}}
+native_fallbacks: ['embedding_backward']
+square: grad_fn=MeanBackward0 | grad==2x/N: True
+square node: SquareBackward -> AccumulateGrad
+status after ops: companions={'square': 'offered'}
+bool index_add_: OK -> [True, False, True]
+embedding: pad0_zero=True | rows1-4==1.0: 4/4 | all_finite=True

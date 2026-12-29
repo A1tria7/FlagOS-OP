@@ -1,0 +1,18 @@
+{
+  "name": "uninstall",
+  "command": [
+    "/usr/local/bin/python3",
+    "-I",
+    "-m",
+    "pip",
+    "--isolated",
+    "--disable-pip-version-check",
+    "uninstall",
+    "-y",
+    "flagos-op"
+  ],
+  "returncode": 0,
+  "timed_out": false,
+  "stdout": "Found existing installation: flagos-op 0.17.0rc5\nUninstalling flagos-op-0.17.0rc5:\n  Successfully uninstalled flagos-op-0.17.0rc5\n",
+  "stderr": "WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv\n"
+}

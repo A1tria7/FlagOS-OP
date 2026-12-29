@@ -1,0 +1,13 @@
+{
+  "name": "disabled",
+  "command": [
+    "/usr/local/bin/python3",
+    "-I",
+    "-c",
+    "import flag_gems,flagos_op;\nif flagos_op.status()['attached']: raise RuntimeError('Disable did not detach integration')"
+  ],
+  "returncode": 0,
+  "timed_out": false,
+  "stdout": "",
+  "stderr": ""
+}
