@@ -1,0 +1,33 @@
+[2026-12-19T23:14:30+08:00] start develop: <workdir>/venv-gems5/bin/python -I run.py develop p800-kunlunxin-gems5  --results <kit>/results/p800-kunlunxin-gems5
+Run directory: <kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-develop-5z1pzknn
+[kit-integrity] running
+[kit-integrity] exit 0, expected [0]
+[extract-source] running
+[extract-source] exit 0, expected [0]
+[embedding] running
+[embedding] exit 0, expected [0]
+[embedding-strict] running
+[embedding-strict] exit 1, expected [1]
+[create] running
+[create] exit 0, expected [0]
+[draft] running
+[draft] exit 0, expected [0]
+[draft-strict] running
+[draft-strict] exit 1, expected [1]
+[duplicate] running
+[duplicate] exit 2, expected [2]
+[extend] running
+[extend] exit 0, expected [0]
+[clone-draft] running
+[clone-draft] exit 0, expected [0]
+[index-check] running
+[index-check] exit 0, expected [0]
+[index-first] running
+[index-first] exit 0, expected [0]
+[index-second] running
+[index-second] exit 0, expected [0]
+[draft-final] running
+[draft-final] exit 0, expected [0]
+[template-tests] running
+[template-tests] exit 0, expected [0]
+Result: passed Evidence: <kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-develop-5z1pzknn/evidence

@@ -1,0 +1,1 @@
+{"status": "failed", "output": "<workdir>/r2/item4/v3/p800-kunlunxin-gems5.json", "error": "RuntimeError: No primary consumer hits for linear"}

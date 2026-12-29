@@ -1,0 +1,20 @@
+{
+  "name": "verify",
+  "command": [
+    "<venv>/bin/python",
+    "-I",
+    "<qual>/verify_installed.py",
+    "--wheel",
+    "<qual>/flagos_op-0.17.0rc3-py3-none-any.whl",
+    "--profile",
+    "ascend910",
+    "--device",
+    "0",
+    "--output",
+    "<results>/installed-checks/ascend910.json"
+  ],
+  "returncode": 0,
+  "timed_out": false,
+  "stdout": "{\"status\": \"passed\", \"output\": \"<results>/installed-checks/ascend910.json\"}\n",
+  "stderr": ""
+}

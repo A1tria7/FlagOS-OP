@@ -1,0 +1,14 @@
+# xpu-smi sample while 'run.py source' was executing (2026-12-19T23:16:20+08:00)
+| 0 P800 OAM N/A | 00000000:03:00.0 N/A | 0 | | N/A 43C N/A 145W / 400W | 3318MiB / 98304MiB | 100% Default |
+| 1 P800 OAM N/A | 00000000:16:00.0 N/A | 0 | | N/A 39C N/A 93W / 400W | 0MiB / 98304MiB | 0% Default |
+| 2 P800 OAM N/A | 00000000:1C:00.0 N/A | 0 | | N/A 37C N/A 93W / 400W | 292MiB / 98304MiB | 0% Default |
+| 3 P800 OAM N/A | 00000000:2E:00.0 N/A | 0 | | N/A 44C N/A 93W / 400W | 4706MiB / 98304MiB | 0% Default |
+| 4 P800 OAM N/A | 00000000:84:00.0 N/A | 0 | | N/A 38C N/A 94W / 400W | 0MiB / 98304MiB | 0% Default |
+| 5 P800 OAM N/A | 00000000:9C:00.0 N/A | 0 | | N/A 41C N/A 92W / 400W | 0MiB / 98304MiB | 0% Default |
+| 6 P800 OAM N/A | 00000000:B6:00.0 N/A | 0 | | N/A 41C N/A 94W / 400W | 0MiB / 98304MiB | 0% Default |
+| 7 P800 OAM N/A | 00000000:BB:00.0 N/A | 0 | | N/A 41C N/A 93W / 400W | 0MiB / 98304MiB | 0% Default |
+# source step processes
+ 184198      45 timeout -s KILL 10800 <workdir>/venv-gems5/bin/python -I run.py source p800-kunlunxin-gems5 --results <kit>/res
+ 184199      45 <workdir>/venv-gems5/bin/python -I run.py source p800-kunlunxin-gems5 --results <kit>/results/p800-kunlunxin-ge
+ 184205      44 <workdir>/venv-gems5/bin/python scripts/check_platform_source.py --family kunlunxin --profile p800-kunlunxin-gems5 --device 0 --run --output <run-dir>/download
+ 184973      15 <workdir>/venv-gems5/bin/python <kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-source-0mc9b1uq/src/scr

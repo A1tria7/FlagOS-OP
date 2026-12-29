@@ -1,0 +1,20 @@
+{
+  "name": "verify",
+  "command": [
+    "<workdir>/venv-installed/bin/python",
+    "-I",
+    "<workdir>/results/ascend910-installed-hte06kko/qual/verify_installed.py",
+    "--wheel",
+    "<workdir>/results/ascend910-installed-hte06kko/qual/flagos_op-0.17.0rc4-py3-none-any.whl",
+    "--profile",
+    "ascend910",
+    "--device",
+    "0",
+    "--output",
+    "<workdir>/results/ascend910-installed-hte06kko/evidence/installed-checks/ascend910.json"
+  ],
+  "returncode": 0,
+  "timed_out": false,
+  "stdout": "{\"status\": \"passed\", \"output\": \"<workdir>/results/ascend910-installed-hte06kko/evidence/installed-checks/ascend910.json\"}\n",
+  "stderr": ""
+}

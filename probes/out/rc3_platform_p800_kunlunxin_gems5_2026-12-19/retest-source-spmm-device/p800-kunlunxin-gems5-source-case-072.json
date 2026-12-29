@@ -1,0 +1,17 @@
+{
+  "returncode": 0,
+  "timed_out": false,
+  "stdout": "",
+  "stderr": "XCCL <conda-env>/lib/python3.10/site-packages/torch_xmlir/libbkcl.so loaded\n\u001b[35mSYMBOL_REWRITE \u001b[0m\u001b[32mtorch success\u001b[0m\n<sandbox>/source/ops/spmm/test/kernel_level.py:28: UserWarning: Sparse CSR tensor support is in beta state. If you miss a functionality in the sparse tensor support, please submit a feature request to https://github.com/pytorch/pytorch/issues. (Triggered internally at /pytorch/aten/src/ATen/SparseCsrTensorImpl.cpp:53.)\n  a = dense.to_sparse_csr()\n",
+  "result": {
+    "ok": true,
+    "max_err": 0.00390625,
+    "sentinel": "deterministic+sensitive",
+    "nnz": 5330,
+    "latency_ms": 0.4018,
+    "chunking": "chunk4096x16_vs_full_diff=0.00e+00",
+    "GFLOPS": 1.7,
+    "source_profile": "p800-kunlunxin",
+    "selected_environment": "p800-kunlunxin-gems5"
+  }
+}

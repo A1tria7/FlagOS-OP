@@ -62,3 +62,16 @@ Must 项（适用层验证通过（C1 等价 torch API）、黄金、别名/连�
 | 性能门禁 | `python3 scripts/perf_compare.py --device p800-kunlunxin` | OK |
 
 结论：P800 复验 **通过**。连续性用例与原生持平；转置路径在 P800 较慢（60.2 ms / 8.9 GB/s），正确性无损，后续可按 XMLIR 重调 2D swizzle。
+
+## 8. Ascend 910C（ascend910）验证（2026-12-25）
+
+| 层级 | 入口 | 结果 |
+|---|---|---|
+| kernel 层 | `python3 test/kernel_level.py ascend910` | PASS（含 `uint8/bool/int8..64` 转置与 4D NHWC 批量转置，`max_err=0.0`） |
+| 框架层 | `python3 test/op_level.py ascend910` | PASS（双键拦截 + `autograd` 反向 + `inference_mode` + `channels_last` 报错契约） |
+| 应用层 | `python3 test/framework_level.py ascend910` | PASS（子进程消费命中 1 次，输出逐位一致，C1） |
+| 黄金 | `python3 script/check_accuracy.py --impl triton --device npu:0` | **114/114**，0 fail（`abs=0.00e+00`） |
+| 7 算子同进程共存 | `copy_ + contiguous + _to_copy + to + embedding + linear + gelu` | PASS（零递归、零告警） |
+| 性能门禁 | `python3 scripts/perf_compare.py --device ascend910` | **OK**（FAIL 0 / WARN 0 / NEW 0） |
+
+结论：Ascend 910C 验证 **全部通过**。

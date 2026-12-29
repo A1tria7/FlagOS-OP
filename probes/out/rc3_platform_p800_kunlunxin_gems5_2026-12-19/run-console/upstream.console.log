@@ -1,0 +1,11 @@
+[2026-12-19T23:20:43+08:00] start upstream: <workdir>/venv-gems5/bin/python -I run.py upstream p800-kunlunxin-gems5  --results <kit>/results/p800-kunlunxin-gems5
+Run directory: <kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-upstream-pgx8x9i6
+[kit-integrity] running
+[kit-integrity] exit 0, expected [0]
+[extract-source] running
+[extract-source] exit 0, expected [0]
+[check-env] running
+[check-env] exit 0, expected [0, 1]
+[probes] running
+[probes] exit 0, expected [0]
+Result: passed Evidence: <kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-upstream-pgx8x9i6/evidence

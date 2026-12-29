@@ -1,0 +1,15 @@
+{
+  "name": "restore",
+  "command": [
+    "/usr/local/bin/python3",
+    "-I",
+    "-c",
+    "\nimport hashlib, importlib.util, json, sys\nfrom importlib import metadata\nif importlib.util.find_spec('flagos_op') is not None: raise RuntimeError('Package remains after uninstall')\ntry: metadata.distribution('flagos-op')\nexcept metadata.PackageNotFoundError: pass\nelse: raise RuntimeError('Distribution remains after uninstall')\nif any(getattr(f,'_flagos_op_hook',False) for f in sys.meta_path): raise RuntimeError('Startup hook remains')\nprofile, before = json.loads(sys.argv[1]), json.loads(sys.argv[2])\nimport torch\nif profile['vendor_names']==['ascend']: import torch_npu\nelif 'kunlunxin' in profile['vendor_names']: import torch_xmlir\nimport flag_gems\nname=profile['device_names'][0]\ngetattr(torch,name).set_device(0)\nw=torch.arange(8,device=name+':0',dtype=torch.float32).reshape(4,2)\ni=torch.tensor([1],device=name+':0')\nnative=torch.nn.functional.embedding(i,w)\ngetattr(torch,name).synchronize()\nif native.cpu().tolist()!=before['native']: raise RuntimeError('Native result changed')\ntables={s:hashlib.sha256(torch._C._dispatch_dump_table('aten::'+s).encode()).hexdigest() for s in before['tables']}\nif tables!=before['tables']: raise RuntimeError('Dispatcher changed after uninstall')\nprint('FLAGOS_INSTALL_CHECK='+json.dumps({'restored':True}))\n",
+    "{\"device_names\": [\"cuda\"], \"flag_gems\": \"5.4.0+g0d95c2092\", \"model_names\": [\"810E\"], \"name\": \"thead-ppu-c2\", \"torch\": \"2.11.0+v0.1.0.ppu2.1.0.oe\", \"vendor_names\": [\"thead\"]}",
+    "{\"model\": \"PPU-ZW810E\", \"hardware\": {\"vendor_name\": \"thead\", \"device_name\": \"cuda\", \"model_name\": \"PPU-ZW810E\", \"model_error\": null}, \"native\": [[2.0, 3.0]], \"tables\": {\"embedding\": \"0eb5e0896a23a6c8dfad3bf26ab9e0154dbe1ab5dc5da889bfc6114e7aa3f358\", \"scaled_dot_product_attention\": \"5077607f4cb37621075928afd0dcef20e6219c6ae6986c15546ba8861b93a967\", \"_scaled_dot_product_attention_math\": \"87f1a3fb320ae6000c47f8b00263b48b7518f677abd5448b79f72ef3e8c254a9\", \"gelu\": \"cbf17e4485703debc546794de652a8f4df3121d654f27270a5793ae31a82c432\", \"linear\": \"2a0e6d4a3d95d0f85b38d9603b8e027da5f8eca247436f0d976e6fbe06242eb9\", \"layer_norm\": \"8d7818f95c9e356ec7d8e69b7d8015a80201533d1abfbbf884c35196ccf645e9\", \"native_layer_norm.out\": \"84786e1873f723fd5025cc908674a48a3b275c336a23428e138321e2be3d2ae3\", \"matmul\": \"b063deaefdaaefc455f86bf741298ebf5313e061b2d78d22a96fdeea89b34b2c\", \"softmax.int\": \"68d527cf063b89d3eee8fba81c95d2450835ce9326e036b95ed499ced275cfdd\", \"_softmax.out\": \"4bb6e1cbec0e8fad88a4b6890d78580dd9f4fc2dfc36cabc76bf5191fd63a821\", \"_sparse_mm\": \"bbb9347bc531abe052d2b9003819a1d79645d606904b1a2f8ba2bf697c1fa991\"}, \"purelib\": \"/usr/local/lib/python3.12/site-packages\"}"
+  ],
+  "returncode": 0,
+  "timed_out": false,
+  "stdout": "FLAGOS_INSTALL_CHECK={\"restored\": true}\n",
+  "stderr": ""
+}

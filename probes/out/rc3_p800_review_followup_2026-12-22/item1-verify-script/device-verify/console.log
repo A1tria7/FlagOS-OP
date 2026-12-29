@@ -1,0 +1,75 @@
+[clean-environment] rc=0
+[install] rc=0
+[full] rc=1
+[worker-baseline] rc=0
+[worker-only] rc=0
+[worker-context] rc=0
+[worker-spawn] rc=0
+[qualification-original] rc=1
+[uninstall] rc=0
+[restore] rc=0
+{
+ "cleanup": "restored",
+ "full": {
+  "status": "failed",
+  "cases": 37,
+  "by_mode": {},
+  "first_error": []
+ }
+}
+{
+ "baseline": {
+  "status": "passed",
+  "error": [],
+  "hits": 0,
+  "inference_hits": 0,
+  "reference_kind": "dense-reference",
+  "out_max_abs_err": 3.6651027907064204e-09,
+  "grad_max_abs_err": 0.0,
+  "padding_row_max_abs": 0.0,
+  "duplicated_row_1_value": 1.0,
+  "final_hits": null,
+  "inference_output_present": true
+ },
+ "only": {
+  "status": "passed",
+  "error": [],
+  "hits": 6,
+  "inference_hits": 1,
+  "reference_kind": "native-dispatch",
+  "out_max_abs_err": 3.6651027907064204e-09,
+  "grad_max_abs_err": 0.0,
+  "padding_row_max_abs": 0.0,
+  "duplicated_row_1_value": 1.0,
+  "final_hits": 7,
+  "inference_output_present": true
+ },
+ "context": {
+  "status": "passed",
+  "error": [],
+  "hits": 6,
+  "inference_hits": 1,
+  "reference_kind": "native-dispatch",
+  "out_max_abs_err": 3.6651027907064204e-09,
+  "grad_max_abs_err": 0.0,
+  "padding_row_max_abs": 0.0,
+  "duplicated_row_1_value": 1.0,
+  "final_hits": 7,
+  "inference_output_present": true
+ },
+ "spawn": {
+  "status": "passed",
+  "error": [],
+  "hits": 6,
+  "inference_hits": 1,
+  "reference_kind": "native-dispatch",
+  "out_max_abs_err": 3.6651027907064204e-09,
+  "grad_max_abs_err": 0.0,
+  "padding_row_max_abs": 0.0,
+  "duplicated_row_1_value": 1.0,
+  "final_hits": 7,
+  "inference_output_present": true
+ }
+}
+{"wheel_sha256": "d03bd6560518d282230b8bde6a3a4cfeb849ae1cbe834781d5fc0b3fcb87de49", "manifest_sha256": "5b346ee8fafd95ec96e27d55226c393912966c057bb3ae1b950458f7293e4e83", "validated": [], "missing": ["ascend910", "cambricon", "mlu590", "p800-kunlunxin", "p800-kunlunxin-gems5", "thead-ppu-c2"], "errors": ["<workdir>/r2/item1/verify/p800-kunlunxin-gems5.json: Failed self-test"], "all_installation_tests_passed": false}
+driver rc=0

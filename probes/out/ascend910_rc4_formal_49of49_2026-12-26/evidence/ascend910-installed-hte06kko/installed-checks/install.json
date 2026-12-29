@@ -1,0 +1,22 @@
+{
+  "name": "install",
+  "command": [
+    "<workdir>/venv-installed/bin/python",
+    "-I",
+    "-m",
+    "pip",
+    "--isolated",
+    "--disable-pip-version-check",
+    "install",
+    "--no-user",
+    "--no-index",
+    "--no-deps",
+    "--prefix",
+    "<workdir>/venv-installed",
+    "<workdir>/results/ascend910-installed-hte06kko/qual/flagos_op-0.17.0rc4-py3-none-any.whl"
+  ],
+  "returncode": 0,
+  "timed_out": false,
+  "stdout": "Processing <workdir>/results/ascend910-installed-hte06kko/qual/flagos_op-0.17.0rc4-py3-none-any.whl\nInstalling collected packages: flagos-op\nSuccessfully installed flagos-op-0.17.0rc4\n",
+  "stderr": ""
+}

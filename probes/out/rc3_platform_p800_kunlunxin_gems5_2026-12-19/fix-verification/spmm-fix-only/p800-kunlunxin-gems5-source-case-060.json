@@ -1,0 +1,7 @@
+{
+  "returncode": 1,
+  "timed_out": false,
+  "stdout": "[ASSERT-FAIL](3==2)[<xmlir-build>/xdnn_pytorch/src/xdnn_pytorch_wrapper/native_layer_norm.cpp:26]\n",
+  "stderr": "XCCL <conda-env>/lib/python3.10/site-packages/torch_xmlir/libbkcl.so loaded\n\u001b[35mSYMBOL_REWRITE \u001b[0m\u001b[32mtorch success\u001b[0m\n",
+  "error": "Traceback (most recent call last):\n  File \"<workdir>/fix-work/srcA/scripts/check_platform_source.py\", line 283, in main\n    data = {\"result\": worker(json.loads(args.worker))}\n  File \"<workdir>/fix-work/srcA/scripts/check_platform_source.py\", line 186, in worker\n    result = module.run(selected)\n  File \"<sandbox>/source/ops/native_layer_norm/test/kernel_level.py\", line 115, in run\n    native_layer_norm_ppu(bad_x, (2,), None, None, 1e-5)\n  File \"<sandbox>/source/ops/native_layer_norm/kernel/p800_kunlunxin.py\", line 85, in native_layer_norm\n    return torch.ops.aten.native_layer_norm.default.redispatch(\n  File \"<conda-env>/lib/python3.10/site-packages/torch/_ops.py\", line 848, in redispatch\n    return self._handle.redispatch_boxed(keyset, *args, **kwargs)  # type: ignore[return-value]\nValueError: [INVALID PARAMETER]: error code= 1(at <xmlir-build>/python/torch_xmlir/csrc/aten_capture/eager_customized/layer_norm.cpp:102)\n"
+}

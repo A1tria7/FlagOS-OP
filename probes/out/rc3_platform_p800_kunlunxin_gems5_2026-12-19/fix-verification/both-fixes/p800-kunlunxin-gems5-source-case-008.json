@@ -1,0 +1,19 @@
+{
+  "returncode": 0,
+  "timed_out": false,
+  "stdout": "  [OK] FlagOS stack: flag_gems.only_enable(['gelu'])\n  [OK  ] \u6d88\u8d39\u8005 A+B \u524d\u5411\u547d\u4e2d\u672c\u7b97\u5b50 \u2014 intercept=3\n  [OK  ] logits \u4e0e\u539f\u751f\u57fa\u7ebf\u4e00\u81f4 \u2014 L\u221e=0.00e+00\n  [OK  ] top-1 \u547d\u4e2d\u7387 \u2265 0.95 \u2014 top1=1.000\n  [OK  ] \u6982\u7387\u56fe\u4e0e\u539f\u751f\u57fa\u7ebf\u4e00\u81f4 \u2014 P L\u221e=0.00e+00\n  [OK  ] \u5168\u6743\u91cd\u68af\u5ea6\uff08\u542b dprobs \u901a\u8def\uff09= \u539f\u751f\u57fa\u7ebf \u2014 \u2207 L\u221e=2.55e-11\n  [OK  ] \u8d2a\u5fc3\u5e8f\u5217\u9010\u6b65\u547d\u4e2d \u2265 2/3 \u2014 1.000 seq=[14, 11, 11, 11, 11, 11, 11, 11] vs [14, 11, 11, 11, 11, 11, 11, 11]\n  [OK  ] inference_mode \u6d88\u8d39\u65b9\u547d\u4e2d \u2014 +2\n  [OK  ] lib \u5f15\u7528\u4fdd\u7559\uff08\u6ce8\u518c\u672a\u88ab GC\uff09\n",
+  "stderr": "XCCL <conda-env>/lib/python3.10/site-packages/torch_xmlir/libbkcl.so loaded\n\u001b[35mSYMBOL_REWRITE \u001b[0m\u001b[32mtorch success\u001b[0m\n<conda-env>/lib/python3.10/site-packages/torch/library.py:364: UserWarning: Warning only once for all operators,  other operators may also be overridden.\n  Overriding a previously registered kernel for the same operator and the same dispatch key\n  operator: aten::gelu(Tensor self, *, str approximate=\"none\") -> Tensor\n    registered at /pytorch/build/aten/src/ATen/RegisterSchema.cpp:6\n  dispatch key: CUDA\n  previous kernel: registered at /pytorch/aten/src/ATen/functorch/BatchRulesUnaryOps.cpp:64\n       new kernel: registered at <conda-env>/lib/python3.10/site-packages/flag_gems/__init__.py:20 (Triggered internally at /pytorch/aten/src/ATen/core/dispatch/OperatorEntry.cpp:218.)\n  self.m.impl(\n",
+  "result": {
+    "ok": true,
+    "dispatch_key": "AutogradCUDA",
+    "impl": "p800",
+    "intercepts": 21,
+    "top1": 1.0,
+    "greedy_hit": 1.0,
+    "logit_linf": 0.0,
+    "grad_linf": 0.0,
+    "cases": 9,
+    "source_profile": "p800-kunlunxin",
+    "selected_environment": "p800-kunlunxin-gems5"
+  }
+}

@@ -1,0 +1,29 @@
+# 2026-12-20T00:01:23+08:00 | CUDA_VISIBLE_DEVICES=2 | interpreter: <workdir>/venv-gems5/bin/python (-I) | one process per probe | logical cuda:0 = physical XPU2 in this run
+# candidate source root: <kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-source-0mc9b1uq/src
+<workdir>/archive/probes/out/rc3_platform_p800_kunlunxin_gems5_2026-12-19/diagnostics/spmm-backward/spmm_consumer_repro.py:35: UserWarning: Sparse CSR tensor support is in beta state. If you miss a functionality in the sparse tensor support, please submit a feature request to https://github.com/pytorch/pytorch/issues. (Triggered internally at /pytorch/aten/src/ATen/SparseCsrTensorImpl.cpp:53.)
+  sparse = torch.sparse_csr_tensor(crow, col, values, size=(3, 3), device=device)
+[[31mERROR[0m][XDNN_PYTORCH][<xmlir-build>/xdnn_pytorch/src/xdnn_pytorch_wrapper/index_add.cpp:44]scalar type of (ret, index) : (kbool, kint64) combined is unsupported in xdnn_pytorch_wrapper !
+
+[XDNN_UNIMPLEMENTED][<xmlir-build>/xdnn_pytorch/src/xdnn_pytorch_wrapper/index_add.cpp:44]
+torch 2.9.0+cu129 | device cuda:0 | source <kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-source-0mc9b1uq/src
+
+[1] exact consumer path through the candidate autograd wrapper (what the wheel registers)
+[OK   ] candidate apply(csr, dense, backend) forward
+[FAIL ] torch.autograd.grad(loss, (values, rhs)): RuntimeError: [NOT IMPLEMENTED]: error code= 4(at <xmlir-build>/python/torch_xmlir/csrc/aten_capture/eager_customized/index_add.cpp:214)
+           File "<workdir>/archive/probes/out/rc3_platform_p800_kunlunxin_gems5_2026-12-19/diagnostics/spmm-backward/spmm_consumer_repro.py", line 41, in attempt
+           File "<workdir>/archive/probes/out/rc3_platform_p800_kunlunxin_gems5_2026-12-19/diagnostics/spmm-backward/spmm_consumer_repro.py", line 65, in <lambda>
+           File "<conda-env>/lib/python3.10/site-packages/torch/autograd/__init__.py", line 503, in grad
+           File "<conda-env>/lib/python3.10/site-packages/torch/autograd/graph.py", line 841, in _engine_run_backward
+
+[2] direct backend calls, same inputs (no autograd wrapper)
+[OK   ] backend.spmm(csr, rhs) forward, finite: True
+[OK   ] backend.spmm_backward(csr, rhs, g)
+
+[3] isolate the statements of spmm_backward with the same tensors
+[OK   ] d_vals[0:4] = (g[rows] * dense[col]).sum(-1)
+        index: torch.int64 (4,) | source: torch.float32 (4, 4) contiguous True | self: torch.float32 (3, 4) requires_grad False
+[OK   ] dB.index_add_(0, col, src)
+[OK   ] dB.index_add_(0, col, src.detach().contiguous().clone())
+        (source built from a leaf that requires grad; grad mode enabled: True )
+[OK   ] dB.index_add_(0, col, src2)  [source produced under grad mode]
+[OK   ] no_grad: dB.index_add_(0, col, src3)

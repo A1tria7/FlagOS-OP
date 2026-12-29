@@ -1,0 +1,4 @@
+$ python3 -c "import importlib.metadata as m; print([d.metadata[\"Name\"] for d in m.distributions() if \"triton\" in (d.metadata[\"Name\"] or \"\").lower()])"
+[]
+$ ls -d <sys.prefix>/lib/python3.11/site-packages/triton*
+<sys.prefix>/lib/python3.11/site-packages/triton

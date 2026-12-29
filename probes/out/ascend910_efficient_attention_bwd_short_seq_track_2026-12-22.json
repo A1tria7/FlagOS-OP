@@ -1,0 +1,2017 @@
+{
+  "kind": "flaggems-efficient-attention-backward-short-seq-dq-nan-tracking",
+  "issue": 86,
+  "records_only_no_verdict": true,
+  "started_at": "2026-12-22T12:09:42+08:00",
+  "scope": "FlagGems 5.3.5 function calls only; no candidate package; new process per run; fixed input seed; autotune not pinned",
+  "shape": {
+    "batch": 2,
+    "heads": 4,
+    "head_dim": 16,
+    "is_causal": false,
+    "seed": 20261211
+  },
+  "summary": [
+    {
+      "seq": 32,
+      "dtype": "fp16",
+      "processes": 5,
+      "abnormal_processes": 2,
+      "dq_configurations_selected": [
+        "{\"BLOCK_M\": 32, \"BLOCK_N\": 64, \"num_stages\": 2, \"num_warps\": 4}",
+        "{\"BLOCK_M\": 64, \"BLOCK_N\": 128, \"num_stages\": 2, \"num_warps\": 4}",
+        "{\"BLOCK_M\": 64, \"BLOCK_N\": 32, \"num_stages\": 2, \"num_warps\": 4}",
+        "{\"BLOCK_M\": 64, \"BLOCK_N\": 64, \"num_stages\": 3, \"num_warps\": 4}"
+      ],
+      "max_abs_err_vs_cpu_fp64_when_finite": {
+        "dq": 0.00047516844542982994,
+        "dk": 0.0006659845323417901,
+        "dv": 0.0006340308008412343
+      }
+    },
+    {
+      "seq": 32,
+      "dtype": "fp32",
+      "processes": 5,
+      "abnormal_processes": 4,
+      "dq_configurations_selected": [
+        "{\"BLOCK_M\": 128, \"BLOCK_N\": 64, \"num_stages\": 3, \"num_warps\": 8}",
+        "{\"BLOCK_M\": 64, \"BLOCK_N\": 128, \"num_stages\": 3, \"num_warps\": 4}",
+        "{\"BLOCK_M\": 64, \"BLOCK_N\": 32, \"num_stages\": 2, \"num_warps\": 4}"
+      ],
+      "max_abs_err_vs_cpu_fp64_when_finite": {
+        "dq": 3.4403416449002577e-07,
+        "dk": 3.982695203630371e-07,
+        "dv": 5.271446016363868e-07
+      }
+    },
+    {
+      "seq": 48,
+      "dtype": "fp16",
+      "processes": 5,
+      "abnormal_processes": 0,
+      "dq_configurations_selected": [
+        "{\"BLOCK_M\": 32, \"BLOCK_N\": 64, \"num_stages\": 2, \"num_warps\": 4}",
+        "{\"BLOCK_M\": 64, \"BLOCK_N\": 32, \"num_stages\": 2, \"num_warps\": 4}",
+        "{\"BLOCK_M\": 64, \"BLOCK_N\": 64, \"num_stages\": 2, \"num_warps\": 4}"
+      ],
+      "max_abs_err_vs_cpu_fp64_when_finite": {
+        "dq": 0.0006944074590793381,
+        "dk": 0.0005740725119571799,
+        "dv": 0.00047393740535284223
+      }
+    },
+    {
+      "seq": 48,
+      "dtype": "fp32",
+      "processes": 5,
+      "abnormal_processes": 0,
+      "dq_configurations_selected": [
+        "{\"BLOCK_M\": 32, \"BLOCK_N\": 64, \"num_stages\": 2, \"num_warps\": 4}",
+        "{\"BLOCK_M\": 64, \"BLOCK_N\": 32, \"num_stages\": 2, \"num_warps\": 4}",
+        "{\"BLOCK_M\": 64, \"BLOCK_N\": 64, \"num_stages\": 2, \"num_warps\": 4}",
+        "{\"BLOCK_M\": 64, \"BLOCK_N\": 64, \"num_stages\": 3, \"num_warps\": 4}",
+        "{\"BLOCK_M\": 64, \"BLOCK_N\": 64, \"num_stages\": 3, \"num_warps\": 8}"
+      ],
+      "max_abs_err_vs_cpu_fp64_when_finite": {
+        "dq": 4.118623695426038e-07,
+        "dk": 4.3094912416385966e-07,
+        "dv": 3.6274760339960466e-07
+      }
+    },
+    {
+      "seq": 64,
+      "dtype": "fp16",
+      "processes": 5,
+      "abnormal_processes": 0,
+      "dq_configurations_selected": [
+        "{\"BLOCK_M\": 128, \"BLOCK_N\": 64, \"num_stages\": 2, \"num_warps\": 4}",
+        "{\"BLOCK_M\": 128, \"BLOCK_N\": 64, \"num_stages\": 3, \"num_warps\": 8}",
+        "{\"BLOCK_M\": 64, \"BLOCK_N\": 128, \"num_stages\": 3, \"num_warps\": 4}",
+        "{\"BLOCK_M\": 64, \"BLOCK_N\": 32, \"num_stages\": 2, \"num_warps\": 4}",
+        "{\"BLOCK_M\": 64, \"BLOCK_N\": 64, \"num_stages\": 2, \"num_warps\": 4}"
+      ],
+      "max_abs_err_vs_cpu_fp64_when_finite": {
+        "dq": 0.0004574961216331497,
+        "dk": 0.0006567831897463794,
+        "dv": 0.0006450343992256968
+      }
+    },
+    {
+      "seq": 64,
+      "dtype": "fp32",
+      "processes": 5,
+      "abnormal_processes": 0,
+      "dq_configurations_selected": [
+        "{\"BLOCK_M\": 128, \"BLOCK_N\": 64, \"num_stages\": 2, \"num_warps\": 4}",
+        "{\"BLOCK_M\": 128, \"BLOCK_N\": 64, \"num_stages\": 3, \"num_warps\": 8}",
+        "{\"BLOCK_M\": 64, \"BLOCK_N\": 128, \"num_stages\": 3, \"num_warps\": 4}",
+        "{\"BLOCK_M\": 64, \"BLOCK_N\": 32, \"num_stages\": 2, \"num_warps\": 4}"
+      ],
+      "max_abs_err_vs_cpu_fp64_when_finite": {
+        "dq": 3.8763107157446797e-07,
+        "dk": 4.0982263072031344e-07,
+        "dv": 4.5945717430662114e-07
+      }
+    },
+    {
+      "seq": 128,
+      "dtype": "fp16",
+      "processes": 5,
+      "abnormal_processes": 0,
+      "dq_configurations_selected": [
+        "{\"BLOCK_M\": 32, \"BLOCK_N\": 64, \"num_stages\": 2, \"num_warps\": 4}",
+        "{\"BLOCK_M\": 64, \"BLOCK_N\": 128, \"num_stages\": 3, \"num_warps\": 4}",
+        "{\"BLOCK_M\": 64, \"BLOCK_N\": 32, \"num_stages\": 2, \"num_warps\": 4}",
+        "{\"BLOCK_M\": 64, \"BLOCK_N\": 64, \"num_stages\": 3, \"num_warps\": 4}"
+      ],
+      "max_abs_err_vs_cpu_fp64_when_finite": {
+        "dq": 0.0010343283326450514,
+        "dk": 0.0010089856469250869,
+        "dv": 0.0003620047960208872
+      }
+    },
+    {
+      "seq": 128,
+      "dtype": "fp32",
+      "processes": 5,
+      "abnormal_processes": 0,
+      "dq_configurations_selected": [
+        "{\"BLOCK_M\": 128, \"BLOCK_N\": 64, \"num_stages\": 2, \"num_warps\": 4}",
+        "{\"BLOCK_M\": 64, \"BLOCK_N\": 128, \"num_stages\": 2, \"num_warps\": 4}",
+        "{\"BLOCK_M\": 64, \"BLOCK_N\": 32, \"num_stages\": 2, \"num_warps\": 4}"
+      ],
+      "max_abs_err_vs_cpu_fp64_when_finite": {
+        "dq": 8.897649284023146e-07,
+        "dk": 3.977984053271655e-07,
+        "dv": 3.7068727332112417e-07
+      }
+    }
+  ],
+  "runs": [
+    {
+      "seq": 32,
+      "dtype": "fp16",
+      "seed": 20261211,
+      "forward_finite": true,
+      "grads": {
+        "dq": {
+          "numel": 4096,
+          "finite": 0,
+          "nan": 4096,
+          "inf": 0,
+          "first_nonfinite": {
+            "flat_index": 0,
+            "coords_bhsd": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "dk": {
+          "numel": 4096,
+          "finite": 4096,
+          "nan": 0,
+          "inf": 0
+        },
+        "dv": {
+          "numel": 4096,
+          "finite": 4096,
+          "nan": 0,
+          "inf": 0
+        }
+      },
+      "autotune_selected": {
+        "_flash_attn_bwd_dq_fused": {
+          "BLOCK_M": 64,
+          "BLOCK_N": 128,
+          "num_warps": 4,
+          "num_stages": 2
+        },
+        "_flash_attn_bwd_dkv": {
+          "BLOCK_M": 64,
+          "BLOCK_N": 64,
+          "num_warps": 4,
+          "num_stages": 2
+        }
+      },
+      "run": 1
+    },
+    {
+      "seq": 32,
+      "dtype": "fp16",
+      "seed": 20261211,
+      "forward_finite": true,
+      "grads": {
+        "dq": {
+          "numel": 4096,
+          "finite": 4096,
+          "nan": 0,
+          "inf": 0
+        },
+        "dk": {
+          "numel": 4096,
+          "finite": 4096,
+          "nan": 0,
+          "inf": 0
+        },
+        "dv": {
+          "numel": 4096,
+          "finite": 4096,
+          "nan": 0,
+          "inf": 0
+        }
+      },
+      "max_abs_err_vs_cpu_fp64": {
+        "dq": 0.00047516844542982994,
+        "dk": 0.0006659845323417901,
+        "dv": 0.0006340308008412343
+      },
+      "autotune_selected": {
+        "_flash_attn_bwd_dq_fused": {
+          "BLOCK_M": 64,
+          "BLOCK_N": 32,
+          "num_warps": 4,
+          "num_stages": 2
+        },
+        "_flash_attn_bwd_dkv": {
+          "BLOCK_M": 32,
+          "BLOCK_N": 64,
+          "num_warps": 4,
+          "num_stages": 2
+        }
+      },
+      "run": 2
+    },
+    {
+      "seq": 32,
+      "dtype": "fp16",
+      "seed": 20261211,
+      "forward_finite": true,
+      "grads": {
+        "dq": {
+          "numel": 4096,
+          "finite": 4096,
+          "nan": 0,
+          "inf": 0
+        },
+        "dk": {
+          "numel": 4096,
+          "finite": 4096,
+          "nan": 0,
+          "inf": 0
+        },
+        "dv": {
+          "numel": 4096,
+          "finite": 4096,
+          "nan": 0,
+          "inf": 0
+        }
+      },
+      "max_abs_err_vs_cpu_fp64": {
+        "dq": 0.00047516844542982994,
+        "dk": 0.0006659845323417901,
+        "dv": 0.0006340308008412343
+      },
+      "autotune_selected": {
+        "_flash_attn_bwd_dq_fused": {
+          "BLOCK_M": 64,
+          "BLOCK_N": 32,
+          "num_warps": 4,
+          "num_stages": 2
+        },
+        "_flash_attn_bwd_dkv": {
+          "BLOCK_M": 128,
+          "BLOCK_N": 64,
+          "num_warps": 8,
+          "num_stages": 3
+        }
+      },
+      "run": 3
+    },
+    {
+      "seq": 32,
+      "dtype": "fp16",
+      "seed": 20261211,
+      "forward_finite": true,
+      "grads": {
+        "dq": {
+          "numel": 4096,
+          "finite": 0,
+          "nan": 4096,
+          "inf": 0,
+          "first_nonfinite": {
+            "flat_index": 0,
+            "coords_bhsd": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "dk": {
+          "numel": 4096,
+          "finite": 4096,
+          "nan": 0,
+          "inf": 0
+        },
+        "dv": {
+          "numel": 4096,
+          "finite": 4096,
+          "nan": 0,
+          "inf": 0
+        }
+      },
+      "autotune_selected": {
+        "_flash_attn_bwd_dq_fused": {
+          "BLOCK_M": 64,
+          "BLOCK_N": 64,
+          "num_warps": 4,
+          "num_stages": 3
+        },
+        "_flash_attn_bwd_dkv": {
+          "BLOCK_M": 64,
+          "BLOCK_N": 32,
+          "num_warps": 4,
+          "num_stages": 2
+        }
+      },
+      "run": 4
+    },
+    {
+      "seq": 32,
+      "dtype": "fp16",
+      "seed": 20261211,
+      "forward_finite": true,
+      "grads": {
+        "dq": {
+          "numel": 4096,
+          "finite": 4096,
+          "nan": 0,
+          "inf": 0
+        },
+        "dk": {
+          "numel": 4096,
+          "finite": 4096,
+          "nan": 0,
+          "inf": 0
+        },
+        "dv": {
+          "numel": 4096,
+          "finite": 4096,
+          "nan": 0,
+          "inf": 0
+        }
+      },
+      "max_abs_err_vs_cpu_fp64": {
+        "dq": 0.00047516844542982994,
+        "dk": 0.0006659845323417901,
+        "dv": 0.0006340308008412343
+      },
+      "autotune_selected": {
+        "_flash_attn_bwd_dq_fused": {
+          "BLOCK_M": 32,
+          "BLOCK_N": 64,
+          "num_warps": 4,
+          "num_stages": 2
+        },
+        "_flash_attn_bwd_dkv": {
+          "BLOCK_M": 128,
+          "BLOCK_N": 64,
+          "num_warps": 4,
+          "num_stages": 2
+        }
+      },
+      "run": 5
+    },
+    {
+      "seq": 32,
+      "dtype": "fp32",
+      "seed": 20261211,
+      "forward_finite": true,
+      "grads": {
+        "dq": {
+          "numel": 4096,
+          "finite": 0,
+          "nan": 4096,
+          "inf": 0,
+          "first_nonfinite": {
+            "flat_index": 0,
+            "coords_bhsd": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "dk": {
+          "numel": 4096,
+          "finite": 4096,
+          "nan": 0,
+          "inf": 0
+        },
+        "dv": {
+          "numel": 4096,
+          "finite": 4096,
+          "nan": 0,
+          "inf": 0
+        }
+      },
+      "autotune_selected": {
+        "_flash_attn_bwd_dq_fused": {
+          "BLOCK_M": 128,
+          "BLOCK_N": 64,
+          "num_warps": 8,
+          "num_stages": 3
+        },
+        "_flash_attn_bwd_dkv": {
+          "BLOCK_M": 64,
+          "BLOCK_N": 128,
+          "num_warps": 4,
+          "num_stages": 2
+        }
+      },
+      "run": 1
+    },
+    {
+      "seq": 32,
+      "dtype": "fp32",
+      "seed": 20261211,
+      "forward_finite": true,
+      "grads": {
+        "dq": {
+          "numel": 4096,
+          "finite": 0,
+          "nan": 4096,
+          "inf": 0,
+          "first_nonfinite": {
+            "flat_index": 0,
+            "coords_bhsd": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "dk": {
+          "numel": 4096,
+          "finite": 4096,
+          "nan": 0,
+          "inf": 0
+        },
+        "dv": {
+          "numel": 4096,
+          "finite": 4096,
+          "nan": 0,
+          "inf": 0
+        }
+      },
+      "autotune_selected": {
+        "_flash_attn_bwd_dq_fused": {
+          "BLOCK_M": 128,
+          "BLOCK_N": 64,
+          "num_warps": 8,
+          "num_stages": 3
+        },
+        "_flash_attn_bwd_dkv": {
+          "BLOCK_M": 32,
+          "BLOCK_N": 64,
+          "num_warps": 4,
+          "num_stages": 2
+        }
+      },
+      "run": 2
+    },
+    {
+      "seq": 32,
+      "dtype": "fp32",
+      "seed": 20261211,
+      "forward_finite": true,
+      "grads": {
+        "dq": {
+          "numel": 4096,
+          "finite": 4096,
+          "nan": 0,
+          "inf": 0
+        },
+        "dk": {
+          "numel": 4096,
+          "finite": 4096,
+          "nan": 0,
+          "inf": 0
+        },
+        "dv": {
+          "numel": 4096,
+          "finite": 4096,
+          "nan": 0,
+          "inf": 0
+        }
+      },
+      "max_abs_err_vs_cpu_fp64": {
+        "dq": 3.4403416449002577e-07,
+        "dk": 3.982695203630371e-07,
+        "dv": 5.271446016363868e-07
+      },
+      "autotune_selected": {
+        "_flash_attn_bwd_dq_fused": {
+          "BLOCK_M": 64,
+          "BLOCK_N": 32,
+          "num_warps": 4,
+          "num_stages": 2
+        },
+        "_flash_attn_bwd_dkv": {
+          "BLOCK_M": 64,
+          "BLOCK_N": 128,
+          "num_warps": 4,
+          "num_stages": 2
+        }
+      },
+      "run": 3
+    },
+    {
+      "seq": 32,
+      "dtype": "fp32",
+      "seed": 20261211,
+      "forward_finite": true,
+      "grads": {
+        "dq": {
+          "numel": 4096,
+          "finite": 0,
+          "nan": 4096,
+          "inf": 0,
+          "first_nonfinite": {
+            "flat_index": 0,
+            "coords_bhsd": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "dk": {
+          "numel": 4096,
+          "finite": 4096,
+          "nan": 0,
+          "inf": 0
+        },
+        "dv": {
+          "numel": 4096,
+          "finite": 4096,
+          "nan": 0,
+          "inf": 0
+        }
+      },
+      "autotune_selected": {
+        "_flash_attn_bwd_dq_fused": {
+          "BLOCK_M": 128,
+          "BLOCK_N": 64,
+          "num_warps": 8,
+          "num_stages": 3
+        },
+        "_flash_attn_bwd_dkv": {
+          "BLOCK_M": 64,
+          "BLOCK_N": 64,
+          "num_warps": 4,
+          "num_stages": 3
+        }
+      },
+      "run": 4
+    },
+    {
+      "seq": 32,
+      "dtype": "fp32",
+      "seed": 20261211,
+      "forward_finite": true,
+      "grads": {
+        "dq": {
+          "numel": 4096,
+          "finite": 0,
+          "nan": 4096,
+          "inf": 0,
+          "first_nonfinite": {
+            "flat_index": 0,
+            "coords_bhsd": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "dk": {
+          "numel": 4096,
+          "finite": 4096,
+          "nan": 0,
+          "inf": 0
+        },
+        "dv": {
+          "numel": 4096,
+          "finite": 4096,
+          "nan": 0,
+          "inf": 0
+        }
+      },
+      "autotune_selected": {
+        "_flash_attn_bwd_dq_fused": {
+          "BLOCK_M": 64,
+          "BLOCK_N": 128,
+          "num_warps": 4,
+          "num_stages": 3
+        },
+        "_flash_attn_bwd_dkv": {
+          "BLOCK_M": 128,
+          "BLOCK_N": 64,
+          "num_warps": 8,
+          "num_stages": 3
+        }
+      },
+      "run": 5
+    },
+    {
+      "seq": 48,
+      "dtype": "fp16",
+      "seed": 20261211,
+      "forward_finite": true,
+      "grads": {
+        "dq": {
+          "numel": 6144,
+          "finite": 6144,
+          "nan": 0,
+          "inf": 0
+        },
+        "dk": {
+          "numel": 6144,
+          "finite": 6144,
+          "nan": 0,
+          "inf": 0
+        },
+        "dv": {
+          "numel": 6144,
+          "finite": 6144,
+          "nan": 0,
+          "inf": 0
+        }
+      },
+      "max_abs_err_vs_cpu_fp64": {
+        "dq": 0.0006944074590793381,
+        "dk": 0.0005740725119571799,
+        "dv": 0.00047393740535284223
+      },
+      "autotune_selected": {
+        "_flash_attn_bwd_dq_fused": {
+          "BLOCK_M": 64,
+          "BLOCK_N": 32,
+          "num_warps": 4,
+          "num_stages": 2
+        },
+        "_flash_attn_bwd_dkv": {
+          "BLOCK_M": 32,
+          "BLOCK_N": 64,
+          "num_warps": 4,
+          "num_stages": 2
+        }
+      },
+      "run": 1
+    },
+    {
+      "seq": 48,
+      "dtype": "fp16",
+      "seed": 20261211,
+      "forward_finite": true,
+      "grads": {
+        "dq": {
+          "numel": 6144,
+          "finite": 6144,
+          "nan": 0,
+          "inf": 0
+        },
+        "dk": {
+          "numel": 6144,
+          "finite": 6144,
+          "nan": 0,
+          "inf": 0
+        },
+        "dv": {
+          "numel": 6144,
+          "finite": 6144,
+          "nan": 0,
+          "inf": 0
+        }
+      },
+      "max_abs_err_vs_cpu_fp64": {
+        "dq": 0.0006944074590793381,
+        "dk": 0.0005740725119571799,
+        "dv": 0.00047393740535284223
+      },
+      "autotune_selected": {
+        "_flash_attn_bwd_dq_fused": {
+          "BLOCK_M": 64,
+          "BLOCK_N": 32,
+          "num_warps": 4,
+          "num_stages": 2
+        },
+        "_flash_attn_bwd_dkv": {
+          "BLOCK_M": 64,
+          "BLOCK_N": 64,
+          "num_warps": 8,
+          "num_stages": 2
+        }
+      },
+      "run": 2
+    },
+    {
+      "seq": 48,
+      "dtype": "fp16",
+      "seed": 20261211,
+      "forward_finite": true,
+      "grads": {
+        "dq": {
+          "numel": 6144,
+          "finite": 6144,
+          "nan": 0,
+          "inf": 0
+        },
+        "dk": {
+          "numel": 6144,
+          "finite": 6144,
+          "nan": 0,
+          "inf": 0
+        },
+        "dv": {
+          "numel": 6144,
+          "finite": 6144,
+          "nan": 0,
+          "inf": 0
+        }
+      },
+      "max_abs_err_vs_cpu_fp64": {
+        "dq": 0.0006944074590793381,
+        "dk": 0.0005740725119571799,
+        "dv": 0.00047393740535284223
+      },
+      "autotune_selected": {
+        "_flash_attn_bwd_dq_fused": {
+          "BLOCK_M": 32,
+          "BLOCK_N": 64,
+          "num_warps": 4,
+          "num_stages": 2
+        },
+        "_flash_attn_bwd_dkv": {
+          "BLOCK_M": 128,
+          "BLOCK_N": 64,
+          "num_warps": 8,
+          "num_stages": 3
+        }
+      },
+      "run": 3
+    },
+    {
+      "seq": 48,
+      "dtype": "fp16",
+      "seed": 20261211,
+      "forward_finite": true,
+      "grads": {
+        "dq": {
+          "numel": 6144,
+          "finite": 6144,
+          "nan": 0,
+          "inf": 0
+        },
+        "dk": {
+          "numel": 6144,
+          "finite": 6144,
+          "nan": 0,
+          "inf": 0
+        },
+        "dv": {
+          "numel": 6144,
+          "finite": 6144,
+          "nan": 0,
+          "inf": 0
+        }
+      },
+      "max_abs_err_vs_cpu_fp64": {
+        "dq": 0.0006944074590793381,
+        "dk": 0.0005740725119571799,
+        "dv": 0.00047393740535284223
+      },
+      "autotune_selected": {
+        "_flash_attn_bwd_dq_fused": {
+          "BLOCK_M": 64,
+          "BLOCK_N": 64,
+          "num_warps": 4,
+          "num_stages": 2
+        },
+        "_flash_attn_bwd_dkv": {
+          "BLOCK_M": 64,
+          "BLOCK_N": 32,
+          "num_warps": 4,
+          "num_stages": 2
+        }
+      },
+      "run": 4
+    },
+    {
+      "seq": 48,
+      "dtype": "fp16",
+      "seed": 20261211,
+      "forward_finite": true,
+      "grads": {
+        "dq": {
+          "numel": 6144,
+          "finite": 6144,
+          "nan": 0,
+          "inf": 0
+        },
+        "dk": {
+          "numel": 6144,
+          "finite": 6144,
+          "nan": 0,
+          "inf": 0
+        },
+        "dv": {
+          "numel": 6144,
+          "finite": 6144,
+          "nan": 0,
+          "inf": 0
+        }
+      },
+      "max_abs_err_vs_cpu_fp64": {
+        "dq": 0.0006944074590793381,
+        "dk": 0.0005740725119571799,
+        "dv": 0.00047393740535284223
+      },
+      "autotune_selected": {
+        "_flash_attn_bwd_dq_fused": {
+          "BLOCK_M": 32,
+          "BLOCK_N": 64,
+          "num_warps": 4,
+          "num_stages": 2
+        },
+        "_flash_attn_bwd_dkv": {
+          "BLOCK_M": 64,
+          "BLOCK_N": 64,
+          "num_warps": 8,
+          "num_stages": 2
+        }
+      },
+      "run": 5
+    },
+    {
+      "seq": 48,
+      "dtype": "fp32",
+      "seed": 20261211,
+      "forward_finite": true,
+      "grads": {
+        "dq": {
+          "numel": 6144,
+          "finite": 6144,
+          "nan": 0,
+          "inf": 0
+        },
+        "dk": {
+          "numel": 6144,
+          "finite": 6144,
+          "nan": 0,
+          "inf": 0
+        },
+        "dv": {
+          "numel": 6144,
+          "finite": 6144,
+          "nan": 0,
+          "inf": 0
+        }
+      },
+      "max_abs_err_vs_cpu_fp64": {
+        "dq": 4.118623695426038e-07,
+        "dk": 4.3094912416385966e-07,
+        "dv": 3.6274760339960466e-07
+      },
+      "autotune_selected": {
+        "_flash_attn_bwd_dq_fused": {
+          "BLOCK_M": 64,
+          "BLOCK_N": 64,
+          "num_warps": 4,
+          "num_stages": 2
+        },
+        "_flash_attn_bwd_dkv": {
+          "BLOCK_M": 32,
+          "BLOCK_N": 64,
+          "num_warps": 4,
+          "num_stages": 2
+        }
+      },
+      "run": 1
+    },
+    {
+      "seq": 48,
+      "dtype": "fp32",
+      "seed": 20261211,
+      "forward_finite": true,
+      "grads": {
+        "dq": {
+          "numel": 6144,
+          "finite": 6144,
+          "nan": 0,
+          "inf": 0
+        },
+        "dk": {
+          "numel": 6144,
+          "finite": 6144,
+          "nan": 0,
+          "inf": 0
+        },
+        "dv": {
+          "numel": 6144,
+          "finite": 6144,
+          "nan": 0,
+          "inf": 0
+        }
+      },
+      "max_abs_err_vs_cpu_fp64": {
+        "dq": 4.118623695426038e-07,
+        "dk": 4.3094912416385966e-07,
+        "dv": 3.6274760339960466e-07
+      },
+      "autotune_selected": {
+        "_flash_attn_bwd_dq_fused": {
+          "BLOCK_M": 64,
+          "BLOCK_N": 64,
+          "num_warps": 8,
+          "num_stages": 3
+        },
+        "_flash_attn_bwd_dkv": {
+          "BLOCK_M": 64,
+          "BLOCK_N": 64,
+          "num_warps": 4,
+          "num_stages": 2
+        }
+      },
+      "run": 2
+    },
+    {
+      "seq": 48,
+      "dtype": "fp32",
+      "seed": 20261211,
+      "forward_finite": true,
+      "grads": {
+        "dq": {
+          "numel": 6144,
+          "finite": 6144,
+          "nan": 0,
+          "inf": 0
+        },
+        "dk": {
+          "numel": 6144,
+          "finite": 6144,
+          "nan": 0,
+          "inf": 0
+        },
+        "dv": {
+          "numel": 6144,
+          "finite": 6144,
+          "nan": 0,
+          "inf": 0
+        }
+      },
+      "max_abs_err_vs_cpu_fp64": {
+        "dq": 4.118623695426038e-07,
+        "dk": 4.3094912416385966e-07,
+        "dv": 3.6274760339960466e-07
+      },
+      "autotune_selected": {
+        "_flash_attn_bwd_dq_fused": {
+          "BLOCK_M": 64,
+          "BLOCK_N": 64,
+          "num_warps": 4,
+          "num_stages": 3
+        },
+        "_flash_attn_bwd_dkv": {
+          "BLOCK_M": 64,
+          "BLOCK_N": 64,
+          "num_warps": 8,
+          "num_stages": 2
+        }
+      },
+      "run": 3
+    },
+    {
+      "seq": 48,
+      "dtype": "fp32",
+      "seed": 20261211,
+      "forward_finite": true,
+      "grads": {
+        "dq": {
+          "numel": 6144,
+          "finite": 6144,
+          "nan": 0,
+          "inf": 0
+        },
+        "dk": {
+          "numel": 6144,
+          "finite": 6144,
+          "nan": 0,
+          "inf": 0
+        },
+        "dv": {
+          "numel": 6144,
+          "finite": 6144,
+          "nan": 0,
+          "inf": 0
+        }
+      },
+      "max_abs_err_vs_cpu_fp64": {
+        "dq": 4.118623695426038e-07,
+        "dk": 4.3094912416385966e-07,
+        "dv": 3.6274760339960466e-07
+      },
+      "autotune_selected": {
+        "_flash_attn_bwd_dq_fused": {
+          "BLOCK_M": 64,
+          "BLOCK_N": 32,
+          "num_warps": 4,
+          "num_stages": 2
+        },
+        "_flash_attn_bwd_dkv": {
+          "BLOCK_M": 32,
+          "BLOCK_N": 64,
+          "num_warps": 4,
+          "num_stages": 2
+        }
+      },
+      "run": 4
+    },
+    {
+      "seq": 48,
+      "dtype": "fp32",
+      "seed": 20261211,
+      "forward_finite": true,
+      "grads": {
+        "dq": {
+          "numel": 6144,
+          "finite": 6144,
+          "nan": 0,
+          "inf": 0
+        },
+        "dk": {
+          "numel": 6144,
+          "finite": 6144,
+          "nan": 0,
+          "inf": 0
+        },
+        "dv": {
+          "numel": 6144,
+          "finite": 6144,
+          "nan": 0,
+          "inf": 0
+        }
+      },
+      "max_abs_err_vs_cpu_fp64": {
+        "dq": 4.118623695426038e-07,
+        "dk": 4.3094912416385966e-07,
+        "dv": 3.6274760339960466e-07
+      },
+      "autotune_selected": {
+        "_flash_attn_bwd_dq_fused": {
+          "BLOCK_M": 32,
+          "BLOCK_N": 64,
+          "num_warps": 4,
+          "num_stages": 2
+        },
+        "_flash_attn_bwd_dkv": {
+          "BLOCK_M": 128,
+          "BLOCK_N": 64,
+          "num_warps": 8,
+          "num_stages": 3
+        }
+      },
+      "run": 5
+    },
+    {
+      "seq": 64,
+      "dtype": "fp16",
+      "seed": 20261211,
+      "forward_finite": true,
+      "grads": {
+        "dq": {
+          "numel": 8192,
+          "finite": 8192,
+          "nan": 0,
+          "inf": 0
+        },
+        "dk": {
+          "numel": 8192,
+          "finite": 8192,
+          "nan": 0,
+          "inf": 0
+        },
+        "dv": {
+          "numel": 8192,
+          "finite": 8192,
+          "nan": 0,
+          "inf": 0
+        }
+      },
+      "max_abs_err_vs_cpu_fp64": {
+        "dq": 0.0004574961216331497,
+        "dk": 0.0006567831897463794,
+        "dv": 0.0006450343992256968
+      },
+      "autotune_selected": {
+        "_flash_attn_bwd_dq_fused": {
+          "BLOCK_M": 128,
+          "BLOCK_N": 64,
+          "num_warps": 4,
+          "num_stages": 2
+        },
+        "_flash_attn_bwd_dkv": {
+          "BLOCK_M": 128,
+          "BLOCK_N": 64,
+          "num_warps": 4,
+          "num_stages": 2
+        }
+      },
+      "run": 1
+    },
+    {
+      "seq": 64,
+      "dtype": "fp16",
+      "seed": 20261211,
+      "forward_finite": true,
+      "grads": {
+        "dq": {
+          "numel": 8192,
+          "finite": 8192,
+          "nan": 0,
+          "inf": 0
+        },
+        "dk": {
+          "numel": 8192,
+          "finite": 8192,
+          "nan": 0,
+          "inf": 0
+        },
+        "dv": {
+          "numel": 8192,
+          "finite": 8192,
+          "nan": 0,
+          "inf": 0
+        }
+      },
+      "max_abs_err_vs_cpu_fp64": {
+        "dq": 0.0004574961216331497,
+        "dk": 0.0006567831897463794,
+        "dv": 0.0006450343992256968
+      },
+      "autotune_selected": {
+        "_flash_attn_bwd_dq_fused": {
+          "BLOCK_M": 64,
+          "BLOCK_N": 32,
+          "num_warps": 4,
+          "num_stages": 2
+        },
+        "_flash_attn_bwd_dkv": {
+          "BLOCK_M": 64,
+          "BLOCK_N": 64,
+          "num_warps": 8,
+          "num_stages": 2
+        }
+      },
+      "run": 2
+    },
+    {
+      "seq": 64,
+      "dtype": "fp16",
+      "seed": 20261211,
+      "forward_finite": true,
+      "grads": {
+        "dq": {
+          "numel": 8192,
+          "finite": 8192,
+          "nan": 0,
+          "inf": 0
+        },
+        "dk": {
+          "numel": 8192,
+          "finite": 8192,
+          "nan": 0,
+          "inf": 0
+        },
+        "dv": {
+          "numel": 8192,
+          "finite": 8192,
+          "nan": 0,
+          "inf": 0
+        }
+      },
+      "max_abs_err_vs_cpu_fp64": {
+        "dq": 0.0004574961216331497,
+        "dk": 0.0006567831897463794,
+        "dv": 0.0006450343992256968
+      },
+      "autotune_selected": {
+        "_flash_attn_bwd_dq_fused": {
+          "BLOCK_M": 64,
+          "BLOCK_N": 64,
+          "num_warps": 4,
+          "num_stages": 2
+        },
+        "_flash_attn_bwd_dkv": {
+          "BLOCK_M": 64,
+          "BLOCK_N": 128,
+          "num_warps": 8,
+          "num_stages": 3
+        }
+      },
+      "run": 3
+    },
+    {
+      "seq": 64,
+      "dtype": "fp16",
+      "seed": 20261211,
+      "forward_finite": true,
+      "grads": {
+        "dq": {
+          "numel": 8192,
+          "finite": 8192,
+          "nan": 0,
+          "inf": 0
+        },
+        "dk": {
+          "numel": 8192,
+          "finite": 8192,
+          "nan": 0,
+          "inf": 0
+        },
+        "dv": {
+          "numel": 8192,
+          "finite": 8192,
+          "nan": 0,
+          "inf": 0
+        }
+      },
+      "max_abs_err_vs_cpu_fp64": {
+        "dq": 0.0004574961216331497,
+        "dk": 0.0006567831897463794,
+        "dv": 0.0006450343992256968
+      },
+      "autotune_selected": {
+        "_flash_attn_bwd_dq_fused": {
+          "BLOCK_M": 128,
+          "BLOCK_N": 64,
+          "num_warps": 8,
+          "num_stages": 3
+        },
+        "_flash_attn_bwd_dkv": {
+          "BLOCK_M": 64,
+          "BLOCK_N": 64,
+          "num_warps": 4,
+          "num_stages": 3
+        }
+      },
+      "run": 4
+    },
+    {
+      "seq": 64,
+      "dtype": "fp16",
+      "seed": 20261211,
+      "forward_finite": true,
+      "grads": {
+        "dq": {
+          "numel": 8192,
+          "finite": 8192,
+          "nan": 0,
+          "inf": 0
+        },
+        "dk": {
+          "numel": 8192,
+          "finite": 8192,
+          "nan": 0,
+          "inf": 0
+        },
+        "dv": {
+          "numel": 8192,
+          "finite": 8192,
+          "nan": 0,
+          "inf": 0
+        }
+      },
+      "max_abs_err_vs_cpu_fp64": {
+        "dq": 0.0004574961216331497,
+        "dk": 0.0006567831897463794,
+        "dv": 0.0006450343992256968
+      },
+      "autotune_selected": {
+        "_flash_attn_bwd_dq_fused": {
+          "BLOCK_M": 64,
+          "BLOCK_N": 128,
+          "num_warps": 4,
+          "num_stages": 3
+        },
+        "_flash_attn_bwd_dkv": {
+          "BLOCK_M": 64,
+          "BLOCK_N": 64,
+          "num_warps": 4,
+          "num_stages": 3
+        }
+      },
+      "run": 5
+    },
+    {
+      "seq": 64,
+      "dtype": "fp32",
+      "seed": 20261211,
+      "forward_finite": true,
+      "grads": {
+        "dq": {
+          "numel": 8192,
+          "finite": 8192,
+          "nan": 0,
+          "inf": 0
+        },
+        "dk": {
+          "numel": 8192,
+          "finite": 8192,
+          "nan": 0,
+          "inf": 0
+        },
+        "dv": {
+          "numel": 8192,
+          "finite": 8192,
+          "nan": 0,
+          "inf": 0
+        }
+      },
+      "max_abs_err_vs_cpu_fp64": {
+        "dq": 3.8763107157446797e-07,
+        "dk": 4.0982263072031344e-07,
+        "dv": 4.5945717430662114e-07
+      },
+      "autotune_selected": {
+        "_flash_attn_bwd_dq_fused": {
+          "BLOCK_M": 64,
+          "BLOCK_N": 32,
+          "num_warps": 4,
+          "num_stages": 2
+        },
+        "_flash_attn_bwd_dkv": {
+          "BLOCK_M": 128,
+          "BLOCK_N": 64,
+          "num_warps": 8,
+          "num_stages": 3
+        }
+      },
+      "run": 1
+    },
+    {
+      "seq": 64,
+      "dtype": "fp32",
+      "seed": 20261211,
+      "forward_finite": true,
+      "grads": {
+        "dq": {
+          "numel": 8192,
+          "finite": 8192,
+          "nan": 0,
+          "inf": 0
+        },
+        "dk": {
+          "numel": 8192,
+          "finite": 8192,
+          "nan": 0,
+          "inf": 0
+        },
+        "dv": {
+          "numel": 8192,
+          "finite": 8192,
+          "nan": 0,
+          "inf": 0
+        }
+      },
+      "max_abs_err_vs_cpu_fp64": {
+        "dq": 3.8763107157446797e-07,
+        "dk": 4.0982263072031344e-07,
+        "dv": 4.5945717430662114e-07
+      },
+      "autotune_selected": {
+        "_flash_attn_bwd_dq_fused": {
+          "BLOCK_M": 64,
+          "BLOCK_N": 128,
+          "num_warps": 4,
+          "num_stages": 3
+        },
+        "_flash_attn_bwd_dkv": {
+          "BLOCK_M": 64,
+          "BLOCK_N": 64,
+          "num_warps": 4,
+          "num_stages": 3
+        }
+      },
+      "run": 2
+    },
+    {
+      "seq": 64,
+      "dtype": "fp32",
+      "seed": 20261211,
+      "forward_finite": true,
+      "grads": {
+        "dq": {
+          "numel": 8192,
+          "finite": 8192,
+          "nan": 0,
+          "inf": 0
+        },
+        "dk": {
+          "numel": 8192,
+          "finite": 8192,
+          "nan": 0,
+          "inf": 0
+        },
+        "dv": {
+          "numel": 8192,
+          "finite": 8192,
+          "nan": 0,
+          "inf": 0
+        }
+      },
+      "max_abs_err_vs_cpu_fp64": {
+        "dq": 3.8763107157446797e-07,
+        "dk": 4.0982263072031344e-07,
+        "dv": 4.5945717430662114e-07
+      },
+      "autotune_selected": {
+        "_flash_attn_bwd_dq_fused": {
+          "BLOCK_M": 128,
+          "BLOCK_N": 64,
+          "num_warps": 8,
+          "num_stages": 3
+        },
+        "_flash_attn_bwd_dkv": {
+          "BLOCK_M": 64,
+          "BLOCK_N": 64,
+          "num_warps": 4,
+          "num_stages": 3
+        }
+      },
+      "run": 3
+    },
+    {
+      "seq": 64,
+      "dtype": "fp32",
+      "seed": 20261211,
+      "forward_finite": true,
+      "grads": {
+        "dq": {
+          "numel": 8192,
+          "finite": 8192,
+          "nan": 0,
+          "inf": 0
+        },
+        "dk": {
+          "numel": 8192,
+          "finite": 8192,
+          "nan": 0,
+          "inf": 0
+        },
+        "dv": {
+          "numel": 8192,
+          "finite": 8192,
+          "nan": 0,
+          "inf": 0
+        }
+      },
+      "max_abs_err_vs_cpu_fp64": {
+        "dq": 3.8763107157446797e-07,
+        "dk": 4.0982263072031344e-07,
+        "dv": 4.5945717430662114e-07
+      },
+      "autotune_selected": {
+        "_flash_attn_bwd_dq_fused": {
+          "BLOCK_M": 128,
+          "BLOCK_N": 64,
+          "num_warps": 4,
+          "num_stages": 2
+        },
+        "_flash_attn_bwd_dkv": {
+          "BLOCK_M": 128,
+          "BLOCK_N": 64,
+          "num_warps": 8,
+          "num_stages": 3
+        }
+      },
+      "run": 4
+    },
+    {
+      "seq": 64,
+      "dtype": "fp32",
+      "seed": 20261211,
+      "forward_finite": true,
+      "grads": {
+        "dq": {
+          "numel": 8192,
+          "finite": 8192,
+          "nan": 0,
+          "inf": 0
+        },
+        "dk": {
+          "numel": 8192,
+          "finite": 8192,
+          "nan": 0,
+          "inf": 0
+        },
+        "dv": {
+          "numel": 8192,
+          "finite": 8192,
+          "nan": 0,
+          "inf": 0
+        }
+      },
+      "max_abs_err_vs_cpu_fp64": {
+        "dq": 3.8763107157446797e-07,
+        "dk": 4.0982263072031344e-07,
+        "dv": 4.5945717430662114e-07
+      },
+      "autotune_selected": {
+        "_flash_attn_bwd_dq_fused": {
+          "BLOCK_M": 64,
+          "BLOCK_N": 128,
+          "num_warps": 4,
+          "num_stages": 3
+        },
+        "_flash_attn_bwd_dkv": {
+          "BLOCK_M": 32,
+          "BLOCK_N": 64,
+          "num_warps": 4,
+          "num_stages": 2
+        }
+      },
+      "run": 5
+    },
+    {
+      "seq": 128,
+      "dtype": "fp16",
+      "seed": 20261211,
+      "forward_finite": true,
+      "grads": {
+        "dq": {
+          "numel": 16384,
+          "finite": 16384,
+          "nan": 0,
+          "inf": 0
+        },
+        "dk": {
+          "numel": 16384,
+          "finite": 16384,
+          "nan": 0,
+          "inf": 0
+        },
+        "dv": {
+          "numel": 16384,
+          "finite": 16384,
+          "nan": 0,
+          "inf": 0
+        }
+      },
+      "max_abs_err_vs_cpu_fp64": {
+        "dq": 0.0010343283326450514,
+        "dk": 0.0010089856469250869,
+        "dv": 0.0003620047960208872
+      },
+      "autotune_selected": {
+        "_flash_attn_bwd_dq_fused": {
+          "BLOCK_M": 64,
+          "BLOCK_N": 128,
+          "num_warps": 4,
+          "num_stages": 3
+        },
+        "_flash_attn_bwd_dkv": {
+          "BLOCK_M": 128,
+          "BLOCK_N": 64,
+          "num_warps": 8,
+          "num_stages": 3
+        }
+      },
+      "run": 1
+    },
+    {
+      "seq": 128,
+      "dtype": "fp16",
+      "seed": 20261211,
+      "forward_finite": true,
+      "grads": {
+        "dq": {
+          "numel": 16384,
+          "finite": 16384,
+          "nan": 0,
+          "inf": 0
+        },
+        "dk": {
+          "numel": 16384,
+          "finite": 16384,
+          "nan": 0,
+          "inf": 0
+        },
+        "dv": {
+          "numel": 16384,
+          "finite": 16384,
+          "nan": 0,
+          "inf": 0
+        }
+      },
+      "max_abs_err_vs_cpu_fp64": {
+        "dq": 0.0010343283326450514,
+        "dk": 0.0010089856469250869,
+        "dv": 0.0003620047960208872
+      },
+      "autotune_selected": {
+        "_flash_attn_bwd_dq_fused": {
+          "BLOCK_M": 32,
+          "BLOCK_N": 64,
+          "num_warps": 4,
+          "num_stages": 2
+        },
+        "_flash_attn_bwd_dkv": {
+          "BLOCK_M": 128,
+          "BLOCK_N": 64,
+          "num_warps": 4,
+          "num_stages": 2
+        }
+      },
+      "run": 2
+    },
+    {
+      "seq": 128,
+      "dtype": "fp16",
+      "seed": 20261211,
+      "forward_finite": true,
+      "grads": {
+        "dq": {
+          "numel": 16384,
+          "finite": 16384,
+          "nan": 0,
+          "inf": 0
+        },
+        "dk": {
+          "numel": 16384,
+          "finite": 16384,
+          "nan": 0,
+          "inf": 0
+        },
+        "dv": {
+          "numel": 16384,
+          "finite": 16384,
+          "nan": 0,
+          "inf": 0
+        }
+      },
+      "max_abs_err_vs_cpu_fp64": {
+        "dq": 0.0010343283326450514,
+        "dk": 0.0010089856469250869,
+        "dv": 0.0003620047960208872
+      },
+      "autotune_selected": {
+        "_flash_attn_bwd_dq_fused": {
+          "BLOCK_M": 64,
+          "BLOCK_N": 32,
+          "num_warps": 4,
+          "num_stages": 2
+        },
+        "_flash_attn_bwd_dkv": {
+          "BLOCK_M": 64,
+          "BLOCK_N": 128,
+          "num_warps": 4,
+          "num_stages": 2
+        }
+      },
+      "run": 3
+    },
+    {
+      "seq": 128,
+      "dtype": "fp16",
+      "seed": 20261211,
+      "forward_finite": true,
+      "grads": {
+        "dq": {
+          "numel": 16384,
+          "finite": 16384,
+          "nan": 0,
+          "inf": 0
+        },
+        "dk": {
+          "numel": 16384,
+          "finite": 16384,
+          "nan": 0,
+          "inf": 0
+        },
+        "dv": {
+          "numel": 16384,
+          "finite": 16384,
+          "nan": 0,
+          "inf": 0
+        }
+      },
+      "max_abs_err_vs_cpu_fp64": {
+        "dq": 0.0010343283326450514,
+        "dk": 0.0010089856469250869,
+        "dv": 0.0003620047960208872
+      },
+      "autotune_selected": {
+        "_flash_attn_bwd_dq_fused": {
+          "BLOCK_M": 64,
+          "BLOCK_N": 128,
+          "num_warps": 4,
+          "num_stages": 3
+        },
+        "_flash_attn_bwd_dkv": {
+          "BLOCK_M": 64,
+          "BLOCK_N": 64,
+          "num_warps": 8,
+          "num_stages": 2
+        }
+      },
+      "run": 4
+    },
+    {
+      "seq": 128,
+      "dtype": "fp16",
+      "seed": 20261211,
+      "forward_finite": true,
+      "grads": {
+        "dq": {
+          "numel": 16384,
+          "finite": 16384,
+          "nan": 0,
+          "inf": 0
+        },
+        "dk": {
+          "numel": 16384,
+          "finite": 16384,
+          "nan": 0,
+          "inf": 0
+        },
+        "dv": {
+          "numel": 16384,
+          "finite": 16384,
+          "nan": 0,
+          "inf": 0
+        }
+      },
+      "max_abs_err_vs_cpu_fp64": {
+        "dq": 0.0010343283326450514,
+        "dk": 0.0010089856469250869,
+        "dv": 0.0003620047960208872
+      },
+      "autotune_selected": {
+        "_flash_attn_bwd_dq_fused": {
+          "BLOCK_M": 64,
+          "BLOCK_N": 64,
+          "num_warps": 4,
+          "num_stages": 3
+        },
+        "_flash_attn_bwd_dkv": {
+          "BLOCK_M": 128,
+          "BLOCK_N": 64,
+          "num_warps": 4,
+          "num_stages": 2
+        }
+      },
+      "run": 5
+    },
+    {
+      "seq": 128,
+      "dtype": "fp32",
+      "seed": 20261211,
+      "forward_finite": true,
+      "grads": {
+        "dq": {
+          "numel": 16384,
+          "finite": 16384,
+          "nan": 0,
+          "inf": 0
+        },
+        "dk": {
+          "numel": 16384,
+          "finite": 16384,
+          "nan": 0,
+          "inf": 0
+        },
+        "dv": {
+          "numel": 16384,
+          "finite": 16384,
+          "nan": 0,
+          "inf": 0
+        }
+      },
+      "max_abs_err_vs_cpu_fp64": {
+        "dq": 8.897649284023146e-07,
+        "dk": 3.977984053271655e-07,
+        "dv": 3.7068727332112417e-07
+      },
+      "autotune_selected": {
+        "_flash_attn_bwd_dq_fused": {
+          "BLOCK_M": 64,
+          "BLOCK_N": 32,
+          "num_warps": 4,
+          "num_stages": 2
+        },
+        "_flash_attn_bwd_dkv": {
+          "BLOCK_M": 64,
+          "BLOCK_N": 128,
+          "num_warps": 4,
+          "num_stages": 2
+        }
+      },
+      "run": 1
+    },
+    {
+      "seq": 128,
+      "dtype": "fp32",
+      "seed": 20261211,
+      "forward_finite": true,
+      "grads": {
+        "dq": {
+          "numel": 16384,
+          "finite": 16384,
+          "nan": 0,
+          "inf": 0
+        },
+        "dk": {
+          "numel": 16384,
+          "finite": 16384,
+          "nan": 0,
+          "inf": 0
+        },
+        "dv": {
+          "numel": 16384,
+          "finite": 16384,
+          "nan": 0,
+          "inf": 0
+        }
+      },
+      "max_abs_err_vs_cpu_fp64": {
+        "dq": 8.897649284023146e-07,
+        "dk": 3.977984053271655e-07,
+        "dv": 3.7068727332112417e-07
+      },
+      "autotune_selected": {
+        "_flash_attn_bwd_dq_fused": {
+          "BLOCK_M": 64,
+          "BLOCK_N": 128,
+          "num_warps": 4,
+          "num_stages": 2
+        },
+        "_flash_attn_bwd_dkv": {
+          "BLOCK_M": 64,
+          "BLOCK_N": 64,
+          "num_warps": 4,
+          "num_stages": 3
+        }
+      },
+      "run": 2
+    },
+    {
+      "seq": 128,
+      "dtype": "fp32",
+      "seed": 20261211,
+      "forward_finite": true,
+      "grads": {
+        "dq": {
+          "numel": 16384,
+          "finite": 16384,
+          "nan": 0,
+          "inf": 0
+        },
+        "dk": {
+          "numel": 16384,
+          "finite": 16384,
+          "nan": 0,
+          "inf": 0
+        },
+        "dv": {
+          "numel": 16384,
+          "finite": 16384,
+          "nan": 0,
+          "inf": 0
+        }
+      },
+      "max_abs_err_vs_cpu_fp64": {
+        "dq": 8.897649284023146e-07,
+        "dk": 3.977984053271655e-07,
+        "dv": 3.7068727332112417e-07
+      },
+      "autotune_selected": {
+        "_flash_attn_bwd_dq_fused": {
+          "BLOCK_M": 64,
+          "BLOCK_N": 32,
+          "num_warps": 4,
+          "num_stages": 2
+        },
+        "_flash_attn_bwd_dkv": {
+          "BLOCK_M": 128,
+          "BLOCK_N": 64,
+          "num_warps": 8,
+          "num_stages": 3
+        }
+      },
+      "run": 3
+    },
+    {
+      "seq": 128,
+      "dtype": "fp32",
+      "seed": 20261211,
+      "forward_finite": true,
+      "grads": {
+        "dq": {
+          "numel": 16384,
+          "finite": 16384,
+          "nan": 0,
+          "inf": 0
+        },
+        "dk": {
+          "numel": 16384,
+          "finite": 16384,
+          "nan": 0,
+          "inf": 0
+        },
+        "dv": {
+          "numel": 16384,
+          "finite": 16384,
+          "nan": 0,
+          "inf": 0
+        }
+      },
+      "max_abs_err_vs_cpu_fp64": {
+        "dq": 8.897649284023146e-07,
+        "dk": 3.977984053271655e-07,
+        "dv": 3.7068727332112417e-07
+      },
+      "autotune_selected": {
+        "_flash_attn_bwd_dq_fused": {
+          "BLOCK_M": 128,
+          "BLOCK_N": 64,
+          "num_warps": 4,
+          "num_stages": 2
+        },
+        "_flash_attn_bwd_dkv": {
+          "BLOCK_M": 64,
+          "BLOCK_N": 64,
+          "num_warps": 8,
+          "num_stages": 2
+        }
+      },
+      "run": 4
+    },
+    {
+      "seq": 128,
+      "dtype": "fp32",
+      "seed": 20261211,
+      "forward_finite": true,
+      "grads": {
+        "dq": {
+          "numel": 16384,
+          "finite": 16384,
+          "nan": 0,
+          "inf": 0
+        },
+        "dk": {
+          "numel": 16384,
+          "finite": 16384,
+          "nan": 0,
+          "inf": 0
+        },
+        "dv": {
+          "numel": 16384,
+          "finite": 16384,
+          "nan": 0,
+          "inf": 0
+        }
+      },
+      "max_abs_err_vs_cpu_fp64": {
+        "dq": 8.897649284023146e-07,
+        "dk": 3.977984053271655e-07,
+        "dv": 3.7068727332112417e-07
+      },
+      "autotune_selected": {
+        "_flash_attn_bwd_dq_fused": {
+          "BLOCK_M": 64,
+          "BLOCK_N": 128,
+          "num_warps": 4,
+          "num_stages": 2
+        },
+        "_flash_attn_bwd_dkv": {
+          "BLOCK_M": 64,
+          "BLOCK_N": 64,
+          "num_warps": 8,
+          "num_stages": 2
+        }
+      },
+      "run": 5
+    }
+  ]
+}

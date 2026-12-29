@@ -1,0 +1,17 @@
+{
+  "returncode": 0,
+  "timed_out": false,
+  "stdout": "  FlagOS stack: flag_gems.only_enable(['gelu']) active\n  consumer: nn.Embedding + 2-layer MLP, bf16, 4 prompts \u00d7 48 tokens\n  interception count=8; logits diff=0.000e+00; greedy seq match=1.00\n  embedding grad diff=0.000e+00; first-linear grad diff=0.000e+00\n",
+  "stderr": "XCCL <conda-env>/lib/python3.10/site-packages/torch_xmlir/libbkcl.so loaded\n\u001b[35mSYMBOL_REWRITE \u001b[0m\u001b[32mtorch success\u001b[0m\n<conda-env>/lib/python3.10/site-packages/torch/library.py:364: UserWarning: Warning only once for all operators,  other operators may also be overridden.\n  Overriding a previously registered kernel for the same operator and the same dispatch key\n  operator: aten::gelu(Tensor self, *, str approximate=\"none\") -> Tensor\n    registered at /pytorch/build/aten/src/ATen/RegisterSchema.cpp:6\n  dispatch key: CUDA\n  previous kernel: registered at /pytorch/aten/src/ATen/functorch/BatchRulesUnaryOps.cpp:64\n       new kernel: registered at <conda-env>/lib/python3.10/site-packages/flag_gems/__init__.py:20 (Triggered internally at /pytorch/aten/src/ATen/core/dispatch/OperatorEntry.cpp:218.)\n  self.m.impl(\n",
+  "result": {
+    "ok": true,
+    "intercepted": 8,
+    "logits_max_diff": 0.0,
+    "top1_rate": 1.0,
+    "greedy_seq_match": 1.0,
+    "embedding_grad_diff": 0.0,
+    "consumer": "nn.Embedding+TokenMLP",
+    "source_profile": "p800-kunlunxin",
+    "selected_environment": "p800-kunlunxin-gems5"
+  }
+}

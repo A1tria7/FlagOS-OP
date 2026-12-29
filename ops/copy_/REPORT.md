@@ -4,9 +4,31 @@
 |---|---|
 | 算子名称 | `copy_` |
 | 语义 | [reference.py](reference.py)（原生 `dst.copy_(src)`，原地，位级标准） |
-| 硬件平台 | **2 个**：Cambricon MLU590（profile `cambricon`，torch_mlu；A1 canonical `AutogradPrivateUse1`，兼容 `PrivateUse1`）· p800-kunlunxin（P800 / XMLIR；A1 canonical `AutogradCUDA`，兼容 `CUDA`） |
-| 目标设备 / 路线 | `cambricon`（MLU590-M9）/ `p800-kunlunxin`（P800）/ **A1** |
-| 日期 / 状态 | 2026-09-18 定稿 / 2026-10-12 注册契约同步 / 2026-10-22 P800 交付 / 2026-10-26 复验 |
+| 硬件平台 | **3 个**：Cambricon MLU590（profile `cambricon`，torch_mlu；A1 canonical `AutogradPrivateUse1`，兼容 `PrivateUse1`）· p800-kunlunxin（P800 / XMLIR；A1 canonical `AutogradCUDA`，兼容 `CUDA`）· Huawei Ascend 910C（profile `ascend910`，`Ascend 910_9382` / `torch_npu`；A1 入口 `AutogradPrivateUse1` / `PrivateUse1`，绑定 `PrivateUse1`） |
+| 目标设备 / 路线 | `cambricon`（MLU590-M9）/ `p800-kunlunxin`（P800）/ `ascend910`（Ascend 910C）/ **A1** |
+| 日期 / 状态 | 2026-09-18 定稿 / 2026-10-12 注册契约同步 / 2026-10-22 P800 交付 / 2026-10-26 复验 / 2026-12-24 ascend910 交付 |
+
+## ascend910（Ascend 910C / Ascend 910_9382）接入（2026-12-24 交付）
+
+| 项 | 结论 |
+|---|---|
+| 硬件与软件栈 | `Ascend 910_9382`（64 GB HBM，CANN 9.0.0）· Python 3.11.15 · `torch 2.10.0+cpu` · `torch_npu 2.10.0` · FlagTree `triton 3.5.1` |
+| A1 拦截 key | `register_a1("AutogradPrivateUse1", platform="ascend910")` 底层绑定 `PrivateUse1`（保留 `VariableType::copy_` 的 `CopyBackwards` 与 `_version` 自增，覆盖 `eager` / `no_grad` / `inference_mode` / `autograd`） |
+| 实现路径 | FlagAKA 生成多路径 Triton（[kernel/ascend910.py](kernel/ascend910.py)：连续 MTE 突发拷贝 + 2D 转置分块 + Scalar-Unit 尾轴 MTE 广播/cast + PyACL `H2D`/`D2H` 防递归） |
+| 三层验证 | `python3 example.py ascend910` 全绿（kernel `max_err=0.0` + 哨兵通过；op 层拦截 9 次；framework 子进程消费命中 1 次、输出逐位一致，等级 C1） |
+| 黄金与扩展精度 | 黄金 **78/78**（0 fail，`abs=0.00e+00`）；9×9 全 dtype 对（连续 + 非连续广播）**162/162** 位级一致 |
+| 性能门禁 | 空闲 NPU 两轮复测：`perf_compare --device ascend910` = **OK**（FAIL 0 / WARN 0 / NEW 0） |
+
+| 性能用例（8192×8192 fp32） | 延迟 (ms) | 有效带宽 (GB/s) |
+|---|---:|---:|
+| reference（`torch_npu` `PrivateUse1` C++ 原生 `NPUNativeFunctions::copy_`） | 0.424 | 1266.0 |
+| torch | 0.424 | 1265.0 |
+| triton（自研 [kernel/ascend910.py](kernel/ascend910.py)） | 0.491 | 1093.7 |
+
+**ascend910 绑定与 `NPUNativeFunctions::copy_` 对比结论**（全路径明细见 [reports/performance.md](reports/performance.md)）：
+- 未注册 A1（或回退原生）时，`aten::copy_` 走 `torch_npu` 在 `PrivateUse1` 注册的 C++ 原生入口 `NPUNativeFunctions::copy_`（连续同 dtype 走硬件异步 DMA `aclrtMemcpyAsync`，异 dtype / 广播 / 转置走 `aclnnInplaceCopy`，跨设备走 `copy_h2d` / `copy_d2h`）。
+- 在穿透 910C 双 Die `192 MB` L2 Cache 的真实 HBM3 带宽区间：自研 Triton 连续搬运达 **`1052–1186 GB/s`**（达 `NPUNativeFunctions::copy_` 的 **`85%–93%`**，其中 `8192² fp32` `1093.7 GB/s` = `86.4%`，`16384×8192 fp32` `1185.7 GB/s` = `93.5%`），`fp16` 2D 转置与跨 dtype Cast 达 **`57%–67%`**，跨设备 PyACL `H2D` / `D2H` 达 **`95%` / `97%`**；中小张量（`< 192 MB` L2 驻留）主要受 Python + Triton 固定启动开销（`~65–75 µs` vs C++ `~7–15 µs`）约束。
+- 对比同为 Python+Triton 路线的上游 FlagGems `copy_`：自研核在连续 HBM 搬运快 **`1.66x–4.34x`**、2D 转置快 **`3.78x–9.66x`**、跨 dtype Cast / 大广播快 **`1.15x–1.45x`**；A1 分发额外开销仅 `+5.3~14.2 µs`。
 
 ## p800-kunlunxin 接入（2026-10-22 交付 / 2026-10-26 复验）
 
@@ -33,17 +55,17 @@
 | 开发级别 | 文件 | 状态 |
 |---|---|---|
 | torch 级 | [kernel/torch_level.py](kernel/torch_level.py) | ✅ |
-| Triton 级 | [kernel/triton_level.py](kernel/triton_level.py) | ✅ |
+| Triton 级 | [kernel/triton_level.py](kernel/triton_level.py) · [kernel/ascend910.py](kernel/ascend910.py) | ✅ |
 | 硬件级 | [kernel/hardware_level/README.md](kernel/hardware_level/README.md) | ⬜ 置空 |
 
 ## 验证矩阵（三层）
 
 | 层级 | 入口 | 结果 | 详细 |
 |---|---|---|---|
-| 一键三层 | `python3 example.py cambricon` | ✅ | — |
+| 一键三层 | `python3 example.py cambricon` / `p800-kunlunxin` / `ascend910` | ✅ | — |
 | kernel 层 | `test/kernel_level.py` | ✅ | [reports/accuracy.md](reports/accuracy.md) |
 | 框架层 | `test/op_level.py` | ✅ | — |
-| 应用层 | `test/framework_level.py` | ✅（等价 torch API） | — |
+| 应用层 | `test/framework_level.py` | ✅（等价 torch API，C1） | — |
 | 黄金 | `script/gen_golden.py` + `check_accuracy.py` | ✅ 78/78 | [goldendata/](goldendata/README.md) |
 | 性能 | perf 门禁 | ✅ | [reports/performance.md](reports/performance.md) |
 

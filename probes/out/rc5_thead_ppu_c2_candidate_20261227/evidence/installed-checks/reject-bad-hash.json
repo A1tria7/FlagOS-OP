@@ -1,0 +1,17 @@
+{
+  "name": "reject-bad-hash",
+  "command": [
+    "/usr/local/bin/python3",
+    "-I",
+    "-c",
+    "import runpy,sys; sys.path.insert(0,sys.argv.pop(1)); runpy.run_module(\"check_qualification\",run_name=\"__main__\",alter_sys=True)",
+    "/root/rc5-acceptance/kit/FlagOS-OP-0.17.0rc5-platform-tests/results/thead-ppu-c2/thead-ppu-c2-installed-ny3bc0cu/qual",
+    "--wheel",
+    "/root/rc5-acceptance/kit/FlagOS-OP-0.17.0rc5-platform-tests/results/thead-ppu-c2/thead-ppu-c2-installed-ny3bc0cu/qual/flagos_op-0.17.0rc5-py3-none-any.whl",
+    "/root/rc5-acceptance/kit/FlagOS-OP-0.17.0rc5-platform-tests/results/thead-ppu-c2/thead-ppu-c2-installed-ny3bc0cu/evidence/installed-checks/thead-ppu-c2.bad.json"
+  ],
+  "returncode": 1,
+  "timed_out": false,
+  "stdout": "{\n  \"wheel_sha256\": \"6de07f89631dc5e60c1b7759b52d8647e29eccbb5368de38594e5eed0eb21117\",\n  \"manifest_sha256\": \"c19b034ea9f541d690ccb5fb0ff7065998029339ef9be778478cee9e21441706\",\n  \"validated\": [],\n  \"missing\": [\n    \"ascend910\",\n    \"cambricon\",\n    \"mlu590\",\n    \"p800-kunlunxin\",\n    \"p800-kunlunxin-gems5\",\n    \"thead-ppu-c2\"\n  ],\n  \"errors\": [\n    \"/root/rc5-acceptance/kit/FlagOS-OP-0.17.0rc5-platform-tests/results/thead-ppu-c2/thead-ppu-c2-installed-ny3bc0cu/evidence/installed-checks/thead-ppu-c2.bad.json: Wrong wheel SHA256\"\n  ],\n  \"all_installation_tests_passed\": false\n}\n",
+  "stderr": ""
+}

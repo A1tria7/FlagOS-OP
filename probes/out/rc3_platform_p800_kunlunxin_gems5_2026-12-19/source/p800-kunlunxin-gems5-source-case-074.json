@@ -1,0 +1,7 @@
+{
+  "returncode": 1,
+  "timed_out": false,
+  "stdout": "",
+  "stderr": "XCCL <conda-env>/lib/python3.10/site-packages/torch_xmlir/libbkcl.so loaded\n\u001b[35mSYMBOL_REWRITE \u001b[0m\u001b[32mtorch success\u001b[0m\n",
+  "error": "Traceback (most recent call last):\n  File \"<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-source-0mc9b1uq/src/scripts/check_platform_source.py\", line 283, in main\n    data = {\"result\": worker(json.loads(args.worker))}\n  File \"<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-source-0mc9b1uq/src/scripts/check_platform_source.py\", line 186, in worker\n    result = module.run(selected)\n  File \"<sandbox>/source/ops/spmm/test/framework_level.py\", line 149, in run\n    baseline = _run_worker(profile, \"baseline\")\n  File \"<sandbox>/source/ops/spmm/test/framework_level.py\", line 140, in _run_worker\n    result = subprocess.run(\n  File \"<conda-env>/lib/python3.10/subprocess.py\", line 526, in run\n    raise CalledProcessError(retcode, process.args,\nsubprocess.CalledProcessError: Command '['<workdir>/venv-gems5/bin/python', '<sandbox>/source/ops/spmm/test/framework_level.py', 'p800-kunlunxin', 'baseline']' returned non-zero exit status 1.\n"
+}

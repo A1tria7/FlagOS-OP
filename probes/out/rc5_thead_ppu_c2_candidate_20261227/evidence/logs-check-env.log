@@ -1,0 +1,24 @@
+[check-env] T-Head PPU ZW810E 真实 vLLM C2 栈（flag_gems + vllm-plugin-FL）实测版本 (python 3.12.3)
+包          锁定                       当前                       结果
+------------------------------------------------------------------
+torch      2.11.0+v0.1.0.ppu2.1.0.oe 2.11.0+v0.1.0.ppu2.1.0.oe ✓
+triton     3.5.0+gitcc5446cf        3.5.0+gitcc5446cf        ✓
+flagtree   0.7.0+ppu.gitf51dde96    0.7.0+ppu.gitf51dde96    ✓
+flag_gems  5.4.0+g0d95c2092         5.4.0+g0d95c2092         ✓
+vllm       0.24.0+empty             0.24.0+empty             ✓
+vllm-plugin-fl 0.3.0rc2.post3           0.3.0rc2.post3           ✓
+transformers 5.19.0                   5.19.0                   ✓
+python     3.12.3                   3.12.3                   ✓
+
+说明: 镜像 flagrelease-public/flagrelease_ppu_vllm024_gems_540:1012（容器 flagos-ppu-c2）。
+vllm 与 vllm-plugin-FL 为 editable 安装（/opt/vllm、/opt/vllm-plugin-FL）。
+FL 插件激活后默认 attention_backend=flagos→vendor→reference（FA3 wheel），
+**默认路径不消费** aten::_scaled_dot_product_attention_math；sdpa_math C2
+用 sitecustomize 把 transformers backend 的 ALL_ATTENTION_FUNCTIONS["vllm"]
+换成 F.sdpa+MATH 作为显式消费路径（见 ops/sdpa_math/script/e2e_vllm_c2.py）。
+模型权重不在镜像内；C2 证据用 _aten_harness.ensure_model() 生成的
+tiny Llama /tmp/flagos_tiny_llama（LlamaForCausalLM，hidden 64、2 层）。
+卡况（2026-10-28 快照）: 空闲 2,6,7,10,14（10MiB/0%）；4/5/12/13/15
+高占用勿用。torch import 版本 2.11.0+v0.1.0.ppu2.1.0.oe（与 pip metadata 一致）。
+
+结论: OK

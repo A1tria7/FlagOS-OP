@@ -1,0 +1,175 @@
+{
+  "kind": "flaggems-square-autograd-chain-break",
+  "issue": 86,
+  "records_only_no_verdict": true,
+  "scope": "FlagGems 5.3.5 only (flag_gems.enable()); no candidate package involved",
+  "environment": {
+    "device": "npu:0",
+    "model": "Ascend910_9382",
+    "torch": "2.10.0+cpu",
+    "flag_gems": "5.3.5"
+  },
+  "csr_native": {
+    "status": "unavailable",
+    "detail": "NotImplementedError: Could not run 'aten::addmm.out' with arguments from the 'SparseCsrnpu' backend. This could be because the operator doesn't exist for this backend, or was omitte"
+  },
+  "consumer_note": "The consumer reproduces the kit's spmm graph (square().mean() loss, default full enable) on an index_add composition identical to the candidate SpMM; the native CSR matmul status is recorded separately.",
+  "native": {
+    "grad_cases": {
+      "x.square().mean()": {
+        "status": "ok",
+        "grad_abs_sum": 1.5730979442596436
+      },
+      "x.pow(2).mean()": {
+        "status": "ok",
+        "grad_abs_sum": 1.5730979442596436
+      },
+      "(x * x).mean()": {
+        "status": "ok",
+        "grad_abs_sum": 1.5730979442596436
+      },
+      "x.mean()": {
+        "status": "ok",
+        "grad_abs_sum": 1.0
+      },
+      "x.sum()": {
+        "status": "ok",
+        "grad_abs_sum": 12.0
+      },
+      "x.pow(2).sum()": {
+        "status": "ok",
+        "grad_abs_sum": 18.877174377441406
+      }
+    },
+    "spmm_consumer": {
+      "out": [
+        [
+          0.04600000008940697,
+          -0.0989999994635582,
+          0.1940000057220459,
+          -0.07699999958276749
+        ],
+        [
+          0.1679999977350235,
+          -0.05199999734759331,
+          0.1080000028014183,
+          0.14400000870227814
+        ],
+        [
+          -0.03999999910593033,
+          0.0949999988079071,
+          -0.2199999988079071,
+          0.14499999582767487
+        ]
+      ],
+      "loss": 0.016571667045354843,
+      "dvalues": [
+        0.013690000399947166,
+        -0.02169666811823845,
+        0.026386667042970657,
+        0.02668333426117897
+      ],
+      "dRHS": [
+        [
+          0.0015333332121372223,
+          -0.0032999999821186066,
+          0.0064666676335036755,
+          -0.0025666668079793453
+        ],
+        [
+          0.011200000531971455,
+          -0.0034666662104427814,
+          0.007199999876320362,
+          0.009600001387298107
+        ],
+        [
+          -0.00563333323225379,
+          0.012866666540503502,
+          -0.028033334761857986,
+          0.015933332964777946
+        ]
+      ]
+    }
+  },
+  "flag_gems_enable": {
+    "grad_cases": {
+      "x.square().mean()": {
+        "status": "One of the differentiated Tensors appears to not have been used in the graph"
+      },
+      "x.pow(2).mean()": {
+        "status": "ok",
+        "grad_abs_sum": 1.5730979442596436
+      },
+      "(x * x).mean()": {
+        "status": "ok",
+        "grad_abs_sum": 1.5730979442596436
+      },
+      "x.mean()": {
+        "status": "ok",
+        "grad_abs_sum": 1.0
+      },
+      "x.sum()": {
+        "status": "ok",
+        "grad_abs_sum": 12.0
+      },
+      "x.pow(2).sum()": {
+        "status": "ok",
+        "grad_abs_sum": 18.877174377441406
+      }
+    },
+    "spmm_consumer": {
+      "status": "error",
+      "detail": "RuntimeError: One of the differentiated Tensors appears to not have been used in the graph. Set allow_unused=True if this is the desired behavior."
+    }
+  },
+  "cpu_fp64_dense_reference": {
+    "out": [
+      [
+        0.046,
+        -0.099,
+        0.194,
+        -0.07699999999999999
+      ],
+      [
+        0.168,
+        -0.052000000000000005,
+        0.10800000000000001,
+        0.144
+      ],
+      [
+        -0.04,
+        0.095,
+        -0.22,
+        0.145
+      ]
+    ],
+    "loss": 0.01657166666666667,
+    "dvalues": [
+      0.013689999999999999,
+      -0.021696666666666666,
+      0.026386666666666666,
+      0.026683333333333333
+    ],
+    "dRHS": [
+      [
+        0.0015333333333333334,
+        -0.0033000000000000004,
+        0.006466666666666667,
+        -0.0025666666666666663
+      ],
+      [
+        0.011200000000000002,
+        -0.0034666666666666665,
+        0.0072000000000000015,
+        0.0096
+      ],
+      [
+        -0.005633333333333333,
+        0.012866666666666665,
+        -0.028033333333333334,
+        0.01593333333333333
+      ]
+    ]
+  },
+  "enabled_minus_native_max_abs": null
+}

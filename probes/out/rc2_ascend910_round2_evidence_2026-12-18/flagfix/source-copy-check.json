@@ -1,0 +1,101 @@
+{
+  "purpose": "check whether a public FlagGems source tree matches the installed package, to serve as the isolated source copy required by flag-fixes check/plan",
+  "installed": {
+    "version": "5.3.5",
+    "direct_url": {
+      "dir_info": {},
+      "url": "file:///<image-build-dir>/FlagGems"
+    },
+    "record_origin": "image build time local directory <image-build-dir>/FlagGems (absent on this host)"
+  },
+  "candidate_source": {
+    "repository": "https://github.com/flagos-ai/FlagGems",
+    "tag": "v5.3.5",
+    "commit": "a7620cc191a0b42e040194622c5758b22a7a25dc"
+  },
+  "comparison": "sha256 per file, source src/flag_gems vs installed site-packages/flag_gems, __pycache__ and .pyc excluded",
+  "counts": {
+    "source_files": 2609,
+    "identical": 2559,
+    "different": 40,
+    "missing_in_installed": 10,
+    "installed_only": 1
+  },
+  "installed_only": [
+    "_version.py"
+  ],
+  "missing_in_installed": [
+    "ops/bmm_w8a8_fp8.py",
+    "ops/divide.py",
+    "ops/miopen_batch_norm.py",
+    "ops/native_batch_norm.py",
+    "ops/native_group_norm.py",
+    "ops/rms_norm_w8a16_fp8.py",
+    "ops/special_gammaincc.py",
+    "ops/true_divide_.py",
+    "runtime/backend/_iluvatar/fused/matmul_bias_activation.py",
+    "runtime/backend/_iluvatar/ops/repeat_interleave.py"
+  ],
+  "different": [
+    "__init__.py",
+    "backends.yaml",
+    "fused/geglu.py",
+    "fused/gelu_and_mul.py",
+    "ops/__init__.py",
+    "ops/gelu.py",
+    "ops/lift_fresh.py",
+    "ops/lift_fresh_copy.py",
+    "ops/one_hot.py",
+    "runtime/backend/_ascend/ops/gather.py",
+    "runtime/backend/_ascend/ops/pow.py",
+    "runtime/backend/_cambricon/fused/cross_entropy_loss.py",
+    "runtime/backend/_cambricon/fused/skip_layernorm.py",
+    "runtime/backend/_cambricon/fused/weight_norm.py",
+    "runtime/backend/_cambricon/ops/all.py",
+    "runtime/backend/_cambricon/ops/amax.py",
+    "runtime/backend/_cambricon/ops/any.py",
+    "runtime/backend/_cambricon/ops/argmax.py",
+    "runtime/backend/_cambricon/ops/cumsum.py",
+    "runtime/backend/_cambricon/ops/flash_kernel.py",
+    "runtime/backend/_cambricon/ops/groupnorm.py",
+    "runtime/backend/_cambricon/ops/index_add.py",
+    "runtime/backend/_cambricon/ops/index_select.py",
+    "runtime/backend/_cambricon/ops/isin.py",
+    "runtime/backend/_cambricon/ops/layernorm.py",
+    "runtime/backend/_cambricon/ops/log_softmax.py",
+    "runtime/backend/_cambricon/ops/masked_fill.py",
+    "runtime/backend/_cambricon/ops/max.py",
+    "runtime/backend/_cambricon/ops/mean.py",
+    "runtime/backend/_cambricon/ops/min.py",
+    "runtime/backend/_cambricon/ops/nonzero.py",
+    "runtime/backend/_cambricon/ops/pad.py",
+    "runtime/backend/_cambricon/ops/randperm.py",
+    "runtime/backend/_cambricon/ops/triu.py",
+    "runtime/backend/_cambricon/ops/weightnorm.py",
+    "runtime/backend/_cambricon/tune_configs.yaml",
+    "runtime/backend/_iluvatar/fused/__init__.py",
+    "runtime/backend/_iluvatar/ops/__init__.py",
+    "utils/libentry.py",
+    "utils/pointwise_dynamic.py"
+  ],
+  "files_relevant_to_issue_86": {
+    "ops/flash_attention_backward.py": "identical",
+    "ops/attention.py": "identical",
+    "ops/_scaled_dot_product_efficient_attention.py": "identical",
+    "ops/gelu.py": "different",
+    "fused/geglu.py": "different",
+    "fused/gelu_and_mul.py": "different",
+    "runtime/backend/_ascend/ops/pow.py": "different",
+    "ops/__init__.py": "different",
+    "utils/libentry.py": "different",
+    "utils/pointwise_dynamic.py": "different"
+  },
+  "nature_of_local_differences": [
+    "ops/gelu.py, fused/geglu.py, fused/gelu_and_mul.py: local patch wt-2026-09-10-fix (#5867), float exponents; identical to the after snapshot of flag-fixes gelu-5867",
+    "runtime/backend/_ascend/ops/pow.py: local patches wt-2026-09-15-fix (#5732 and follow-up); equals neither the before nor the after snapshot of flag-fixes pow-square-ascend",
+    "utils/libentry.py: installed copy lacks the upstream try/except that treats a config failing to compile as a non-candidate, i.e. older than the tag in this respect",
+    "ops/__init__.py: installed copy lacks several registrations present in the tag (bmm_w8a8_fp8, divide, miopen_batch_norm, native_batch_norm, native_group_norm, rms_norm_w8a16_fp8, special_gammaincc, true_divide_)",
+    "ops/flash_attention_backward.py and ops/attention.py are identical to the tag: the short-sequence dQ NaN code is unmodified upstream code"
+  ],
+  "conclusion": "no public source tree matches the installed package; the upstream v5.3.5 tag cannot serve as the matching isolated source copy. The blocker stands and is reported with the installed version."
+}

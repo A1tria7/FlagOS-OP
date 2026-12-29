@@ -1,0 +1,8 @@
+LICENSE: OK
+MATRIX.md: OK
+README.md: OK
+check_qualification.py: OK
+flagos_op-0.17.0rc3-py3-none-any.whl: OK
+hardware.py: OK
+manifest.json: OK
+verify_installed.py: OK

@@ -1,0 +1,2 @@
+$ python3 -c "import torch, torch_npu, triton; print(triton.__version__, triton.__file__)"
+3.5.1 <sys.prefix>/lib/python3.11/site-packages/triton/__init__.py

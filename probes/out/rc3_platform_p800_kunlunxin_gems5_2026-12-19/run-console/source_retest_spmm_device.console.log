@@ -1,0 +1,21 @@
+[2026-12-19T23:26:15+08:00] DIAGNOSTIC RE-TEST (not a formal kit run): same command as 'run.py source' with ONE changed factor: SPMM_TEST_DEVICE=cuda:0 (CUDA_VISIBLE_DEVICES=2)
+Run directory: <kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-source-vv6sr3_z
+[kit-integrity] running
+[kit-integrity] exit 0, expected [0]
+[extract-source] running
+[extract-source] exit 0, expected [0]
+[check-env] running
+[check-env] exit 0, expected [0, 1]
+[source] running
+[source] exit 1, expected [0, 1]
+Traceback (most recent call last):
+  File "<kit>/run.py", line 457, in run
+    getattr(self, self.args.action)()
+  File "<kit>/run.py", line 394, in source
+    check(
+  File "<kit>/run.py", line 51, in check
+    raise RuntimeError(reason)
+RuntimeError: Source results need review: {'passed': 25, 'failed': 2}. See <kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-source-vv6sr3_z/evidence/p800-kunlunxin-gems5-source.json
+
+Result: failed Evidence: <kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-source-vv6sr3_z/evidence
+source-retest rc=1 finished=2026-12-19T23:29:34+08:00

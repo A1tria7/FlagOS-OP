@@ -1,0 +1,7 @@
+clean-environment rc=0
+install rc=0
+[baseline] rc=0 passed hits= 0 kind= dense-reference []
+[only] rc=0 passed hits= 6 kind= native-dispatch []
+[context] rc=0 passed hits= 6 kind= native-dispatch []
+[spawn] rc=0 passed hits= 6 kind= native-dispatch []
+restore rc=0

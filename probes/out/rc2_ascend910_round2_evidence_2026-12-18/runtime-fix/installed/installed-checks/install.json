@@ -1,0 +1,22 @@
+{
+  "name": "install",
+  "command": [
+    "<venv>/bin/python",
+    "-I",
+    "-m",
+    "pip",
+    "--isolated",
+    "--disable-pip-version-check",
+    "install",
+    "--no-user",
+    "--no-index",
+    "--no-deps",
+    "--prefix",
+    "<venv>",
+    "<qual>/flagos_op-0.17.0rc3-py3-none-any.whl"
+  ],
+  "returncode": 0,
+  "timed_out": false,
+  "stdout": "Processing <qual>/flagos_op-0.17.0rc3-py3-none-any.whl\nInstalling collected packages: flagos-op\nSuccessfully installed flagos-op-0.17.0rc3\n",
+  "stderr": ""
+}

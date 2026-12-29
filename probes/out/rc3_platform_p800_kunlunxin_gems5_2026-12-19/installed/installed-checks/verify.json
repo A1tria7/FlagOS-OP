@@ -1,0 +1,20 @@
+{
+  "name": "verify",
+  "command": [
+    "<workdir>/venv-gems5/bin/python",
+    "-I",
+    "<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-installed-1lb7l0br/qual/verify_installed.py",
+    "--wheel",
+    "<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-installed-1lb7l0br/qual/flagos_op-0.17.0rc3-py3-none-any.whl",
+    "--profile",
+    "p800-kunlunxin-gems5",
+    "--device",
+    "0",
+    "--output",
+    "<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-installed-1lb7l0br/evidence/installed-checks/p800-kunlunxin-gems5.json"
+  ],
+  "returncode": 1,
+  "timed_out": false,
+  "stdout": "{\"status\": \"failed\", \"output\": \"<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-installed-1lb7l0br/evidence/installed-checks/p800-kunlunxin-gems5.json\", \"error\": \"RuntimeError: Native/dense-reference baseline failed\"}\n",
+  "stderr": ""
+}

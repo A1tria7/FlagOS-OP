@@ -103,12 +103,26 @@ bf16/fp16/fp32；纯搬运无算术，位级一致；容差 fp32 1e-5 / fp16,bf1
 - 黄金：114/114，0 fail。
 - 性能：`perf_compare --device p800-kunlunxin` = OK（FAIL 0 / WARN 0 / NEW 0）。
 - 绑定细节与平台差异见 [PLATFORM.md](../PLATFORM.md)，合并流程见 [MERGE.md](../MERGE.md)。
+
+## Ascend 910C（ascend910）接入（2026-12-25）
+
+- **环境配置**：`Ascend 910_9382`（64 GB HBM，CANN 9.0.0）· Python 3.11.15 · `torch 2.10.0+cpu` · `torch_npu 2.10.0` · FlagTree `triton 3.5.1`。
+- **FlagAKA 多分支演进与核心设计**（[kernel/ascend910.py](../kernel/ascend910.py)，晋升 `t0001@a9a5639f` ABBA 几何平均提速 **`10.19x`**）：
+  1. `flag_aka_contig_batched_2d_transpose_kernel`：折叠冗余连续维后，凡满足 `ss[-2] == 1, ds[-1] == 1` 的 2D `.t()`、4D NCHW↔NHWC `.permute(0,2,3,1)` 及批量 2D 转置统一走批量分块核；对 `<=4B` 类型以 `(BN, BM)` 连续突发读入 AIV UB、调用硬件 `tl.trans` 片上转置后再以 `(BM, BN)` 连续突发写回（`<=2B` `256×64`、`4B` `128×64`），对 `int64` `>=8B` 自动旁路 `tl.trans` 规避 DaVinci V220 `hivm.hir.vtranspose` 64 位半字错位；
+  2. `flag_aka_contig_row_vec_kernel`：Scalar Unit 标量计算外维行偏移（`0 B` 向量 UB 占用）+ 多行打包尾轴 1D MTE 突发读写/广播；
+  3. `flag_aka_contig_nd_gather_kernel` / `flag_aka_contig_high_rank_gather_kernel`：1D~8D 任意跨步切片 gather；
+  4. 双键注册（`AutogradPrivateUse1 + PrivateUse1` + `_ContiguousAutogradFn`）与 Host `OpCommand` 队列 FIFO 排空同步。
+- **验证与性能结论**：`python3 example.py ascend910` 三层全绿；黄金 **114/114**（`abs=0.00e+00`）；`16384×8192 fp32 .t()` 达 `606.2 GB/s`（`NPUNative` 的 **`85.8%`**），`perf_compare --device ascend910` = **OK**。
+
 ## 附录: 复现命令
 
 ```bash
 cd ops/contiguous
 python3 example.py cambricon
+python3 example.py ascend910
 python3 script/gen_golden.py --device cpu
 python3 script/check_accuracy.py --impl triton --device mlu
+python3 script/check_accuracy.py --impl triton --device npu:0
 python3 script/bench_perf.py --device mlu --impl triton
+python3 script/bench_perf.py --device npu:0 --impl triton
 ```

@@ -1,0 +1,16 @@
+{
+  "returncode": 0,
+  "timed_out": false,
+  "stdout": "",
+  "stderr": "",
+  "result": {
+    "ok": true,
+    "max_err": 0.0,
+    "sentinel": "deterministic+sensitive",
+    "latency_ms": 0.4771,
+    "native_latency_ms": 0.1398,
+    "GBps": 140.66,
+    "source_profile": "ascend910",
+    "selected_environment": "ascend910-c2-vllm"
+  }
+}

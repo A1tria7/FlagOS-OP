@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "kind": "installed-wheel-light-consumer",
+  "scope": "light-consumer-not-engine-c2",
+  "status": "failed",
+  "cases": [],
+  "errors": [
+    "Traceback (most recent call last):\n  File \"/root/rc5-acceptance/kit/FlagOS-OP-0.17.0rc5-platform-tests/results/thead-ppu-c2/thead-ppu-c2-installed-ny3bc0cu/qual/verify_installed.py\", line 539, in main\n    raise RuntimeError(\"Detected stack does not match requested candidate profile\")\nRuntimeError: Detected stack does not match requested candidate profile\n"
+  ],
+  "profile": "ascend910",
+  "wheel_sha256": "6de07f89631dc5e60c1b7759b52d8647e29eccbb5368de38594e5eed0eb21117",
+  "wheel": {
+    "filename": "flagos_op-0.17.0rc5-py3-none-any.whl",
+    "sha256": "6de07f89631dc5e60c1b7759b52d8647e29eccbb5368de38594e5eed0eb21117",
+    "files_verified": 63,
+    "mismatches": [],
+    "installed_root": "/usr/local/lib/python3.12/site-packages"
+  },
+  "profile_probe": {
+    "status": "passed",
+    "diagnostics": {
+      "attached": true,
+      "profile": "thead-ppu-c2",
+      "reason": null,
+      "versions": {
+        "flag_gems": [
+          "5.4.0+g0d95c2092"
+        ],
+        "torch": [
+          "2.11.0",
+          "2.11.0+v0.1.0.ppu2.1.0.oe"
+        ]
+      },
+      "hardware": {
+        "vendor_name": "thead",
+        "device_name": "cuda",
+        "model_name": "PPU-ZW810E",
+        "model_error": null
+      },
+      "operators": {},
+      "registrations": 0,
+      "native_preserved": {},
+      "autograd_companions": {},
+      "native_fallbacks": []
+    },
+    "profile": "thead-ppu-c2",
+    "environment": {
+      "torch": "2.11.0",
+      "flag_gems": "5.4.0+g0d95c2092",
+      "python": "3.12.3 (main, Apr 28 2026, 13:59:41) [GCC 13.3.0]"
+    },
+    "returncode": 0,
+    "stderr": ""
+  }
+}

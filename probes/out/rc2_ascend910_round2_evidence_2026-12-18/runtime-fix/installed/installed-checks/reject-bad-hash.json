@@ -1,0 +1,17 @@
+{
+  "name": "reject-bad-hash",
+  "command": [
+    "<venv>/bin/python",
+    "-I",
+    "-c",
+    "import runpy,sys; sys.path.insert(0,sys.argv.pop(1)); runpy.run_module(\"check_qualification\",run_name=\"__main__\",alter_sys=True)",
+    "<qual>",
+    "--wheel",
+    "<qual>/flagos_op-0.17.0rc3-py3-none-any.whl",
+    "<results>/installed-checks/ascend910.bad.json"
+  ],
+  "returncode": 1,
+  "timed_out": false,
+  "stdout": "{\n  \"wheel_sha256\": \"a2b580db8ecc5775af7ba1b5db35fc31dc13bdf06dfd20cd642d669893428331\",\n  \"manifest_sha256\": \"4a33872d0b1d6ac4a2550a5421009bc4fa363e6bf239f9d8426ab9e5ebcf6658\",\n  \"validated\": [],\n  \"missing\": [\n    \"ascend910\",\n    \"cambricon\",\n    \"mlu590\",\n    \"p800-kunlunxin\",\n    \"p800-kunlunxin-gems5\",\n    \"thead-ppu-c2\"\n  ],\n  \"errors\": [\n    \"<results>/installed-checks/ascend910.bad.json: Wrong wheel SHA256\"\n  ],\n  \"all_installation_tests_passed\": false\n}\n",
+  "stderr": ""
+}

@@ -1,0 +1,17 @@
+{
+  "name": "reject-bad-hash",
+  "command": [
+    "<workdir>/venv-installed/bin/python",
+    "-I",
+    "-c",
+    "import runpy,sys; sys.path.insert(0,sys.argv.pop(1)); runpy.run_module(\"check_qualification\",run_name=\"__main__\",alter_sys=True)",
+    "<workdir>/results/ascend910-installed-hte06kko/qual",
+    "--wheel",
+    "<workdir>/results/ascend910-installed-hte06kko/qual/flagos_op-0.17.0rc4-py3-none-any.whl",
+    "<workdir>/results/ascend910-installed-hte06kko/evidence/installed-checks/ascend910.bad.json"
+  ],
+  "returncode": 1,
+  "timed_out": false,
+  "stdout": "{\n  \"wheel_sha256\": \"653db490b52e65722752c6cfc059dbe24b62d3dc1ce803df15f9fbea0542b1e4\",\n  \"manifest_sha256\": \"09f0090382f17a3b9485b331ecb269a852838535ca268ea030cefbb4fdd6772b\",\n  \"validated\": [],\n  \"missing\": [\n    \"ascend910\",\n    \"cambricon\",\n    \"mlu590\",\n    \"p800-kunlunxin\",\n    \"p800-kunlunxin-gems5\",\n    \"thead-ppu-c2\"\n  ],\n  \"errors\": [\n    \"<workdir>/results/ascend910-installed-hte06kko/evidence/installed-checks/ascend910.bad.json: Wrong wheel SHA256\"\n  ],\n  \"all_installation_tests_passed\": false\n}\n",
+  "stderr": ""
+}

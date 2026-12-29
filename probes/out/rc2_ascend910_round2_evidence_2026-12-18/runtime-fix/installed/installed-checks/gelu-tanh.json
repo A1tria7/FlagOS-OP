@@ -1,0 +1,13 @@
+{
+  "name": "gelu-tanh",
+  "command": [
+    "<venv>/bin/python",
+    "-I",
+    "-c",
+    "import torch; import torch_npu\n\nimport json, torch, flag_gems, flagos_op\ndevice=flag_gems.runtime.device.name+':0'\napi=getattr(torch,flag_gems.runtime.device.name)\napi.set_device(0)\nx=torch.tensor([-.75,-.1,0.,.2,1.5],device=device)\nwith torch.no_grad(): baseline=torch.nn.functional.gelu(x,approximate='tanh')\nwith flag_gems.use_gems(include=['gelu']):\n    before=flagos_op.status()['operators']['gelu']['hits']\n    with torch.no_grad(): result=torch.nn.functional.gelu(x,approximate='tanh')\n    after=flagos_op.status()['operators']['gelu']['hits']\n    if after<=before: raise RuntimeError('No GELU tanh consumer hits')\n    torch.testing.assert_close(result,baseline,atol=5e-4,rtol=5e-4)\napi.synchronize()\nrestored=torch.nn.functional.gelu(x,approximate='tanh')\ntorch.testing.assert_close(restored,baseline,atol=5e-4,rtol=5e-4)\nif flagos_op.status()['operators']['gelu']['hits']!=after: raise RuntimeError('Context not restored')\nprint('FLAGOS_INSTALL_CHECK='+json.dumps({'tanh_hits':after-before,'output_match':True}))\n"
+  ],
+  "returncode": 0,
+  "timed_out": false,
+  "stdout": "FLAGOS_INSTALL_CHECK={\"tanh_hits\": 1, \"output_match\": true}\n",
+  "stderr": "<sys.prefix>/lib/python3.11/site-packages/flag_gems/utils/libentry.py:411: RuntimeWarning: active Triton backend does not provide a replay benchmarker; falling back to event timing\n  resolved_benchmark = resolve_benchmarker(\n<sys.prefix>/lib/python3.11/site-packages/torch_npu/npu/__init__.py:539: UserWarning: You can set the device capability via the environment variable TORCH_NPU_DEVICE_CAPABILITY. The return value of get_device_capability is only for compatibility with PyTorch and does not represent the actual capability of the NPU device.\n  warnings.warn(f\"You can set the device capability via the environment variable TORCH_NPU_DEVICE_CAPABILITY. {warning_str}\")\n<sys.prefix>/lib/python3.11/site-packages/flag_gems/utils/device_info.py:58: UserWarning: [device_info] torch_device_fn.get_device_capability returned None for device_id=0, fallback to (0, 0).\n  warnings.warn(\n<sys.prefix>/lib/python3.11/site-packages/flag_gems/utils/pointwise_dynamic.py:1553: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at ../torch_npu/csrc/aten/common/TensorFactories.cpp:340.)\n  torch.empty_like(tensors[0], dtype=dtype)\n"
+}

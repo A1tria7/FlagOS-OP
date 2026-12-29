@@ -1,0 +1,17 @@
+{
+  "wheel_sha256": "d03bd6560518d282230b8bde6a3a4cfeb849ae1cbe834781d5fc0b3fcb87de49",
+  "manifest_sha256": "5b346ee8fafd95ec96e27d55226c393912966c057bb3ae1b950458f7293e4e83",
+  "validated": [],
+  "missing": [
+    "ascend910",
+    "cambricon",
+    "mlu590",
+    "p800-kunlunxin",
+    "p800-kunlunxin-gems5",
+    "thead-ppu-c2"
+  ],
+  "errors": [
+    "<workdir>/diag-installed/work/p800-kunlunxin-gems5.json: Failed self-test"
+  ],
+  "all_installation_tests_passed": false
+}

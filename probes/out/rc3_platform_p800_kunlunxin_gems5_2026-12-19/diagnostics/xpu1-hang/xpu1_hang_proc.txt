@@ -1,0 +1,14 @@
+# hung sample on logical cuda:0 (physical XPU1), started 2026-12-19 22:49:46 CST, cmd: timeout 300 python3 sample.py cuda:0
+# captured 2026-12-19 22:58:06 CST
+## ps
+ 180151  180145 S        499 sigsuspend           timeout 300 python3 sample.py cuda:0
+ 180156  180151 Rl       499 -                    python3 sample.py cuda:0
+## /proc/180156/status
+State:	R (running)
+VmRSS:	 1069892 kB
+Threads:	4
+## threads
+180156 R 0
+180178 S futex_wait_queue
+180243 S futex_wait_queue
+180258 S do_poll.constprop.0

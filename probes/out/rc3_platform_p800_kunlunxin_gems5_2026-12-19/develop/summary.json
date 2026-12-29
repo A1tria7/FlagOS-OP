@@ -1,0 +1,273 @@
+{
+  "action": "develop",
+  "profile": "p800-kunlunxin-gems5",
+  "status": "passed",
+  "source_commit": "58a5d02da90fc7b428e551655a2e2a8e5e044f8a",
+  "python": "3.10.18",
+  "python_executable": "<workdir>/venv-gems5/bin/python",
+  "hashes": {
+    "FlagOS-OP-0.17.0rc3-source.tar.gz": "7d0d128a08418d5958e5914979993bfafe163f656a3083acc5bbacbf3561a154",
+    "flagos_op-0.17.0rc3-qualification.zip": "cdbdf9e39b00bd9391cfbdbd152d29d58ea766018a67645bbf31dc3a02fd4f1e"
+  },
+  "commands": [
+    {
+      "name": "kit-integrity",
+      "command": [
+        "sha256sum",
+        "-c",
+        "SHA256SUMS"
+      ],
+      "log": "kit-integrity.log",
+      "stderr": "kit-integrity.err",
+      "cwd": "<kit>",
+      "expected": [
+        0
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "extract-source",
+      "command": [
+        "tar",
+        "-xzf",
+        "<kit>/FlagOS-OP-0.17.0rc3-source.tar.gz",
+        "--strip-components=1",
+        "--no-same-owner"
+      ],
+      "log": "extract-source.log",
+      "stderr": "extract-source.err",
+      "cwd": "<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-develop-5z1pzknn/src",
+      "expected": [
+        0
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "embedding",
+      "command": [
+        "<workdir>/venv-gems5/bin/python",
+        "scripts/check_operator_docs.py",
+        "--operator",
+        "embedding",
+        "--profile",
+        "p800-kunlunxin-gems5"
+      ],
+      "log": "embedding.log",
+      "stderr": "embedding.err",
+      "cwd": "<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-develop-5z1pzknn/src",
+      "expected": [
+        0
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "embedding-strict",
+      "command": [
+        "<workdir>/venv-gems5/bin/python",
+        "scripts/check_operator_docs.py",
+        "--operator",
+        "embedding",
+        "--profile",
+        "p800-kunlunxin-gems5",
+        "--strict"
+      ],
+      "log": "embedding-strict.log",
+      "stderr": "embedding-strict.err",
+      "cwd": "<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-develop-5z1pzknn/src",
+      "expected": [
+        1
+      ],
+      "returncode": 1
+    },
+    {
+      "name": "create",
+      "command": [
+        "<workdir>/venv-gems5/bin/python",
+        "scripts/new_operator.py",
+        "--operator",
+        "rc_probe_kunlunxin",
+        "--profile",
+        "p800-kunlunxin-gems5"
+      ],
+      "log": "create.log",
+      "stderr": "create.err",
+      "cwd": "<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-develop-5z1pzknn/src",
+      "expected": [
+        0
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "draft",
+      "command": [
+        "<workdir>/venv-gems5/bin/python",
+        "scripts/check_operator_docs.py",
+        "--operator",
+        "rc_probe_kunlunxin",
+        "--profile",
+        "p800-kunlunxin-gems5"
+      ],
+      "log": "draft.log",
+      "stderr": "draft.err",
+      "cwd": "<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-develop-5z1pzknn/src",
+      "expected": [
+        0
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "draft-strict",
+      "command": [
+        "<workdir>/venv-gems5/bin/python",
+        "scripts/check_operator_docs.py",
+        "--operator",
+        "rc_probe_kunlunxin",
+        "--profile",
+        "p800-kunlunxin-gems5",
+        "--strict"
+      ],
+      "log": "draft-strict.log",
+      "stderr": "draft-strict.err",
+      "cwd": "<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-develop-5z1pzknn/src",
+      "expected": [
+        1
+      ],
+      "returncode": 1
+    },
+    {
+      "name": "duplicate",
+      "command": [
+        "<workdir>/venv-gems5/bin/python",
+        "scripts/new_operator.py",
+        "--operator",
+        "rc_probe_kunlunxin",
+        "--profile",
+        "p800-kunlunxin-gems5"
+      ],
+      "log": "duplicate.log",
+      "stderr": "duplicate.err",
+      "cwd": "<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-develop-5z1pzknn/src",
+      "expected": [
+        2
+      ],
+      "returncode": 2
+    },
+    {
+      "name": "extend",
+      "command": [
+        "<workdir>/venv-gems5/bin/python",
+        "scripts/new_operator.py",
+        "--operator",
+        "clone",
+        "--profile",
+        "p800-kunlunxin-gems5"
+      ],
+      "log": "extend.log",
+      "stderr": "extend.err",
+      "cwd": "<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-develop-5z1pzknn/src",
+      "expected": [
+        0
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "clone-draft",
+      "command": [
+        "<workdir>/venv-gems5/bin/python",
+        "scripts/check_operator_docs.py",
+        "--operator",
+        "clone",
+        "--profile",
+        "p800-kunlunxin-gems5"
+      ],
+      "log": "clone-draft.log",
+      "stderr": "clone-draft.err",
+      "cwd": "<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-develop-5z1pzknn/src",
+      "expected": [
+        0
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "index-check",
+      "command": [
+        "<workdir>/venv-gems5/bin/python",
+        "scripts/build_ops_index.py",
+        "--check"
+      ],
+      "log": "index-check.log",
+      "stderr": "index-check.err",
+      "cwd": "<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-develop-5z1pzknn/src",
+      "expected": [
+        0
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "index-first",
+      "command": [
+        "<workdir>/venv-gems5/bin/python",
+        "scripts/build_ops_index.py"
+      ],
+      "log": "index-first.log",
+      "stderr": "index-first.err",
+      "cwd": "<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-develop-5z1pzknn/src",
+      "expected": [
+        0
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "index-second",
+      "command": [
+        "<workdir>/venv-gems5/bin/python",
+        "scripts/build_ops_index.py"
+      ],
+      "log": "index-second.log",
+      "stderr": "index-second.err",
+      "cwd": "<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-develop-5z1pzknn/src",
+      "expected": [
+        0
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "draft-final",
+      "command": [
+        "<workdir>/venv-gems5/bin/python",
+        "scripts/check_operator_docs.py",
+        "--operator",
+        "rc_probe_kunlunxin",
+        "--profile",
+        "p800-kunlunxin-gems5"
+      ],
+      "log": "draft-final.log",
+      "stderr": "draft-final.err",
+      "cwd": "<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-develop-5z1pzknn/src",
+      "expected": [
+        0
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "template-tests",
+      "command": [
+        "<workdir>/venv-gems5/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/unit/test_operator_template.py",
+        "tests/unit/test_new_operator.py",
+        "tests/unit/test_check_operator_docs.py"
+      ],
+      "log": "template-tests.log",
+      "stderr": "template-tests.err",
+      "cwd": "<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-develop-5z1pzknn/src",
+      "expected": [
+        0
+      ],
+      "returncode": 0
+    }
+  ],
+  "draft": "<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-develop-5z1pzknn/src/ops/rc_probe_kunlunxin/reports/kunlunxin/p800-kunlunxin-gems5"
+}

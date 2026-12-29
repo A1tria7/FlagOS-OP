@@ -1,0 +1,121 @@
+{
+  "action": "installed",
+  "profile": "thead-ppu-c2",
+  "status": "passed",
+  "source_commit": "b7ca2cad856ea90e63e660cc7337d78f909ed8f2",
+  "python": "3.12.3",
+  "python_executable": "/usr/local/bin/python3",
+  "hashes": {
+    "FlagOS-OP-0.17.0rc5-source.tar.gz": "b8c49811e484a460831ee236ca232b90574f8120c419e86d2a8c46cd8cb16c06",
+    "flagos_op-0.17.0rc5-qualification.zip": "a4d0d190c4141274ce98dfb647eb087f3bc543452ac51c350a821aa5cf8c3b5b",
+    "flagos_op-0.17.0rc5-py3-none-any.whl": "6de07f89631dc5e60c1b7759b52d8647e29eccbb5368de38594e5eed0eb21117"
+  },
+  "commands": [
+    {
+      "name": "kit-integrity",
+      "command": [
+        "sha256sum",
+        "-c",
+        "SHA256SUMS"
+      ],
+      "log": "kit-integrity.log",
+      "stderr": "kit-integrity.err",
+      "cwd": "/root/rc5-acceptance/kit/FlagOS-OP-0.17.0rc5-platform-tests",
+      "expected": [
+        0
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "extract-source",
+      "command": [
+        "tar",
+        "-xzf",
+        "/root/rc5-acceptance/kit/FlagOS-OP-0.17.0rc5-platform-tests/FlagOS-OP-0.17.0rc5-source.tar.gz",
+        "--strip-components=1",
+        "--no-same-owner"
+      ],
+      "log": "extract-source.log",
+      "stderr": "extract-source.err",
+      "cwd": "/root/rc5-acceptance/kit/FlagOS-OP-0.17.0rc5-platform-tests/results/thead-ppu-c2/thead-ppu-c2-installed-ny3bc0cu/src",
+      "expected": [
+        0
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "extract-qual",
+      "command": [
+        "/usr/local/bin/python3",
+        "-I",
+        "-m",
+        "zipfile",
+        "-e",
+        "/root/rc5-acceptance/kit/FlagOS-OP-0.17.0rc5-platform-tests/flagos_op-0.17.0rc5-qualification.zip",
+        "/root/rc5-acceptance/kit/FlagOS-OP-0.17.0rc5-platform-tests/results/thead-ppu-c2/thead-ppu-c2-installed-ny3bc0cu/qual"
+      ],
+      "log": "extract-qual.log",
+      "stderr": "extract-qual.err",
+      "cwd": "/root/rc5-acceptance/kit/FlagOS-OP-0.17.0rc5-platform-tests/results/thead-ppu-c2/thead-ppu-c2-installed-ny3bc0cu/qual",
+      "expected": [
+        0
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "qualification-integrity",
+      "command": [
+        "sha256sum",
+        "-c",
+        "SHA256SUMS"
+      ],
+      "log": "qualification-integrity.log",
+      "stderr": "qualification-integrity.err",
+      "cwd": "/root/rc5-acceptance/kit/FlagOS-OP-0.17.0rc5-platform-tests/results/thead-ppu-c2/thead-ppu-c2-installed-ny3bc0cu/qual",
+      "expected": [
+        0
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "check-env",
+      "command": [
+        "/usr/local/bin/python3",
+        "scripts/check_env.py",
+        "--device",
+        "thead-ppu-c2"
+      ],
+      "log": "check-env.log",
+      "stderr": "check-env.err",
+      "cwd": "/root/rc5-acceptance/kit/FlagOS-OP-0.17.0rc5-platform-tests/results/thead-ppu-c2/thead-ppu-c2-installed-ny3bc0cu/src",
+      "expected": [
+        0,
+        1
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "installed",
+      "command": [
+        "/usr/local/bin/python3",
+        "-I",
+        "/root/rc5-acceptance/kit/FlagOS-OP-0.17.0rc5-platform-tests/installed_checks.py",
+        "--disposable",
+        "--profile",
+        "thead-ppu-c2",
+        "--qual",
+        "/root/rc5-acceptance/kit/FlagOS-OP-0.17.0rc5-platform-tests/results/thead-ppu-c2/thead-ppu-c2-installed-ny3bc0cu/qual",
+        "--out",
+        "/root/rc5-acceptance/kit/FlagOS-OP-0.17.0rc5-platform-tests/results/thead-ppu-c2/thead-ppu-c2-installed-ny3bc0cu/evidence"
+      ],
+      "log": "installed.log",
+      "stderr": "installed.err",
+      "cwd": "/root/rc5-acceptance/kit/FlagOS-OP-0.17.0rc5-platform-tests/results/thead-ppu-c2/thead-ppu-c2-installed-ny3bc0cu/qual",
+      "expected": [
+        0,
+        1
+      ],
+      "returncode": 0
+    }
+  ]
+}

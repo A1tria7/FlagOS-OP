@@ -1,0 +1,4 @@
+XCCL <conda-env>/lib/python3.10/site-packages/torch_xmlir/libbkcl.so loaded
+[35mSYMBOL_REWRITE [0m[32mtorch success[0m
+<conda-env>/lib/python3.10/site-packages/torch/autograd/function.py:581: UserWarning: Sparse CSR tensor support is in beta state. If you miss a functionality in the sparse tensor support, please submit a feature request to https://github.com/pytorch/pytorch/issues. (Triggered internally at /pytorch/aten/src/ATen/SparseCsrTensorImpl.cpp:53.)
+  return super().apply(*args, **kwargs)  # type: ignore[misc]

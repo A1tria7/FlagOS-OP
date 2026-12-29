@@ -48,3 +48,17 @@ python3 script/check_accuracy.py --impl triton --device cuda:1
 | triton | 114/114 | 0 |
 
 结论：P800 全用例 0 fail，黄金回归通过。
+
+## Ascend 910C（ascend910）验证（2026-12-25）
+
+```bash
+python3 script/check_accuracy.py --impl triton --device npu:0
+```
+
+> 说明：`torch_npu` 的 H2D `.to("npu:0")` 会将 CPU 非连续转置视图归一化为连续张量；`script/check_accuracy.py` 在 `npu` 设备上对 `view` 用例先搬运底层连续张量再还原 `transpose(0, 1)` 步长，确保 57 组 `view` 黄金数据真实检验 NPU 非连续转置拷贝核。
+
+| 实现 | 通过 | 最差 abs err |
+|---|---|---|
+| triton | **114/114** | **0.00e+00** |
+
+结论：Ascend 910C 全 114 组黄金数据 + 扩展全整型/布尔转置用例 0 fail。

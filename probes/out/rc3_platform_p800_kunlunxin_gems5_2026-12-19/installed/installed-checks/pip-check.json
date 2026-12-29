@@ -1,0 +1,16 @@
+{
+  "name": "pip-check",
+  "command": [
+    "<workdir>/venv-gems5/bin/python",
+    "-I",
+    "-m",
+    "pip",
+    "--isolated",
+    "--disable-pip-version-check",
+    "--version"
+  ],
+  "returncode": 0,
+  "timed_out": false,
+  "stdout": "pip 23.0.1 from <workdir>/venv-gems5/lib/python3.10/site-packages/pip (python 3.10)\n",
+  "stderr": ""
+}

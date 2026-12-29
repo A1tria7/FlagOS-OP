@@ -1,0 +1,44 @@
+{
+  "purpose": "SHA256 of the FlagGems files touched by the non-inplace aten::square fix (entry point records its own node; registered on the Autograd key of the backend), before and after, for the installed build and for the upstream tag",
+  "installed_build": {
+    "origin": "file:///<image-build-dir>/FlagGems at image build time",
+    "version": "5.3.5",
+    "files": {
+      "__init__.py": {
+        "before": "58ddb23483d0d14cdc87dc2ce80608bbb39d023b6f193d027d378462e28adc9f",
+        "after_fix": "af67c480ca25794b0d217bf463db6f03f692201ecb0ee46a57a9dc3cc22e68d1"
+      },
+      "ops/square.py": {
+        "before": "86a5cbf8cd2d117f624020d74b6902bbd2fdae078500edd6daa0a9b66dcc0120",
+        "after_fix": "eeae8e603510cb01c119806ff896fc11945f6c666d4c5a99ed538dddcaba25a1"
+      }
+    },
+    "isolated_copy": "2600 files copied from the installed package; files that differ after the fix: [\"__init__.py\", \"ops/square.py\"]"
+  },
+  "upstream": {
+    "repository": "https://github.com/flagos-ai/FlagGems",
+    "tag": "v5.3.5",
+    "commit": "a7620cc191a0b42e040194622c5758b22a7a25dc",
+    "files": {
+      "__init__.py": {
+        "before": "a9fa898ee2d1dd4d5b50587f283dc0b89755d73f59edf96096d5b9b1a93adb42",
+        "after_fix": "37253e87353dc83834c2671973c5e4c6a5f92dce88e2b6348cf18e1bab476212"
+      },
+      "ops/square.py": {
+        "before": "86a5cbf8cd2d117f624020d74b6902bbd2fdae078500edd6daa0a9b66dcc0120",
+        "after_fix": "eeae8e603510cb01c119806ff896fc11945f6c666d4c5a99ed538dddcaba25a1"
+      }
+    },
+    "isolated_copy": "2610 files of the tag's src/; files that differ after the fix: [\"__init__.py\", \"ops/square.py\"]"
+  },
+  "patch": {
+    "against_installed_build": "214d47609e433b988ee1784811e07040833fb68f99994f389badad3296964e76",
+    "against_upstream_v5.3.5": "6b651eda784632a7f10b87115e68a616bfdc4ef2999471ea54627e1614654e09",
+    "ops_square_py_before_identical_in_both_trees": true,
+    "ops_square_py_after_identical_in_both_trees": true
+  },
+  "shared_site_packages_untouched": {
+    "__init__.py": "58ddb23483d0d14cdc87dc2ce80608bbb39d023b6f193d027d378462e28adc9f",
+    "ops/square.py": "86a5cbf8cd2d117f624020d74b6902bbd2fdae078500edd6daa0a9b66dcc0120"
+  }
+}

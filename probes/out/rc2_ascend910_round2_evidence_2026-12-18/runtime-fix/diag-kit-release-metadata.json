@@ -1,0 +1,17 @@
+{
+  "files": {
+    "FlagOS-OP-0.17.0rc3-source.tar.gz": "7d0d128a08418d5958e5914979993bfafe163f656a3083acc5bbacbf3561a154",
+    "flagos_op-0.17.0rc3-py3-none-any.whl": "a2b580db8ecc5775af7ba1b5db35fc31dc13bdf06dfd20cd642d669893428331",
+    "flagos_op-0.17.0rc3-qualification.zip": "83716a7d5c0dd0cca93120bb5a234407ab59a15ae7e229f224434c70975602ac"
+  },
+  "source_cases": {
+    "ascend910": 15,
+    "ascend910-c2-vllm": 27,
+    "p800-kunlunxin": 48,
+    "p800-kunlunxin-gems5": 27,
+    "thead-ppu": 33,
+    "thead-ppu-c2": 27
+  },
+  "source_commit": "58a5d02da90fc7b428e551655a2e2a8e5e044f8a",
+  "version": "0.17.0rc3"
+}

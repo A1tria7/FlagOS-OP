@@ -11,7 +11,10 @@ sys.path.insert(0, str(OP_DIR.parent.parent))
 
 def _sync(dev):
     import torch
-    if isinstance(dev, str) and dev.startswith("mlu"):
+    if isinstance(dev, str) and dev.startswith("npu"):
+        import torch_npu  # noqa: F401
+        torch.npu.synchronize()
+    elif isinstance(dev, str) and dev.startswith("mlu"):
         import torch_mlu  # noqa: F401
         torch.mlu.synchronize()
     elif isinstance(dev, str) and dev.startswith("cuda"):
@@ -38,6 +41,8 @@ def run(profile):
     from reference import copy_reference
 
     dev = profile.torch_device
+    if str(dev).startswith("npu"):
+        import torch_npu  # noqa: F401
     dts = (torch.bfloat16, torch.float16, torch.float32)
     tol = {torch.float32: 1e-5, torch.float16: 1e-2, torch.bfloat16: 1e-2}
     max_err = 0.0
@@ -105,6 +110,38 @@ def run(profile):
     src = torch.randn(512, 512, dtype=torch.float16, device=dev)
     assert torch.equal(copy_triton(dst.clone(), src), copy_torch(dst.clone(), src))
 
+    # 6b) Ascend 910C 扩展语义: uint8/bool/整型全覆盖 + 2D 转置 + 重叠错误契约
+    if isinstance(dev, str) and dev.startswith("npu"):
+        for dt_ext in (torch.uint8, torch.bool, torch.int8, torch.int16, torch.int32, torch.int64):
+            if dt_ext == torch.bool:
+                s_c = torch.randint(0, 2, (37, 259), dtype=torch.int32).to(torch.bool)
+            elif dt_ext == torch.uint8:
+                s_c = torch.randint(0, 256, (37, 259), dtype=torch.int64).to(torch.uint8)
+            else:
+                s_c = torch.randint(-100, 100, (37, 259), dtype=torch.int64).to(dt_ext)
+            d_n = torch.zeros((37, 259), dtype=dt_ext, device=dev)
+            s_n = s_c.to(dev)
+            out_e = copy_triton(d_n, s_n)
+            assert out_e is d_n and torch.equal(out_e.cpu(), s_c), f"NPU {dt_ext} mismatch"
+        # 2D 转置 + 同存储交错切片自拷贝
+        t_src = torch.randn(257, 129, dtype=torch.float16, device=dev)
+        t_dst = torch.empty(129, 257, dtype=torch.float16, device=dev)
+        t_ref = t_dst.clone().copy_(t_src.t())
+        assert torch.equal(copy_triton(t_dst, t_src.t()), t_ref), "2D transpose mismatch"
+        inter_c = torch.randn(64, 64, dtype=torch.float32)
+        inter_n = inter_c.to(dev)
+        inter_c[:, ::2].copy_(inter_c[:, 1::2])
+        copy_triton(inter_n[:, ::2], inter_n[:, 1::2])
+        assert torch.equal(inter_n.cpu(), inter_c), "interleaved same-storage slice copy mismatch"
+        # 写重叠与稠密重叠（含原地转置自拷贝）错误契约
+        ov = torch.arange(16, dtype=torch.float32, device=dev)
+        for bad_d, bad_s in ((ov[1:], ov[:-1]), (inter_n, inter_n.t())):
+            try:
+                copy_triton(bad_d, bad_s)
+                raise AssertionError("overlapping dense views must raise RuntimeError")
+            except RuntimeError:
+                pass
+
     # 7) 性能: 8192² 同形原地
     dst = torch.empty(8192, 8192, dtype=torch.float32, device=dev)
     src = torch.randn(8192, 8192, dtype=torch.float32, device=dev)
@@ -122,6 +159,8 @@ def perf_cases(profile):
     def make(fn):
         def _make(p):
             import torch
+            if str(p.torch_device).startswith("npu"):
+                import torch_npu  # noqa: F401
             dst = torch.empty(8192, 8192, dtype=torch.float32,
                               device=p.torch_device)
             src = torch.randn(8192, 8192, dtype=torch.float32,

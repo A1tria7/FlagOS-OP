@@ -1,0 +1,5 @@
+$ python3 -c "import triton; print(triton.__version__)"
+  File "<sys.prefix>/lib/python3.11/site-packages/torch/__init__.py", line 2939, in _import_device_backends
+    raise RuntimeError(
+RuntimeError: Failed to load the backend extension: torch_npu. You can disable extension auto-loading with TORCH_DEVICE_BACKEND_AUTOLOAD=0.
+[exit 1]

@@ -1,0 +1,188 @@
+$ <workdir>/.venv/bin/flag-fixes --root . list
+[
+  {
+    "id": "arith-5732",
+    "title": "pow 链式布尔与半精度指数修复",
+    "source": "submodule",
+    "deployable": false,
+    "hardware_status": "unverified",
+    "installation_status": "source-checked"
+  },
+  {
+    "id": "cann-pow-promotion",
+    "title": "Triton CANN pow 指数提升修复",
+    "source": "submodule",
+    "deployable": false,
+    "hardware_status": "unverified",
+    "installation_status": "needs-adaptation"
+  },
+  {
+    "id": "copy-kunlunxin",
+    "title": "KunlunXIN 非连续 copy 修复",
+    "source": "submodule",
+    "deployable": false,
+    "hardware_status": "unverified",
+    "installation_status": "source-checked"
+  },
+  {
+    "id": "gather-5746",
+    "title": "Ascend 非连续 gather 索引修复",
+    "source": "submodule",
+    "deployable": false,
+    "hardware_status": "unverified",
+    "installation_status": "needs-adaptation"
+  },
+  {
+    "id": "gelu-5867",
+    "title": "GELU 家族 CANN pow 类型修复",
+    "source": "submodule",
+    "deployable": false,
+    "hardware_status": "unverified",
+    "installation_status": "source-checked"
+  },
+  {
+    "id": "lift-fresh-5743",
+    "title": "lift_fresh 家族空张量修复",
+    "source": "submodule",
+    "deployable": false,
+    "hardware_status": "unverified",
+    "installation_status": "needs-adaptation"
+  },
+  {
+    "id": "mm-bf16-kunlunxin",
+    "title": "KunlunXIN BF16 mm 性能修复",
+    "source": "submodule",
+    "deployable": false,
+    "hardware_status": "unverified",
+    "installation_status": "source-checked"
+  },
+  {
+    "id": "one-hot-5802",
+    "title": "one_hot inference_mode 递归修复",
+    "source": "submodule",
+    "deployable": false,
+    "hardware_status": "unverified",
+    "installation_status": "needs-adaptation"
+  },
+  {
+    "id": "pointwise-5739",
+    "title": "广播 pointwise block pointer 修复",
+    "source": "submodule",
+    "deployable": false,
+    "hardware_status": "unverified",
+    "installation_status": "source-checked"
+  },
+  {
+    "id": "adamw-fused",
+    "title": "AdamW fused=True 单内核更新（BGE-M3 形状 2.4x，launch 4x 减少）",
+    "source": "local",
+    "deployable": false,
+    "hardware_status": "unverified",
+    "installation_status": "source-checked"
+  },
+  {
+    "id": "all-strided-layout",
+    "title": "all/any 无 dim 归约按线性内存读、忽略 stride 的布局修复",
+    "source": "local",
+    "deployable": false,
+    "hardware_status": "unverified",
+    "installation_status": "source-checked"
+  },
+  {
+    "id": "autotune-shared-memory-preflight",
+    "title": "LibTuner 基准前预检编译产物共享内存上限，避免在 PPU 上 launch 超限 kernel 触发 HGGC illegal memory access",
+    "source": "local",
+    "deployable": false,
+    "hardware_status": "unverified",
+    "installation_status": "draft"
+  },
+  {
+    "id": "conv-same-tuple-stride",
+    "title": "conv1d/conv2d padding='same' 分支按维度归一化元组 stride/dilation（修复 align-base 视觉塔崩溃）",
+    "source": "local",
+    "deployable": false,
+    "hardware_status": "unverified",
+    "installation_status": "source-checked"
+  },
+  {
+    "id": "flaggems-selective-enable",
+    "title": "FlagGems 选择性启用（flaggems_include；全量 enable 在昆仑芯是净负收益）",
+    "source": "local",
+    "deployable": false,
+    "hardware_status": "unverified",
+    "installation_status": "source-checked"
+  },
+  {
+    "id": "gelu-kunlunxin-pow",
+    "title": "KunlunXIN GELU 家族 pow(x,2) 降低为乘法（前反向约 5.8x / 16.5x）",
+    "source": "local",
+    "deployable": false,
+    "hardware_status": "unverified",
+    "installation_status": "source-checked"
+  },
+  {
+    "id": "linear-5379",
+    "title": "linear 非连续输入 view 崩溃修复（view→reshape）",
+    "source": "local",
+    "deployable": false,
+    "hardware_status": "unverified",
+    "installation_status": "source-checked"
+  },
+  {
+    "id": "mul-mixed-device",
+    "title": "mul 混合 CPU/加速器操作数统一按加速器设备求值（problem17 设备不匹配）",
+    "source": "local",
+    "deployable": false,
+    "hardware_status": "unverified",
+    "installation_status": "source-checked"
+  },
+  {
+    "id": "negative-length-regroup",
+    "title": "负例按真实 token 长度重分组（默认关闭的整步候选）",
+    "source": "local",
+    "deployable": false,
+    "hardware_status": "unverified",
+    "installation_status": "draft"
+  },
+  {
+    "id": "pointwise-cpu-scalar",
+    "title": "pointwise 层 CPU 0 维标量操作数自动搬移（transformers _expand_mask 崩溃修复）",
+    "source": "local",
+    "deployable": false,
+    "hardware_status": "unverified",
+    "installation_status": "draft"
+  },
+  {
+    "id": "pow-square-ascend",
+    "title": "Ascend 910C FP32 pow.Tensor_Scalar 指数 2 特化为乘法，消除 Qwen3 RMSNorm 平方精度偏差（最高 22 ULP）",
+    "source": "local",
+    "deployable": false,
+    "hardware_status": "unverified",
+    "installation_status": "draft"
+  },
+  {
+    "id": "reranker-last-token-logits",
+    "title": "Qwen3-Reranker 只对打分位置做 LM head（去掉 11.57 GiB 整序列 logits，消除 P800 碎片化 OOM）",
+    "source": "local",
+    "deployable": true,
+    "hardware_status": "passed",
+    "installation_status": "source-checked"
+  },
+  {
+    "id": "sdpa-efficient-attention-nan",
+    "title": "FlagGems SDPA（efficient attention）掩码下 NaN 与错值修复（全 -inf tile、V 偏移、bool mask 语义、bias 指数尺度）",
+    "source": "local",
+    "deployable": false,
+    "hardware_status": "unverified",
+    "installation_status": "source-checked"
+  },
+  {
+    "id": "zeros-7181",
+    "title": "complex64/128 复数 dtype 支持（zeros/sum/abs）与 m2-bert 反向阻塞修复",
+    "source": "local",
+    "deployable": false,
+    "hardware_status": "unverified",
+    "installation_status": "source-checked"
+  }
+]
+[exit 0]

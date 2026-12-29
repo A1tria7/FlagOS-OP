@@ -15,6 +15,30 @@ _FALLBACK_KEYSET = torch._C.DispatchKeySet(
 )
 _SUPPORTED = (torch.float16, torch.float32, torch.bfloat16)
 _INT32_MAX = 2**31 - 1
+_ASCEND910_FN = None
+
+
+def _get_ascend910_fn():
+    global _ASCEND910_FN
+    if _ASCEND910_FN is not None:
+        return _ASCEND910_FN
+    try:
+        from .ascend910 import contiguous_ascend910
+    except ImportError:
+        try:
+            from ops.contiguous.kernel.ascend910 import contiguous_ascend910
+        except ImportError:
+            import importlib.util
+            from pathlib import Path
+
+            p = Path(__file__).resolve().parent / "ascend910.py"
+            spec = importlib.util.spec_from_file_location("ops_contiguous_kernel_ascend910", p)
+            mod = importlib.util.module_from_spec(spec)
+            assert spec and spec.loader
+            spec.loader.exec_module(mod)
+            contiguous_ascend910 = mod.contiguous_ascend910
+    _ASCEND910_FN = contiguous_ascend910
+    return _ASCEND910_FN
 
 
 def _fallback(inp, memory_format):
@@ -145,7 +169,11 @@ def _swiz_block(M, N, elem_size):
 
 def contiguous_triton(inp: torch.Tensor,
                       memory_format=torch.contiguous_format) -> torch.Tensor:
-    """Triton-backed ``aten::contiguous`` for MLU。"""
+    """Triton-backed ``aten::contiguous`` for MLU / P800 / Ascend910。"""
+    # Daizijian258 2026-12-25-fix 接入 Ascend 910C (npu) 全场景 Triton 分支
+    # # Daizijian258 <Fighter141@users.noreply.github.com>
+    if isinstance(inp, torch.Tensor) and inp.device.type == "npu":
+        return _get_ascend910_fn()(inp, memory_format=memory_format)
     if not isinstance(inp, torch.Tensor):
         raise TypeError("contiguous() expects a Tensor, got ", type(inp))
     if memory_format is None:

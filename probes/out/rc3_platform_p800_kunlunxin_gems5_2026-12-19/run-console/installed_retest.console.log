@@ -1,0 +1,26 @@
+# DIAGNOSTIC RE-TEST for issue #88 — installed check with ONE changed factor (patched verify_installed.py), wheel untouched
+interp: <workdir>/venv-gems5/bin/python (prefix <workdir>/venv-gems5)
+orig qual: <kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-installed-1lb7l0br/qual
+d03bd6560518d282230b8bde6a3a4cfeb849ae1cbe834781d5fc0b3fcb87de49  <workdir>/diag-installed/qual-diag/flagos_op-0.17.0rc3-py3-none-any.whl
+[clean-environment] start 2026-12-19T23:29:41+08:00
+[clean-environment] rc=0 end 2026-12-19T23:29:41+08:00
+[install] start 2026-12-19T23:29:41+08:00
+[install] rc=0 end 2026-12-19T23:29:42+08:00
+[verify] start 2026-12-19T23:29:42+08:00
+[verify] rc=1 end 2026-12-19T23:31:22+08:00
+[qualification] start 2026-12-19T23:31:22+08:00
+[qualification] rc=1 end 2026-12-19T23:31:22+08:00
+[uninstall] start 2026-12-19T23:31:22+08:00
+[uninstall] rc=0 end 2026-12-19T23:31:22+08:00
+[restore] start 2026-12-19T23:31:22+08:00
+[restore] rc=0 end 2026-12-19T23:31:22+08:00
+total 380
+drwxr-xr-x 2 root root    170 Dec 19 23:31 .
+drwxr-xr-x 4 root root    122 Dec 19 23:29 ..
+-rw-r--r-- 1 root root      0 Dec 19 23:29 clean-environment.log
+-rw-r--r-- 1 root root    159 Dec 19 23:29 install.log
+-rw-r--r-- 1 root root 372109 Dec 19 23:31 p800-kunlunxin-gems5.json
+-rw-r--r-- 1 root root    488 Dec 19 23:31 qualification.log
+-rw-r--r-- 1 root root      0 Dec 19 23:31 restore.log
+-rw-r--r-- 1 root root    130 Dec 19 23:31 uninstall.log
+-rw-r--r-- 1 root root    165 Dec 19 23:31 verify.log

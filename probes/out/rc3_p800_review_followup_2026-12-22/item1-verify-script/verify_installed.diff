@@ -1,0 +1,45 @@
+--- a/scripts/verify_installed.py
++++ b/scripts/verify_installed.py
+@@ -67,6 +67,28 @@
+         sync()
+
+
++def _native_embedding_scale_grad_by_freq(torch, entry, weight, indices):
++    """Whether the native ``aten::embedding`` forward accepts ``scale_grad_by_freq=True``.
++
++    The dense reference below only needs the native *forward*: the flag does not change
++    the lookup and the reference gradient comes from the CPU oracle. XMLIR builds on P800
++    reject the flag in the native forward under any grad mode (issue #88), which stopped the
++    un-injected baseline and the context snapshots. Probe the P800 stacks once with the
++    native op, before any candidate registration can replace it.
++    """
++    if not entry.get("profile", "").startswith("p800-"):
++        return True
++    try:
++        with torch.no_grad():
++            torch.nn.functional.embedding(indices, weight.detach(), padding_idx=0,
++                                           scale_grad_by_freq=True)
++    except RuntimeError as exc:
++        if "scale_grad_by_freq" in str(exc):
++            return False
++        raise
++    return True
++
++
+ def _consumer(torch, entry, device, dense_reference=False):
+     """Return a reproducible small consumer and its tensor outputs."""
+     import math
+@@ -87,8 +109,12 @@
+             reference = weight.detach().cpu().requires_grad_()
+             ref = torch.nn.functional.embedding(ids.cpu(), reference, padding_idx=0, scale_grad_by_freq=True)
+             expected_grad = torch.autograd.grad(ref.sum(), reference)[0].to(device)
++            # Some XMLIR builds also reject the flag in the native forward.
++            native_scale = _native_embedding_scale_grad_by_freq(torch, entry, weight, ids)
+         def fn():
+-            out = torch.nn.functional.embedding(ids, weight, padding_idx=0, scale_grad_by_freq=True)
++            out = torch.nn.functional.embedding(
++                ids, weight, padding_idx=0,
++                scale_grad_by_freq=native_scale if dense_reference else True)
+             grad = expected_grad if dense_reference else torch.autograd.grad(out.sum(), weight)[0]
+             return out, grad
+     elif op == "linear":

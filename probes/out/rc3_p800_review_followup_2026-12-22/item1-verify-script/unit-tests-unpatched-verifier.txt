@@ -1,0 +1,14 @@
+E         Right contains one more item: True
+E         Use -v to get more diff
+
+tests/unit/test_verify_installed_embedding_reference.py:143: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/test_verify_installed_embedding_reference.py::test_probe_detects_rejecting_p800_stack
+FAILED tests/unit/test_verify_installed_embedding_reference.py::test_probe_does_not_touch_non_p800_profiles
+FAILED tests/unit/test_verify_installed_embedding_reference.py::test_probe_passes_on_healthy_stack
+FAILED tests/unit/test_verify_installed_embedding_reference.py::test_probe_reraises_unrelated_errors
+FAILED tests/unit/test_verify_installed_embedding_reference.py::test_baseline_reference_on_affected_stack
+FAILED tests/unit/test_verify_installed_embedding_reference.py::test_baseline_reference_unchanged_on_healthy_stack
+FAILED tests/unit/test_verify_installed_embedding_reference.py::test_injected_consumer_keeps_the_flag
+FAILED tests/unit/test_verify_installed_embedding_reference.py::test_non_p800_baseline_unchanged_on_healthy_stack
+8 failed, 1 passed in 1.70s

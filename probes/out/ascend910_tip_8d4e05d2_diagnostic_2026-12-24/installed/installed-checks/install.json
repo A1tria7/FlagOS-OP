@@ -1,0 +1,22 @@
+{
+  "name": "install",
+  "command": [
+    "<venv>-tip2-inst/bin/python",
+    "-I",
+    "-m",
+    "pip",
+    "--isolated",
+    "--disable-pip-version-check",
+    "install",
+    "--no-user",
+    "--no-index",
+    "--no-deps",
+    "--prefix",
+    "<venv>-tip2-inst",
+    "<workdir>/ascend910-installed-t1qzfx0l/qual/flagos_op-0.17.0rc3-py3-none-any.whl"
+  ],
+  "returncode": 0,
+  "timed_out": false,
+  "stdout": "Processing <workdir>/ascend910-installed-t1qzfx0l/qual/flagos_op-0.17.0rc3-py3-none-any.whl\nInstalling collected packages: flagos-op\nSuccessfully installed flagos-op-0.17.0rc3\n",
+  "stderr": ""
+}

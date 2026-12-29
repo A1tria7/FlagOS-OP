@@ -1,0 +1,381 @@
+{
+  "kind": "spmm-csr-square-loss-fix-check",
+  "issue": 86,
+  "records_only_no_verdict": true,
+  "ran_at": "2026-12-22T12:59:05+08:00",
+  "wheel": {
+    "file": "flagos_op-0.17.0rc2-py3-none-any.whl",
+    "sha256": "94108610594867d3feb5342589adfaeeb4c793e9e6f39e96cca68920777d5e3d"
+  },
+  "input": {
+    "crow": [
+      0,
+      2,
+      3,
+      4
+    ],
+    "col": [
+      0,
+      2,
+      1,
+      2
+    ],
+    "values": [
+      0.2,
+      -0.3,
+      0.4,
+      0.5
+    ],
+    "rhs": [
+      0.01888588949765006,
+      0.053118619792088345,
+      0.08016199408837771,
+      0.0963558185417193,
+      0.09950833498101802,
+      0.08919286509533797,
+      0.06680555934164914,
+      0.03537643453011431,
+      -0.0008407247367148619,
+      -0.03694409585444771,
+      -0.06804725691086941,
+      -0.08994054096851781
+    ],
+    "rhs_rule": "sin(i*.37+.19)*.1",
+    "loss": "out.square().mean()",
+    "enable": "default flag_gems.enable()"
+  },
+  "steps": [
+    {
+      "name": "table-before-install",
+      "command": [
+        "<venv>/bin/python",
+        "-I",
+        "-c",
+        "\nimport hashlib, torch, torch_npu\nprint(\"TABLE_SHA \" + hashlib.sha256(torch._C._dispatch_dump_table(\"aten::_sparse_mm\").encode()).hexdigest())\n"
+      ],
+      "returncode": 0,
+      "output_tail": "TABLE_SHA b42d4a5b651260a1e035ae37806544bc1fc52ddbb8e3837120fa9812d1fcf5e3"
+    },
+    {
+      "name": "clean-environment",
+      "command": [
+        "<venv>/bin/python",
+        "-I",
+        "-c",
+        "import importlib.util\nassert importlib.util.find_spec('flagos_op') is None, 'flagos_op already installed'"
+      ],
+      "returncode": 0,
+      "output_tail": ""
+    },
+    {
+      "name": "install",
+      "command": [
+        "<venv>/bin/python",
+        "-I",
+        "-m",
+        "pip",
+        "--isolated",
+        "--disable-pip-version-check",
+        "install",
+        "--no-user",
+        "--no-index",
+        "--no-deps",
+        "--prefix",
+        "<venv>",
+        "<wheel>"
+      ],
+      "returncode": 0,
+      "output_tail": "Processing <wheel>\nInstalling collected packages: flagos-op\nSuccessfully installed flagos-op-0.17.0rc2"
+    },
+    {
+      "name": "consumer-enable_shared",
+      "command": [
+        "<venv>/bin/python",
+        "-I",
+        "-c",
+        "\nimport hashlib, json, sys\nfrom pathlib import Path\ngroup, fix_path = sys.argv[1], (sys.argv[2] if len(sys.argv) > 2 and sys.argv[2] != \"-\" else None)\nimport math\nimport torch, torch_npu\nif fix_path:\n    sys.path.insert(0, fix_path)\nimport flag_gems, flagos_op\npkg = Path(flag_gems.__file__).parent\nrec = {\"group\": group, \"flag_gems_file\": flag_gems.__file__,\n       \"sha256\": {n: hashlib.sha256((pkg / n).read_bytes()).hexdigest() for n in (\"__init__.py\", \"ops/square.py\")},\n       \"flagos_op_file\": getattr(flagos_op, \"__file__\", None),\n       \"status_after_import\": {\"attached\": flagos_op.status()[\"attached\"], \"operators\": sorted(flagos_op.status()[\"operators\"])}}\ntable_before = torch._C._dispatch_dump_table(\"aten::_sparse_mm\")\nflag_gems.enable()\nst = flagos_op.status()\nrec[\"status_after_enable\"] = {\"attached\": st[\"attached\"],\n                              \"_sparse_mm\": {k: st[\"operators\"].get(\"_sparse_mm\", {}).get(k) for k in (\"state\", \"registered_keys\", \"hits\", \"failures\", \"fallbacks\")}}\ndevice = \"npu:0\"\ndef tensor(*shape):\n    values = [math.sin(i * .37 + .19) * .1 for i in range(math.prod(shape))]\n    return torch.tensor(values, dtype=torch.float32, device=\"cpu\").reshape(shape).to(device)\ncrow = torch.tensor([0, 2, 3, 4], dtype=torch.int64, device=device)\ncol = torch.tensor([0, 2, 1, 2], dtype=torch.int64, device=device)\nvalues = torch.tensor([0.2, -0.3, 0.4, 0.5], device=device, requires_grad=True)\nrhs = tensor(3, 4).requires_grad_(True)\nbefore = flagos_op.status()[\"operators\"][\"_sparse_mm\"][\"hits\"]\ntry:\n    sparse = torch.sparse_csr_tensor(crow, col, values, size=(3, 3), device=device)\n    out = torch.sparse.mm(sparse, rhs)\n    loss = out.square().mean()\n    dvalues, drhs = torch.autograd.grad(loss, (values, rhs))\n    torch.npu.synchronize()\n    after = flagos_op.status()[\"operators\"][\"_sparse_mm\"]\n    rec[\"consumer\"] = {\"status\": \"ok\", \"hits_before\": before, \"hits_after\": after[\"hits\"], \"hits_delta\": after[\"hits\"] - before,\n                       \"failures\": after[\"failures\"], \"fallbacks\": after[\"fallbacks\"],\n                       \"out\": out.detach().float().cpu().tolist(), \"loss\": float(loss.item()),\n                       \"dvalues\": dvalues.detach().float().cpu().tolist(), \"dRHS\": drhs.detach().float().cpu().reshape(3, 4).tolist(),\n                       \"out_grad_fn\": type(out.grad_fn).__name__ if out.grad_fn is not None else None,\n                       \"loss_grad_fn\": type(loss.grad_fn).__name__ if loss.grad_fn is not None else None}\nexcept Exception as exc:\n    rec[\"consumer\"] = {\"status\": \"error\", \"hits_before\": before,\n                       \"hits_after\": flagos_op.status()[\"operators\"][\"_sparse_mm\"][\"hits\"],\n                       \"error\": type(exc).__name__ + \": \" + str(exc)[:200]}\nrec[\"_sparse_mm_table_sha256_after_enable\"] = hashlib.sha256(torch._C._dispatch_dump_table(\"aten::_sparse_mm\").encode()).hexdigest()\nprint(\"PROBE_RESULT \" + json.dumps(rec))\n",
+        "enable_shared",
+        "-"
+      ],
+      "returncode": 0,
+      "output_tail": "ok\", \"hits_before\": 0, \"hits_after\": 1, \"hits_delta\": 1, \"failures\": 0, \"fallbacks\": 0, \"out\": [[0.004029395524412394, 0.021706953644752502, 0.03644657880067825, 0.046253327280282974], [0.039803337305784225, 0.035677146166563034, 0.026722222566604614, 0.014150573872029781], [-0.000420362368458882, -0.01847204752266407, -0.034023627638816833, -0.04497027024626732]], \"loss\": 0.0009373297798447311, \"dvalues\": [0.0, 0.0, 0.0, 0.0], \"dRHS\": [[0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0]], \"out_grad_fn\": \"SparseMmBackward\", \"loss_grad_fn\": \"MeanBackward0\"}, \"_sparse_mm_table_sha256_after_enable\": \"07a82e957fe2cf7175862de9c9ceef8e711ed07a7c2d81176756d0880616b1d3\"}\n  resolved_benchmark = resolve_benchmarker(\nWARNING:root:Skipped registering operator: This is not allowed since there's already a kernel registered from python overriding ne_.Scalar's behavior for PrivateUse1 dispatch key and aten namespace.\nWARNING:root:Skipped registering operator: This is not allowed since there's already a kernel registered from python overriding ne_.Tensor's behavior for PrivateUse1 dispatch key and aten namespace.\n  out = torch.empty_like(x_contig, memory_format=torch.contiguous_format)"
+    },
+    {
+      "name": "consumer-enable_fix",
+      "command": [
+        "<venv>/bin/python",
+        "-I",
+        "-c",
+        "\nimport hashlib, json, sys\nfrom pathlib import Path\ngroup, fix_path = sys.argv[1], (sys.argv[2] if len(sys.argv) > 2 and sys.argv[2] != \"-\" else None)\nimport math\nimport torch, torch_npu\nif fix_path:\n    sys.path.insert(0, fix_path)\nimport flag_gems, flagos_op\npkg = Path(flag_gems.__file__).parent\nrec = {\"group\": group, \"flag_gems_file\": flag_gems.__file__,\n       \"sha256\": {n: hashlib.sha256((pkg / n).read_bytes()).hexdigest() for n in (\"__init__.py\", \"ops/square.py\")},\n       \"flagos_op_file\": getattr(flagos_op, \"__file__\", None),\n       \"status_after_import\": {\"attached\": flagos_op.status()[\"attached\"], \"operators\": sorted(flagos_op.status()[\"operators\"])}}\ntable_before = torch._C._dispatch_dump_table(\"aten::_sparse_mm\")\nflag_gems.enable()\nst = flagos_op.status()\nrec[\"status_after_enable\"] = {\"attached\": st[\"attached\"],\n                              \"_sparse_mm\": {k: st[\"operators\"].get(\"_sparse_mm\", {}).get(k) for k in (\"state\", \"registered_keys\", \"hits\", \"failures\", \"fallbacks\")}}\ndevice = \"npu:0\"\ndef tensor(*shape):\n    values = [math.sin(i * .37 + .19) * .1 for i in range(math.prod(shape))]\n    return torch.tensor(values, dtype=torch.float32, device=\"cpu\").reshape(shape).to(device)\ncrow = torch.tensor([0, 2, 3, 4], dtype=torch.int64, device=device)\ncol = torch.tensor([0, 2, 1, 2], dtype=torch.int64, device=device)\nvalues = torch.tensor([0.2, -0.3, 0.4, 0.5], device=device, requires_grad=True)\nrhs = tensor(3, 4).requires_grad_(True)\nbefore = flagos_op.status()[\"operators\"][\"_sparse_mm\"][\"hits\"]\ntry:\n    sparse = torch.sparse_csr_tensor(crow, col, values, size=(3, 3), device=device)\n    out = torch.sparse.mm(sparse, rhs)\n    loss = out.square().mean()\n    dvalues, drhs = torch.autograd.grad(loss, (values, rhs))\n    torch.npu.synchronize()\n    after = flagos_op.status()[\"operators\"][\"_sparse_mm\"]\n    rec[\"consumer\"] = {\"status\": \"ok\", \"hits_before\": before, \"hits_after\": after[\"hits\"], \"hits_delta\": after[\"hits\"] - before,\n                       \"failures\": after[\"failures\"], \"fallbacks\": after[\"fallbacks\"],\n                       \"out\": out.detach().float().cpu().tolist(), \"loss\": float(loss.item()),\n                       \"dvalues\": dvalues.detach().float().cpu().tolist(), \"dRHS\": drhs.detach().float().cpu().reshape(3, 4).tolist(),\n                       \"out_grad_fn\": type(out.grad_fn).__name__ if out.grad_fn is not None else None,\n                       \"loss_grad_fn\": type(loss.grad_fn).__name__ if loss.grad_fn is not None else None}\nexcept Exception as exc:\n    rec[\"consumer\"] = {\"status\": \"error\", \"hits_before\": before,\n                       \"hits_after\": flagos_op.status()[\"operators\"][\"_sparse_mm\"][\"hits\"],\n                       \"error\": type(exc).__name__ + \": \" + str(exc)[:200]}\nrec[\"_sparse_mm_table_sha256_after_enable\"] = hashlib.sha256(torch._C._dispatch_dump_table(\"aten::_sparse_mm\").encode()).hexdigest()\nprint(\"PROBE_RESULT \" + json.dumps(rec))\n",
+        "enable_fix",
+        "<loaded-copy>"
+      ],
+      "returncode": 0,
+      "output_tail": "2368458882, -0.01847204752266407, -0.034023627638816833, -0.04497027024626732]], \"loss\": 0.0009373297798447311, \"dvalues\": [0.0014345915988087654, -0.0012409116607159376, 0.001571450149640441, 0.001173775177448988], \"dRHS\": [[0.0001343131880275905, 0.0007235651719383895, 0.00121488596778363, 0.0015417776303365827], [0.0026535559445619583, 0.0023784765508025885, 0.0017814815510064363, 0.0009433716768398881], [-0.0002364999963901937, -0.0026246849447488785, -0.004657631274312735, -0.006060189101845026]], \"out_grad_fn\": \"SparseMmBackward\", \"loss_grad_fn\": \"MeanBackward0\"}, \"_sparse_mm_table_sha256_after_enable\": \"b106baf5b92ce7d325e8b0db34c7bb6ae753f147192a1c28877ab7b4817136f5\"}\n  resolved_benchmark = resolve_benchmarker(\nWARNING:root:Skipped registering operator: This is not allowed since there's already a kernel registered from python overriding ne_.Scalar's behavior for PrivateUse1 dispatch key and aten namespace.\nWARNING:root:Skipped registering operator: This is not allowed since there's already a kernel registered from python overriding ne_.Tensor's behavior for PrivateUse1 dispatch key and aten namespace.\n  out = torch.empty_like(x_contig, memory_format=torch.contiguous_format)"
+    },
+    {
+      "name": "uninstall",
+      "command": [
+        "<venv>/bin/python",
+        "-I",
+        "-m",
+        "pip",
+        "--isolated",
+        "--disable-pip-version-check",
+        "uninstall",
+        "-y",
+        "flagos-op"
+      ],
+      "returncode": 0,
+      "output_tail": "Found existing installation: flagos-op 0.17.0rc2\nUninstalling flagos-op-0.17.0rc2:\n  Successfully uninstalled flagos-op-0.17.0rc2"
+    },
+    {
+      "name": "clean-after-uninstall",
+      "command": [
+        "<venv>/bin/python",
+        "-I",
+        "-c",
+        "import importlib.util, sys\nsys.exit(0 if importlib.util.find_spec('flagos_op') is None else 3)"
+      ],
+      "returncode": 0,
+      "output_tail": ""
+    },
+    {
+      "name": "table-after-uninstall",
+      "command": [
+        "<venv>/bin/python",
+        "-I",
+        "-c",
+        "\nimport hashlib, torch, torch_npu\nprint(\"TABLE_SHA \" + hashlib.sha256(torch._C._dispatch_dump_table(\"aten::_sparse_mm\").encode()).hexdigest())\n"
+      ],
+      "returncode": 0,
+      "output_tail": "TABLE_SHA b42d4a5b651260a1e035ae37806544bc1fc52ddbb8e3837120fa9812d1fcf5e3"
+    }
+  ],
+  "groups": [
+    {
+      "group": "enable_shared",
+      "flag_gems_file": "<sys.prefix>/lib/python3.11/site-packages/flag_gems/__init__.py",
+      "sha256": {
+        "__init__.py": "58ddb23483d0d14cdc87dc2ce80608bbb39d023b6f193d027d378462e28adc9f",
+        "ops/square.py": "86a5cbf8cd2d117f624020d74b6902bbd2fdae078500edd6daa0a9b66dcc0120"
+      },
+      "flagos_op_file": "<venv>/lib/python3.11/site-packages/flagos_op/__init__.py",
+      "status_after_import": {
+        "attached": true,
+        "operators": []
+      },
+      "status_after_enable": {
+        "attached": true,
+        "_sparse_mm": {
+          "state": "offered",
+          "registered_keys": [
+            "AutogradPrivateUse1"
+          ],
+          "hits": 0,
+          "failures": 0,
+          "fallbacks": 0
+        }
+      },
+      "consumer": {
+        "status": "ok",
+        "hits_before": 0,
+        "hits_after": 1,
+        "hits_delta": 1,
+        "failures": 0,
+        "fallbacks": 0,
+        "out": [
+          [
+            0.004029395524412394,
+            0.021706953644752502,
+            0.03644657880067825,
+            0.046253327280282974
+          ],
+          [
+            0.039803337305784225,
+            0.035677146166563034,
+            0.026722222566604614,
+            0.014150573872029781
+          ],
+          [
+            -0.000420362368458882,
+            -0.01847204752266407,
+            -0.034023627638816833,
+            -0.04497027024626732
+          ]
+        ],
+        "loss": 0.0009373297798447311,
+        "dvalues": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "dRHS": [
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "out_grad_fn": "SparseMmBackward",
+        "loss_grad_fn": "MeanBackward0"
+      },
+      "_sparse_mm_table_sha256_after_enable": "07a82e957fe2cf7175862de9c9ceef8e711ed07a7c2d81176756d0880616b1d3",
+      "vs_cpu_fp64": {
+        "out": {
+          "max_abs_err": 3.3133770172000254e-09,
+          "nonzero": 12,
+          "numel": 12,
+          "finite": true
+        },
+        "loss": {
+          "max_abs_err": 4.7363815452138025e-11,
+          "nonzero": 1,
+          "numel": 1,
+          "finite": true
+        },
+        "dvalues": {
+          "max_abs_err": 0.0015714500529082484,
+          "nonzero": 0,
+          "numel": 4,
+          "finite": true
+        },
+        "dRHS": {
+          "max_abs_err": 0.006060188840299869,
+          "nonzero": 0,
+          "numel": 12,
+          "finite": true
+        }
+      }
+    },
+    {
+      "group": "enable_fix",
+      "flag_gems_file": "<loaded-copy>/flag_gems/__init__.py",
+      "sha256": {
+        "__init__.py": "af67c480ca25794b0d217bf463db6f03f692201ecb0ee46a57a9dc3cc22e68d1",
+        "ops/square.py": "eeae8e603510cb01c119806ff896fc11945f6c666d4c5a99ed538dddcaba25a1"
+      },
+      "flagos_op_file": "<venv>/lib/python3.11/site-packages/flagos_op/__init__.py",
+      "status_after_import": {
+        "attached": true,
+        "operators": []
+      },
+      "status_after_enable": {
+        "attached": true,
+        "_sparse_mm": {
+          "state": "offered",
+          "registered_keys": [
+            "AutogradPrivateUse1"
+          ],
+          "hits": 0,
+          "failures": 0,
+          "fallbacks": 0
+        }
+      },
+      "consumer": {
+        "status": "ok",
+        "hits_before": 0,
+        "hits_after": 1,
+        "hits_delta": 1,
+        "failures": 0,
+        "fallbacks": 0,
+        "out": [
+          [
+            0.004029395524412394,
+            0.021706953644752502,
+            0.03644657880067825,
+            0.046253327280282974
+          ],
+          [
+            0.039803337305784225,
+            0.035677146166563034,
+            0.026722222566604614,
+            0.014150573872029781
+          ],
+          [
+            -0.000420362368458882,
+            -0.01847204752266407,
+            -0.034023627638816833,
+            -0.04497027024626732
+          ]
+        ],
+        "loss": 0.0009373297798447311,
+        "dvalues": [
+          0.0014345915988087654,
+          -0.0012409116607159376,
+          0.001571450149640441,
+          0.001173775177448988
+        ],
+        "dRHS": [
+          [
+            0.0001343131880275905,
+            0.0007235651719383895,
+            0.00121488596778363,
+            0.0015417776303365827
+          ],
+          [
+            0.0026535559445619583,
+            0.0023784765508025885,
+            0.0017814815510064363,
+            0.0009433716768398881
+          ],
+          [
+            -0.0002364999963901937,
+            -0.0026246849447488785,
+            -0.004657631274312735,
+            -0.006060189101845026
+          ]
+        ],
+        "out_grad_fn": "SparseMmBackward",
+        "loss_grad_fn": "MeanBackward0"
+      },
+      "_sparse_mm_table_sha256_after_enable": "b106baf5b92ce7d325e8b0db34c7bb6ae753f147192a1c28877ab7b4817136f5",
+      "vs_cpu_fp64": {
+        "out": {
+          "max_abs_err": 3.3133770172000254e-09,
+          "nonzero": 12,
+          "numel": 12,
+          "finite": true
+        },
+        "loss": {
+          "max_abs_err": 4.7363815452138025e-11,
+          "nonzero": 1,
+          "numel": 1,
+          "finite": true
+        },
+        "dvalues": {
+          "max_abs_err": 9.673219256850496e-11,
+          "nonzero": 4,
+          "numel": 4,
+          "finite": true
+        },
+        "dRHS": {
+          "max_abs_err": 3.450681441974357e-10,
+          "nonzero": 12,
+          "numel": 12,
+          "finite": true
+        }
+      }
+    }
+  ],
+  "cleanup": {
+    "flagos_op_removed": true,
+    "sparse_mm_table_sha256_before_install": "b42d4a5b651260a1e035ae37806544bc1fc52ddbb8e3837120fa9812d1fcf5e3",
+    "sparse_mm_table_sha256_after_uninstall": "b42d4a5b651260a1e035ae37806544bc1fc52ddbb8e3837120fa9812d1fcf5e3",
+    "dispatcher_restored": true
+  }
+}
