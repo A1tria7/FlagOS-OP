@@ -1,0 +1,17 @@
+{
+  "wheel_sha256": "94108610594867d3feb5342589adfaeeb4c793e9e6f39e96cca68920777d5e3d",
+  "manifest_sha256": "3015ae2c8a453c3db53b114008f0b1d8a46885dfd526176afdd79587b343fde6",
+  "validated": [],
+  "missing": [
+    "ascend910",
+    "cambricon",
+    "mlu590",
+    "p800-kunlunxin",
+    "p800-kunlunxin-gems5",
+    "thead-ppu-c2"
+  ],
+  "errors": [
+    "/root/rc5-acceptance/verify-rc5.json: Wrong wheel SHA256"
+  ],
+  "all_installation_tests_passed": false
+}

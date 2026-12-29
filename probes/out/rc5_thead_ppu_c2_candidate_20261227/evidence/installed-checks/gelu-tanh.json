@@ -1,0 +1,13 @@
+{
+  "name": "gelu-tanh",
+  "command": [
+    "/usr/local/bin/python3",
+    "-I",
+    "-c",
+    "\nimport json, torch, flag_gems, flagos_op\ndevice=flag_gems.runtime.device.name+':0'\napi=getattr(torch,flag_gems.runtime.device.name)\napi.set_device(0)\nx=torch.tensor([-.75,-.1,0.,.2,1.5],device=device)\nwith torch.no_grad(): baseline=torch.nn.functional.gelu(x,approximate='tanh')\nwith flag_gems.use_gems(include=['gelu']):\n    before=flagos_op.status()['operators']['gelu']['hits']\n    with torch.no_grad(): result=torch.nn.functional.gelu(x,approximate='tanh')\n    after=flagos_op.status()['operators']['gelu']['hits']\n    if after<=before: raise RuntimeError('No GELU tanh consumer hits')\n    torch.testing.assert_close(result,baseline,atol=5e-4,rtol=5e-4)\napi.synchronize()\nrestored=torch.nn.functional.gelu(x,approximate='tanh')\ntorch.testing.assert_close(restored,baseline,atol=5e-4,rtol=5e-4)\nif flagos_op.status()['operators']['gelu']['hits']!=after: raise RuntimeError('Context not restored')\nprint('FLAGOS_INSTALL_CHECK='+json.dumps({'tanh_hits':after-before,'output_match':True}))\n"
+  ],
+  "returncode": 0,
+  "timed_out": false,
+  "stdout": "FLAGOS_INSTALL_CHECK={\"tanh_hits\": 1, \"output_match\": true}\n",
+  "stderr": "/usr/local/lib/python3.12/site-packages/torch/library.py:363: UserWarning: Warning only once for all operators,  other operators may also be overridden.\n  Overriding a previously registered kernel for the same operator and the same dispatch key\n  operator: aten::gelu(Tensor self, *, str approximate=\"none\") -> Tensor\n    registered at aten/src/ATen/RegisterSchema.cpp:6\n  dispatch key: CUDA\n  previous kernel: registered at ../aten/src/ATen/functorch/BatchRulesUnaryOps.cpp:63\n       new kernel: registered at /usr/local/lib/python3.12/site-packages/flag_gems/__init__.py:1414 (Triggered internally at ../aten/src/ATen/core/dispatch/OperatorEntry.cpp:208.)\n  self.m.impl(\n"
+}
