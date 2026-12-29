@@ -1,0 +1,467 @@
+{
+  "ok": true,
+  "impl": "flaggems",
+  "profile": "p800-kunlunxin-gems5",
+  "device": "cuda:0",
+  "passed": 57,
+  "total": 57,
+  "worst_max_abs": 0.015625,
+  "items": [
+    {
+      "file": "0000_forward_float16.pt",
+      "tag": "forward",
+      "dtype": "float16",
+      "max_abs": 0.0,
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "file": "0001_forward_float16.pt",
+      "tag": "forward",
+      "dtype": "float16",
+      "max_abs": 0.0,
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "file": "0002_forward_float16.pt",
+      "tag": "forward",
+      "dtype": "float16",
+      "max_abs": 0.0,
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "file": "0003_forward_float16.pt",
+      "tag": "forward",
+      "dtype": "float16",
+      "max_abs": 0.0,
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "file": "0004_forward_float16.pt",
+      "tag": "forward",
+      "dtype": "float16",
+      "max_abs": 0.0,
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "file": "0005_forward_float16.pt",
+      "tag": "forward",
+      "dtype": "float16",
+      "max_abs": 0.0,
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "file": "0006_forward_float16.pt",
+      "tag": "forward",
+      "dtype": "float16",
+      "max_abs": 0.0,
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "file": "0007_forward_float16.pt",
+      "tag": "forward",
+      "dtype": "float16",
+      "max_abs": 0.0,
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "file": "0008_forward_float16.pt",
+      "tag": "forward",
+      "dtype": "float16",
+      "max_abs": 0.0,
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "file": "0009_forward_float16.pt",
+      "tag": "forward",
+      "dtype": "float16",
+      "max_abs": 0.0,
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "file": "0010_forward_float16.pt",
+      "tag": "forward",
+      "dtype": "float16",
+      "max_abs": 0.0,
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "file": "0011_forward_float16.pt",
+      "tag": "forward",
+      "dtype": "float16",
+      "max_abs": 1.52587890625e-05,
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "file": "0012_forward_float16.pt",
+      "tag": "forward",
+      "dtype": "float16",
+      "max_abs": 3.0517578125e-05,
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "file": "0013_forward_float16.pt",
+      "tag": "forward",
+      "dtype": "float16",
+      "max_abs": 3.0517578125e-05,
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "file": "0014_forward_bfloat16.pt",
+      "tag": "forward",
+      "dtype": "bfloat16",
+      "max_abs": 0.0,
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "file": "0015_forward_bfloat16.pt",
+      "tag": "forward",
+      "dtype": "bfloat16",
+      "max_abs": 0.0,
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "file": "0016_forward_bfloat16.pt",
+      "tag": "forward",
+      "dtype": "bfloat16",
+      "max_abs": 0.0,
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "file": "0017_forward_bfloat16.pt",
+      "tag": "forward",
+      "dtype": "bfloat16",
+      "max_abs": 0.0,
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "file": "0018_forward_bfloat16.pt",
+      "tag": "forward",
+      "dtype": "bfloat16",
+      "max_abs": 0.0,
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "file": "0019_forward_bfloat16.pt",
+      "tag": "forward",
+      "dtype": "bfloat16",
+      "max_abs": 0.0,
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "file": "0020_forward_bfloat16.pt",
+      "tag": "forward",
+      "dtype": "bfloat16",
+      "max_abs": 0.0,
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "file": "0021_forward_bfloat16.pt",
+      "tag": "forward",
+      "dtype": "bfloat16",
+      "max_abs": 0.0,
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "file": "0022_forward_bfloat16.pt",
+      "tag": "forward",
+      "dtype": "bfloat16",
+      "max_abs": 0.0,
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "file": "0023_forward_bfloat16.pt",
+      "tag": "forward",
+      "dtype": "bfloat16",
+      "max_abs": 0.0,
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "file": "0024_forward_bfloat16.pt",
+      "tag": "forward",
+      "dtype": "bfloat16",
+      "max_abs": 0.0,
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "file": "0025_forward_bfloat16.pt",
+      "tag": "forward",
+      "dtype": "bfloat16",
+      "max_abs": 0.0,
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "file": "0026_forward_bfloat16.pt",
+      "tag": "forward",
+      "dtype": "bfloat16",
+      "max_abs": 0.0,
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "file": "0027_forward_bfloat16.pt",
+      "tag": "forward",
+      "dtype": "bfloat16",
+      "max_abs": 5.960464477539063e-08,
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "file": "0028_forward_float32.pt",
+      "tag": "forward",
+      "dtype": "float32",
+      "max_abs": 3.725290298461914e-08,
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "file": "0029_forward_float32.pt",
+      "tag": "forward",
+      "dtype": "float32",
+      "max_abs": 0.0,
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "file": "0030_forward_float32.pt",
+      "tag": "forward",
+      "dtype": "float32",
+      "max_abs": 7.450580596923828e-08,
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "file": "0031_forward_float32.pt",
+      "tag": "forward",
+      "dtype": "float32",
+      "max_abs": 7.450580596923828e-08,
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "file": "0032_forward_float32.pt",
+      "tag": "forward",
+      "dtype": "float32",
+      "max_abs": 8.195638656616211e-08,
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "file": "0033_forward_float32.pt",
+      "tag": "forward",
+      "dtype": "float32",
+      "max_abs": 8.940696716308594e-08,
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "file": "0034_forward_float32.pt",
+      "tag": "forward",
+      "dtype": "float32",
+      "max_abs": 9.639188647270203e-08,
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "file": "0035_forward_float32.pt",
+      "tag": "forward",
+      "dtype": "float32",
+      "max_abs": 8.940696716308594e-08,
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "file": "0036_forward_float32.pt",
+      "tag": "forward",
+      "dtype": "float32",
+      "max_abs": 1.0756775736808777e-07,
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "file": "0037_forward_float32.pt",
+      "tag": "forward",
+      "dtype": "float32",
+      "max_abs": 9.685754776000977e-08,
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "file": "0038_forward_float32.pt",
+      "tag": "forward",
+      "dtype": "float32",
+      "max_abs": 1.1362135410308838e-07,
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "file": "0039_forward_float32.pt",
+      "tag": "forward",
+      "dtype": "float32",
+      "max_abs": 1.1175870895385742e-07,
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "file": "0040_forward_float32.pt",
+      "tag": "forward",
+      "dtype": "float32",
+      "max_abs": 1.1874362826347351e-07,
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "file": "0041_forward_float32.pt",
+      "tag": "forward",
+      "dtype": "float32",
+      "max_abs": 1.2200325727462769e-07,
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "file": "0042_backward_float16.pt",
+      "tag": "backward",
+      "dtype": "float16",
+      "max_abs": 0.0,
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "file": "0043_backward_float16.pt",
+      "tag": "backward",
+      "dtype": "float16",
+      "max_abs": 0.0,
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "file": "0044_backward_float16.pt",
+      "tag": "backward",
+      "dtype": "float16",
+      "max_abs": 0.0,
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "file": "0045_backward_bfloat16.pt",
+      "tag": "backward",
+      "dtype": "bfloat16",
+      "max_abs": 0.0,
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "file": "0046_backward_bfloat16.pt",
+      "tag": "backward",
+      "dtype": "bfloat16",
+      "max_abs": 0.0,
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "file": "0047_backward_bfloat16.pt",
+      "tag": "backward",
+      "dtype": "bfloat16",
+      "max_abs": 0.015625,
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "file": "0048_backward_float32.pt",
+      "tag": "backward",
+      "dtype": "float32",
+      "max_abs": 5.960464477539063e-08,
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "file": "0049_backward_float32.pt",
+      "tag": "backward",
+      "dtype": "float32",
+      "max_abs": 1.4528632164001465e-07,
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "file": "0050_backward_float32.pt",
+      "tag": "backward",
+      "dtype": "float32",
+      "max_abs": 4.76837158203125e-07,
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "file": "0051_special_float16.pt",
+      "tag": "special",
+      "dtype": "float16",
+      "max_abs": 0.0,
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "file": "0052_special_bfloat16.pt",
+      "tag": "special",
+      "dtype": "bfloat16",
+      "max_abs": 0.0,
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "file": "0053_special_float32.pt",
+      "tag": "special",
+      "dtype": "float32",
+      "max_abs": 0.0,
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "file": "0054_empty_float16.pt",
+      "tag": "empty",
+      "dtype": "float16",
+      "max_abs": 0.0,
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "file": "0055_empty_bfloat16.pt",
+      "tag": "empty",
+      "dtype": "bfloat16",
+      "max_abs": 0.0,
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "file": "0056_empty_float32.pt",
+      "tag": "empty",
+      "dtype": "float32",
+      "max_abs": 0.0,
+      "status": "PASS",
+      "detail": null
+    }
+  ]
+}

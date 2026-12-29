@@ -29,7 +29,7 @@ grep -rl my_op . | xargs sed -i 's/my_op/<你的算子名>/g'
 
 ## 平台覆盖口径
 
-目标范围是 **6 个厂商平台家族**。当前登记 **28 个算子**：**4 个核心多平台算子**、**24 个基础 ATen 算子**。
+目标范围是 **6 个厂商平台家族**。当前登记 **29 个算子**：**4 个核心多平台算子**、**25 个基础 ATen 算子**。
 这是一个增量交付子集，不是完整平台矩阵。`planned` 只表示目标范围，
 不表示支持完成；只有进入算子条目并带有测试与报告的平台才计为已交付。
 
@@ -37,7 +37,7 @@ grep -rl my_op . | xargs sed -i 's/my_op/<你的算子名>/g'
 |---|---|---:|---|
 | 华为昇腾（`ascend`） | 部分交付 | 16 | `ascend910` · `ascend910-c2-vllm` |
 | 寒武纪（`cambricon`） | 部分交付 | 16 | `cambricon` · `mlu590` |
-| 昆仑芯（`kunlunxin`） | 部分交付 | 24 | `p800-kunlunxin` · `p800-kunlunxin-gems5` |
+| 昆仑芯（`kunlunxin`） | 部分交付 | 25 | `p800-kunlunxin` · `p800-kunlunxin-gems5` |
 | 平头哥（`thead`） | 部分交付 | 11 | `thead-ppu` · `thead-ppu-c2` |
 | 燧原 GCU（`enflame`） | 规划中 | 0 | 计划覆盖：GCU300 / GCU400 / GCU410 |
 | 壁仞（`biren`） | 规划中 | 0 | 待首个交付算子确定 |
@@ -123,6 +123,7 @@ grep -rl my_op . | xargs sed -i 's/my_op/<你的算子名>/g'
 | [softmax](softmax/) | aten::softmax 公开 API（台账 1,598 次/109 模型）。 | A1 · native 委托 | C2-routing-boundary（ascend910-c2-vllm · thead-ppu-c2） / C1（thead-ppu · p800-kunlunxin-gems5） | 公开 API err=0.0；重载集 int/Dimname/int_out（无 int_dtype）绑定结论；p800 原生复用 fp16 2.4e-4；FlagGems softmax 崩溃（719）不路由 |
 | [_softmax](_softmax/) | aten::_softmax 私有原语（与 softmax 配对; h2f 边界取证）。 | A1 · native 委托 | C2-routing-boundary（ascend910-c2-vllm · thead-ppu-c2） / C1（thead-ppu · p800-kunlunxin-gems5） | err=0.0；h2f 仅 Half（平台边界）, 其余 dtype fp32 域回退；p800 原生复用；h2f 三 dtype 原生可用（与 thead-ppu 仅 Half 不同） |
 | [gelu](gelu/) | aten::gelu（none/tanh 双模式及反向，含 FlagFix #5867 迁移记录）。 | A1 · native 委托（FlagGems 修复实现复用; 双键注册） / A1 · Triton（自研生产路径） / A1 · native 委托（默认, 实测划定; Triton opt-in） | C2（ascend910-c2-vllm · thead-ppu-c2） / C1（thead-ppu · p800-kunlunxin-gems5） | 平头哥自研 Triton 为原生的 1.088 倍（2.05 TB/s），解析反向 err<1e-5，恒等消费 8 次。P800 默认 native，24 组均快于自研 Triton。三路比较中 native 最快 21 组，FlagGems 最快 3 组。FlagGems tanh 饱和时可产生 NaN。自研 Triton 已迁移 FlagFix 修复，可显式启用。 |
+| [tanh](tanh/) | aten::tanh 前向与反向，覆盖小张量边界、三 dtype 和 RNN 状态更新。 | A1 · native 默认（FlagGems/Triton 显式验证） | C1（p800-kunlunxin-gems5） | P800 小边界 9/9、kernel 75 前向+9 反向、op 双键拦截和 C1 三 dtype 前反向双跑通过；当前候选未普遍快于 native，默认保持 native。 |
 
 ### 稀疏计算
 

@@ -1,0 +1,28 @@
+# aten.tanh 黄金输入规格；CPU fp32 参考为判卷权威。
+op: tanh
+seed_base: 20261219
+
+cases:
+  random:
+    dtypes: [float16, bfloat16, float32]
+    shapes:
+      - [17]
+      - [255]
+      - [256]
+      - [257]
+      - [4097]
+      - [64, 1024]
+      - [2, 64, 4096]
+    scale: 6.0
+    seeds_per_case: 2
+  backward:
+    dtypes: [float16, bfloat16, float32]
+    shapes: [[17], [257], [2, 64, 4096]]
+    scale: 3.0
+    seeds_per_case: 1
+  special:
+    dtypes: [float16, bfloat16, float32]
+    values: [-inf, -100.0, -20.0, -1.0, -0.0, 0.0, 1.0, 20.0, 100.0, inf, nan]
+  empty:
+    dtypes: [float16, bfloat16, float32]
+    shape: [0, 7]

@@ -1068,6 +1068,26 @@ operators:
               默认使用 native，自研 Triton 显式可选。
             report: ops/gelu/evidence/kunlunxin-p800-2026-12-17/ANALYSIS.md
 
+  - name: tanh
+    directory: tanh
+    route: A1 · native 默认（FlagGems/Triton 显式验证）
+    group: dense-compute
+    purpose: "aten::tanh 前向与反向，覆盖小张量边界、三 dtype 和 RNN 状态更新。"
+    key_result: "P800 小边界 9/9、kernel 75 前向+9 反向、op 双键拦截和 C1 三 dtype 前反向双跑通过；当前候选未普遍快于 native，默认保持 native。"
+    evidence: C1
+    evidence_basis: "p800-kunlunxin-gems5（2026-12-23）：kernel/op/framework 三层测试通过；framework_level 在隔离子进程中执行 RNN 状态更新，float16、bfloat16、float32 基线/注入前反向一致并命中 3 次；候选黄金 57/57。"
+    platforms:
+      kunlunxin:
+        profiles: [p800-kunlunxin-gems5]
+        route: A1 · native 默认（FlagGems/Triton 显式验证）
+        implementation: FlagGems pointwise_dynamic + 1～256 元素无 mask 专用边界路径
+        evidence:
+          - profile: p800-kunlunxin-gems5
+            level: C1
+            basis: "2026-12-23 真机 P800 OAM：三层测试通过；RNN 状态更新三 dtype 基线/注入前反向双跑一致，调用命中 3 次；候选黄金 57/57。"
+            consumer: mini-rnn-state-update
+            report: ops/tanh/reports/test-report.md
+
   - name: spmm
     directory: spmm
     group: sparse

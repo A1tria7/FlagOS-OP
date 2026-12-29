@@ -49,6 +49,7 @@ PROVIDERS = [
     ("ops.softmax", ROOT / "ops/softmax/example.py"),
     ("ops._softmax", ROOT / "ops/_softmax/example.py"),
     ("ops.gelu", ROOT / "ops/gelu/example.py"),
+    ("ops.tanh", ROOT / "ops/tanh/example.py"),
     ("ops.spmm", ROOT / "ops/spmm/example.py"),
     ("ops.efficient_attention", ROOT / "ops/efficient_attention/example.py"),
 ]

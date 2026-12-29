@@ -1,0 +1,12 @@
+{
+  "ok": true,
+  "profile": "p800-kunlunxin-gems5",
+  "physical_device": "XPU7",
+  "container_device": "cuda:0",
+  "cases": 9,
+  "shapes": [17, 255, 257],
+  "dtypes": ["float16", "bfloat16", "float32"],
+  "forward_worst_max_abs": 1.7881393432617188e-07,
+  "backward_worst_max_abs": 0.0,
+  "date": "2026-12-19"
+}
