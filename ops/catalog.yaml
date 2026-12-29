@@ -22,7 +22,7 @@
 #   未区分的等级。
 
 schema: 1
-updated: 2026-12-17
+updated: 2026-12-25
 
 target_scope:
   vendor_family_count: 6
@@ -375,12 +375,19 @@ operators:
     group: layout-copy
     purpose: 返回连续存储；输入本身连续时保持别名。
     route: A1 · Triton
-    key_result: 黄金 114/114；转置路径使用 2D swizzle 调度。
+    key_result: 黄金 114/114；三平台（MLU590 / P800 / Ascend910）交付，Ascend 910C 经 tl.trans 批量片上转置达 606 GB/s（NPUNative 的 86%）。
     evidence: C2
     evidence_basis: "p800-kunlunxin（4.2 栈）真实 vLLM 基线/注入双跑 2026-10-26，输出 token 逐位一致，aten 命中计入 total（见路径）"
     evidence_paths:
       - tests/framework_level/README.md
     platforms:
+      ascend:
+        profiles: [ascend910]
+        implementation: FlagAKA 生成多路径 Triton（批量 2D tl.trans 硬件 UB 片上转置分块 + 多行打包尾轴 MTE 采集 + 1D~8D gather，双键 AutogradPrivateUse1+PrivateUse1）
+        evidence:
+          - profile: ascend910
+            level: C1
+            basis: framework_level 基线/注入双跑，应用式前向消费 contiguous 并对拍
       cambricon:
         profiles: [cambricon]
         evidence:
@@ -396,14 +403,53 @@ operators:
             consumer: vllm
             report: tests/framework_level/README.md
 
+  - name: _to_copy
+    directory: _to_copy
+    group: layout-copy
+    purpose: 覆盖 Tensor.to 底层的拷贝、类型转换、布局重排与跨设备 H2D/D2H 私有原语（含 .out 重载）。
+    route: A1 · Triton
+    key_result: 黄金 126/126 + 9×9×2 全 dtype 矩阵 162/162；Ascend 910C 16384×8192 连续转换达 971 GB/s，转置 preserve_format 达 793 GB/s（反超 NPUNative 2.56x）。
+    evidence: C1
+    platforms:
+      ascend:
+        profiles: [ascend910]
+        implementation: FlagAKA 生成多路径 Triton（1D 物理存储折叠突发转换 + tl.trans 片上转置融合转换 + 尾轴 MTE 转换 + PyACL H2D/D2H 防递归）
+        evidence:
+          - profile: ascend910
+            level: C1
+            basis: framework_level 基线/注入双跑，混合精度 RMSNorm 前向消费 _to_copy 并逐位对拍
+
+  - name: to
+    directory: to
+    group: layout-copy
+    purpose: 覆盖公开 Tensor.to 四重载（to.dtype / to.device / to.other / to.dtype_layout），同属性零拷贝返回别名。
+    route: A1 · Triton
+    key_result: 黄金 126/126；四重载双键注册零告警；转置 preserve_format 达 809 GB/s（反超 NPUNative 2.64x），7 算子同进程零递归共存通过。
+    evidence: C1
+    platforms:
+      ascend:
+        profiles: [ascend910]
+        implementation: 双键（AutogradPrivateUse1+PrivateUse1）零拷贝别名快路径 + _ToAutogradFn 自定义反向 + 直调同源 FlagAKA Triton/PyACL 转换搬运核
+        evidence:
+          - profile: ascend910
+            level: C1
+            basis: framework_level 基线/注入双跑，混合精度 RMSNorm 前向消费 .float() / .to(other) / copy=False 并逐位对拍
+
   - name: copy_
     directory: copy_
     group: layout-copy
     purpose: 写入已有 tensor，支持布局和广播。
     route: A1 · Triton
-    key_result: 黄金 78/78。
+    key_result: 黄金 78/78；三平台（MLU590 / P800 / Ascend910）交付，Ascend 910C 8192² fp32 达 1094 GB/s。
     evidence: C1
     platforms:
+      ascend:
+        profiles: [ascend910]
+        implementation: FlagAKA 生成多路径 Triton（连续突发 DMA + 2D 转置分块 + 尾轴 MTE 广播/cast + PyACL H2D/D2H 防递归）
+        evidence:
+          - profile: ascend910
+            level: C1
+            basis: framework_level 基线/注入双跑，应用式前向消费 copy_ 并对拍
       cambricon:
         profiles: [cambricon]
         evidence:

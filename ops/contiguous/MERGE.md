@@ -32,3 +32,4 @@
 ## 平台差异与兜底
 
 - 转置路径在 P800 较慢（约 60.2 ms / 8.9 GB/s），正确性无损；后续可针对 XMLIR 重调 2D swizzle。
+- Ascend 910C（`ascend910`）经 `kernel/ascend910.py` 接入：双键绑定 `AutogradPrivateUse1 + PrivateUse1`，`python3 example.py ascend910` 三层全绿，黄金 `114/114`（`abs=0.00e+00`），`perf_compare --device ascend910` OK。

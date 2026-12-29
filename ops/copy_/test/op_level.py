@@ -16,6 +16,8 @@ def run(profile):
     from reference import copy_reference
 
     dev = profile.torch_device
+    if str(dev).startswith("npu"):
+        import torch_npu  # noqa: F401
 
     # 注册前取原生参考
     dst = torch.randn(256, 128, dtype=torch.float32, device=dev)
@@ -62,6 +64,26 @@ def run(profile):
     s2 = torch.randn(64, 64, dtype=torch.float32, device=dev)
     d2.copy_(s2, non_blocking=True)
     assert torch.equal(d2, s2)
+
+    # 5) Ascend NPU: uint8/bool 真实 Triton 路径 + _version 自增 + 跨设备 H2D/D2H 防递归
+    if isinstance(dev, str) and dev.startswith("npu"):
+        u_cpu = torch.randint(0, 256, (33, 129), dtype=torch.int64).to(torch.uint8)
+        u_npu = u_cpu.to(dev)
+        u_back = u_npu.cpu()
+        assert torch.equal(u_cpu, u_back), "跨设备 H2D/D2H uint8 往返不一致"
+        v_t = torch.zeros(16, 16, dtype=torch.float32, device=dev)
+        v0 = v_t._version
+        v_t.copy_(torch.ones(16, 16, dtype=torch.float32, device=dev))
+        assert v_t._version == v0 + 1, f"_version 未自增: {v0} -> {v_t._version}"
+        with torch.inference_mode():
+            im_d = torch.zeros(16, 16, dtype=torch.float16, device=dev)
+            im_s = torch.ones(16, 16, dtype=torch.float16, device=dev)
+            im_d.copy_(im_s)
+            assert float(im_d.sum().cpu().item()) == 256.0
+
+    if hasattr(lib, "_destroy"):
+        lib._destroy()
+    del lib
 
     return {"ok": True,
             "registered": f"aten::copy_@{profile.dispatch_key}",

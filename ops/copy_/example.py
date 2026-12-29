@@ -58,6 +58,8 @@ def perf_cases(profile):
     def make(fn):
         def _make(p):
             import torch
+            if str(p.torch_device).startswith("npu"):
+                import torch_npu  # noqa: F401
             dst = torch.empty(8192, 8192, dtype=torch.float32,
                               device=p.torch_device)
             src = torch.randn(8192, 8192, dtype=torch.float32,

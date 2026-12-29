@@ -38,6 +38,8 @@ def _app_forward(device: str):
 def _app_child(out_path: str, register: bool, device: str) -> None:
     import torch
 
+    if str(device).startswith("npu"):
+        import torch_npu  # noqa: F401
     if register:
         import register as reg
         reg.register_a1("CUDA" if "cuda" in device else "PrivateUse1")

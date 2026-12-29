@@ -61,3 +61,16 @@ Must 项（适用层验证通过（C1 等价 torch API）、黄金、原地/广�
 | 性能门禁 | `python3 scripts/perf_compare.py --device p800-kunlunxin` | OK |
 
 结论：P800 复验 **通过**。dst=bf16 且 src 非 bf16 时先用原生 type_as 转换；P800 原生 copy_ 广播路径实测错值，reference 已物化广播源后判卷。
+
+## 8. Ascend 910C（ascend910）接入验证（2026-12-24）
+
+| 层级 | 入口 | 结果 |
+|---|---|---|
+| kernel 层 | `python3 test/kernel_level.py ascend910` | PASS（`max_err=0.0`；哨兵确定性+输入敏感通过；含 `uint8/bool/int8..64`、2D 转置、同存储交错切片自拷贝与重叠 `RuntimeError` 契约） |
+| 框架层 | `python3 test/op_level.py ascend910` | PASS；`aten::copy_@AutogradPrivateUse1`（底层绑定 `PrivateUse1`）拦截 9 次，覆盖 cast、广播、`int32`、`non_blocking=True`、PyACL `H2D`/`D2H` 往返、`_version+1` 与 `inference_mode` |
+| 应用层 | `python3 test/framework_level.py ascend910` | PASS（等价 torch API 子进程双跑，命中 1 次，输出逐位一致，C1） |
+| 黄金 | `python3 script/check_accuracy.py --impl triton --device npu:0` | **78/78**，0 fail（`abs=0.00e+00`） |
+| 全矩阵压力测试 | 9×9 全 dtype 对（连续 + 非连续广播）+ 6D 步长 + `±inf/NaN` + `autograd` | **162/162** 位级一致，梯度回传正确 |
+| 性能门禁 | `python3 scripts/perf_compare.py --device ascend910` | **OK**（FAIL 0 / WARN 0 / NEW 0） |
+
+结论：`ascend910` 三层测试、78/78 黄金精度与性能回归门禁 **全部通过**。

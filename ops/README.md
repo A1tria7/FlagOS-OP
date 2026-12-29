@@ -29,13 +29,13 @@ grep -rl my_op . | xargs sed -i 's/my_op/<你的算子名>/g'
 
 ## 平台覆盖口径
 
-目标范围是 **6 个厂商平台家族**。当前登记 **26 个算子**：**4 个核心多平台算子**、**22 个基础 ATen 算子**。
+目标范围是 **6 个厂商平台家族**。当前登记 **28 个算子**：**4 个核心多平台算子**、**24 个基础 ATen 算子**。
 这是一个增量交付子集，不是完整平台矩阵。`planned` 只表示目标范围，
 不表示支持完成；只有进入算子条目并带有测试与报告的平台才计为已交付。
 
 | 目标平台 | 当前状态 | 已登记算子 | 当前 profile / 型号 |
 |---|---|---:|---|
-| 华为昇腾（`ascend`） | 部分交付 | 12 | `ascend910` · `ascend910-c2-vllm` |
+| 华为昇腾（`ascend`） | 部分交付 | 16 | `ascend910` · `ascend910-c2-vllm` |
 | 寒武纪（`cambricon`） | 部分交付 | 16 | `cambricon` · `mlu590` |
 | 昆仑芯（`kunlunxin`） | 部分交付 | 24 | `p800-kunlunxin` · `p800-kunlunxin-gems5` |
 | 平头哥（`thead`） | 部分交付 | 11 | `thead-ppu` · `thead-ppu-c2` |
@@ -75,8 +75,10 @@ grep -rl my_op . | xargs sed -i 's/my_op/<你的算子名>/g'
 |---|---|---|---|---|
 | [type_as](type_as/) | 把 tensor 转换到另一个 tensor 的 dtype，并留在原设备。 | A1 · Triton | C1（cambricon · p800-kunlunxin） | 黄金 111/111，结果逐位一致。 |
 | [clone](clone/) | 复制 tensor 到独立存储。 | A1 · Triton | C1（cambricon · p800-kunlunxin） | 黄金 48/48；op 层测试覆盖包态执行。 |
-| [contiguous](contiguous/) | 返回连续存储；输入本身连续时保持别名。 | A1 · Triton | C2（p800-kunlunxin） / C1（cambricon） | 黄金 114/114；转置路径使用 2D swizzle 调度。 |
-| [copy_](copy_/) | 写入已有 tensor，支持布局和广播。 | A1 · Triton | C1（cambricon · p800-kunlunxin） | 黄金 78/78。 |
+| [contiguous](contiguous/) | 返回连续存储；输入本身连续时保持别名。 | A1 · Triton | C2（p800-kunlunxin） / C1（ascend910 · cambricon） | 黄金 114/114；三平台（MLU590 / P800 / Ascend910）交付，Ascend 910C 经 tl.trans 批量片上转置达 606 GB/s（NPUNative 的 86%）。 |
+| [_to_copy](_to_copy/) | 覆盖 Tensor.to 底层的拷贝、类型转换、布局重排与跨设备 H2D/D2H 私有原语（含 .out 重载）。 | A1 · Triton | C1（ascend910） | 黄金 126/126 + 9×9×2 全 dtype 矩阵 162/162；Ascend 910C 16384×8192 连续转换达 971 GB/s，转置 preserve_format 达 793 GB/s（反超 NPUNative 2.56x）。 |
+| [to](to/) | 覆盖公开 Tensor.to 四重载（to.dtype / to.device / to.other / to.dtype_layout），同属性零拷贝返回别名。 | A1 · Triton | C1（ascend910） | 黄金 126/126；四重载双键注册零告警；转置 preserve_format 达 809 GB/s（反超 NPUNative 2.64x），7 算子同进程零递归共存通过。 |
+| [copy_](copy_/) | 写入已有 tensor，支持布局和广播。 | A1 · Triton | C1（ascend910 · cambricon · p800-kunlunxin） | 黄金 78/78；三平台（MLU590 / P800 / Ascend910）交付，Ascend 910C 8192² fp32 达 1094 GB/s。 |
 
 ### 随机与 autograd 语义
 

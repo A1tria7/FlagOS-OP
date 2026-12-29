@@ -99,12 +99,30 @@ dst/src bf16/fp16/fp32；cast 位级一致；容差按 **dst dtype** 分档。
 - 性能：`perf_compare --device p800-kunlunxin` = OK（FAIL 0 / WARN 0 / NEW 0）。
 - 绑定细节与平台差异见 [PLATFORM.md](../PLATFORM.md)，合并流程见 [MERGE.md](../MERGE.md)。
 
+## Ascend 910C（ascend910）接入（2026-12-24）
+
+- **环境配置**：`Ascend 910_9382`（64 GB HBM，CANN 9.0.0）· Python 3.11.15 · `torch 2.10.0+cpu` · `torch_npu 2.10.0` · FlagTree `triton 3.5.1`（对齐 `configs/env/ascend910.lock.yaml`）。
+- **FlagAKA 生成与多核架构**（[kernel/ascend910.py](../kernel/ascend910.py)）：
+  1. `flag_aka_copy_flat_unrolled_kernel`：同设备同形状同 dtype 连续快速路径，直接以原生元素指针发射 MTE2/MTE3 突发 DMA（`<=65536` 元素 `UNROLL=1`、`>65536` 元素 `UNROLL=2`、`BLOCK_SIZE=4096`），Host 侧按驱动 `uint16` `coreDim <= 65535` 自动分块启动；
+  2. `flag_aka_copy_2d_transpose_kernel`：严格限定在单位步长 2D 转置平面启用（`<=2B` 采用 `64×64`、`>=4B` 采用 `32×64` tile），避免非单位步长 2D 散射索引撑爆单 AIV `192 KB` UB；
+  3. `flag_aka_copy_row_vec_cast_kernel`：折叠冗余维度后对尾轴连续或标量广播的 2D~4D 张量，在 Scalar Unit 上标量计算行偏移（`0 B` 向量 UB 开销），尾轴做 1D MTE 连续读写与类型转换（UB 仅占 `4~8 KB`）；
+  4. `flag_aka_copy_nd_cast_kernel` / `flag_aka_copy_high_rank_cast_kernel`：任意步长 1D~8D 兜底核（`>8D` 递归外轴切片）；
+  5. 全 dtype 与跨设备防递归：支持 `fp16/bf16/fp32/bool/uint8/int8/int16/int32/int64`（`uint8/bool` 经 `.view(torch.int8)` 重解释；`bf16 <-> int/bool` 经 `fp32` 临时张量两阶段桥接以规避 DaVinci V220 `hivm.hir.vcast` 指令缺口）；重叠检查严格对齐 PyTorch `TensorIterator`；跨设备 `H2D`/`D2H` 采用 PyACL `acl.rt.memcpy_async` 直传，避免重入 `aten::copy_`。
+- **关键工程修复**：
+  1. 规避 FlagTree 3.5.1 kernel 内动态 `range` 循环触发 `ModuleNotFoundError: No module named 'shmem'`；
+  2. 移除临时视图路径上的 `@libentry()` 装饰器，消除 Python 回收临时 `.view(torch.int8)` 后复用 `id()` 引发的陈旧 `data_ptr` 缓存污染；
+  3. 在 `torch_device_fn.device(dst.device)` 上下文内调用 `torch_npu._C._npu_getCurrentRawStream` 排空 Host `OpCommand` 队列，修复 `_npu_getCurrentRawStreamNoWait` 在 kernel 缓存命中时超前入流的问题。
+- **验证与性能结论**：`python3 example.py ascend910` 三层全绿；黄金 **78/78**（`abs=0.00e+00`）；`8192² fp32` 达 `0.491 ms`（`1093.72 GB/s`），`perf_compare --device ascend910` = **OK**（FAIL 0 / WARN 0 / NEW 0）。
+
 ## 附录: 复现命令
 
 ```bash
 cd ops/copy_
 python3 example.py cambricon
+python3 example.py ascend910
 python3 script/gen_golden.py --device cpu
 python3 script/check_accuracy.py --impl triton --device mlu
+python3 script/check_accuracy.py --impl triton --device npu:0
 python3 script/bench_perf.py --device mlu --impl triton
+python3 script/bench_perf.py --device npu:0 --impl triton
 ```

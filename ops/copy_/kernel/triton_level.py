@@ -16,6 +16,30 @@ _FALLBACK_KEYSET = torch._C.DispatchKeySet(
 )
 _SUPPORTED = (torch.float16, torch.float32, torch.bfloat16)
 _INT32_MAX = 2**31 - 1
+_ASCEND910_FN = None
+
+
+def _get_ascend910_fn():
+    global _ASCEND910_FN
+    if _ASCEND910_FN is not None:
+        return _ASCEND910_FN
+    try:
+        from .ascend910 import copy_ascend910
+    except ImportError:
+        try:
+            from ops.copy_.kernel.ascend910 import copy_ascend910
+        except ImportError:
+            import importlib.util
+            from pathlib import Path
+
+            p = Path(__file__).resolve().parent / "ascend910.py"
+            spec = importlib.util.spec_from_file_location("ops_copy__kernel_ascend910", p)
+            mod = importlib.util.module_from_spec(spec)
+            assert spec and spec.loader
+            spec.loader.exec_module(mod)
+            copy_ascend910 = mod.copy_ascend910
+    _ASCEND910_FN = copy_ascend910
+    return _ASCEND910_FN
 
 
 def _is_kunlunxin() -> bool:
@@ -144,7 +168,13 @@ def _swiz_block(M, N, elem_size):
 
 def copy_triton(dst: torch.Tensor, src: torch.Tensor,
                 non_blocking: bool = False) -> torch.Tensor:
-    """Triton-backed ``aten::copy_`` for MLU（原地写 dst，返回 dst）。"""
+    """Triton-backed ``aten::copy_`` for MLU / P800 / Ascend910（原地写 dst，返回 dst）。"""
+    # Daizijian258 2026-12-24-fix 接入 Ascend 910C (npu) 全场景 Triton 分支（含跨设备 H2D/D2H 防递归）
+    # # Daizijian258 <Fighter141@users.noreply.github.com>
+    if (isinstance(dst, torch.Tensor) and dst.device.type == "npu") or (
+        isinstance(src, torch.Tensor) and src.device.type == "npu"
+    ):
+        return _get_ascend910_fn()(dst, src, non_blocking=non_blocking)
     if not isinstance(src, torch.Tensor):
         if isinstance(src, (int, float, bool)):
             return dst.fill_(src)

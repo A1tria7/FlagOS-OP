@@ -11,7 +11,10 @@ sys.path.insert(0, str(OP_DIR.parent.parent))
 
 def _sync(dev):
     import torch
-    if isinstance(dev, str) and dev.startswith("mlu"):
+    if isinstance(dev, str) and dev.startswith("npu"):
+        import torch_npu  # noqa: F401
+        torch.npu.synchronize()
+    elif isinstance(dev, str) and dev.startswith("mlu"):
         import torch_mlu  # noqa: F401
         torch.mlu.synchronize()
     elif isinstance(dev, str) and dev.startswith("cuda"):
@@ -38,6 +41,8 @@ def run(profile):
     from reference import contiguous_reference
 
     dev = profile.torch_device
+    if str(dev).startswith("npu"):
+        import torch_npu  # noqa: F401
     dts = (torch.bfloat16, torch.float16, torch.float32)
     tol = {torch.float32: 1e-5, torch.float16: 1e-2, torch.bfloat16: 1e-2}
     max_err = 0.0
@@ -92,6 +97,29 @@ def run(profile):
     x = torch.randn(512, 512, dtype=torch.float16, device=dev).t()
     assert torch.equal(contiguous_triton(x), contiguous_torch(x))
 
+    # 4b) Ascend 910C 扩展语义: uint8/bool/整型全覆盖 + 4D NHWC 批量转置 + 错误契约
+    if isinstance(dev, str) and dev.startswith("npu"):
+        for dt_ext in (torch.uint8, torch.bool, torch.int8, torch.int16, torch.int32, torch.int64):
+            if dt_ext == torch.bool:
+                b_c = torch.randint(0, 2, (259, 37), dtype=torch.int32).to(torch.bool)
+            elif dt_ext == torch.uint8:
+                b_c = torch.randint(0, 256, (259, 37), dtype=torch.int64).to(torch.uint8)
+            else:
+                b_c = torch.randint(-100, 100, (259, 37), dtype=torch.int64).to(dt_ext)
+            v_n = b_c.to(dev).t()
+            assert not v_n.is_contiguous()
+            out_e = contiguous_triton(v_n)
+            assert out_e.is_contiguous() and torch.equal(out_e.cpu(), b_c.t().contiguous()), f"NPU {dt_ext} mismatch"
+        nhwc = torch.randn(4, 32, 32, 16, dtype=torch.bfloat16, device=dev).permute(0, 2, 3, 1)
+        nhwc_out = contiguous_triton(nhwc)
+        assert nhwc_out.is_contiguous() and torch.equal(nhwc_out, contiguous_reference(nhwc))
+        for bad_mf in (torch.preserve_format, torch.channels_last):
+            try:
+                contiguous_triton(torch.randn(2, 4, 8, 8, device=dev), memory_format=bad_mf)
+                raise AssertionError(f"{bad_mf} should raise RuntimeError on NPU")
+            except RuntimeError:
+                pass
+
     # 5) 性能: 8192² 转置 → 连续
     x = torch.randn(8192, 8192, dtype=torch.float32, device=dev).t()
     t_ms = _bench(lambda: contiguous_triton(x), dev)
@@ -108,6 +136,8 @@ def perf_cases(profile):
     def make(fn):
         def _make(p):
             import torch
+            if str(p.torch_device).startswith("npu"):
+                import torch_npu  # noqa: F401
             x = torch.randn(8192, 8192, dtype=torch.float32,
                             device=p.torch_device).t()
             return lambda: fn(x)

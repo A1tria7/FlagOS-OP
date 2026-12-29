@@ -1,0 +1,27 @@
+# _to_copy 输入与黄金数据规格（声明式，gen_golden.py 消费）
+#
+# 覆盖全对 dtype 转换（含同 dtype 新分配存储契约）以及 contig / view（转置 preserve_format）
+# 与 view_contig（转置 contiguous_format）三种 layout 形态。
+op: _to_copy
+seed_base: 20261225
+cases:
+  - name: pointwise
+    shapes: [[64, 1024], [1, 14336], [8, 5000], [128, 5120], [2, 4, 8, 16]]
+    dtypes: [bfloat16, float16, float32]
+    target_dtypes: [bfloat16, float16, float32]
+    layouts: [contig, view]
+    distribution: normal
+    scale: 2.0
+    special: []
+  - name: extreme
+    shapes: [[128, 5120], [7, 4097]]
+    dtypes: [float32, bfloat16, float16]
+    target_dtypes: [float32, bfloat16, float16]
+    layouts: [contig, view_contig]
+    distribution: uniform
+    scale: 8.0
+    special: [zeros, large]
+seeds_per_case: 1
+tolerance:
+  pointwise_abs: {float32: 1.0e-5, float16: 1.0e-2, bfloat16: 1.0e-2}
+  relative: 5.0e-2
