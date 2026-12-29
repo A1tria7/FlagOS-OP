@@ -4,9 +4,30 @@
 |---|---|
 | 算子名称 | `contiguous` |
 | 语义 | [reference.py](reference.py)（原生 `.contiguous`，位级标准） |
-| 硬件平台 | **2 个**：Cambricon MLU590（profile `cambricon`，torch_mlu；A1 canonical `AutogradPrivateUse1`，兼容 `PrivateUse1`）· p800-kunlunxin（P800 / XMLIR；A1 canonical `AutogradCUDA`，兼容 `CUDA`） |
-| 目标设备 / 路线 | `cambricon`（MLU590-M9）/ `p800-kunlunxin`（P800）/ **A1** |
-| 日期 / 状态 | 2026-09-18 定稿 / 2026-10-12 注册契约同步 / 2026-10-22 P800 交付 / 2026-10-26 复验 |
+| 硬件平台 | **3 个**：Cambricon MLU590（profile `cambricon`，torch_mlu；A1 canonical `AutogradPrivateUse1`，兼容 `PrivateUse1`）· p800-kunlunxin（P800 / XMLIR；A1 canonical `AutogradCUDA`，兼容 `CUDA`）· Huawei Ascend 910C（profile `ascend910`，`Ascend 910_9382` / `torch_npu`；A1 双键 `AutogradPrivateUse1 + PrivateUse1`） |
+| 目标设备 / 路线 | `cambricon`（MLU590-M9）/ `p800-kunlunxin`（P800）/ `ascend910`（Ascend 910C）/ **A1** |
+| 日期 / 状态 | 2026-09-18 定稿 / 2026-10-12 注册契约同步 / 2026-10-22 P800 交付 / 2026-10-26 复验 / 2026-12-25 ascend910 交付 |
+
+## ascend910（Ascend 910C / Ascend 910_9382）接入（2026-12-25 交付）
+
+| 项 | 结论 |
+|---|---|
+| 硬件与软件栈 | `Ascend 910_9382`（64 GB HBM，CANN 9.0.0）· Python 3.11.15 · `torch 2.10.0+cpu` · `torch_npu 2.10.0` · FlagTree `triton 3.5.1` |
+| A1 拦截 key | 双键绑定 `AutogradPrivateUse1 + PrivateUse1`（附 `_ContiguousAutogradFn` 反向节点，覆盖 `eager` / `no_grad` / `autograd` / `inference_mode` 且单次计数、零告警） |
+| 实现路径 | FlagAKA 生成多路径 Triton（[kernel/ascend910.py](kernel/ascend910.py)：批量化 2D `tl.trans` 硬件 UB 片上转置核 + 多行打包尾轴 MTE 采集核 + 1D~8D gather 核） |
+| 三层验证 | `python3 example.py ascend910` 全绿（kernel `max_err=0.0` + 全整型/布尔扩展通过；op 层拦截 + `autograd` + `inference_mode` 通过；framework 子进程消费命中 1 次、输出逐位一致，等级 C1） |
+| 黄金 | **114/114**，0 fail（`abs=0.00e+00`，`view` 用例在 NPU 上真实保持非连续步长） |
+| 性能门禁 | 空闲 NPU 两轮复测：`perf_compare --device ascend910` = **OK**（FAIL 0 / WARN 0 / NEW 0） |
+
+| 性能门禁用例（`perf_run`，8192×8192 fp32 转置→连续） | 基线延迟 (ms) | 复测延迟 (ms) | 有效带宽 (GB/s) |
+|---|---:|---:|---:|
+| `ops.contiguous.reference`（`NPUNativeFunctions::contiguous`） | 0.620 | 0.621 | 864.5 |
+| `ops.contiguous.torch` | 0.622 | 0.621 | 864.5 |
+| `ops.contiguous.triton`（自研 [kernel/ascend910.py](kernel/ascend910.py)） | 0.902 | 0.864 | 621.4 |
+
+**ascend910 绑定与 `NPUNativeFunctions::contiguous` 对比结论**（全形状表见 [reports/performance.md](reports/performance.md)）：
+- 经 `(BN, BM)` MTE2 突发加载 + AIV UB `tl.trans` 片上转置 + `(BM, BN)` MTE3 突发写回调优后，大尺寸 HBM 2D 转置达 `NPUNativeFunctions::contiguous` 的 **`67%–86%`**（`16384×8192 fp32 .t()` `606.2 GB/s` = **`85.8%`**，`8192² bf16 .t()` `540.2 GB/s` = **`84.2%`**，`8192² fp16 .t()` `525.4 GB/s` = **`80.7%`**），已连续别名快路径与原生一致（`~13.9 µs` vs `12.1 µs`）；
+- 上游 `FlagGems.contiguous` 在 Route-A 标准运行镜像上因底层 `copy_` `@pointwise_dynamic` 生成动态循环触发 `No module named 'shmem'` 编译失败；自研实现在 FlagAKA ABBA 评测中较无循环基线几何平均提速 **`10.19x`**（4D NHWC 转连续提速 **`29.95x`**）。
 
 ## p800-kunlunxin 接入（2026-10-22 交付 / 2026-10-26 复验）
 
@@ -33,7 +54,7 @@
 | 开发级别 | 文件 | 状态 |
 |---|---|---|
 | torch 级 | [kernel/torch_level.py](kernel/torch_level.py) | ✅ |
-| Triton 级 | [kernel/triton_level.py](kernel/triton_level.py) | ✅ |
+| Triton 级 | [kernel/triton_level.py](kernel/triton_level.py) · [kernel/ascend910.py](kernel/ascend910.py) | ✅ |
 | 硬件级 | [kernel/hardware_level/README.md](kernel/hardware_level/README.md) | ⬜ 置空 |
 
 ## 验证矩阵（三层）

@@ -1,0 +1,29 @@
+[2026-12-19T23:13:58+08:00] start manage: <workdir>/venv-gems5/bin/python -I run.py manage p800-kunlunxin-gems5  --results <kit>/results/p800-kunlunxin-gems5
+Run directory: <kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-manage-th5amrl4
+[kit-integrity] running
+[kit-integrity] exit 0, expected [0]
+[extract-source] running
+[extract-source] exit 0, expected [0]
+[extract-qual] running
+[extract-qual] exit 0, expected [0]
+[qualification-integrity] running
+[qualification-integrity] exit 0, expected [0]
+[build_ops_index] running
+[build_ops_index] exit 0, expected [0]
+[build_env_index] running
+[build_env_index] exit 0, expected [0]
+[build_base_image_index] running
+[build_base_image_index] exit 0, expected [0]
+[evidence_check] running
+[evidence_check] exit 0, expected [0]
+[build_candidate] running
+[build_candidate] exit 0, expected [0]
+[build] running
+[build] exit 0, expected [0]
+[qualification-build] running
+[qualification-build] exit 0, expected [0]
+[source-plan] running
+[source-plan] exit 0, expected [0]
+[upstream-plan] running
+[upstream-plan] exit 0, expected [0]
+Result: passed Evidence: <kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-manage-th5amrl4/evidence

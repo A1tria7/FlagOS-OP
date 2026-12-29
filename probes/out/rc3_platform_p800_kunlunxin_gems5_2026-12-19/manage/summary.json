@@ -1,0 +1,243 @@
+{
+  "action": "manage",
+  "profile": "p800-kunlunxin-gems5",
+  "status": "passed",
+  "source_commit": "58a5d02da90fc7b428e551655a2e2a8e5e044f8a",
+  "python": "3.10.18",
+  "python_executable": "<workdir>/venv-gems5/bin/python",
+  "hashes": {
+    "FlagOS-OP-0.17.0rc3-source.tar.gz": "7d0d128a08418d5958e5914979993bfafe163f656a3083acc5bbacbf3561a154",
+    "flagos_op-0.17.0rc3-qualification.zip": "cdbdf9e39b00bd9391cfbdbd152d29d58ea766018a67645bbf31dc3a02fd4f1e",
+    "flagos_op-0.17.0rc3-py3-none-any.whl": "d03bd6560518d282230b8bde6a3a4cfeb849ae1cbe834781d5fc0b3fcb87de49"
+  },
+  "commands": [
+    {
+      "name": "kit-integrity",
+      "command": [
+        "sha256sum",
+        "-c",
+        "SHA256SUMS"
+      ],
+      "log": "kit-integrity.log",
+      "stderr": "kit-integrity.err",
+      "cwd": "<kit>",
+      "expected": [
+        0
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "extract-source",
+      "command": [
+        "tar",
+        "-xzf",
+        "<kit>/FlagOS-OP-0.17.0rc3-source.tar.gz",
+        "--strip-components=1",
+        "--no-same-owner"
+      ],
+      "log": "extract-source.log",
+      "stderr": "extract-source.err",
+      "cwd": "<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-manage-th5amrl4/src",
+      "expected": [
+        0
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "extract-qual",
+      "command": [
+        "<workdir>/venv-gems5/bin/python",
+        "-I",
+        "-m",
+        "zipfile",
+        "-e",
+        "<kit>/flagos_op-0.17.0rc3-qualification.zip",
+        "<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-manage-th5amrl4/qual"
+      ],
+      "log": "extract-qual.log",
+      "stderr": "extract-qual.err",
+      "cwd": "<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-manage-th5amrl4/qual",
+      "expected": [
+        0
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "qualification-integrity",
+      "command": [
+        "sha256sum",
+        "-c",
+        "SHA256SUMS"
+      ],
+      "log": "qualification-integrity.log",
+      "stderr": "qualification-integrity.err",
+      "cwd": "<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-manage-th5amrl4/qual",
+      "expected": [
+        0
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "build_ops_index",
+      "command": [
+        "<workdir>/venv-gems5/bin/python",
+        "scripts/build_ops_index.py",
+        "--check"
+      ],
+      "log": "build_ops_index.log",
+      "stderr": "build_ops_index.err",
+      "cwd": "<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-manage-th5amrl4/src",
+      "expected": [
+        0
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "build_env_index",
+      "command": [
+        "<workdir>/venv-gems5/bin/python",
+        "scripts/build_env_index.py",
+        "--check"
+      ],
+      "log": "build_env_index.log",
+      "stderr": "build_env_index.err",
+      "cwd": "<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-manage-th5amrl4/src",
+      "expected": [
+        0
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "build_base_image_index",
+      "command": [
+        "<workdir>/venv-gems5/bin/python",
+        "scripts/build_base_image_index.py",
+        "--check"
+      ],
+      "log": "build_base_image_index.log",
+      "stderr": "build_base_image_index.err",
+      "cwd": "<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-manage-th5amrl4/src",
+      "expected": [
+        0
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "evidence_check",
+      "command": [
+        "<workdir>/venv-gems5/bin/python",
+        "scripts/evidence_check.py"
+      ],
+      "log": "evidence_check.log",
+      "stderr": "evidence_check.err",
+      "cwd": "<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-manage-th5amrl4/src",
+      "expected": [
+        0
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "build_candidate",
+      "command": [
+        "<workdir>/venv-gems5/bin/python",
+        "scripts/build_candidate.py",
+        "--check"
+      ],
+      "log": "build_candidate.log",
+      "stderr": "build_candidate.err",
+      "cwd": "<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-manage-th5amrl4/src",
+      "expected": [
+        0
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "build",
+      "command": [
+        "<workdir>/venv-gems5/bin/python",
+        "-m",
+        "build",
+        "--wheel",
+        "--no-isolation"
+      ],
+      "log": "build.log",
+      "stderr": "build.err",
+      "cwd": "<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-manage-th5amrl4/src",
+      "expected": [
+        0
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "qualification-build",
+      "command": [
+        "<workdir>/venv-gems5/bin/python",
+        "scripts/build_candidate.py",
+        "--wheel",
+        "dist/flagos_op-0.17.0rc3-py3-none-any.whl"
+      ],
+      "log": "qualification-build.log",
+      "stderr": "qualification-build.err",
+      "cwd": "<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-manage-th5amrl4/src",
+      "expected": [
+        0
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "source-plan",
+      "command": [
+        "<workdir>/venv-gems5/bin/python",
+        "scripts/check_platform_source.py",
+        "--family",
+        "kunlunxin",
+        "--output",
+        "<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-manage-th5amrl4/evidence/source-plan.json"
+      ],
+      "log": "source-plan.log",
+      "stderr": "source-plan.err",
+      "cwd": "<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-manage-th5amrl4/src",
+      "expected": [
+        0
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "upstream-plan",
+      "command": [
+        "<workdir>/venv-gems5/bin/python",
+        "scripts/check_upstream_support.py",
+        "--plan-only",
+        "--output",
+        "<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-manage-th5amrl4/evidence/upstream-plan.json"
+      ],
+      "log": "upstream-plan.log",
+      "stderr": "upstream-plan.err",
+      "cwd": "<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-manage-th5amrl4/src",
+      "expected": [
+        0
+      ],
+      "returncode": 0
+    }
+  ],
+  "build_environment": {
+    "build": "1.6.1",
+    "hatchling": "1.33.0",
+    "PyYAML": "6.0.2",
+    "packaging": "25.0",
+    "pytest": "9.0.2",
+    "torch": "2.9.0+cu129"
+  },
+  "rebuilt_sha256": {
+    "flagos_op-0.17.0rc3-py3-none-any.whl": "d03bd6560518d282230b8bde6a3a4cfeb849ae1cbe834781d5fc0b3fcb87de49",
+    "flagos_op-0.17.0rc3-qualification.zip": "cdbdf9e39b00bd9391cfbdbd152d29d58ea766018a67645bbf31dc3a02fd4f1e"
+  },
+  "coverage": {
+    "operators": 20,
+    "environments": 6,
+    "combinations": 53,
+    "mapped": 64,
+    "excluded": 10,
+    "unique_source_records": 74
+  }
+}

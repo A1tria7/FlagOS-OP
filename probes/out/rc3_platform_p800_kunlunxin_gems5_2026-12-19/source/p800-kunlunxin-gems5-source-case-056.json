@@ -1,0 +1,17 @@
+{
+  "returncode": 0,
+  "timed_out": false,
+  "stdout": "",
+  "stderr": "XCCL <conda-env>/lib/python3.10/site-packages/torch_xmlir/libbkcl.so loaded\n\u001b[35mSYMBOL_REWRITE \u001b[0m\u001b[32mtorch success\u001b[0m\n",
+  "result": {
+    "ok": true,
+    "consumer": "mini FFN (Linear+GELU+Linear, bf16)",
+    "logits_diff": 0.0,
+    "top1_match": true,
+    "greedy_match": true,
+    "grad_max_diff": 0.0,
+    "linear_calls": 8,
+    "source_profile": "p800-kunlunxin",
+    "selected_environment": "p800-kunlunxin-gems5"
+  }
+}

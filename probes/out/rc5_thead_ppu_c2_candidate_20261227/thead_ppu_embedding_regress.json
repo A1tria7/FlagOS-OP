@@ -1,0 +1,51 @@
+{
+  "device": "thead-ppu-c2",
+  "torch": "2.11.0",
+  "flag_gems": "5.4.0+g0d95c2092",
+  "flagos_op": {
+    "flag_gems": [
+      "5.4.0+g0d95c2092"
+    ],
+    "torch": [
+      "2.11.0",
+      "2.11.0+v0.1.0.ppu2.1.0.oe"
+    ]
+  },
+  "results": [
+    {
+      "item": "forward",
+      "ok": true,
+      "detail": "max_diff=0.000e+00"
+    },
+    {
+      "item": "backward_engine",
+      "ok": true,
+      "detail": "max_diff=0.000e+00"
+    },
+    {
+      "item": "repeated_index",
+      "ok": true,
+      "detail": "max_diff=0.000e+00"
+    },
+    {
+      "item": "padding",
+      "ok": true,
+      "detail": "padding_row_zero=True"
+    },
+    {
+      "item": "finiteness",
+      "ok": true,
+      "detail": "all_finite=True"
+    },
+    {
+      "item": "multiprocess",
+      "ok": true,
+      "detail": "workers=[{'ok': True, 'pid': None, 'hits': None}, {'ok': True, 'pid': None, 'hits': None}, {'ok': True, 'pid': None, 'hits': None}]"
+    },
+    {
+      "item": "observability",
+      "ok": true,
+      "detail": "native_fallbacks=['embedding_backward']"
+    }
+  ]
+}

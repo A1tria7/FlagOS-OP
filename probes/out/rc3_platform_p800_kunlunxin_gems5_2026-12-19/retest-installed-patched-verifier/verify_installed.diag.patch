@@ -1,0 +1,15 @@
+--- diag-installed/verify_installed.orig.py	2026-12-19 23:21:51.751949131 +0800
++++ diag-installed/qual-diag/verify_installed.py	2026-12-19 23:26:36.435625634 +0800
+@@ -88,7 +88,11 @@
+             ref = torch.nn.functional.embedding(ids.cpu(), reference, padding_idx=0, scale_grad_by_freq=True)
+             expected_grad = torch.autograd.grad(ref.sum(), reference)[0].to(device)
+         def fn():
+-            out = torch.nn.functional.embedding(ids, weight, padding_idx=0, scale_grad_by_freq=True)
++            # DIAGNOSTIC PATCH for issue #88 (one factor): this XMLIR build rejects
++            # scale_grad_by_freq=True in the native forward, so the native/dense reference
++            # keeps the flag off. The flag does not change the forward values.
++            out = torch.nn.functional.embedding(ids, weight, padding_idx=0,
++                                                scale_grad_by_freq=not dense_reference)
+             grad = expected_grad if dense_reference else torch.autograd.grad(out.sum(), weight)[0]
+             return out, grad
+     elif op == "linear":

@@ -1,0 +1,1699 @@
+{
+  "schema_version": 1,
+  "kind": "platform-source-regression",
+  "family": "kunlunxin",
+  "scope": "source-test-not-installed-wheel-not-engine-c2",
+  "operators": [
+    "sdpa",
+    "sdpa_math",
+    "embedding",
+    "type_as",
+    "clone",
+    "contiguous",
+    "copy_",
+    "dropout",
+    "detach",
+    "detach_",
+    "empty_like",
+    "empty",
+    "empty_strided",
+    "result_type",
+    "item",
+    "_local_scalar_dense",
+    "linear",
+    "layer_norm",
+    "native_layer_norm",
+    "softmax",
+    "_softmax",
+    "gelu",
+    "spmm"
+  ],
+  "operator_count": 23,
+  "repository_operator_count": 25,
+  "cases": [
+    {
+      "operator": "sdpa",
+      "profile": "p800-kunlunxin",
+      "level": "kernel",
+      "source": "ops/sdpa/test/kernel_level.py",
+      "sha256": "76cdb81a9fb4c5fd16b27a86a0fd1a895ef6343cba4c9ccb9a205c8505b231e7",
+      "historical_evidence": {
+        "profile": "p800-kunlunxin",
+        "level": "C1",
+        "basis": "framework_level 基线/注入双跑，mini-decoder 消费 + logits 容差对拍"
+      },
+      "runnable": true,
+      "status": "not_selected",
+      "reason": "different software environment; run that profile separately",
+      "scope": "source-test-not-installed-wheel-not-engine-c2"
+    },
+    {
+      "operator": "sdpa",
+      "profile": "p800-kunlunxin",
+      "level": "op",
+      "source": "ops/sdpa/test/op_level.py",
+      "sha256": "2c1ff49a6022cbb0e65e54123afc85e155a4e312f246ec3cd25f1da09a4ed3e2",
+      "historical_evidence": {
+        "profile": "p800-kunlunxin",
+        "level": "C1",
+        "basis": "framework_level 基线/注入双跑，mini-decoder 消费 + logits 容差对拍"
+      },
+      "runnable": true,
+      "status": "not_selected",
+      "reason": "different software environment; run that profile separately",
+      "scope": "source-test-not-installed-wheel-not-engine-c2"
+    },
+    {
+      "operator": "sdpa",
+      "profile": "p800-kunlunxin",
+      "level": "framework",
+      "source": "ops/sdpa/test/framework_level.py",
+      "sha256": "186588cc69584a81aba7c113508ee6fb0d2752010495a1d15dd1a6e91f09063e",
+      "historical_evidence": {
+        "profile": "p800-kunlunxin",
+        "level": "C1",
+        "basis": "framework_level 基线/注入双跑，mini-decoder 消费 + logits 容差对拍"
+      },
+      "runnable": true,
+      "status": "not_selected",
+      "reason": "different software environment; run that profile separately",
+      "scope": "source-test-not-installed-wheel-not-engine-c2"
+    },
+    {
+      "operator": "sdpa_math",
+      "profile": "p800-kunlunxin",
+      "level": "kernel",
+      "source": "ops/sdpa_math/test/kernel_level.py",
+      "sha256": "1f92349100ea15c34f679ac9ef9306a593628cccde2c6d6fc3b49b568b929206",
+      "historical_evidence": {
+        "profile": "p800-kunlunxin",
+        "level": "C1",
+        "basis": "framework_level 基线/注入双跑，mini-decoder 消费 + 输出对拍"
+      },
+      "runnable": true,
+      "status": "not_selected",
+      "reason": "different software environment; run that profile separately",
+      "scope": "source-test-not-installed-wheel-not-engine-c2"
+    },
+    {
+      "operator": "sdpa_math",
+      "profile": "p800-kunlunxin",
+      "level": "op",
+      "source": "ops/sdpa_math/test/op_level.py",
+      "sha256": "ff6c143e860d79bce495678e7370d392bd99872fa3004358c10950836292b21b",
+      "historical_evidence": {
+        "profile": "p800-kunlunxin",
+        "level": "C1",
+        "basis": "framework_level 基线/注入双跑，mini-decoder 消费 + 输出对拍"
+      },
+      "runnable": true,
+      "status": "not_selected",
+      "reason": "different software environment; run that profile separately",
+      "scope": "source-test-not-installed-wheel-not-engine-c2"
+    },
+    {
+      "operator": "sdpa_math",
+      "profile": "p800-kunlunxin",
+      "level": "framework",
+      "source": "ops/sdpa_math/test/framework_level.py",
+      "sha256": "be96b9f075aa648acbc12d3e9edd7456a787df5f534bb50b41438d2d12b63401",
+      "historical_evidence": {
+        "profile": "p800-kunlunxin",
+        "level": "C1",
+        "basis": "framework_level 基线/注入双跑，mini-decoder 消费 + 输出对拍"
+      },
+      "runnable": true,
+      "status": "not_selected",
+      "reason": "different software environment; run that profile separately",
+      "scope": "source-test-not-installed-wheel-not-engine-c2"
+    },
+    {
+      "operator": "sdpa_math",
+      "profile": "p800-kunlunxin-gems5",
+      "level": "kernel",
+      "source": "ops/sdpa_math/test/kernel_level.py",
+      "sha256": "1f92349100ea15c34f679ac9ef9306a593628cccde2c6d6fc3b49b568b929206",
+      "historical_evidence": {
+        "profile": "p800-kunlunxin-gems5",
+        "level": "C2",
+        "basis": "真实 vLLM 双跑 2026-10-29（random-qwen3-tiny），输出逐位一致，sdpa_math 真实 prefill 消费 8",
+        "consumer": "vllm",
+        "report": "tests/framework_level/evidence/p800-kunlunxin-gems5-2026-10-29.json"
+      },
+      "runnable": true,
+      "status": "passed",
+      "reason": "source kernel assertions completed",
+      "scope": "source-test-not-installed-wheel-not-engine-c2",
+      "execution_log": "<workdir>/fix-work/verify/srcA/p800-kunlunxin-gems5-source-case-006.json",
+      "returncode": 0,
+      "metrics": {
+        "ok": true,
+        "impl": "sdpa_math_p800_fast",
+        "max_err": 0.00195312,
+        "max_probs_err": 0.00390625,
+        "cases": 52,
+        "sentinel": "deterministic+sensitive",
+        "dropout": "explicit+random-stats",
+        "perf_ms_1k_ctx_d128": 0.4588,
+        "source_profile": "p800-kunlunxin",
+        "selected_environment": "p800-kunlunxin-gems5"
+      }
+    },
+    {
+      "operator": "sdpa_math",
+      "profile": "p800-kunlunxin-gems5",
+      "level": "op",
+      "source": "ops/sdpa_math/test/op_level.py",
+      "sha256": "ff6c143e860d79bce495678e7370d392bd99872fa3004358c10950836292b21b",
+      "historical_evidence": {
+        "profile": "p800-kunlunxin-gems5",
+        "level": "C2",
+        "basis": "真实 vLLM 双跑 2026-10-29（random-qwen3-tiny），输出逐位一致，sdpa_math 真实 prefill 消费 8",
+        "consumer": "vllm",
+        "report": "tests/framework_level/evidence/p800-kunlunxin-gems5-2026-10-29.json"
+      },
+      "runnable": true,
+      "status": "passed",
+      "reason": "source assertions and positive injection counter completed",
+      "scope": "source-test-not-installed-wheel-not-engine-c2",
+      "execution_log": "<workdir>/fix-work/verify/srcA/p800-kunlunxin-gems5-source-case-007.json",
+      "returncode": 0,
+      "metrics": {
+        "ok": true,
+        "dispatch_key": "AutogradCUDA",
+        "impl": "p800",
+        "intercepts": 3823,
+        "gradcheck": "6 cases pass",
+        "cases": 22,
+        "source_profile": "p800-kunlunxin",
+        "selected_environment": "p800-kunlunxin-gems5"
+      }
+    },
+    {
+      "operator": "sdpa_math",
+      "profile": "p800-kunlunxin-gems5",
+      "level": "framework",
+      "source": "ops/sdpa_math/test/framework_level.py",
+      "sha256": "be96b9f075aa648acbc12d3e9edd7456a787df5f534bb50b41438d2d12b63401",
+      "historical_evidence": {
+        "profile": "p800-kunlunxin-gems5",
+        "level": "C2",
+        "basis": "真实 vLLM 双跑 2026-10-29（random-qwen3-tiny），输出逐位一致，sdpa_math 真实 prefill 消费 8",
+        "consumer": "vllm",
+        "report": "tests/framework_level/evidence/p800-kunlunxin-gems5-2026-10-29.json"
+      },
+      "runnable": true,
+      "status": "passed",
+      "reason": "source assertions and positive injection counter completed",
+      "scope": "source-test-not-installed-wheel-not-engine-c2",
+      "execution_log": "<workdir>/fix-work/verify/srcA/p800-kunlunxin-gems5-source-case-008.json",
+      "returncode": 0,
+      "metrics": {
+        "ok": true,
+        "dispatch_key": "AutogradCUDA",
+        "impl": "p800",
+        "intercepts": 21,
+        "top1": 1.0,
+        "greedy_hit": 1.0,
+        "logit_linf": 0.0,
+        "grad_linf": 0.0,
+        "cases": 9,
+        "source_profile": "p800-kunlunxin",
+        "selected_environment": "p800-kunlunxin-gems5"
+      }
+    },
+    {
+      "operator": "embedding",
+      "profile": "p800-kunlunxin",
+      "level": "kernel",
+      "source": "ops/embedding/test/kernel_level.py",
+      "sha256": "11731c413a95b099e89e328647f6416ba4d4107607495d6a0ec004c69fdae292",
+      "historical_evidence": {
+        "profile": "p800-kunlunxin",
+        "level": "C1",
+        "basis": "framework_level 基线/注入双跑，mini-decoder 消费 + 输出对拍"
+      },
+      "runnable": true,
+      "status": "not_selected",
+      "reason": "different software environment; run that profile separately",
+      "scope": "source-test-not-installed-wheel-not-engine-c2"
+    },
+    {
+      "operator": "embedding",
+      "profile": "p800-kunlunxin",
+      "level": "op",
+      "source": "ops/embedding/test/op_level.py",
+      "sha256": "94afc71fcdc5d27696f2fdc32982a1803feeee9de49e77db4412415ad1a4cbd1",
+      "historical_evidence": {
+        "profile": "p800-kunlunxin",
+        "level": "C1",
+        "basis": "framework_level 基线/注入双跑，mini-decoder 消费 + 输出对拍"
+      },
+      "runnable": true,
+      "status": "not_selected",
+      "reason": "different software environment; run that profile separately",
+      "scope": "source-test-not-installed-wheel-not-engine-c2"
+    },
+    {
+      "operator": "embedding",
+      "profile": "p800-kunlunxin",
+      "level": "framework",
+      "source": "ops/embedding/test/framework_level.py",
+      "sha256": "e0696b3914bad31349c28a2274edb54fccd625a0888cb1accbbeac86a3c696fe",
+      "historical_evidence": {
+        "profile": "p800-kunlunxin",
+        "level": "C1",
+        "basis": "framework_level 基线/注入双跑，mini-decoder 消费 + 输出对拍"
+      },
+      "runnable": true,
+      "status": "not_selected",
+      "reason": "different software environment; run that profile separately",
+      "scope": "source-test-not-installed-wheel-not-engine-c2"
+    },
+    {
+      "operator": "embedding",
+      "profile": "p800-kunlunxin-gems5",
+      "level": "kernel",
+      "source": "ops/embedding/test/kernel_level.py",
+      "sha256": "11731c413a95b099e89e328647f6416ba4d4107607495d6a0ec004c69fdae292",
+      "historical_evidence": {
+        "profile": "p800-kunlunxin-gems5",
+        "level": "C2",
+        "basis": "真实 vLLM 双跑 2026-10-29（random-qwen3-tiny），输出逐位一致，embedding 命中 19",
+        "consumer": "vllm",
+        "report": "tests/framework_level/evidence/p800-kunlunxin-gems5-2026-10-29.json"
+      },
+      "runnable": true,
+      "status": "passed",
+      "reason": "source kernel assertions completed",
+      "scope": "source-test-not-installed-wheel-not-engine-c2",
+      "execution_log": "<workdir>/fix-work/verify/srcA/p800-kunlunxin-gems5-source-case-012.json",
+      "returncode": 0,
+      "metrics": {
+        "ok": true,
+        "forward_cases": 20,
+        "backward_cases": 6,
+        "max_err": 0.0,
+        "max_forward_err": 0.0,
+        "max_backward_err": 0.0,
+        "perf_ms_16k_d128": 0.0394,
+        "source_profile": "p800-kunlunxin",
+        "selected_environment": "p800-kunlunxin-gems5"
+      }
+    },
+    {
+      "operator": "embedding",
+      "profile": "p800-kunlunxin-gems5",
+      "level": "op",
+      "source": "ops/embedding/test/op_level.py",
+      "sha256": "94afc71fcdc5d27696f2fdc32982a1803feeee9de49e77db4412415ad1a4cbd1",
+      "historical_evidence": {
+        "profile": "p800-kunlunxin-gems5",
+        "level": "C2",
+        "basis": "真实 vLLM 双跑 2026-10-29（random-qwen3-tiny），输出逐位一致，embedding 命中 19",
+        "consumer": "vllm",
+        "report": "tests/framework_level/evidence/p800-kunlunxin-gems5-2026-10-29.json"
+      },
+      "runnable": true,
+      "status": "passed",
+      "reason": "source assertions and positive injection counter completed",
+      "scope": "source-test-not-installed-wheel-not-engine-c2",
+      "execution_log": "<workdir>/fix-work/verify/srcA/p800-kunlunxin-gems5-source-case-013.json",
+      "returncode": 0,
+      "metrics": {
+        "ok": true,
+        "intercepted": 5,
+        "bitwise_vs_direct": true,
+        "dense_grad_err": 0.0,
+        "scale_grad_err": 0.0,
+        "sparse_forward": true,
+        "sparse_backward_guard": true,
+        "source_profile": "p800-kunlunxin",
+        "selected_environment": "p800-kunlunxin-gems5"
+      }
+    },
+    {
+      "operator": "embedding",
+      "profile": "p800-kunlunxin-gems5",
+      "level": "framework",
+      "source": "ops/embedding/test/framework_level.py",
+      "sha256": "e0696b3914bad31349c28a2274edb54fccd625a0888cb1accbbeac86a3c696fe",
+      "historical_evidence": {
+        "profile": "p800-kunlunxin-gems5",
+        "level": "C2",
+        "basis": "真实 vLLM 双跑 2026-10-29（random-qwen3-tiny），输出逐位一致，embedding 命中 19",
+        "consumer": "vllm",
+        "report": "tests/framework_level/evidence/p800-kunlunxin-gems5-2026-10-29.json"
+      },
+      "runnable": true,
+      "status": "passed",
+      "reason": "source assertions and positive injection counter completed",
+      "scope": "source-test-not-installed-wheel-not-engine-c2",
+      "execution_log": "<workdir>/fix-work/verify/srcA/p800-kunlunxin-gems5-source-case-014.json",
+      "returncode": 0,
+      "metrics": {
+        "ok": true,
+        "intercepted": 8,
+        "logits_max_diff": 0.0,
+        "top1_rate": 1.0,
+        "greedy_seq_match": 1.0,
+        "embedding_grad_diff": 0.0,
+        "consumer": "nn.Embedding+TokenMLP",
+        "source_profile": "p800-kunlunxin",
+        "selected_environment": "p800-kunlunxin-gems5"
+      }
+    },
+    {
+      "operator": "type_as",
+      "profile": "p800-kunlunxin",
+      "level": "kernel",
+      "source": "ops/type_as/test/kernel_level.py",
+      "sha256": "9f18fbe0b4093b7f0572d2b2e7ba3ad9b33dc5921d558d79e055750662e16025",
+      "historical_evidence": {
+        "profile": "p800-kunlunxin",
+        "level": "C1",
+        "basis": "framework_level 基线/注入双跑，应用式前向消费 .type_as 并对拍"
+      },
+      "runnable": true,
+      "status": "not_selected",
+      "reason": "different software environment; run that profile separately",
+      "scope": "source-test-not-installed-wheel-not-engine-c2"
+    },
+    {
+      "operator": "type_as",
+      "profile": "p800-kunlunxin",
+      "level": "op",
+      "source": "ops/type_as/test/op_level.py",
+      "sha256": "b64f8fa307f5aa4510611bada670be0ff40cef73296e4a998191c5baaea14e6f",
+      "historical_evidence": {
+        "profile": "p800-kunlunxin",
+        "level": "C1",
+        "basis": "framework_level 基线/注入双跑，应用式前向消费 .type_as 并对拍"
+      },
+      "runnable": true,
+      "status": "not_selected",
+      "reason": "different software environment; run that profile separately",
+      "scope": "source-test-not-installed-wheel-not-engine-c2"
+    },
+    {
+      "operator": "type_as",
+      "profile": "p800-kunlunxin",
+      "level": "framework",
+      "source": "ops/type_as/test/framework_level.py",
+      "sha256": "ea994c232c227bcab9a7e7ac9fd0ee8b4e45fd85c6324660560dae7e8abf6754",
+      "historical_evidence": {
+        "profile": "p800-kunlunxin",
+        "level": "C1",
+        "basis": "framework_level 基线/注入双跑，应用式前向消费 .type_as 并对拍"
+      },
+      "runnable": true,
+      "status": "not_selected",
+      "reason": "different software environment; run that profile separately",
+      "scope": "source-test-not-installed-wheel-not-engine-c2"
+    },
+    {
+      "operator": "clone",
+      "profile": "p800-kunlunxin",
+      "level": "kernel",
+      "source": "ops/clone/test/kernel_level.py",
+      "sha256": "dd97cf14c6c89992b970628f85f4b60590deb2f88fdc9ba4db87bb1b9f4f176f",
+      "historical_evidence": {
+        "profile": "p800-kunlunxin",
+        "level": "C1",
+        "basis": "framework_level 基线/注入双跑，应用式前向消费 clone 并对拍"
+      },
+      "runnable": true,
+      "status": "not_selected",
+      "reason": "different software environment; run that profile separately",
+      "scope": "source-test-not-installed-wheel-not-engine-c2"
+    },
+    {
+      "operator": "clone",
+      "profile": "p800-kunlunxin",
+      "level": "op",
+      "source": "ops/clone/test/op_level.py",
+      "sha256": "6ba738313d1c23115c82c8f4fde2bf17a1cafbc3d2050b3656c32e4f87406c26",
+      "historical_evidence": {
+        "profile": "p800-kunlunxin",
+        "level": "C1",
+        "basis": "framework_level 基线/注入双跑，应用式前向消费 clone 并对拍"
+      },
+      "runnable": true,
+      "status": "not_selected",
+      "reason": "different software environment; run that profile separately",
+      "scope": "source-test-not-installed-wheel-not-engine-c2"
+    },
+    {
+      "operator": "clone",
+      "profile": "p800-kunlunxin",
+      "level": "framework",
+      "source": "ops/clone/test/framework_level.py",
+      "sha256": "1c8fa8b9762f71de65c0b942c6efebe485b3e0c3a9de452d8083ac65bae01303",
+      "historical_evidence": {
+        "profile": "p800-kunlunxin",
+        "level": "C1",
+        "basis": "framework_level 基线/注入双跑，应用式前向消费 clone 并对拍"
+      },
+      "runnable": true,
+      "status": "not_selected",
+      "reason": "different software environment; run that profile separately",
+      "scope": "source-test-not-installed-wheel-not-engine-c2"
+    },
+    {
+      "operator": "contiguous",
+      "profile": "p800-kunlunxin",
+      "level": "kernel",
+      "source": "ops/contiguous/test/kernel_level.py",
+      "sha256": "53339d13fd352df6e42c3fa2bc997bb47fbd578eb8314a45f41ce5f3a84dd524",
+      "historical_evidence": {
+        "profile": "p800-kunlunxin",
+        "level": "C2",
+        "basis": "P800 4.2 真实 vLLM 基线/注入双跑 2026-10-26，输出 token 逐位一致（框架级 README §P800）",
+        "consumer": "vllm",
+        "report": "tests/framework_level/README.md"
+      },
+      "runnable": true,
+      "status": "not_selected",
+      "reason": "different software environment; run that profile separately",
+      "scope": "source-test-not-installed-wheel-not-engine-c2"
+    },
+    {
+      "operator": "contiguous",
+      "profile": "p800-kunlunxin",
+      "level": "op",
+      "source": "ops/contiguous/test/op_level.py",
+      "sha256": "d6fad2309838b79f058d239d90e61eefb443c6662a8fb089a049885094915430",
+      "historical_evidence": {
+        "profile": "p800-kunlunxin",
+        "level": "C2",
+        "basis": "P800 4.2 真实 vLLM 基线/注入双跑 2026-10-26，输出 token 逐位一致（框架级 README §P800）",
+        "consumer": "vllm",
+        "report": "tests/framework_level/README.md"
+      },
+      "runnable": true,
+      "status": "not_selected",
+      "reason": "different software environment; run that profile separately",
+      "scope": "source-test-not-installed-wheel-not-engine-c2"
+    },
+    {
+      "operator": "contiguous",
+      "profile": "p800-kunlunxin",
+      "level": "framework",
+      "source": "ops/contiguous/test/framework_level.py",
+      "sha256": "f17ede59aa641000e9ef9dd4e2930066f5c05fd2b50f43af3198b80a9d99527d",
+      "historical_evidence": {
+        "profile": "p800-kunlunxin",
+        "level": "C2",
+        "basis": "P800 4.2 真实 vLLM 基线/注入双跑 2026-10-26，输出 token 逐位一致（框架级 README §P800）",
+        "consumer": "vllm",
+        "report": "tests/framework_level/README.md"
+      },
+      "runnable": true,
+      "status": "not_selected",
+      "reason": "different software environment; run that profile separately",
+      "scope": "source-test-not-installed-wheel-not-engine-c2"
+    },
+    {
+      "operator": "copy_",
+      "profile": "p800-kunlunxin",
+      "level": "kernel",
+      "source": "ops/copy_/test/kernel_level.py",
+      "sha256": "f7df4f2a670ea691dbc67db8e4611d5dfcd6035ccbd121d1fbc692f0e397e1eb",
+      "historical_evidence": {
+        "profile": "p800-kunlunxin",
+        "level": "C1",
+        "basis": "framework_level 基线/注入双跑，应用式前向消费 copy_ 并对拍"
+      },
+      "runnable": true,
+      "status": "not_selected",
+      "reason": "different software environment; run that profile separately",
+      "scope": "source-test-not-installed-wheel-not-engine-c2"
+    },
+    {
+      "operator": "copy_",
+      "profile": "p800-kunlunxin",
+      "level": "op",
+      "source": "ops/copy_/test/op_level.py",
+      "sha256": "097d3376701416216e08d990df4b1b1e463acceba70abb6bc04ab3faa594c857",
+      "historical_evidence": {
+        "profile": "p800-kunlunxin",
+        "level": "C1",
+        "basis": "framework_level 基线/注入双跑，应用式前向消费 copy_ 并对拍"
+      },
+      "runnable": true,
+      "status": "not_selected",
+      "reason": "different software environment; run that profile separately",
+      "scope": "source-test-not-installed-wheel-not-engine-c2"
+    },
+    {
+      "operator": "copy_",
+      "profile": "p800-kunlunxin",
+      "level": "framework",
+      "source": "ops/copy_/test/framework_level.py",
+      "sha256": "48ee292bebced9a6e4c078dc013759f02463b64a2545592534b11b520978665f",
+      "historical_evidence": {
+        "profile": "p800-kunlunxin",
+        "level": "C1",
+        "basis": "framework_level 基线/注入双跑，应用式前向消费 copy_ 并对拍"
+      },
+      "runnable": true,
+      "status": "not_selected",
+      "reason": "different software environment; run that profile separately",
+      "scope": "source-test-not-installed-wheel-not-engine-c2"
+    },
+    {
+      "operator": "dropout",
+      "profile": "p800-kunlunxin",
+      "level": "kernel",
+      "source": "ops/dropout/test/kernel_level.py",
+      "sha256": "552412b05892b2c90d8d0130be984d4b6a85f2a0ac1c2adcb28714bb3f33f689",
+      "historical_evidence": {
+        "profile": "p800-kunlunxin",
+        "level": "C1",
+        "basis": "framework_level 基线/注入双跑，应用式前向消费 dropout 并对拍"
+      },
+      "runnable": true,
+      "status": "not_selected",
+      "reason": "different software environment; run that profile separately",
+      "scope": "source-test-not-installed-wheel-not-engine-c2"
+    },
+    {
+      "operator": "dropout",
+      "profile": "p800-kunlunxin",
+      "level": "op",
+      "source": "ops/dropout/test/op_level.py",
+      "sha256": "008f03b86cefc55888a283284eca36c0d30d2b07bb115b158680594bb9c99f6a",
+      "historical_evidence": {
+        "profile": "p800-kunlunxin",
+        "level": "C1",
+        "basis": "framework_level 基线/注入双跑，应用式前向消费 dropout 并对拍"
+      },
+      "runnable": true,
+      "status": "not_selected",
+      "reason": "different software environment; run that profile separately",
+      "scope": "source-test-not-installed-wheel-not-engine-c2"
+    },
+    {
+      "operator": "dropout",
+      "profile": "p800-kunlunxin",
+      "level": "framework",
+      "source": "ops/dropout/test/framework_level.py",
+      "sha256": "72b680a6bb2ec79bcdc7a45c5261286f111b4ddd08c2e11d137a21993deb9235",
+      "historical_evidence": {
+        "profile": "p800-kunlunxin",
+        "level": "C1",
+        "basis": "framework_level 基线/注入双跑，应用式前向消费 dropout 并对拍"
+      },
+      "runnable": true,
+      "status": "not_selected",
+      "reason": "different software environment; run that profile separately",
+      "scope": "source-test-not-installed-wheel-not-engine-c2"
+    },
+    {
+      "operator": "detach",
+      "profile": "p800-kunlunxin",
+      "level": "kernel",
+      "source": "ops/detach/test/kernel_level.py",
+      "sha256": "158eb6697ba30edf82673332a1452c7562d32afa40247fd1d9bb9a11c9319a0f",
+      "historical_evidence": {
+        "profile": "p800-kunlunxin",
+        "level": "C1",
+        "basis": "framework_level 基线/注入双跑，应用式前向消费 detach 并对拍"
+      },
+      "runnable": true,
+      "status": "not_selected",
+      "reason": "different software environment; run that profile separately",
+      "scope": "source-test-not-installed-wheel-not-engine-c2"
+    },
+    {
+      "operator": "detach",
+      "profile": "p800-kunlunxin",
+      "level": "op",
+      "source": "ops/detach/test/op_level.py",
+      "sha256": "f92f68ffa2feab7eedc5b84c66b8f65ed07e7a417780113b14ca2f4779919ddf",
+      "historical_evidence": {
+        "profile": "p800-kunlunxin",
+        "level": "C1",
+        "basis": "framework_level 基线/注入双跑，应用式前向消费 detach 并对拍"
+      },
+      "runnable": true,
+      "status": "not_selected",
+      "reason": "different software environment; run that profile separately",
+      "scope": "source-test-not-installed-wheel-not-engine-c2"
+    },
+    {
+      "operator": "detach",
+      "profile": "p800-kunlunxin",
+      "level": "framework",
+      "source": "ops/detach/test/framework_level.py",
+      "sha256": "707846e0ea2b34539b4bc43310061fccc753389920d7c1d14e2f8e4fdbacbb17",
+      "historical_evidence": {
+        "profile": "p800-kunlunxin",
+        "level": "C1",
+        "basis": "framework_level 基线/注入双跑，应用式前向消费 detach 并对拍"
+      },
+      "runnable": true,
+      "status": "not_selected",
+      "reason": "different software environment; run that profile separately",
+      "scope": "source-test-not-installed-wheel-not-engine-c2"
+    },
+    {
+      "operator": "detach_",
+      "profile": "p800-kunlunxin",
+      "level": "kernel",
+      "source": "ops/detach_/test/kernel_level.py",
+      "sha256": "c6efbcbe473e235e1f0f1ae065b50a7f3bc6f758fe03755dd8e11226f23f571e",
+      "historical_evidence": {
+        "profile": "p800-kunlunxin",
+        "level": "C0",
+        "basis": "仅契约/直调范围——framework 脚本只跑原生 torch 前向，未消费仓库目标实现、无基线/实现对拍（output_match 固定返回），按 docs/testing.md 停在 C0"
+      },
+      "runnable": true,
+      "status": "not_selected",
+      "reason": "different software environment; run that profile separately",
+      "scope": "source-test-not-installed-wheel-not-engine-c2"
+    },
+    {
+      "operator": "detach_",
+      "profile": "p800-kunlunxin",
+      "level": "op",
+      "source": "ops/detach_/test/op_level.py",
+      "sha256": "53ab2f92f6b4f4d907883657239ef2df2d42b87685c8225769823d249e792080",
+      "historical_evidence": {
+        "profile": "p800-kunlunxin",
+        "level": "C0",
+        "basis": "仅契约/直调范围——framework 脚本只跑原生 torch 前向，未消费仓库目标实现、无基线/实现对拍（output_match 固定返回），按 docs/testing.md 停在 C0"
+      },
+      "runnable": true,
+      "status": "not_selected",
+      "reason": "different software environment; run that profile separately",
+      "scope": "source-test-not-installed-wheel-not-engine-c2"
+    },
+    {
+      "operator": "detach_",
+      "profile": "p800-kunlunxin",
+      "level": "framework",
+      "source": "ops/detach_/test/framework_level.py",
+      "sha256": "e5c16a43ae3fd9890c436eec5e075e125b302156665ab342e607f48abad0a95a",
+      "historical_evidence": {
+        "profile": "p800-kunlunxin",
+        "level": "C0",
+        "basis": "仅契约/直调范围——framework 脚本只跑原生 torch 前向，未消费仓库目标实现、无基线/实现对拍（output_match 固定返回），按 docs/testing.md 停在 C0"
+      },
+      "runnable": true,
+      "status": "not_selected",
+      "reason": "different software environment; run that profile separately",
+      "scope": "source-test-not-installed-wheel-not-engine-c2"
+    },
+    {
+      "operator": "empty_like",
+      "profile": "p800-kunlunxin",
+      "level": "kernel",
+      "source": "ops/empty_like/test/kernel_level.py",
+      "sha256": "e898a6403329ed8a578e14a86ed893e0aed2f51502eb98bc5178d61a7cdf671b",
+      "historical_evidence": {
+        "profile": "p800-kunlunxin",
+        "level": "C2",
+        "basis": "P800 4.2 真实 vLLM 基线/注入双跑 2026-10-26，输出 token 逐位一致（框架级 README §P800）",
+        "consumer": "vllm",
+        "report": "tests/framework_level/README.md"
+      },
+      "runnable": true,
+      "status": "not_selected",
+      "reason": "different software environment; run that profile separately",
+      "scope": "source-test-not-installed-wheel-not-engine-c2"
+    },
+    {
+      "operator": "empty_like",
+      "profile": "p800-kunlunxin",
+      "level": "op",
+      "source": "ops/empty_like/test/op_level.py",
+      "sha256": "4d8f44781df9082ff664a2e5b015f35d5a0392e1b462e4f36ce60066548a7a0d",
+      "historical_evidence": {
+        "profile": "p800-kunlunxin",
+        "level": "C2",
+        "basis": "P800 4.2 真实 vLLM 基线/注入双跑 2026-10-26，输出 token 逐位一致（框架级 README §P800）",
+        "consumer": "vllm",
+        "report": "tests/framework_level/README.md"
+      },
+      "runnable": true,
+      "status": "not_selected",
+      "reason": "different software environment; run that profile separately",
+      "scope": "source-test-not-installed-wheel-not-engine-c2"
+    },
+    {
+      "operator": "empty_like",
+      "profile": "p800-kunlunxin",
+      "level": "framework",
+      "source": "ops/empty_like/test/framework_level.py",
+      "sha256": "33013de1d8252bb18b1f629def151def1d6afc86b725c7c9d485f97d29e160ec",
+      "historical_evidence": {
+        "profile": "p800-kunlunxin",
+        "level": "C2",
+        "basis": "P800 4.2 真实 vLLM 基线/注入双跑 2026-10-26，输出 token 逐位一致（框架级 README §P800）",
+        "consumer": "vllm",
+        "report": "tests/framework_level/README.md"
+      },
+      "runnable": true,
+      "status": "not_selected",
+      "reason": "different software environment; run that profile separately",
+      "scope": "source-test-not-installed-wheel-not-engine-c2"
+    },
+    {
+      "operator": "empty",
+      "profile": "p800-kunlunxin",
+      "level": "kernel",
+      "source": "ops/empty/test/kernel_level.py",
+      "sha256": "2f16f95b33e6e2df6cc750da64ad5a5dc974787569228dcb01322ba58f820e37",
+      "historical_evidence": {
+        "profile": "p800-kunlunxin",
+        "level": "C0",
+        "basis": "仅契约/直调范围——framework 脚本只跑原生 torch 前向，未消费仓库目标实现、无基线/实现对拍（output_match 固定返回），按 docs/testing.md 停在 C0"
+      },
+      "runnable": true,
+      "status": "not_selected",
+      "reason": "different software environment; run that profile separately",
+      "scope": "source-test-not-installed-wheel-not-engine-c2"
+    },
+    {
+      "operator": "empty",
+      "profile": "p800-kunlunxin",
+      "level": "op",
+      "source": "ops/empty/test/op_level.py",
+      "sha256": "0f0c26a314529bbb807b0e6779d431944072bcf2a00a033889a16111ac3dc3fa",
+      "historical_evidence": {
+        "profile": "p800-kunlunxin",
+        "level": "C0",
+        "basis": "仅契约/直调范围——framework 脚本只跑原生 torch 前向，未消费仓库目标实现、无基线/实现对拍（output_match 固定返回），按 docs/testing.md 停在 C0"
+      },
+      "runnable": true,
+      "status": "not_selected",
+      "reason": "different software environment; run that profile separately",
+      "scope": "source-test-not-installed-wheel-not-engine-c2"
+    },
+    {
+      "operator": "empty",
+      "profile": "p800-kunlunxin",
+      "level": "framework",
+      "source": "ops/empty/test/framework_level.py",
+      "sha256": "400ca0fe8914620dc8e2598fcb77048e99a2f83ddd540005d28d115d887c2ac6",
+      "historical_evidence": {
+        "profile": "p800-kunlunxin",
+        "level": "C0",
+        "basis": "仅契约/直调范围——framework 脚本只跑原生 torch 前向，未消费仓库目标实现、无基线/实现对拍（output_match 固定返回），按 docs/testing.md 停在 C0"
+      },
+      "runnable": true,
+      "status": "not_selected",
+      "reason": "different software environment; run that profile separately",
+      "scope": "source-test-not-installed-wheel-not-engine-c2"
+    },
+    {
+      "operator": "empty_strided",
+      "profile": "p800-kunlunxin",
+      "level": "kernel",
+      "source": "ops/empty_strided/test/kernel_level.py",
+      "sha256": "36987ef176f4ae24fc4d5d4c87c879c0ba2a56ed9d1011311a324dc0f97a6cac",
+      "historical_evidence": {
+        "profile": "p800-kunlunxin",
+        "level": "C2",
+        "basis": "P800 4.2 真实 vLLM 基线/注入双跑 2026-10-26，输出 token 逐位一致（框架级 README §P800）",
+        "consumer": "vllm",
+        "report": "tests/framework_level/README.md"
+      },
+      "runnable": true,
+      "status": "not_selected",
+      "reason": "different software environment; run that profile separately",
+      "scope": "source-test-not-installed-wheel-not-engine-c2"
+    },
+    {
+      "operator": "empty_strided",
+      "profile": "p800-kunlunxin",
+      "level": "op",
+      "source": "ops/empty_strided/test/op_level.py",
+      "sha256": "77b35ac9017487431a152e0c6aa50a2f27b99a3314c8a6eae349988a7cf9cdbf",
+      "historical_evidence": {
+        "profile": "p800-kunlunxin",
+        "level": "C2",
+        "basis": "P800 4.2 真实 vLLM 基线/注入双跑 2026-10-26，输出 token 逐位一致（框架级 README §P800）",
+        "consumer": "vllm",
+        "report": "tests/framework_level/README.md"
+      },
+      "runnable": true,
+      "status": "not_selected",
+      "reason": "different software environment; run that profile separately",
+      "scope": "source-test-not-installed-wheel-not-engine-c2"
+    },
+    {
+      "operator": "empty_strided",
+      "profile": "p800-kunlunxin",
+      "level": "framework",
+      "source": "ops/empty_strided/test/framework_level.py",
+      "sha256": "58a7c334dae4d039ef922857fb53ecdf185f936bd98ae5c034e51f9745b32d4e",
+      "historical_evidence": {
+        "profile": "p800-kunlunxin",
+        "level": "C2",
+        "basis": "P800 4.2 真实 vLLM 基线/注入双跑 2026-10-26，输出 token 逐位一致（框架级 README §P800）",
+        "consumer": "vllm",
+        "report": "tests/framework_level/README.md"
+      },
+      "runnable": true,
+      "status": "not_selected",
+      "reason": "different software environment; run that profile separately",
+      "scope": "source-test-not-installed-wheel-not-engine-c2"
+    },
+    {
+      "operator": "result_type",
+      "profile": "p800-kunlunxin",
+      "level": "kernel",
+      "source": "ops/result_type/test/kernel_level.py",
+      "sha256": "35a32ae3e3fd984cbf05fc8f1ed2df65a12a405d77d7bb2962c1c18aff768fd1",
+      "historical_evidence": {
+        "profile": "p800-kunlunxin",
+        "level": "C0",
+        "basis": "仅契约/直调范围——framework 脚本只跑原生 torch 前向，未消费仓库目标实现、无基线/实现对拍（output_match 固定返回），按 docs/testing.md 停在 C0"
+      },
+      "runnable": true,
+      "status": "not_selected",
+      "reason": "different software environment; run that profile separately",
+      "scope": "source-test-not-installed-wheel-not-engine-c2"
+    },
+    {
+      "operator": "result_type",
+      "profile": "p800-kunlunxin",
+      "level": "op",
+      "source": "ops/result_type/test/op_level.py",
+      "sha256": "6e7ef60753f8c2df440b41d27e15377641b042f213dbdf0be1a70a728fc6ced8",
+      "historical_evidence": {
+        "profile": "p800-kunlunxin",
+        "level": "C0",
+        "basis": "仅契约/直调范围——framework 脚本只跑原生 torch 前向，未消费仓库目标实现、无基线/实现对拍（output_match 固定返回），按 docs/testing.md 停在 C0"
+      },
+      "runnable": true,
+      "status": "not_selected",
+      "reason": "different software environment; run that profile separately",
+      "scope": "source-test-not-installed-wheel-not-engine-c2"
+    },
+    {
+      "operator": "result_type",
+      "profile": "p800-kunlunxin",
+      "level": "framework",
+      "source": "ops/result_type/test/framework_level.py",
+      "sha256": "f72b5b48bd0bb267b95b93d8062928fbbe1d1d58f608e22c9238f64407312236",
+      "historical_evidence": {
+        "profile": "p800-kunlunxin",
+        "level": "C0",
+        "basis": "仅契约/直调范围——framework 脚本只跑原生 torch 前向，未消费仓库目标实现、无基线/实现对拍（output_match 固定返回），按 docs/testing.md 停在 C0"
+      },
+      "runnable": true,
+      "status": "not_selected",
+      "reason": "different software environment; run that profile separately",
+      "scope": "source-test-not-installed-wheel-not-engine-c2"
+    },
+    {
+      "operator": "item",
+      "profile": "p800-kunlunxin",
+      "level": "kernel",
+      "source": "ops/item/test/kernel_level.py",
+      "sha256": "2f7f7e12e883b9c178ae13c9d3f6efd1ac4a3c7459621060d030abac148300f0",
+      "historical_evidence": {
+        "profile": "p800-kunlunxin",
+        "level": "C1",
+        "basis": "framework_level 基线/注入双跑，应用式前向消费 item 并对拍"
+      },
+      "runnable": true,
+      "status": "not_selected",
+      "reason": "different software environment; run that profile separately",
+      "scope": "source-test-not-installed-wheel-not-engine-c2"
+    },
+    {
+      "operator": "item",
+      "profile": "p800-kunlunxin",
+      "level": "op",
+      "source": "ops/item/test/op_level.py",
+      "sha256": "1a19584319eaee97d55e3b109c8b75f3807e93eec7b1ac245e527e3d9fd0d58f",
+      "historical_evidence": {
+        "profile": "p800-kunlunxin",
+        "level": "C1",
+        "basis": "framework_level 基线/注入双跑，应用式前向消费 item 并对拍"
+      },
+      "runnable": true,
+      "status": "not_selected",
+      "reason": "different software environment; run that profile separately",
+      "scope": "source-test-not-installed-wheel-not-engine-c2"
+    },
+    {
+      "operator": "item",
+      "profile": "p800-kunlunxin",
+      "level": "framework",
+      "source": "ops/item/test/framework_level.py",
+      "sha256": "39f0f3f8f7cae1a9d380f33f5ea3bb7805f928ea9417b3df4dac7e78d2885f78",
+      "historical_evidence": {
+        "profile": "p800-kunlunxin",
+        "level": "C1",
+        "basis": "framework_level 基线/注入双跑，应用式前向消费 item 并对拍"
+      },
+      "runnable": true,
+      "status": "not_selected",
+      "reason": "different software environment; run that profile separately",
+      "scope": "source-test-not-installed-wheel-not-engine-c2"
+    },
+    {
+      "operator": "_local_scalar_dense",
+      "profile": "p800-kunlunxin",
+      "level": "kernel",
+      "source": "ops/_local_scalar_dense/test/kernel_level.py",
+      "sha256": "807657715e8f57109dd8ff6f77284025849b944c49ef23f7952b53f7946afffb",
+      "historical_evidence": {
+        "profile": "p800-kunlunxin",
+        "level": "C1",
+        "basis": "framework_level 基线/注入双跑，应用式前向消费 _local_scalar_dense 并对拍"
+      },
+      "runnable": true,
+      "status": "not_selected",
+      "reason": "different software environment; run that profile separately",
+      "scope": "source-test-not-installed-wheel-not-engine-c2"
+    },
+    {
+      "operator": "_local_scalar_dense",
+      "profile": "p800-kunlunxin",
+      "level": "op",
+      "source": "ops/_local_scalar_dense/test/op_level.py",
+      "sha256": "12a1e380660763e73d3859c7613abf48ddd8de59ea31a986e18754de241f2aeb",
+      "historical_evidence": {
+        "profile": "p800-kunlunxin",
+        "level": "C1",
+        "basis": "framework_level 基线/注入双跑，应用式前向消费 _local_scalar_dense 并对拍"
+      },
+      "runnable": true,
+      "status": "not_selected",
+      "reason": "different software environment; run that profile separately",
+      "scope": "source-test-not-installed-wheel-not-engine-c2"
+    },
+    {
+      "operator": "_local_scalar_dense",
+      "profile": "p800-kunlunxin",
+      "level": "framework",
+      "source": "ops/_local_scalar_dense/test/framework_level.py",
+      "sha256": "a755ec02d9a1c1ab0d5a4b44699f9cccbea70ab4c959e5d3e733b589d7031d09",
+      "historical_evidence": {
+        "profile": "p800-kunlunxin",
+        "level": "C1",
+        "basis": "framework_level 基线/注入双跑，应用式前向消费 _local_scalar_dense 并对拍"
+      },
+      "runnable": true,
+      "status": "not_selected",
+      "reason": "different software environment; run that profile separately",
+      "scope": "source-test-not-installed-wheel-not-engine-c2"
+    },
+    {
+      "operator": "linear",
+      "profile": "p800-kunlunxin-gems5",
+      "level": "kernel",
+      "source": "ops/linear/test/kernel_level.py",
+      "sha256": "39116a9c7fb19ae532724a71b9d0ab0a62cd2204b0e4d7afcf21af9924a0c4de",
+      "historical_evidence": {
+        "profile": "p800-kunlunxin-gems5",
+        "level": "C1",
+        "status": "PASS",
+        "basis": "PR #68 已验收的 P800 六入口小模型样例。历史脚本 profile p800-kunlunxin 对应 FlagGems 5.0.0 环境。安装候选另在 #88 验证。",
+        "report": "ops/linear/reports/example_p800-kunlunxin.log",
+        "review_url": "https://github.com/FLAG-OP/FlagOS-OP/pull/68"
+      },
+      "runnable": true,
+      "status": "passed",
+      "reason": "source kernel assertions completed",
+      "scope": "source-test-not-installed-wheel-not-engine-c2",
+      "execution_log": "<workdir>/fix-work/verify/srcA/p800-kunlunxin-gems5-source-case-054.json",
+      "returncode": 0,
+      "metrics": {
+        "ok": true,
+        "max_rel_err": 0.007812,
+        "sentinel": "deterministic+sensitive",
+        "latency_ms": 0.5401,
+        "native_latency_ms": 0.4059,
+        "TFLOPS": 254.48,
+        "source_profile": "p800-kunlunxin",
+        "selected_environment": "p800-kunlunxin-gems5"
+      }
+    },
+    {
+      "operator": "linear",
+      "profile": "p800-kunlunxin-gems5",
+      "level": "op",
+      "source": "ops/linear/test/op_level.py",
+      "sha256": "f6cfdf14e2f836399889fb27bc3e44f10f193924dad128163bc7350ad34c66f2",
+      "historical_evidence": {
+        "profile": "p800-kunlunxin-gems5",
+        "level": "C1",
+        "status": "PASS",
+        "basis": "PR #68 已验收的 P800 六入口小模型样例。历史脚本 profile p800-kunlunxin 对应 FlagGems 5.0.0 环境。安装候选另在 #88 验证。",
+        "report": "ops/linear/reports/example_p800-kunlunxin.log",
+        "review_url": "https://github.com/FLAG-OP/FlagOS-OP/pull/68"
+      },
+      "runnable": true,
+      "status": "passed",
+      "reason": "source assertions and positive injection counter completed",
+      "scope": "source-test-not-installed-wheel-not-engine-c2",
+      "execution_log": "<workdir>/fix-work/verify/srcA/p800-kunlunxin-gems5-source-case-055.json",
+      "returncode": 0,
+      "metrics": {
+        "ok": true,
+        "registered": "aten::linear@AutogradCUDA",
+        "intercepted_calls": 6,
+        "flinear_note": "F.linear 0 命中（torch_xmlir 替换 → hydrax, routing boundary）",
+        "inference_mode_note": "inference_mode 命中 0（known-issues #19.3 边界）",
+        "source_profile": "p800-kunlunxin",
+        "selected_environment": "p800-kunlunxin-gems5"
+      }
+    },
+    {
+      "operator": "linear",
+      "profile": "p800-kunlunxin-gems5",
+      "level": "framework",
+      "source": "ops/linear/test/framework_level.py",
+      "sha256": "96003df65935a4c52c0361e9af5b89f8cb8b01bb4fe9033bae82b289ee7f2237",
+      "historical_evidence": {
+        "profile": "p800-kunlunxin-gems5",
+        "level": "C1",
+        "status": "PASS",
+        "basis": "PR #68 已验收的 P800 六入口小模型样例。历史脚本 profile p800-kunlunxin 对应 FlagGems 5.0.0 环境。安装候选另在 #88 验证。",
+        "report": "ops/linear/reports/example_p800-kunlunxin.log",
+        "review_url": "https://github.com/FLAG-OP/FlagOS-OP/pull/68"
+      },
+      "runnable": true,
+      "status": "passed",
+      "reason": "source assertions and positive injection counter completed",
+      "scope": "source-test-not-installed-wheel-not-engine-c2",
+      "execution_log": "<workdir>/fix-work/verify/srcA/p800-kunlunxin-gems5-source-case-056.json",
+      "returncode": 0,
+      "metrics": {
+        "ok": true,
+        "consumer": "mini FFN (Linear+GELU+Linear, bf16)",
+        "logits_diff": 0.0,
+        "top1_match": true,
+        "greedy_match": true,
+        "grad_max_diff": 0.0,
+        "linear_calls": 8,
+        "source_profile": "p800-kunlunxin",
+        "selected_environment": "p800-kunlunxin-gems5"
+      }
+    },
+    {
+      "operator": "layer_norm",
+      "profile": "p800-kunlunxin-gems5",
+      "level": "kernel",
+      "source": "ops/layer_norm/test/kernel_level.py",
+      "sha256": "f5ecc6fba43dfdc30bbd85494c97557ac973927e4e717472770531362d4c27ce",
+      "historical_evidence": {
+        "profile": "p800-kunlunxin-gems5",
+        "level": "C1",
+        "status": "PASS",
+        "basis": "PR #68 已验收的 P800 六入口小模型样例。历史脚本 profile p800-kunlunxin 对应 FlagGems 5.0.0 环境。安装候选另在 #88 验证。",
+        "report": "ops/layer_norm/reports/example_p800-kunlunxin.log",
+        "review_url": "https://github.com/FLAG-OP/FlagOS-OP/pull/68"
+      },
+      "runnable": true,
+      "status": "failed",
+      "reason": "Traceback (most recent call last):\n  File \"<workdir>/fix-work/srcA/scripts/check_platform_source.py\", line 283, in main\n    data = {\"result\": worker(json.loads(args.worker))}\n  File \"<workdir>/fix-work/srcA/scripts/check_platform_source.py\", line 186, in worker\n    result = module.run(selected)\n  File \"<sandbox>/source/ops/layer_norm/test/kernel_level.py\", line 96, in run\n    layer_norm_ppu(bad_x, (2,), None, None, 1e-5)\n  File \"<sandbox>/source/ops/layer_norm/kernel/p800_kunlunxin.py\", line 87, in layer_norm\n    return torch.ops.aten.layer_norm.default.redispatch(\n  File \"<conda-env>/lib/python3.10/site-packages/torch/_ops.py\", line 848, in redispatch\n    return self._handle.redispatch_boxed(keyset, *args, **kwargs)  # type: ignore[return-value]\nValueError: [INVALID PARAMETER]: error code= 1(at <xmlir-build>/python/torch_xmlir/csrc/aten_capture/eager_customized/layer_norm.cpp:102)\n",
+      "scope": "source-test-not-installed-wheel-not-engine-c2",
+      "execution_log": "<workdir>/fix-work/verify/srcA/p800-kunlunxin-gems5-source-case-057.json",
+      "returncode": 1,
+      "metrics": null
+    },
+    {
+      "operator": "layer_norm",
+      "profile": "p800-kunlunxin-gems5",
+      "level": "op",
+      "source": "ops/layer_norm/test/op_level.py",
+      "sha256": "f48aafebcffa781d9d39ae1f8f56e7c69f6a66e208b05e353b33dbbfdd0ffd2b",
+      "historical_evidence": {
+        "profile": "p800-kunlunxin-gems5",
+        "level": "C1",
+        "status": "PASS",
+        "basis": "PR #68 已验收的 P800 六入口小模型样例。历史脚本 profile p800-kunlunxin 对应 FlagGems 5.0.0 环境。安装候选另在 #88 验证。",
+        "report": "ops/layer_norm/reports/example_p800-kunlunxin.log",
+        "review_url": "https://github.com/FLAG-OP/FlagOS-OP/pull/68"
+      },
+      "runnable": true,
+      "status": "passed",
+      "reason": "source assertions and positive injection counter completed",
+      "scope": "source-test-not-installed-wheel-not-engine-c2",
+      "execution_log": "<workdir>/fix-work/verify/srcA/p800-kunlunxin-gems5-source-case-058.json",
+      "returncode": 0,
+      "metrics": {
+        "ok": true,
+        "registered": "aten::layer_norm@AutogradCUDA",
+        "intercepted_calls": 7,
+        "inference_mode_note": "inference_mode 命中 0（known-issues #19.3 边界）",
+        "source_profile": "p800-kunlunxin",
+        "selected_environment": "p800-kunlunxin-gems5"
+      }
+    },
+    {
+      "operator": "layer_norm",
+      "profile": "p800-kunlunxin-gems5",
+      "level": "framework",
+      "source": "ops/layer_norm/test/framework_level.py",
+      "sha256": "a4b659cfcfeae3a5937fdc345c5f7b7896af806ccf217027a108839672796bdc",
+      "historical_evidence": {
+        "profile": "p800-kunlunxin-gems5",
+        "level": "C1",
+        "status": "PASS",
+        "basis": "PR #68 已验收的 P800 六入口小模型样例。历史脚本 profile p800-kunlunxin 对应 FlagGems 5.0.0 环境。安装候选另在 #88 验证。",
+        "report": "ops/layer_norm/reports/example_p800-kunlunxin.log",
+        "review_url": "https://github.com/FLAG-OP/FlagOS-OP/pull/68"
+      },
+      "runnable": true,
+      "status": "passed",
+      "reason": "source assertions and positive injection counter completed",
+      "scope": "source-test-not-installed-wheel-not-engine-c2",
+      "execution_log": "<workdir>/fix-work/verify/srcA/p800-kunlunxin-gems5-source-case-059.json",
+      "returncode": 0,
+      "metrics": {
+        "ok": true,
+        "consumer": "pre-LN block (bf16, 6-step autoreg)",
+        "logits_diff": 0.0,
+        "continuation_match": true,
+        "grad_max_diff": 0.0,
+        "layer_norm_calls": 8,
+        "source_profile": "p800-kunlunxin",
+        "selected_environment": "p800-kunlunxin-gems5"
+      }
+    },
+    {
+      "operator": "native_layer_norm",
+      "profile": "p800-kunlunxin-gems5",
+      "level": "kernel",
+      "source": "ops/native_layer_norm/test/kernel_level.py",
+      "sha256": "9f1d4e9a8ddf684c5d2028ffaf8249864e47f4bfe8484f3095092991840ece3f",
+      "historical_evidence": {
+        "profile": "p800-kunlunxin-gems5",
+        "level": "C1",
+        "status": "PASS",
+        "basis": "PR #68 已验收的 P800 六入口小模型样例。历史脚本 profile p800-kunlunxin 对应 FlagGems 5.0.0 环境。安装候选另在 #88 验证。",
+        "report": "ops/native_layer_norm/reports/example_p800-kunlunxin.log",
+        "review_url": "https://github.com/FLAG-OP/FlagOS-OP/pull/68"
+      },
+      "runnable": true,
+      "status": "failed",
+      "reason": "Traceback (most recent call last):\n  File \"<workdir>/fix-work/srcA/scripts/check_platform_source.py\", line 283, in main\n    data = {\"result\": worker(json.loads(args.worker))}\n  File \"<workdir>/fix-work/srcA/scripts/check_platform_source.py\", line 186, in worker\n    result = module.run(selected)\n  File \"<sandbox>/source/ops/native_layer_norm/test/kernel_level.py\", line 115, in run\n    native_layer_norm_ppu(bad_x, (2,), None, None, 1e-5)\n  File \"<sandbox>/source/ops/native_layer_norm/kernel/p800_kunlunxin.py\", line 85, in native_layer_norm\n    return torch.ops.aten.native_layer_norm.default.redispatch(\n  File \"<conda-env>/lib/python3.10/site-packages/torch/_ops.py\", line 848, in redispatch\n    return self._handle.redispatch_boxed(keyset, *args, **kwargs)  # type: ignore[return-value]\nValueError: [INVALID PARAMETER]: error code= 1(at <xmlir-build>/python/torch_xmlir/csrc/aten_capture/eager_customized/layer_norm.cpp:102)\n",
+      "scope": "source-test-not-installed-wheel-not-engine-c2",
+      "execution_log": "<workdir>/fix-work/verify/srcA/p800-kunlunxin-gems5-source-case-060.json",
+      "returncode": 1,
+      "metrics": null
+    },
+    {
+      "operator": "native_layer_norm",
+      "profile": "p800-kunlunxin-gems5",
+      "level": "op",
+      "source": "ops/native_layer_norm/test/op_level.py",
+      "sha256": "f3e501640b3b4439f5b0b6be71a182e470cf28383cff735db73cdd2c0d097799",
+      "historical_evidence": {
+        "profile": "p800-kunlunxin-gems5",
+        "level": "C1",
+        "status": "PASS",
+        "basis": "PR #68 已验收的 P800 六入口小模型样例。历史脚本 profile p800-kunlunxin 对应 FlagGems 5.0.0 环境。安装候选另在 #88 验证。",
+        "report": "ops/native_layer_norm/reports/example_p800-kunlunxin.log",
+        "review_url": "https://github.com/FLAG-OP/FlagOS-OP/pull/68"
+      },
+      "runnable": true,
+      "status": "passed",
+      "reason": "source assertions and positive injection counter completed",
+      "scope": "source-test-not-installed-wheel-not-engine-c2",
+      "execution_log": "<workdir>/fix-work/verify/srcA/p800-kunlunxin-gems5-source-case-061.json",
+      "returncode": 0,
+      "metrics": {
+        "ok": true,
+        "registered": "aten::native_layer_norm@AutogradCUDA",
+        "intercepted_calls": 4,
+        "public_layer_norm_hits": 1,
+        "inference_mode_note": "inference_mode 命中 0（known-issues #19.3 边界）",
+        "source_profile": "p800-kunlunxin",
+        "selected_environment": "p800-kunlunxin-gems5"
+      }
+    },
+    {
+      "operator": "native_layer_norm",
+      "profile": "p800-kunlunxin-gems5",
+      "level": "framework",
+      "source": "ops/native_layer_norm/test/framework_level.py",
+      "sha256": "89a7c54b4e7e2078b9321a0970d368f57b97635c7c6c198ae313c8613770c77e",
+      "historical_evidence": {
+        "profile": "p800-kunlunxin-gems5",
+        "level": "C1",
+        "status": "PASS",
+        "basis": "PR #68 已验收的 P800 六入口小模型样例。历史脚本 profile p800-kunlunxin 对应 FlagGems 5.0.0 环境。安装候选另在 #88 验证。",
+        "report": "ops/native_layer_norm/reports/example_p800-kunlunxin.log",
+        "review_url": "https://github.com/FLAG-OP/FlagOS-OP/pull/68"
+      },
+      "runnable": true,
+      "status": "passed",
+      "reason": "source assertions and positive injection counter completed",
+      "scope": "source-test-not-installed-wheel-not-engine-c2",
+      "execution_log": "<workdir>/fix-work/verify/srcA/p800-kunlunxin-gems5-source-case-062.json",
+      "returncode": 0,
+      "metrics": {
+        "ok": true,
+        "consumer": "pre-LN block (LN+Linear+GELU+Linear, bf16)",
+        "logits_diff": 0.0,
+        "greedy_match": true,
+        "grad_max_diff": 0.0,
+        "native_layer_norm_calls": 8,
+        "source_profile": "p800-kunlunxin",
+        "selected_environment": "p800-kunlunxin-gems5"
+      }
+    },
+    {
+      "operator": "softmax",
+      "profile": "p800-kunlunxin-gems5",
+      "level": "kernel",
+      "source": "ops/softmax/test/kernel_level.py",
+      "sha256": "51f84de8e5fe123beba80be9a1753821dfb6445b84955b0802ecf586b912618d",
+      "historical_evidence": {
+        "profile": "p800-kunlunxin-gems5",
+        "level": "C1",
+        "status": "PASS",
+        "basis": "PR #68 已验收的 P800 六入口小模型样例。历史脚本 profile p800-kunlunxin 对应 FlagGems 5.0.0 环境。安装候选另在 #88 验证。",
+        "report": "ops/softmax/reports/example_p800-kunlunxin.log",
+        "review_url": "https://github.com/FLAG-OP/FlagOS-OP/pull/68"
+      },
+      "runnable": true,
+      "status": "passed",
+      "reason": "source kernel assertions completed",
+      "scope": "source-test-not-installed-wheel-not-engine-c2",
+      "execution_log": "<workdir>/fix-work/verify/srcA/p800-kunlunxin-gems5-source-case-063.json",
+      "returncode": 0,
+      "metrics": {
+        "ok": true,
+        "max_err": 0.0,
+        "sentinel": "deterministic+sensitive",
+        "latency_ms": 88.1308,
+        "native_latency_ms": 88.13,
+        "GBps": 389.87,
+        "source_profile": "p800-kunlunxin",
+        "selected_environment": "p800-kunlunxin-gems5"
+      }
+    },
+    {
+      "operator": "softmax",
+      "profile": "p800-kunlunxin-gems5",
+      "level": "op",
+      "source": "ops/softmax/test/op_level.py",
+      "sha256": "669241adef951bf1db236c5de46a55160b87a8a2fe1cf67ef99c35b6aec32ec3",
+      "historical_evidence": {
+        "profile": "p800-kunlunxin-gems5",
+        "level": "C1",
+        "status": "PASS",
+        "basis": "PR #68 已验收的 P800 六入口小模型样例。历史脚本 profile p800-kunlunxin 对应 FlagGems 5.0.0 环境。安装候选另在 #88 验证。",
+        "report": "ops/softmax/reports/example_p800-kunlunxin.log",
+        "review_url": "https://github.com/FLAG-OP/FlagOS-OP/pull/68"
+      },
+      "runnable": true,
+      "status": "passed",
+      "reason": "source assertions and positive injection counter completed",
+      "scope": "source-test-not-installed-wheel-not-engine-c2",
+      "execution_log": "<workdir>/fix-work/verify/srcA/p800-kunlunxin-gems5-source-case-064.json",
+      "returncode": 0,
+      "metrics": {
+        "ok": true,
+        "registered": "aten::softmax@AutogradCUDA",
+        "intercepted_calls": 12,
+        "inference_mode_note": "inference_mode 命中 0（known-issues #19.3 边界）",
+        "source_profile": "p800-kunlunxin",
+        "selected_environment": "p800-kunlunxin-gems5"
+      }
+    },
+    {
+      "operator": "softmax",
+      "profile": "p800-kunlunxin-gems5",
+      "level": "framework",
+      "source": "ops/softmax/test/framework_level.py",
+      "sha256": "5c7c72e894801316027a5ac70f5316457d283fcc6161c19ade14ed7206ea31b0",
+      "historical_evidence": {
+        "profile": "p800-kunlunxin-gems5",
+        "level": "C1",
+        "status": "PASS",
+        "basis": "PR #68 已验收的 P800 六入口小模型样例。历史脚本 profile p800-kunlunxin 对应 FlagGems 5.0.0 环境。安装候选另在 #88 验证。",
+        "report": "ops/softmax/reports/example_p800-kunlunxin.log",
+        "review_url": "https://github.com/FLAG-OP/FlagOS-OP/pull/68"
+      },
+      "runnable": true,
+      "status": "passed",
+      "reason": "source assertions and positive injection counter completed",
+      "scope": "source-test-not-installed-wheel-not-engine-c2",
+      "execution_log": "<workdir>/fix-work/verify/srcA/p800-kunlunxin-gems5-source-case-065.json",
+      "returncode": 0,
+      "metrics": {
+        "ok": true,
+        "consumer": "mini-attention softmax(scores) (bf16)",
+        "out_diff": 0.0,
+        "continuation_match": true,
+        "grad_max_diff": 1.1920928955078125e-07,
+        "softmax_calls": 6,
+        "source_profile": "p800-kunlunxin",
+        "selected_environment": "p800-kunlunxin-gems5"
+      }
+    },
+    {
+      "operator": "_softmax",
+      "profile": "p800-kunlunxin-gems5",
+      "level": "kernel",
+      "source": "ops/_softmax/test/kernel_level.py",
+      "sha256": "0cb65f94e0bfd9a6d706268214b329fd2c5cd70bd1ea6ea2d49c04db095f3139",
+      "historical_evidence": {
+        "profile": "p800-kunlunxin-gems5",
+        "level": "C1",
+        "status": "PASS",
+        "basis": "PR #68 已验收的 P800 六入口小模型样例。历史脚本 profile p800-kunlunxin 对应 FlagGems 5.0.0 环境。安装候选另在 #88 验证。",
+        "report": "ops/_softmax/reports/example_p800-kunlunxin.log",
+        "review_url": "https://github.com/FLAG-OP/FlagOS-OP/pull/68"
+      },
+      "runnable": true,
+      "status": "passed",
+      "reason": "source kernel assertions completed",
+      "scope": "source-test-not-installed-wheel-not-engine-c2",
+      "execution_log": "<workdir>/fix-work/verify/srcA/p800-kunlunxin-gems5-source-case-066.json",
+      "returncode": 0,
+      "metrics": {
+        "ok": true,
+        "max_err": 1.9073e-06,
+        "sentinel": "deterministic+sensitive",
+        "latency_ms": 88.0787,
+        "GBps": 390.1,
+        "source_profile": "p800-kunlunxin",
+        "selected_environment": "p800-kunlunxin-gems5"
+      }
+    },
+    {
+      "operator": "_softmax",
+      "profile": "p800-kunlunxin-gems5",
+      "level": "op",
+      "source": "ops/_softmax/test/op_level.py",
+      "sha256": "ed87b8707cfec3ca31917135fd98b647814c358be0511439a8f330c08f6387a3",
+      "historical_evidence": {
+        "profile": "p800-kunlunxin-gems5",
+        "level": "C1",
+        "status": "PASS",
+        "basis": "PR #68 已验收的 P800 六入口小模型样例。历史脚本 profile p800-kunlunxin 对应 FlagGems 5.0.0 环境。安装候选另在 #88 验证。",
+        "report": "ops/_softmax/reports/example_p800-kunlunxin.log",
+        "review_url": "https://github.com/FLAG-OP/FlagOS-OP/pull/68"
+      },
+      "runnable": true,
+      "status": "passed",
+      "reason": "source assertions and positive injection counter completed",
+      "scope": "source-test-not-installed-wheel-not-engine-c2",
+      "execution_log": "<workdir>/fix-work/verify/srcA/p800-kunlunxin-gems5-source-case-067.json",
+      "returncode": 0,
+      "metrics": {
+        "ok": true,
+        "registered": "aten::_softmax@AutogradCUDA",
+        "intercepted_calls": 4,
+        "public_softmax_hits_primitive_registry": 1,
+        "inference_mode_note": "inference_mode 命中 0",
+        "source_profile": "p800-kunlunxin",
+        "selected_environment": "p800-kunlunxin-gems5"
+      }
+    },
+    {
+      "operator": "_softmax",
+      "profile": "p800-kunlunxin-gems5",
+      "level": "framework",
+      "source": "ops/_softmax/test/framework_level.py",
+      "sha256": "8b013a78e00b92ea3c4b36137184b642cb31062aca7d7e249bae956b3df8afe4",
+      "historical_evidence": {
+        "profile": "p800-kunlunxin-gems5",
+        "level": "C1",
+        "status": "PASS",
+        "basis": "PR #68 已验收的 P800 六入口小模型样例。历史脚本 profile p800-kunlunxin 对应 FlagGems 5.0.0 环境。安装候选另在 #88 验证。",
+        "report": "ops/_softmax/reports/example_p800-kunlunxin.log",
+        "review_url": "https://github.com/FLAG-OP/FlagOS-OP/pull/68"
+      },
+      "runnable": true,
+      "status": "passed",
+      "reason": "source assertions and positive injection counter completed",
+      "scope": "source-test-not-installed-wheel-not-engine-c2",
+      "execution_log": "<workdir>/fix-work/verify/srcA/p800-kunlunxin-gems5-source-case-068.json",
+      "returncode": 0,
+      "metrics": {
+        "ok": true,
+        "consumer": "mini-attention with aten::_softmax (bf16)",
+        "out_diff": 0.0,
+        "continuation_match": true,
+        "grad_max_diff": 1.1920928955078125e-07,
+        "_softmax_calls": 6,
+        "source_profile": "p800-kunlunxin",
+        "selected_environment": "p800-kunlunxin-gems5"
+      }
+    },
+    {
+      "operator": "gelu",
+      "profile": "p800-kunlunxin-gems5",
+      "level": "kernel",
+      "source": "ops/gelu/test/kernel_level.py",
+      "sha256": "921c6ce9d324ff3a13e9b3c9865a5b188566e379292c37af9b4c3bb3e984bf0e",
+      "historical_evidence": {
+        "profile": "p800-kunlunxin-gems5",
+        "level": "C1",
+        "status": "PASS",
+        "basis": "PR #68 已验收的 P800 六入口小模型样例。历史脚本 profile p800-kunlunxin 对应 FlagGems 5.0.0 环境。安装候选另在 #88 验证。",
+        "report": "ops/gelu/reports/example_p800-kunlunxin.log",
+        "review_url": "https://github.com/FLAG-OP/FlagOS-OP/pull/68"
+      },
+      "runnable": true,
+      "status": "passed",
+      "reason": "source kernel assertions completed",
+      "scope": "source-test-not-installed-wheel-not-engine-c2",
+      "execution_log": "<workdir>/fix-work/verify/srcA/p800-kunlunxin-gems5-source-case-069.json",
+      "returncode": 0,
+      "metrics": {
+        "ok": true,
+        "max_err": 0.0009765625,
+        "sentinel": "deterministic+sensitive",
+        "latency_ms": 2.5417,
+        "native_latency_ms": 2.5402,
+        "reference_latency_ms": 3.8367,
+        "triton_vs_native": 0.999,
+        "GBps": 105.61,
+        "source_profile": "p800-kunlunxin",
+        "selected_environment": "p800-kunlunxin-gems5"
+      }
+    },
+    {
+      "operator": "gelu",
+      "profile": "p800-kunlunxin-gems5",
+      "level": "op",
+      "source": "ops/gelu/test/op_level.py",
+      "sha256": "65adf0e8b0653670361cece87634464363464e17d7a7897bebbfca0738ff3849",
+      "historical_evidence": {
+        "profile": "p800-kunlunxin-gems5",
+        "level": "C1",
+        "status": "PASS",
+        "basis": "PR #68 已验收的 P800 六入口小模型样例。历史脚本 profile p800-kunlunxin 对应 FlagGems 5.0.0 环境。安装候选另在 #88 验证。",
+        "report": "ops/gelu/reports/example_p800-kunlunxin.log",
+        "review_url": "https://github.com/FLAG-OP/FlagOS-OP/pull/68"
+      },
+      "runnable": true,
+      "status": "passed",
+      "reason": "source assertions and positive injection counter completed",
+      "scope": "source-test-not-installed-wheel-not-engine-c2",
+      "execution_log": "<workdir>/fix-work/verify/srcA/p800-kunlunxin-gems5-source-case-070.json",
+      "returncode": 0,
+      "metrics": {
+        "ok": true,
+        "registered": "aten::gelu@AutogradCUDA",
+        "intercepted_calls": 9,
+        "inference_mode_note": "inference_mode 命中 0（known-issues #19.3 边界）",
+        "source_profile": "p800-kunlunxin",
+        "selected_environment": "p800-kunlunxin-gems5"
+      }
+    },
+    {
+      "operator": "gelu",
+      "profile": "p800-kunlunxin-gems5",
+      "level": "framework",
+      "source": "ops/gelu/test/framework_level.py",
+      "sha256": "6409d794a183c9b0044fc5f2c528452bbca6c290d1c63a4cf0a5f5b8b6922223",
+      "historical_evidence": {
+        "profile": "p800-kunlunxin-gems5",
+        "level": "C1",
+        "status": "PASS",
+        "basis": "PR #68 已验收的 P800 六入口小模型样例。历史脚本 profile p800-kunlunxin 对应 FlagGems 5.0.0 环境。安装候选另在 #88 验证。",
+        "report": "ops/gelu/reports/example_p800-kunlunxin.log",
+        "review_url": "https://github.com/FLAG-OP/FlagOS-OP/pull/68"
+      },
+      "runnable": true,
+      "status": "passed",
+      "reason": "source assertions and positive injection counter completed",
+      "scope": "source-test-not-installed-wheel-not-engine-c2",
+      "execution_log": "<workdir>/fix-work/verify/srcA/p800-kunlunxin-gems5-source-case-071.json",
+      "returncode": 0,
+      "metrics": {
+        "ok": true,
+        "consumer": "mini FFN (Linear+GELU+Linear, bf16, 6-step autoreg)",
+        "logits_diff": 0.0,
+        "top1_match": true,
+        "continuation_match": true,
+        "grad_max_diff": 0.0,
+        "gelu_calls": 8,
+        "source_profile": "p800-kunlunxin",
+        "selected_environment": "p800-kunlunxin-gems5"
+      }
+    },
+    {
+      "operator": "spmm",
+      "profile": "p800-kunlunxin-gems5",
+      "level": "kernel",
+      "source": "ops/spmm/test/kernel_level.py",
+      "sha256": "23249539eb899b341ff95cfa83523eec736a369b7f499d5867d2a990b328402d",
+      "historical_evidence": {
+        "profile": "p800-kunlunxin-gems5",
+        "level": "C1",
+        "basis": "kernel/op/framework 三层测试全绿 + framework_level 2 层 GCN consumer 基线/注入双跑（真机物理 XPU2, 2026-11-30, 前置取证 probes/p800_dense_sparse_probe.json）。训练验收以 Gowalla 形态 replica 精度/性能为准（平台决定 2026-12-01：loss 轨迹跨进程逐位一致 + 步时/峰值/分块收益存档, 见 reports/test-report.md；真实 FlagScale+Torch-FL 链路为后续可选加强项）"
+      },
+      "runnable": true,
+      "status": "passed",
+      "reason": "source kernel assertions completed",
+      "scope": "source-test-not-installed-wheel-not-engine-c2",
+      "execution_log": "<workdir>/fix-work/verify/srcA/p800-kunlunxin-gems5-source-case-072.json",
+      "returncode": 0,
+      "metrics": {
+        "ok": true,
+        "max_err": 0.0053475937,
+        "sentinel": "deterministic+sensitive",
+        "nnz": 5330,
+        "latency_ms": 0.3878,
+        "chunking": "chunk4096x16_vs_full_diff=0.00e+00",
+        "GFLOPS": 1.76,
+        "source_profile": "p800-kunlunxin",
+        "selected_environment": "p800-kunlunxin-gems5"
+      }
+    },
+    {
+      "operator": "spmm",
+      "profile": "p800-kunlunxin-gems5",
+      "level": "op",
+      "source": "ops/spmm/test/op_level.py",
+      "sha256": "b7a6379f13721cc0bce8caf0fdef82b58787a264a4a40d63e47d1d66dc22b10f",
+      "historical_evidence": {
+        "profile": "p800-kunlunxin-gems5",
+        "level": "C1",
+        "basis": "kernel/op/framework 三层测试全绿 + framework_level 2 层 GCN consumer 基线/注入双跑（真机物理 XPU2, 2026-11-30, 前置取证 probes/p800_dense_sparse_probe.json）。训练验收以 Gowalla 形态 replica 精度/性能为准（平台决定 2026-12-01：loss 轨迹跨进程逐位一致 + 步时/峰值/分块收益存档, 见 reports/test-report.md；真实 FlagScale+Torch-FL 链路为后续可选加强项）"
+      },
+      "runnable": true,
+      "status": "passed",
+      "reason": "source assertions and positive injection counter completed",
+      "scope": "source-test-not-installed-wheel-not-engine-c2",
+      "execution_log": "<workdir>/fix-work/verify/srcA/p800-kunlunxin-gems5-source-case-073.json",
+      "returncode": 0,
+      "metrics": {
+        "ok": true,
+        "registered": "aten::_sparse_mm@AutogradCUDA",
+        "intercepted_calls": 5,
+        "dense_mm_untouched": true,
+        "inference_mode_note": "inference_mode 命中 0（known-issues #19.3 边界）; inference_mode 调用异常: RuntimeError: CUDA error: initialization error when calling `cusparseCreate(handle)`",
+        "boundary": "empty-dense/empty-nnz/mixed-dtype OK",
+        "backward_flags": null,
+        "source_profile": "p800-kunlunxin",
+        "selected_environment": "p800-kunlunxin-gems5"
+      }
+    },
+    {
+      "operator": "spmm",
+      "profile": "p800-kunlunxin-gems5",
+      "level": "framework",
+      "source": "ops/spmm/test/framework_level.py",
+      "sha256": "14a8a3a1de9383e5be63d46347a154eeccd2fc1b888c95e1b3972cd02576f1ff",
+      "historical_evidence": {
+        "profile": "p800-kunlunxin-gems5",
+        "level": "C1",
+        "basis": "kernel/op/framework 三层测试全绿 + framework_level 2 层 GCN consumer 基线/注入双跑（真机物理 XPU2, 2026-11-30, 前置取证 probes/p800_dense_sparse_probe.json）。训练验收以 Gowalla 形态 replica 精度/性能为准（平台决定 2026-12-01：loss 轨迹跨进程逐位一致 + 步时/峰值/分块收益存档, 见 reports/test-report.md；真实 FlagScale+Torch-FL 链路为后续可选加强项）"
+      },
+      "runnable": true,
+      "status": "passed",
+      "reason": "source assertions and positive injection counter completed",
+      "scope": "source-test-not-installed-wheel-not-engine-c2",
+      "execution_log": "<workdir>/fix-work/verify/srcA/p800-kunlunxin-gems5-source-case-074.json",
+      "returncode": 0,
+      "metrics": {
+        "ok": true,
+        "consumer": "2-layer GCN feature propagation (fp32, 4k nodes)",
+        "out_diff": 0.0,
+        "propagation_diff": 0.0,
+        "grad_diff": [
+          0.0,
+          0.0
+        ],
+        "baseline_calls": 0,
+        "injected_calls": 10,
+        "spmm_calls": 10,
+        "source_profile": "p800-kunlunxin",
+        "selected_environment": "p800-kunlunxin-gems5"
+      }
+    }
+  ],
+  "status": "failed",
+  "errors": [],
+  "environment": {
+    "returncode": 0,
+    "timed_out": false,
+    "stdout": "",
+    "stderr": "XCCL <conda-env>/lib/python3.10/site-packages/torch_xmlir/libbkcl.so loaded\n\u001b[35mSYMBOL_REWRITE \u001b[0m\u001b[32mtorch success\u001b[0m\n",
+    "result": {
+      "profile": "p800-kunlunxin-gems5",
+      "device": "cuda:0",
+      "model": "P800",
+      "versions": {
+        "torch": "2.9.0+cu129",
+        "torch_distribution": "2.9.0+cu129",
+        "flag_gems": "5.0.0",
+        "flag_gems_distribution": "5.0.0"
+      },
+      "family": "kunlunxin",
+      "model_evidence": {
+        "source": "xpu-smi-homogeneous-inventory",
+        "raw_model_name": "GPU",
+        "logical_device": 0,
+        "visible_count": 1,
+        "visible_models": [
+          "GPU"
+        ],
+        "inventory": [
+          {
+            "index": 0,
+            "model": "P800"
+          },
+          {
+            "index": 1,
+            "model": "P800"
+          },
+          {
+            "index": 2,
+            "model": "P800"
+          },
+          {
+            "index": 3,
+            "model": "P800"
+          },
+          {
+            "index": 4,
+            "model": "P800"
+          },
+          {
+            "index": 5,
+            "model": "P800"
+          },
+          {
+            "index": 6,
+            "model": "P800"
+          },
+          {
+            "index": 7,
+            "model": "P800"
+          }
+        ],
+        "inventory_sha256": "d9a090414dc814fc4478de09d3302f0b79eec41a5b72413288fac2de916d1543"
+      }
+    }
+  },
+  "selected_profile": "p800-kunlunxin-gems5"
+}

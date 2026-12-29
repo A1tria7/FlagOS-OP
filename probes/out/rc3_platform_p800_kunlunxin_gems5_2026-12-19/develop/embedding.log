@@ -1,0 +1,14 @@
+{
+  "operator": "embedding",
+  "profile": "p800-kunlunxin-gems5",
+  "family": "kunlunxin",
+  "status": "incomplete",
+  "draft": false,
+  "errors": [],
+  "gaps": [
+    "补充 summary.shape.value 的本 profile 实际范围或结论及来源"
+  ],
+  "missing_items": [
+    "shape"
+  ]
+}

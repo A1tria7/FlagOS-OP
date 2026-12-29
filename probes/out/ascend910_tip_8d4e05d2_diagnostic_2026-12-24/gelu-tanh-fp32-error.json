@@ -1,0 +1,1 @@
+{"check_inputs": {"max_abs_err_vs_fp64": 4.437604378404458e-08, "n": 5}, "grid_fp32": {"max_abs_err_vs_fp64": 3.7894304494301423e-07, "n": 481}, "flagos_status_hits": {"schema": "gelu", "profile": "ascend910", "state": "consumed", "registered_keys": ["PrivateUse1"], "hits": 2, "failures": 0, "fallbacks": 0, "reason": null}}

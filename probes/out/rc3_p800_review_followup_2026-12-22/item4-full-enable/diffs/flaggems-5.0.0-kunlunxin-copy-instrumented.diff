@@ -1,0 +1,13 @@
+--- a/src/flag_gems/runtime/backend/_kunlunxin/ops/copy.py
++++ b/src/flag_gems/runtime/backend/_kunlunxin/ops/copy.py
+@@ -104,6 +104,10 @@
+         )
+
+     if not _can_use_triton(dst, src):
++        import sys as _sys
++        print("FLAGGEMS_COPY_FALLBACK redispatch CompositeExplicitAutograd "
++              f"src_contiguous={src.is_contiguous()} src_shape={tuple(src.shape)} "
++              f"src_stride={tuple(src.stride())} dst_shape={tuple(dst.shape)}", file=_sys.stderr, flush=True)
+         return torch.ops.aten.copy_.default.redispatch(
+             _FALLBACK_KEYSET, dst, src, non_blocking
+         )

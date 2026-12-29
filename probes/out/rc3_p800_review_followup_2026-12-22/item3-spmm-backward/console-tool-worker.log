@@ -1,0 +1,73 @@
+[baseline] rc=0 status=passed
+[only-without-compat] rc=1 status=failed
+[only-with-compat] rc=0 status=passed
+[context-with-compat] rc=0 status=passed
+[spawn-with-compat] rc=1 status=failed
+{
+ "steps": [
+  [
+   "clean-environment",
+   0
+  ],
+  [
+   "install",
+   0
+  ],
+  [
+   "uninstall",
+   0
+  ],
+  [
+   "restore",
+   0
+  ]
+ ],
+ "baseline": {
+  "status": "passed",
+  "hits": 0,
+  "reference_kind": "dense-reference"
+ },
+ "runs": {
+  "only-without-compat": {
+   "status": "failed",
+   "error": [
+    "RuntimeError: [NOT IMPLEMENTED]: error code= 4(at <xmlir-build>/python/torch_xmlir/csrc/aten_capture/eager_customized/index_add.cpp:214)"
+   ],
+   "final_hits": 1
+  },
+  "only-with-compat": {
+   "status": "passed",
+   "error": [],
+   "hits": 6,
+   "reference_kind": "native-dispatch",
+   "max_abs_diff_vs_dense_reference": [
+    7.450580596923828e-09,
+    0.0,
+    2.3283064365386963e-10,
+    4.656612873077393e-10
+   ],
+   "final_hits": 6
+  },
+  "context-with-compat": {
+   "status": "passed",
+   "error": [],
+   "hits": 6,
+   "reference_kind": "native-dispatch",
+   "max_abs_diff_vs_dense_reference": [
+    7.450580596923828e-09,
+    0.0,
+    2.3283064365386963e-10,
+    4.656612873077393e-10
+   ],
+   "final_hits": 6
+  },
+  "spawn-with-compat": {
+   "status": "failed",
+   "error": [
+    "RuntimeError: [NOT IMPLEMENTED]: error code= 4(at <xmlir-build>/python/torch_xmlir/csrc/aten_capture/eager_customized/index_add.cpp:214)"
+   ],
+   "final_hits": 1
+  }
+ },
+ "cleanup": "restored"
+}

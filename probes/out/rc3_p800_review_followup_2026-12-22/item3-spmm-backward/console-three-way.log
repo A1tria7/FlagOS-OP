@@ -1,0 +1,6 @@
+clean-environment rc=0
+install rc=0
+[before] rc=0 1 result-line(s)
+[after] rc=0 1 result-line(s)
+uninstall rc=0
+restore rc=0

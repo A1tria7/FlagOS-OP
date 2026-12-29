@@ -1,0 +1,112 @@
+{
+  "flagfix_commit": "59b50322f45fe917d1afe96c3b808078cfa26c03",
+  "flag_gems_installed": "5.3.5",
+  "installed_flag_gems_origin": {
+    "dir_info": {},
+    "url": "file:///<image-build-dir>/FlagGems"
+  },
+  "matching_flag_gems_source_copy": "not available on this host: installed from file:///<image-build-dir>/FlagGems at image build time, directory absent; shared site-packages not modified",
+  "commands_executed": [
+    "flag-fixes --root . list",
+    "flag-fixes --root . show pow-square-ascend",
+    "flag-fixes --root . show gelu-5867",
+    "flag-fixes --root . show sdpa-efficient-attention-nan"
+  ],
+  "commands_not_executed": {
+    "check, plan, apply, verify, rollback": "no entry whose fault signature and baseline both match; every related entry is deployable=false at the pinned commit"
+  },
+  "catalog_summary": {
+    "entries": 23,
+    "deployable": [
+      "reranker-last-token-logits"
+    ],
+    "entries_mentioning_square_or_attention_or_gelu_or_pow": [
+      "arith-5732",
+      "cann-pow-promotion",
+      "gelu-5867",
+      "gelu-kunlunxin-pow",
+      "pow-square-ascend",
+      "sdpa-efficient-attention-nan"
+    ],
+    "note": "no entry for the aten::square autograd chain break, the Ascend short-sequence dq NaN, the embedding result keys or the check_env import order"
+  },
+  "entries": {
+    "gelu-5867": {
+      "title": "GELU 家族 CANN pow 类型修复",
+      "status": "draft",
+      "deployable": false,
+      "hardware_status": "unverified",
+      "backends": [
+        "ascend"
+      ],
+      "baseline_version": null,
+      "baseline_commit": null,
+      "targets": [
+        {
+          "path": "src/flag_gems/fused/geglu.py",
+          "before_sha256": "0e2e4634054009d5905db462f53d17e544228f56fe6bcbdb2c0df3e895eac052",
+          "after_sha256": "d552ad904e535c96fa0ff003c32561b4a08e88465bdbb066a0e14b4e02f7f9e9",
+          "installed_sha256": "d552ad904e535c96fa0ff003c32561b4a08e88465bdbb066a0e14b4e02f7f9e9",
+          "installed_relates_to_entry": "after"
+        },
+        {
+          "path": "src/flag_gems/fused/gelu_and_mul.py",
+          "before_sha256": "d58c99677ba1695b6a4183e1bd3915c93918a97137721882e162630b0f36cdca",
+          "after_sha256": "885069f9e8f0a11aa95d2df63f009eb5f253e6d76404a1abc3c114f6fea42744",
+          "installed_sha256": "885069f9e8f0a11aa95d2df63f009eb5f253e6d76404a1abc3c114f6fea42744",
+          "installed_relates_to_entry": "after"
+        },
+        {
+          "path": "src/flag_gems/ops/gelu.py",
+          "before_sha256": "57549257ef74a72c2b7afe9c72a7a94ef8b0794a8214600b3f8867d942381d59",
+          "after_sha256": "3eca1d7f7c61500053b2b8bc12a268009c316fc7f52d6e5a842e205f682f0cd2",
+          "installed_sha256": "3eca1d7f7c61500053b2b8bc12a268009c316fc7f52d6e5a842e205f682f0cd2",
+          "installed_relates_to_entry": "after"
+        }
+      ],
+      "conclusion": "路径命中：本仓 common/ascend_dense.gelu_backward 直接调 FlagGems ops/gelu.py；本机三个目标文件哈希均等于条目 after 快照，修复内容已包含在加载的 5.3.5 中，无需安装"
+    },
+    "pow-square-ascend": {
+      "title": "Ascend 910C FP32 pow.Tensor_Scalar 指数 2 特化为乘法，消除 Qwen3 RMSNorm 平方精度偏差（最高 22 ULP）",
+      "status": "draft",
+      "deployable": false,
+      "hardware_status": "unverified",
+      "backends": [
+        "ascend"
+      ],
+      "baseline_version": "v5.3.5-3-gc107b31",
+      "baseline_commit": "c107b318c80a1b3d667795c92370b0f4ca334ec1",
+      "targets": [
+        {
+          "path": "src/flag_gems/runtime/backend/_ascend/ops/pow.py",
+          "before_sha256": "6d919451a2abef5e9c78f95db0a8ba3dd074824bb80ec7bf88faf10a98f4db4b",
+          "after_sha256": "488c26eec6bef729bd836f26ae6618b817cbdcb397d2d2e8714c45fefe63a596",
+          "installed_sha256": "da6262d50265fa46d9d8df5d0e72a5e6d2133265b3a45008451c5c55e3ecd1db",
+          "installed_relates_to_entry": "mismatch"
+        }
+      ],
+      "conclusion": "不适用：#93 的 gelu 用例不经过 _ascend/ops/pow.py（kernel 用 Triton kernel 内部的 tl_extra_shim.pow，参考只用乘法）；本机目标文件哈希与 before/after 均不符（条目基线 v5.3.5-3-gc107b31）"
+    },
+    "sdpa-efficient-attention-nan": {
+      "title": "FlagGems SDPA（efficient attention）掩码下 NaN 与错值修复（全 -inf tile、V 偏移、bool mask 语义、bias 指数尺度）",
+      "status": "draft",
+      "deployable": false,
+      "hardware_status": "unverified",
+      "backends": [
+        "thead"
+      ],
+      "baseline_version": "5.4.0",
+      "baseline_commit": "6ed2f39071ef85db26b7e64f0652a162f434959c",
+      "targets": [
+        {
+          "path": "src/flag_gems/ops/attention.py",
+          "before_sha256": "483ad9e880f223b4341ff6f427fe7504501dace5405efa07bffd4cb59af2eda9",
+          "after_sha256": "187b0e8ab861063ac9b36303fa18ce3b127fb898796c287ba2f0e8c20b727fe8",
+          "installed_sha256": "d0d520f5b2b561d7e852dc628ee05ab2f900c26fd47e3e0efbc8938aa8c23708",
+          "installed_relates_to_entry": "mismatch"
+        }
+      ],
+      "conclusion": "不适用：面向 thead、FlagGems 5.4.0、ops/attention.py 的前向掩码；本机哈希不符，且出问题的是 flash_attention_backward.py 的 _flash_attn_bwd_dq_fused"
+    }
+  }
+}

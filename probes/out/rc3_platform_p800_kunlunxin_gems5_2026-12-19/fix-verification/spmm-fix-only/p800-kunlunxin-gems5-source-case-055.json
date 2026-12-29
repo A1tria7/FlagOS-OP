@@ -1,0 +1,15 @@
+{
+  "returncode": 0,
+  "timed_out": false,
+  "stdout": "",
+  "stderr": "XCCL <conda-env>/lib/python3.10/site-packages/torch_xmlir/libbkcl.so loaded\n\u001b[35mSYMBOL_REWRITE \u001b[0m\u001b[32mtorch success\u001b[0m\n",
+  "result": {
+    "ok": true,
+    "registered": "aten::linear@AutogradCUDA",
+    "intercepted_calls": 6,
+    "flinear_note": "F.linear 0 \u547d\u4e2d\uff08torch_xmlir \u66ff\u6362 \u2192 hydrax, routing boundary\uff09",
+    "inference_mode_note": "inference_mode \u547d\u4e2d 0\uff08known-issues #19.3 \u8fb9\u754c\uff09",
+    "source_profile": "p800-kunlunxin",
+    "selected_environment": "p800-kunlunxin-gems5"
+  }
+}

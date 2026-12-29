@@ -1,0 +1,2 @@
+Created pending workspace: <kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-develop-5z1pzknn/src/ops/clone/reports/kunlunxin/p800-kunlunxin-gems5
+Check documentation: python3 scripts/check_operator_docs.py --operator clone --profile p800-kunlunxin-gems5

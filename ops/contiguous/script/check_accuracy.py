@@ -34,6 +34,8 @@ def main() -> int:
     ap.add_argument("--device", default="cpu")
     ap.add_argument("--golden", default=str(HERE / "goldendata"))
     args = ap.parse_args()
+    if str(args.device).startswith("npu"):
+        import torch_npu  # noqa: F401
 
     path, entry = args.impl.split(":") if ":" in args.impl else IMPLS[args.impl]
     fn = _load(path, entry)
@@ -48,7 +50,13 @@ def main() -> int:
     print("-" * 52)
     for f in idx["files"]:
         d = torch.load(Path(args.golden) / f["file"])
-        inp = d["inputs"][0].to(args.device)
+        cpu_inp = d["inputs"][0]
+        if str(args.device).startswith("npu") and d["layout"] == "view":
+            # torch_npu H2D .to("npu") 会将 CPU 非连续转置视图归一化为连续张量；
+            # 先将底层连续张量搬至 NPU 再还原 transpose(0, 1) 步长以真实覆盖非连续拷贝核
+            inp = cpu_inp.transpose(0, 1).contiguous().to(args.device).transpose(0, 1)
+        else:
+            inp = cpu_inp.to(args.device)
         out = fn(inp)
         exp = d["expected"].float()
         abs_err = (out.float().cpu() - exp).abs().max().item()

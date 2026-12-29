@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "profile": "p800-kunlunxin-gems5",
+  "status": "failed",
+  "cases": [
+    {
+      "name": "clean-environment",
+      "returncode": 0,
+      "timed_out": false,
+      "log": "<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-installed-1lb7l0br/evidence/installed-checks/clean-environment.json"
+    },
+    {
+      "name": "preflight",
+      "returncode": 0,
+      "timed_out": false,
+      "log": "<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-installed-1lb7l0br/evidence/installed-checks/preflight.json"
+    },
+    {
+      "name": "pip-check",
+      "returncode": 0,
+      "timed_out": false,
+      "log": "<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-installed-1lb7l0br/evidence/installed-checks/pip-check.json"
+    },
+    {
+      "name": "install",
+      "returncode": 0,
+      "timed_out": false,
+      "log": "<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-installed-1lb7l0br/evidence/installed-checks/install.json"
+    },
+    {
+      "name": "attached",
+      "returncode": 0,
+      "timed_out": false,
+      "log": "<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-installed-1lb7l0br/evidence/installed-checks/attached.json"
+    },
+    {
+      "name": "verify",
+      "returncode": 1,
+      "timed_out": false,
+      "log": "<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-installed-1lb7l0br/evidence/installed-checks/verify.json"
+    },
+    {
+      "name": "uninstall",
+      "returncode": 0,
+      "timed_out": false,
+      "log": "<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-installed-1lb7l0br/evidence/installed-checks/uninstall.json"
+    },
+    {
+      "name": "restore",
+      "returncode": 0,
+      "timed_out": false,
+      "log": "<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-installed-1lb7l0br/evidence/installed-checks/restore.json"
+    }
+  ],
+  "errors": [
+    "Traceback (most recent call last):\n  File \"<kit>/installed_checks.py\", line 347, in main\n    require(\n  File \"<kit>/installed_checks.py\", line 140, in require\n    raise RuntimeError(message)\nRuntimeError: Installed verification failed; preserve original result\n"
+  ],
+  "cleanup": "restored"
+}

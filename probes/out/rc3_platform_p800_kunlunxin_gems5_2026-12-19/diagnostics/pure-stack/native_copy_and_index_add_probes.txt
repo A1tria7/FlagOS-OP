@@ -1,0 +1,11 @@
+# 2026-12-20T00:01:28+08:00 | CUDA_VISIBLE_DEVICES=2 | interpreter: <workdir>/venv-gems5/bin/python (-I) | one process per probe | logical cuda:0 = physical XPU2 in this run
+y.copy_(x)  (both contiguous)                                -> OK shape=(32, 16) contiguous=True finite=True
+x[32,16].t().contiguous()                                    -> OK shape=(16, 32) contiguous=True finite=True
+y.copy_(x.t())  (dst non-contiguous view)                    -> OK shape=(16, 32) contiguous=True finite=True
+x[2,3,4].permute(1,0,2).contiguous()                         -> OK shape=(3, 2, 4) contiguous=True finite=True
+aten::index_select(x[32,16], 0, idx[6])                      -> OK shape=(6, 16) contiguous=True finite=True
+out[3,4].index_add_(0, rows[4], src[4,4])                    -> OK shape=(3, 4) contiguous=True finite=True
+out[3,4].index_add_(0, rows, src, alpha=1.0)                 -> OK shape=(3, 4) contiguous=True finite=True
+out.index_add(0, rows, src) (functional)                     -> OK shape=(3, 4) contiguous=True finite=True
+out[4096,32].index_add_(0, rows[5330], src[5330,32])         -> OK shape=(4096, 32) contiguous=True finite=True
+out[4,3].index_add_(1, idx[4], src[4,3])                     -> OK shape=(4, 3) contiguous=True finite=True

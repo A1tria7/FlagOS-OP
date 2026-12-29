@@ -1,0 +1,38 @@
+{
+  "purpose": "How the diagnostic wheel and the diagnostic kit copy were made, and how they differ from the official RC3 release",
+  "official_rc3": {
+    "source_commit": "58a5d02da90fc7b428e551655a2e2a8e5e044f8a",
+    "wheel_sha256": "d03bd6560518d282230b8bde6a3a4cfeb849ae1cbe834781d5fc0b3fcb87de49",
+    "qualification_zip_sha256": "cdbdf9e39b00bd9391cfbdbd152d29d58ea766018a67645bbf31dc3a02fd4f1e",
+    "platform_kit_sha256": "edd91b802797b530e15f83c637a651828791d95be7e148093f9eb14f4a2e5fa2",
+    "wheel_digest_source": "digest field of the GitHub release asset"
+  },
+  "clean_rebuild_of_release_branch": {
+    "wheel_sha256": "d03bd6560518d282230b8bde6a3a4cfeb849ae1cbe834781d5fc0b3fcb87de49",
+    "identical_to_official": true
+  },
+  "diagnostic": {
+    "branch": "fix/runtime-square-autograd-ascend-86",
+    "base": "release/0.17.0rc3",
+    "wheel_sha256": "a2b580db8ecc5775af7ba1b5db35fc31dc13bdf06dfd20cd642d669893428331",
+    "qualification_zip_sha256": "83716a7d5c0dd0cca93120bb5a234407ab59a15ae7e229f224434c70975602ac",
+    "wheel_members_differing_from_official": [
+      "flagos_op/runtime.py",
+      "flagos_op-0.17.0rc3.dist-info/RECORD",
+      "flagos_op/manifest.json"
+    ],
+    "runtime_py_sha256": "2e6918adf5954d0786a34841fc93cc558919be33e496015f9e9b0feb9cc4a8e8"
+  },
+  "diagnostic_kit_copy": {
+    "installed_checks_sha256": "3b5e0286eeee6b57158489c20b859429d7ab268e1ad534898596646cc0c10832",
+    "identical_to_official": true,
+    "release_metadata_diff": [
+      "4,5c4,5",
+      "<     \"flagos_op-0.17.0rc3-py3-none-any.whl\": \"d03bd6560518d282230b8bde6a3a4cfeb849ae1cbe834781d5fc0b3fcb87de49\",",
+      "<     \"flagos_op-0.17.0rc3-qualification.zip\": \"cdbdf9e39b00bd9391cfbdbd152d29d58ea766018a67645bbf31dc3a02fd4f1e\"",
+      "---",
+      ">     \"flagos_op-0.17.0rc3-py3-none-any.whl\": \"a2b580db8ecc5775af7ba1b5db35fc31dc13bdf06dfd20cd642d669893428331\",",
+      ">     \"flagos_op-0.17.0rc3-qualification.zip\": \"83716a7d5c0dd0cca93120bb5a234407ab59a15ae7e229f224434c70975602ac\""
+    ]
+  }
+}

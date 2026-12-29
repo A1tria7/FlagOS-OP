@@ -1,0 +1,50 @@
+# 2026-12-19T23:13:47+08:00 kit download + verification (issue #88 section 1)
+## sha256 of the file as obtained
+edd91b802797b530e15f83c637a651828791d95be7e148093f9eb14f4a2e5fa2  <workdir>/FlagOS-OP-0.17.0rc3-platform-tests.tar.gz
+## pwd: <run-dir>/download (new empty dir)
+total 25048
+drwxr-xr-x 2 root root       55 Dec 19 23:13 .
+drwxr-xr-x 3 root root       30 Dec 19 23:13 ..
+-rw-r--r-- 1 root root 25647570 Dec 19 23:13 FlagOS-OP-0.17.0rc3-platform-tests.tar.gz
+## outer check
+FlagOS-OP-0.17.0rc3-platform-tests.tar.gz: OK
+rc=0
+## tar -xzf
+rc=0
+## cd <kit>; ls
+total 25128
+drwxr-xr-x 2 root root     4096 Dec 19 23:13 .
+drwxr-xr-x 3 root root      109 Dec 19 23:13 ..
+-rw-r--r-- 1 root root 25473961 Jan  1  1970 FlagOS-OP-0.17.0rc3-source.tar.gz
+-rw-r--r-- 1 root root     4002 Jan  1  1970 README.md
+-rw-r--r-- 1 root root      527 Jan  1  1970 SHA256SUMS
+-rw-r--r-- 1 root root   194210 Jan  1  1970 flagos_op-0.17.0rc3-qualification.zip
+-rw-r--r-- 1 root root    18545 Jan  1  1970 installed_checks.py
+-rw-r--r-- 1 root root      620 Jan  1  1970 release-metadata.json
+-rw-r--r-- 1 root root    18067 Jan  1  1970 run.py
+## sha256sum -c SHA256SUMS
+FlagOS-OP-0.17.0rc3-source.tar.gz: OK
+README.md: OK
+flagos_op-0.17.0rc3-qualification.zip: OK
+installed_checks.py: OK
+release-metadata.json: OK
+run.py: OK
+rc=0
+## release-metadata.json
+{
+  "files": {
+    "FlagOS-OP-0.17.0rc3-source.tar.gz": "7d0d128a08418d5958e5914979993bfafe163f656a3083acc5bbacbf3561a154",
+    "flagos_op-0.17.0rc3-py3-none-any.whl": "d03bd6560518d282230b8bde6a3a4cfeb849ae1cbe834781d5fc0b3fcb87de49",
+    "flagos_op-0.17.0rc3-qualification.zip": "cdbdf9e39b00bd9391cfbdbd152d29d58ea766018a67645bbf31dc3a02fd4f1e"
+  },
+  "source_cases": {
+    "ascend910": 15,
+    "ascend910-c2-vllm": 27,
+    "p800-kunlunxin": 48,
+    "p800-kunlunxin-gems5": 27,
+    "thead-ppu": 33,
+    "thead-ppu-c2": 27
+  },
+  "source_commit": "58a5d02da90fc7b428e551655a2e2a8e5e044f8a",
+  "version": "0.17.0rc3"
+}

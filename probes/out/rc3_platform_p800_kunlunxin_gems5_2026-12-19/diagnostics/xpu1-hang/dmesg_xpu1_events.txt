@@ -1,0 +1,417 @@
+# dmesg -T | grep KLRM, filtered to physical XPU1 = PCI 0000:16:00.0 (the card that served logical cuda:0 under the session default CUDA_VISIBLE_DEVICES=1,2).
+# Register/parameter dumps of the watchdog are dropped; other tenants' cards are omitted.
+# Captured 2026-12-19T23:44:48+08:00. Driver: f46d26c3e458a2dcdd401f647aaf43f7ebc84542-changed
+[Thu Dec 17 21:12:22 2026] KLRM: (PCI:0000:16:00): [XPUW] kl3_wait_for_noc_idle() timeout, val= 00000007 mask= 00000008 reg0228= 007ff000
+[Thu Dec 17 21:12:23 2026] KLRM: (PCI:0000:16:00): [XPUW] kl3_wait_for_noc_idle() timeout, val= 00000007 mask= 00000010 reg0228= 007ff000
+[Thu Dec 17 21:12:23 2026] KLRM: (PCI:0000:16:00): [XPUW] kl3_wait_for_noc_idle() timeout, val= 00000007 mask= 00000020 reg0228= 007ff000
+[Thu Dec 17 21:12:23 2026] KLRM: (PCI:0000:16:00): [XPUW] kl3_wait_for_noc_idle() timeout, val= 00000007 mask= 00000008 reg0228= 007ff000
+[Thu Dec 17 21:12:23 2026] KLRM: (PCI:0000:16:00): [XPUW] kl3_wait_for_noc_idle() timeout, val= 00000007 mask= 00000010 reg0228= 007ff000
+[Thu Dec 17 21:12:23 2026] KLRM: (PCI:0000:16:00): [XPUW] kl3_wait_for_noc_idle() timeout, val= 00000007 mask= 00000020 reg0228= 007ff000
+[Thu Dec 17 21:12:24 2026] KLRM: (PCI:0000:16:00): [XPUW] kl3_wait_for_noc_idle() timeout, val= 00000007 mask= 00000008 reg0228= 007ff000
+[Thu Dec 17 21:12:24 2026] KLRM: (PCI:0000:16:00): [XPUW] kl3_wait_for_noc_idle() timeout, val= 00000007 mask= 00000010 reg0228= 007ff000
+[Thu Dec 17 21:12:24 2026] KLRM: (PCI:0000:16:00): [XPUW] kl3_wait_for_noc_idle() timeout, val= 00000007 mask= 00000020 reg0228= 007ff000
+[Thu Dec 17 21:12:24 2026] KLRM: (PCI:0000:16:00): [XPUW] kl3_wait_for_noc_idle() timeout, val= 00000007 mask= 00000008 reg0228= 007ff000
+[Thu Dec 17 21:12:24 2026] KLRM: (PCI:0000:16:00): [XPUW] kl3_wait_for_noc_idle() timeout, val= 00000007 mask= 00000010 reg0228= 007ff000
+[Thu Dec 17 21:12:25 2026] KLRM: (PCI:0000:16:00): [XPUW] kl3_wait_for_noc_idle() timeout, val= 00000007 mask= 00000020 reg0228= 007ff000
+[Thu Dec 17 21:12:25 2026] KLRM: (PCI:0000:16:00): [INFO] mark sess error(errno= XPUERR_KEXCEPTION), sess= 1, pid= 2071719, comm= python3 ...
+[Thu Dec 17 21:12:25 2026] KLRM: (PCI:0000:16:00): [INFO] mark sess error(errno= XPUERR_EVENTWAIT), sess= 2, pid= 2071719, comm= python3 ...
+[Thu Dec 17 21:12:25 2026] KLRM: (PCI:0000:16:00): [INFO] mark sess error(errno= XPUERR_EVENTWAIT), sess= 3, pid= 2071719, comm= python3 ...
+[Thu Dec 17 21:12:25 2026] KLRM: (PCI:0000:16:00): [INFO] mark sess error(errno= XPUERR_EVENTWAIT), sess= 4, pid= 2071719, comm= python3 ...
+[Thu Dec 17 21:12:25 2026] KLRM: (PCI:0000:16:00): [INFO] mark sess error(errno= XPUERR_EVENTWAIT), sess= 5, pid= 2071719, comm= python3 ...
+[Thu Dec 17 21:12:25 2026] KLRM: (PCI:0000:16:00): [INFO] mark sess error(errno= XPUERR_EVENTWAIT), sess= 6, pid= 2071719, comm= python3 ...
+[Thu Dec 17 21:12:25 2026] KLRM: (PCI:0000:16:00): [INFO] mark sess error(errno= XPUERR_EVENTWAIT), sess= 7, pid= 2071719, comm= python3 ...
+[Thu Dec 17 21:12:25 2026] KLRM: (PCI:0000:16:00): [INFO] mark sess error(errno= XPUERR_EVENTWAIT), sess= 8, pid= 2071719, comm= python3 ...
+[Thu Dec 17 21:12:25 2026] KLRM: (PCI:0000:16:00): [XPUW] ------------[ cut here  ]------------
+[Thu Dec 17 21:12:25 2026] KLRM: (PCI:0000:16:00): [XPUW] err task, pid=2071719, comm=python3, sess=1, hwq=0, .tk=5 .name=_ZN14xpukernel_xpu321gelu_highprecision_nvI8bfloat16EEvPKT_PS2_ .ncl=12 .nco=64 .addr=400c000000 .ksz=cc0
+[Thu Dec 17 21:12:25 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[0]: cl_excp_st= 20000000
+[Thu Dec 17 21:12:25 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[0]: ..reason[29] task timeout
+[Thu Dec 17 21:12:25 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[1]: cl_excp_st= 20000000
+[Thu Dec 17 21:12:25 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[1]: ..reason[29] task timeout
+[Thu Dec 17 21:12:25 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[2]: cl_excp_st= 20000000
+[Thu Dec 17 21:12:25 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[2]: ..reason[29] task timeout
+[Thu Dec 17 21:12:25 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[3]: cl_excp_st= 20000000
+[Thu Dec 17 21:12:25 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[3]: ..reason[29] task timeout
+[Thu Dec 17 21:12:25 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[4]: cl_excp_st= 20000000
+[Thu Dec 17 21:12:25 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[4]: ..reason[29] task timeout
+[Thu Dec 17 21:12:25 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[5]: cl_excp_st= 20000000
+[Thu Dec 17 21:12:25 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[5]: ..reason[29] task timeout
+[Thu Dec 17 21:12:25 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[6]: cl_excp_st= 20000000
+[Thu Dec 17 21:12:25 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[6]: ..reason[29] task timeout
+[Thu Dec 17 21:12:25 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[7]: cl_excp_st= 20000000
+[Thu Dec 17 21:12:25 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[7]: ..reason[29] task timeout
+[Thu Dec 17 21:12:25 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[8]: cl_excp_st= 20000000
+[Thu Dec 17 21:12:25 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[8]: ..reason[29] task timeout
+[Thu Dec 17 21:12:25 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[9]: cl_excp_st= 20000000
+[Thu Dec 17 21:12:25 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[9]: ..reason[29] task timeout
+[Thu Dec 17 21:12:25 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[10]: cl_excp_st= 20000000
+[Thu Dec 17 21:12:25 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[10]: ..reason[29] task timeout
+[Thu Dec 17 21:12:25 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[11]: cl_excp_st= 20000000
+[Thu Dec 17 21:12:25 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[11]: ..reason[29] task timeout
+[Thu Dec 17 21:12:25 2026] KLRM: (PCI:0000:16:00): [XPUW] ------------[ cut here  ]------------
+[Thu Dec 17 21:12:25 2026] KLRM: Xid (PCI:0000:16:00): 0, pid=2071719, name=python3, KL_XID_KERNEL_EXCEPTION, ch=0
+[Thu Dec 17 21:32:42 2026] KLRM: (PCI:0000:16:00): [XPUW] kl3_wait_for_noc_idle() timeout, val= 00000007 mask= 00000008 reg0228= 007ff000
+[Thu Dec 17 21:32:42 2026] KLRM: (PCI:0000:16:00): [XPUW] kl3_wait_for_noc_idle() timeout, val= 00000007 mask= 00000010 reg0228= 007ff000
+[Thu Dec 17 21:32:42 2026] KLRM: (PCI:0000:16:00): [XPUW] kl3_wait_for_noc_idle() timeout, val= 00000007 mask= 00000020 reg0228= 007ff000
+[Thu Dec 17 21:32:42 2026] KLRM: (PCI:0000:16:00): [XPUW] kl3_wait_for_noc_idle() timeout, val= 00000007 mask= 00000008 reg0228= 007ff000
+[Thu Dec 17 21:32:42 2026] KLRM: (PCI:0000:16:00): [XPUW] kl3_wait_for_noc_idle() timeout, val= 00000007 mask= 00000010 reg0228= 007ff000
+[Thu Dec 17 21:32:43 2026] KLRM: (PCI:0000:16:00): [XPUW] kl3_wait_for_noc_idle() timeout, val= 00000007 mask= 00000020 reg0228= 007ff000
+[Thu Dec 17 21:32:43 2026] KLRM: (PCI:0000:16:00): [XPUW] kl3_wait_for_noc_idle() timeout, val= 00000007 mask= 00000008 reg0228= 007ff000
+[Thu Dec 17 21:32:43 2026] KLRM: (PCI:0000:16:00): [XPUW] kl3_wait_for_noc_idle() timeout, val= 00000007 mask= 00000010 reg0228= 007ff000
+[Thu Dec 17 21:32:43 2026] KLRM: (PCI:0000:16:00): [XPUW] kl3_wait_for_noc_idle() timeout, val= 00000007 mask= 00000020 reg0228= 007ff000
+[Thu Dec 17 21:32:44 2026] KLRM: (PCI:0000:16:00): [XPUW] kl3_wait_for_noc_idle() timeout, val= 00000007 mask= 00000008 reg0228= 007ff000
+[Thu Dec 17 21:32:44 2026] KLRM: (PCI:0000:16:00): [XPUW] kl3_wait_for_noc_idle() timeout, val= 00000007 mask= 00000010 reg0228= 007ff000
+[Thu Dec 17 21:32:44 2026] KLRM: (PCI:0000:16:00): [XPUW] kl3_wait_for_noc_idle() timeout, val= 00000007 mask= 00000020 reg0228= 007ff000
+[Thu Dec 17 21:32:44 2026] KLRM: (PCI:0000:16:00): [INFO] mark sess error(errno= XPUERR_KEXCEPTION), sess= 1, pid= 2137628, comm= python3 ...
+[Thu Dec 17 21:32:44 2026] KLRM: (PCI:0000:16:00): [INFO] mark sess error(errno= XPUERR_EVENTWAIT), sess= 2, pid= 2137628, comm= python3 ...
+[Thu Dec 17 21:32:44 2026] KLRM: (PCI:0000:16:00): [INFO] mark sess error(errno= XPUERR_EVENTWAIT), sess= 3, pid= 2137628, comm= python3 ...
+[Thu Dec 17 21:32:44 2026] KLRM: (PCI:0000:16:00): [INFO] mark sess error(errno= XPUERR_EVENTWAIT), sess= 4, pid= 2137628, comm= python3 ...
+[Thu Dec 17 21:32:44 2026] KLRM: (PCI:0000:16:00): [INFO] mark sess error(errno= XPUERR_EVENTWAIT), sess= 5, pid= 2137628, comm= python3 ...
+[Thu Dec 17 21:32:44 2026] KLRM: (PCI:0000:16:00): [INFO] mark sess error(errno= XPUERR_EVENTWAIT), sess= 6, pid= 2137628, comm= python3 ...
+[Thu Dec 17 21:32:44 2026] KLRM: (PCI:0000:16:00): [INFO] mark sess error(errno= XPUERR_EVENTWAIT), sess= 7, pid= 2137628, comm= python3 ...
+[Thu Dec 17 21:32:44 2026] KLRM: (PCI:0000:16:00): [INFO] mark sess error(errno= XPUERR_EVENTWAIT), sess= 8, pid= 2137628, comm= python3 ...
+[Thu Dec 17 21:32:44 2026] KLRM: (PCI:0000:16:00): [XPUW] ------------[ cut here  ]------------
+[Thu Dec 17 21:32:44 2026] KLRM: (PCI:0000:16:00): [XPUW] err task, pid=2137628, comm=python3, sess=1, hwq=0, .tk=5 .name=_ZN14xpukernel_xpu321gelu_highprecision_nvIfEEvPKT_PS1_l .ncl=12 .nco=64 .addr=400e000000 .ksz=b60
+[Thu Dec 17 21:32:44 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[0]: cl_excp_st= 20000000
+[Thu Dec 17 21:32:44 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[0]: ..reason[29] task timeout
+[Thu Dec 17 21:32:44 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[1]: cl_excp_st= 20000000
+[Thu Dec 17 21:32:44 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[1]: ..reason[29] task timeout
+[Thu Dec 17 21:32:44 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[2]: cl_excp_st= 20000000
+[Thu Dec 17 21:32:44 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[2]: ..reason[29] task timeout
+[Thu Dec 17 21:32:44 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[3]: cl_excp_st= 20000000
+[Thu Dec 17 21:32:44 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[3]: ..reason[29] task timeout
+[Thu Dec 17 21:32:44 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[4]: cl_excp_st= 20000000
+[Thu Dec 17 21:32:44 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[4]: ..reason[29] task timeout
+[Thu Dec 17 21:32:44 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[5]: cl_excp_st= 20000000
+[Thu Dec 17 21:32:44 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[5]: ..reason[29] task timeout
+[Thu Dec 17 21:32:44 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[6]: cl_excp_st= 20000000
+[Thu Dec 17 21:32:44 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[6]: ..reason[29] task timeout
+[Thu Dec 17 21:32:44 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[7]: cl_excp_st= 20000000
+[Thu Dec 17 21:32:44 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[7]: ..reason[29] task timeout
+[Thu Dec 17 21:32:44 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[8]: cl_excp_st= 20000000
+[Thu Dec 17 21:32:44 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[8]: ..reason[29] task timeout
+[Thu Dec 17 21:32:44 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[9]: cl_excp_st= 20000000
+[Thu Dec 17 21:32:44 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[9]: ..reason[29] task timeout
+[Thu Dec 17 21:32:44 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[10]: cl_excp_st= 20000000
+[Thu Dec 17 21:32:44 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[10]: ..reason[29] task timeout
+[Thu Dec 17 21:32:44 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[11]: cl_excp_st= 20000000
+[Thu Dec 17 21:32:44 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[11]: ..reason[29] task timeout
+[Thu Dec 17 21:32:44 2026] KLRM: (PCI:0000:16:00): [XPUW] ------------[ cut here  ]------------
+[Thu Dec 17 21:32:44 2026] KLRM: Xid (PCI:0000:16:00): 0, pid=2137628, name=python3, KL_XID_KERNEL_EXCEPTION, ch=0
+[Thu Dec 17 21:52:45 2026] KLRM: (PCI:0000:16:00): [XPUW] kl3_wait_for_noc_idle() timeout, val= 00000007 mask= 00000008 reg0228= 007ff000
+[Thu Dec 17 21:52:45 2026] KLRM: (PCI:0000:16:00): [XPUW] kl3_wait_for_noc_idle() timeout, val= 00000007 mask= 00000010 reg0228= 007ff000
+[Thu Dec 17 21:52:45 2026] KLRM: (PCI:0000:16:00): [XPUW] kl3_wait_for_noc_idle() timeout, val= 00000007 mask= 00000020 reg0228= 007ff000
+[Thu Dec 17 21:52:45 2026] KLRM: (PCI:0000:16:00): [XPUW] kl3_wait_for_noc_idle() timeout, val= 00000007 mask= 00000008 reg0228= 007ff000
+[Thu Dec 17 21:52:46 2026] KLRM: (PCI:0000:16:00): [XPUW] kl3_wait_for_noc_idle() timeout, val= 00000007 mask= 00000010 reg0228= 007ff000
+[Thu Dec 17 21:52:46 2026] KLRM: (PCI:0000:16:00): [XPUW] kl3_wait_for_noc_idle() timeout, val= 00000007 mask= 00000020 reg0228= 007ff000
+[Thu Dec 17 21:52:46 2026] KLRM: (PCI:0000:16:00): [XPUW] kl3_wait_for_noc_idle() timeout, val= 00000007 mask= 00000008 reg0228= 007ff000
+[Thu Dec 17 21:52:46 2026] KLRM: (PCI:0000:16:00): [XPUW] kl3_wait_for_noc_idle() timeout, val= 00000007 mask= 00000010 reg0228= 007ff000
+[Thu Dec 17 21:52:46 2026] KLRM: (PCI:0000:16:00): [XPUW] kl3_wait_for_noc_idle() timeout, val= 00000007 mask= 00000020 reg0228= 007ff000
+[Thu Dec 17 21:52:47 2026] KLRM: (PCI:0000:16:00): [XPUW] kl3_wait_for_noc_idle() timeout, val= 00000007 mask= 00000008 reg0228= 007ff000
+[Thu Dec 17 21:52:47 2026] KLRM: (PCI:0000:16:00): [XPUW] kl3_wait_for_noc_idle() timeout, val= 00000007 mask= 00000010 reg0228= 007ff000
+[Thu Dec 17 21:52:47 2026] KLRM: (PCI:0000:16:00): [XPUW] kl3_wait_for_noc_idle() timeout, val= 00000007 mask= 00000020 reg0228= 007ff000
+[Thu Dec 17 21:52:47 2026] KLRM: (PCI:0000:16:00): [INFO] mark sess error(errno= XPUERR_KEXCEPTION), sess= 17, pid= 2235348, comm= python ...
+[Thu Dec 17 21:52:47 2026] KLRM: (PCI:0000:16:00): [INFO] mark sess error(errno= XPUERR_EVENTWAIT), sess= 18, pid= 2235348, comm= python ...
+[Thu Dec 17 21:52:47 2026] KLRM: (PCI:0000:16:00): [INFO] mark sess error(errno= XPUERR_EVENTWAIT), sess= 19, pid= 2235348, comm= python ...
+[Thu Dec 17 21:52:47 2026] KLRM: (PCI:0000:16:00): [INFO] mark sess error(errno= XPUERR_EVENTWAIT), sess= 20, pid= 2235348, comm= python ...
+[Thu Dec 17 21:52:47 2026] KLRM: (PCI:0000:16:00): [INFO] mark sess error(errno= XPUERR_EVENTWAIT), sess= 21, pid= 2235348, comm= python ...
+[Thu Dec 17 21:52:47 2026] KLRM: (PCI:0000:16:00): [INFO] mark sess error(errno= XPUERR_EVENTWAIT), sess= 22, pid= 2235348, comm= python ...
+[Thu Dec 17 21:52:47 2026] KLRM: (PCI:0000:16:00): [INFO] mark sess error(errno= XPUERR_EVENTWAIT), sess= 23, pid= 2235348, comm= python ...
+[Thu Dec 17 21:52:47 2026] KLRM: (PCI:0000:16:00): [INFO] mark sess error(errno= XPUERR_EVENTWAIT), sess= 24, pid= 2235348, comm= python ...
+[Thu Dec 17 21:52:47 2026] KLRM: (PCI:0000:16:00): [XPUW] ------------[ cut here  ]------------
+[Thu Dec 17 21:52:47 2026] KLRM: (PCI:0000:16:00): [XPUW] err task, pid=2235348, comm=python, sess=17, hwq=0, .tk=268435461 .name=_ZN14xpukernel_xpu328normal_philox4x32_10_pytorchI8bfloat16EEvP .ncl=12 .nco=64 .addr=4013c00000 .ksz=b78
+[Thu Dec 17 21:52:47 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[0]: cl_excp_st= 20000000
+[Thu Dec 17 21:52:47 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[0]: ..reason[29] task timeout
+[Thu Dec 17 21:52:47 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[1]: cl_excp_st= 20000000
+[Thu Dec 17 21:52:47 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[1]: ..reason[29] task timeout
+[Thu Dec 17 21:52:47 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[2]: cl_excp_st= 20000000
+[Thu Dec 17 21:52:47 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[2]: ..reason[29] task timeout
+[Thu Dec 17 21:52:47 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[3]: cl_excp_st= 20000000
+[Thu Dec 17 21:52:47 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[3]: ..reason[29] task timeout
+[Thu Dec 17 21:52:47 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[4]: cl_excp_st= 20000000
+[Thu Dec 17 21:52:47 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[4]: ..reason[29] task timeout
+[Thu Dec 17 21:52:47 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[5]: cl_excp_st= 20000000
+[Thu Dec 17 21:52:47 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[5]: ..reason[29] task timeout
+[Thu Dec 17 21:52:47 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[6]: cl_excp_st= 20000000
+[Thu Dec 17 21:52:47 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[6]: ..reason[29] task timeout
+[Thu Dec 17 21:52:47 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[7]: cl_excp_st= 20000000
+[Thu Dec 17 21:52:47 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[7]: ..reason[29] task timeout
+[Thu Dec 17 21:52:47 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[8]: cl_excp_st= 20000000
+[Thu Dec 17 21:52:47 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[8]: ..reason[29] task timeout
+[Thu Dec 17 21:52:47 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[9]: cl_excp_st= 20000000
+[Thu Dec 17 21:52:47 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[9]: ..reason[29] task timeout
+[Thu Dec 17 21:52:47 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[10]: cl_excp_st= 20000000
+[Thu Dec 17 21:52:47 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[10]: ..reason[29] task timeout
+[Thu Dec 17 21:52:47 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[11]: cl_excp_st= 20000000
+[Thu Dec 17 21:52:47 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[11]: ..reason[29] task timeout
+[Thu Dec 17 21:52:47 2026] KLRM: (PCI:0000:16:00): [XPUW] ------------[ cut here  ]------------
+[Thu Dec 17 21:52:47 2026] KLRM: Xid (PCI:0000:16:00): 0, pid=2235348, name=python, KL_XID_KERNEL_EXCEPTION, ch=16
+[Thu Dec 17 22:12:48 2026] KLRM: (PCI:0000:16:00): [XPUW] kl3_wait_for_noc_idle() timeout, val= 00000007 mask= 00000008 reg0228= 007ff000
+[Thu Dec 17 22:12:48 2026] KLRM: (PCI:0000:16:00): [XPUW] kl3_wait_for_noc_idle() timeout, val= 00000007 mask= 00000010 reg0228= 007ff000
+[Thu Dec 17 22:12:48 2026] KLRM: (PCI:0000:16:00): [XPUW] kl3_wait_for_noc_idle() timeout, val= 00000007 mask= 00000020 reg0228= 007ff000
+[Thu Dec 17 22:12:48 2026] KLRM: (PCI:0000:16:00): [XPUW] kl3_wait_for_noc_idle() timeout, val= 00000007 mask= 00000008 reg0228= 007ff000
+[Thu Dec 17 22:12:49 2026] KLRM: (PCI:0000:16:00): [XPUW] kl3_wait_for_noc_idle() timeout, val= 00000007 mask= 00000010 reg0228= 007ff000
+[Thu Dec 17 22:12:49 2026] KLRM: (PCI:0000:16:00): [XPUW] kl3_wait_for_noc_idle() timeout, val= 00000007 mask= 00000020 reg0228= 007ff000
+[Thu Dec 17 22:12:49 2026] KLRM: (PCI:0000:16:00): [XPUW] kl3_wait_for_noc_idle() timeout, val= 00000007 mask= 00000008 reg0228= 007ff000
+[Thu Dec 17 22:12:49 2026] KLRM: (PCI:0000:16:00): [XPUW] kl3_wait_for_noc_idle() timeout, val= 00000007 mask= 00000010 reg0228= 007ff000
+[Thu Dec 17 22:12:49 2026] KLRM: (PCI:0000:16:00): [XPUW] kl3_wait_for_noc_idle() timeout, val= 00000007 mask= 00000020 reg0228= 007ff000
+[Thu Dec 17 22:12:50 2026] KLRM: (PCI:0000:16:00): [XPUW] kl3_wait_for_noc_idle() timeout, val= 00000007 mask= 00000008 reg0228= 007ff000
+[Thu Dec 17 22:12:50 2026] KLRM: (PCI:0000:16:00): [XPUW] kl3_wait_for_noc_idle() timeout, val= 00000007 mask= 00000010 reg0228= 007ff000
+[Thu Dec 17 22:12:50 2026] KLRM: (PCI:0000:16:00): [XPUW] kl3_wait_for_noc_idle() timeout, val= 00000007 mask= 00000020 reg0228= 007ff000
+[Thu Dec 17 22:12:50 2026] KLRM: (PCI:0000:16:00): [INFO] mark sess error(errno= XPUERR_KEXCEPTION), sess= 9, pid= 2144558, comm= python3 ...
+[Thu Dec 17 22:12:50 2026] KLRM: (PCI:0000:16:00): [INFO] mark sess error(errno= XPUERR_EVENTWAIT), sess= 10, pid= 2144558, comm= python3 ...
+[Thu Dec 17 22:12:50 2026] KLRM: (PCI:0000:16:00): [INFO] mark sess error(errno= XPUERR_EVENTWAIT), sess= 11, pid= 2144558, comm= python3 ...
+[Thu Dec 17 22:12:50 2026] KLRM: (PCI:0000:16:00): [INFO] mark sess error(errno= XPUERR_EVENTWAIT), sess= 12, pid= 2144558, comm= python3 ...
+[Thu Dec 17 22:12:50 2026] KLRM: (PCI:0000:16:00): [INFO] mark sess error(errno= XPUERR_EVENTWAIT), sess= 13, pid= 2144558, comm= python3 ...
+[Thu Dec 17 22:12:50 2026] KLRM: (PCI:0000:16:00): [INFO] mark sess error(errno= XPUERR_EVENTWAIT), sess= 14, pid= 2144558, comm= python3 ...
+[Thu Dec 17 22:12:50 2026] KLRM: (PCI:0000:16:00): [INFO] mark sess error(errno= XPUERR_EVENTWAIT), sess= 15, pid= 2144558, comm= python3 ...
+[Thu Dec 17 22:12:50 2026] KLRM: (PCI:0000:16:00): [INFO] mark sess error(errno= XPUERR_EVENTWAIT), sess= 16, pid= 2144558, comm= python3 ...
+[Thu Dec 17 22:12:50 2026] KLRM: (PCI:0000:16:00): [XPUW] ------------[ cut here  ]------------
+[Thu Dec 17 22:12:50 2026] KLRM: (PCI:0000:16:00): [XPUW] err task, pid=2144558, comm=python3, sess=9, hwq=0, .tk=134217733 .name=_ZN14xpukernel_xpu328normal_philox4x32_10_pytorchI7float16EEvPT .ncl=12 .nco=64 .addr=4013e00000 .ksz=b78
+[Thu Dec 17 22:12:50 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[0]: cl_excp_st= 20000000
+[Thu Dec 17 22:12:50 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[0]: ..reason[29] task timeout
+[Thu Dec 17 22:12:50 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[1]: cl_excp_st= 20000000
+[Thu Dec 17 22:12:50 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[1]: ..reason[29] task timeout
+[Thu Dec 17 22:12:50 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[2]: cl_excp_st= 20000000
+[Thu Dec 17 22:12:50 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[2]: ..reason[29] task timeout
+[Thu Dec 17 22:12:50 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[3]: cl_excp_st= 20000000
+[Thu Dec 17 22:12:50 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[3]: ..reason[29] task timeout
+[Thu Dec 17 22:12:50 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[4]: cl_excp_st= 20000000
+[Thu Dec 17 22:12:50 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[4]: ..reason[29] task timeout
+[Thu Dec 17 22:12:50 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[5]: cl_excp_st= 20000000
+[Thu Dec 17 22:12:50 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[5]: ..reason[29] task timeout
+[Thu Dec 17 22:12:50 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[6]: cl_excp_st= 20000000
+[Thu Dec 17 22:12:50 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[6]: ..reason[29] task timeout
+[Thu Dec 17 22:12:50 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[7]: cl_excp_st= 20000000
+[Thu Dec 17 22:12:50 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[7]: ..reason[29] task timeout
+[Thu Dec 17 22:12:50 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[8]: cl_excp_st= 20000000
+[Thu Dec 17 22:12:50 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[8]: ..reason[29] task timeout
+[Thu Dec 17 22:12:50 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[9]: cl_excp_st= 20000000
+[Thu Dec 17 22:12:50 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[9]: ..reason[29] task timeout
+[Thu Dec 17 22:12:50 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[10]: cl_excp_st= 20000000
+[Thu Dec 17 22:12:50 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[10]: ..reason[29] task timeout
+[Thu Dec 17 22:12:50 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[11]: cl_excp_st= 20000000
+[Thu Dec 17 22:12:50 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[11]: ..reason[29] task timeout
+[Thu Dec 17 22:12:50 2026] KLRM: (PCI:0000:16:00): [XPUW] ------------[ cut here  ]------------
+[Thu Dec 17 22:12:50 2026] KLRM: Xid (PCI:0000:16:00): 0, pid=2144558, name=python3, KL_XID_KERNEL_EXCEPTION, ch=8
+[Fri Dec 18 19:39:41 2026] KLRM: (PCI:0000:16:00): [XPUW] kl3_wait_for_noc_idle() timeout, val= 00000007 mask= 00000008 reg0228= 007ff000
+[Fri Dec 18 19:39:41 2026] KLRM: (PCI:0000:16:00): [XPUW] kl3_wait_for_noc_idle() timeout, val= 00000007 mask= 00000010 reg0228= 007ff000
+[Fri Dec 18 19:39:41 2026] KLRM: (PCI:0000:16:00): [XPUW] kl3_wait_for_noc_idle() timeout, val= 00000007 mask= 00000020 reg0228= 007ff000
+[Fri Dec 18 19:39:42 2026] KLRM: (PCI:0000:16:00): [XPUW] kl3_wait_for_noc_idle() timeout, val= 00000007 mask= 00000008 reg0228= 007ff000
+[Fri Dec 18 19:39:42 2026] KLRM: (PCI:0000:16:00): [XPUW] kl3_wait_for_noc_idle() timeout, val= 00000007 mask= 00000010 reg0228= 007ff000
+[Fri Dec 18 19:39:42 2026] KLRM: (PCI:0000:16:00): [XPUW] kl3_wait_for_noc_idle() timeout, val= 00000007 mask= 00000020 reg0228= 007ff000
+[Fri Dec 18 19:39:42 2026] KLRM: (PCI:0000:16:00): [XPUW] kl3_wait_for_noc_idle() timeout, val= 00000007 mask= 00000008 reg0228= 007ff000
+[Fri Dec 18 19:39:42 2026] KLRM: (PCI:0000:16:00): [XPUW] kl3_wait_for_noc_idle() timeout, val= 00000007 mask= 00000010 reg0228= 007ff000
+[Fri Dec 18 19:39:43 2026] KLRM: (PCI:0000:16:00): [XPUW] kl3_wait_for_noc_idle() timeout, val= 00000007 mask= 00000020 reg0228= 007ff000
+[Fri Dec 18 19:39:43 2026] KLRM: (PCI:0000:16:00): [XPUW] kl3_wait_for_noc_idle() timeout, val= 00000007 mask= 00000008 reg0228= 007ff000
+[Fri Dec 18 19:39:43 2026] KLRM: (PCI:0000:16:00): [XPUW] kl3_wait_for_noc_idle() timeout, val= 00000007 mask= 00000010 reg0228= 007ff000
+[Fri Dec 18 19:39:43 2026] KLRM: (PCI:0000:16:00): [XPUW] kl3_wait_for_noc_idle() timeout, val= 00000007 mask= 00000020 reg0228= 007ff000
+[Fri Dec 18 19:39:43 2026] KLRM: (PCI:0000:16:00): [INFO] mark sess error(errno= XPUERR_KEXCEPTION), sess= 3, pid= 1199317, comm= python3 ...
+[Fri Dec 18 19:39:43 2026] KLRM: (PCI:0000:16:00): [INFO] mark sess error(errno= XPUERR_EVENTWAIT), sess= 4, pid= 1199317, comm= python3 ...
+[Fri Dec 18 19:39:43 2026] KLRM: (PCI:0000:16:00): [INFO] mark sess error(errno= XPUERR_EVENTWAIT), sess= 6, pid= 1199317, comm= python3 ...
+[Fri Dec 18 19:39:43 2026] KLRM: (PCI:0000:16:00): [INFO] mark sess error(errno= XPUERR_EVENTWAIT), sess= 7, pid= 1199317, comm= python3 ...
+[Fri Dec 18 19:39:43 2026] KLRM: (PCI:0000:16:00): [INFO] mark sess error(errno= XPUERR_EVENTWAIT), sess= 9, pid= 1199317, comm= python3 ...
+[Fri Dec 18 19:39:43 2026] KLRM: (PCI:0000:16:00): [INFO] mark sess error(errno= XPUERR_EVENTWAIT), sess= 11, pid= 1199317, comm= python3 ...
+[Fri Dec 18 19:39:43 2026] KLRM: (PCI:0000:16:00): [INFO] mark sess error(errno= XPUERR_EVENTWAIT), sess= 12, pid= 1199317, comm= python3 ...
+[Fri Dec 18 19:39:43 2026] KLRM: (PCI:0000:16:00): [INFO] mark sess error(errno= XPUERR_EVENTWAIT), sess= 15, pid= 1199317, comm= python3 ...
+[Fri Dec 18 19:39:43 2026] KLRM: (PCI:0000:16:00): [XPUW] ------------[ cut here  ]------------
+[Fri Dec 18 19:39:43 2026] KLRM: (PCI:0000:16:00): [XPUW] err task, pid=1199317, comm=python3, sess=3, hwq=2, .tk=33554437 .name=_ZN14xpukernel_xpu328normal_philox4x32_10_pytorchIfEEvPT_fflmml .ncl=12 .nco=64 .addr=400e600000 .ksz=b98
+[Fri Dec 18 19:39:43 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[0]: cl_excp_st= 20000000
+[Fri Dec 18 19:39:43 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[0]: ..reason[29] task timeout
+[Fri Dec 18 19:39:43 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[1]: cl_excp_st= 20000000
+[Fri Dec 18 19:39:43 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[1]: ..reason[29] task timeout
+[Fri Dec 18 19:39:43 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[2]: cl_excp_st= 20000000
+[Fri Dec 18 19:39:43 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[2]: ..reason[29] task timeout
+[Fri Dec 18 19:39:43 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[3]: cl_excp_st= 20000000
+[Fri Dec 18 19:39:43 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[3]: ..reason[29] task timeout
+[Fri Dec 18 19:39:43 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[4]: cl_excp_st= 20000000
+[Fri Dec 18 19:39:43 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[4]: ..reason[29] task timeout
+[Fri Dec 18 19:39:43 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[5]: cl_excp_st= 20000000
+[Fri Dec 18 19:39:43 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[5]: ..reason[29] task timeout
+[Fri Dec 18 19:39:43 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[6]: cl_excp_st= 20000000
+[Fri Dec 18 19:39:43 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[6]: ..reason[29] task timeout
+[Fri Dec 18 19:39:43 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[7]: cl_excp_st= 20000000
+[Fri Dec 18 19:39:43 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[7]: ..reason[29] task timeout
+[Fri Dec 18 19:39:43 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[8]: cl_excp_st= 20000000
+[Fri Dec 18 19:39:43 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[8]: ..reason[29] task timeout
+[Fri Dec 18 19:39:43 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[9]: cl_excp_st= 20000000
+[Fri Dec 18 19:39:43 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[9]: ..reason[29] task timeout
+[Fri Dec 18 19:39:43 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[10]: cl_excp_st= 20000000
+[Fri Dec 18 19:39:43 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[10]: ..reason[29] task timeout
+[Fri Dec 18 19:39:43 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[11]: cl_excp_st= 20000000
+[Fri Dec 18 19:39:43 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[11]: ..reason[29] task timeout
+[Fri Dec 18 19:39:43 2026] KLRM: (PCI:0000:16:00): [XPUW] ------------[ cut here  ]------------
+[Fri Dec 18 19:39:43 2026] KLRM: Xid (PCI:0000:16:00): 0, pid=1199317, name=python3, KL_XID_KERNEL_EXCEPTION, ch=2
+[Fri Dec 18 19:39:44 2026] KLRM: (PCI:0000:16:00): [XPUW] kl3_wait_for_noc_idle() timeout, val= 00000007 mask= 00000008 reg0228= 007ff000
+[Fri Dec 18 19:39:45 2026] KLRM: (PCI:0000:16:00): [XPUW] kl3_wait_for_noc_idle() timeout, val= 00000007 mask= 00000010 reg0228= 007ff000
+[Fri Dec 18 19:39:45 2026] KLRM: (PCI:0000:16:00): [XPUW] kl3_wait_for_noc_idle() timeout, val= 00000007 mask= 00000020 reg0228= 007ff000
+[Fri Dec 18 19:39:45 2026] KLRM: (PCI:0000:16:00): [XPUW] kl3_wait_for_noc_idle() timeout, val= 00000007 mask= 00000008 reg0228= 007ff000
+[Fri Dec 18 19:39:45 2026] KLRM: (PCI:0000:16:00): [XPUW] kl3_wait_for_noc_idle() timeout, val= 00000007 mask= 00000010 reg0228= 007ff000
+[Fri Dec 18 19:39:45 2026] KLRM: (PCI:0000:16:00): [XPUW] kl3_wait_for_noc_idle() timeout, val= 00000007 mask= 00000020 reg0228= 007ff000
+[Fri Dec 18 19:39:46 2026] KLRM: (PCI:0000:16:00): [XPUW] kl3_wait_for_noc_idle() timeout, val= 00000007 mask= 00000008 reg0228= 007ff000
+[Fri Dec 18 19:39:46 2026] KLRM: (PCI:0000:16:00): [XPUW] kl3_wait_for_noc_idle() timeout, val= 00000007 mask= 00000010 reg0228= 007ff000
+[Fri Dec 18 19:39:46 2026] KLRM: (PCI:0000:16:00): [XPUW] kl3_wait_for_noc_idle() timeout, val= 00000007 mask= 00000020 reg0228= 007ff000
+[Fri Dec 18 19:39:46 2026] KLRM: (PCI:0000:16:00): [XPUW] kl3_wait_for_noc_idle() timeout, val= 00000007 mask= 00000008 reg0228= 007ff000
+[Fri Dec 18 19:39:47 2026] KLRM: (PCI:0000:16:00): [XPUW] kl3_wait_for_noc_idle() timeout, val= 00000007 mask= 00000010 reg0228= 007ff000
+[Fri Dec 18 19:39:47 2026] KLRM: (PCI:0000:16:00): [XPUW] kl3_wait_for_noc_idle() timeout, val= 00000007 mask= 00000020 reg0228= 007ff000
+[Fri Dec 18 19:39:47 2026] KLRM: (PCI:0000:16:00): [INFO] mark sess error(errno= XPUERR_KEXCEPTION), sess= 1, pid= 1199311, comm= python3 ...
+[Fri Dec 18 19:39:47 2026] KLRM: (PCI:0000:16:00): [INFO] mark sess error(errno= XPUERR_EVENTWAIT), sess= 2, pid= 1199311, comm= python3 ...
+[Fri Dec 18 19:39:47 2026] KLRM: (PCI:0000:16:00): [INFO] mark sess error(errno= XPUERR_EVENTWAIT), sess= 5, pid= 1199311, comm= python3 ...
+[Fri Dec 18 19:39:47 2026] KLRM: (PCI:0000:16:00): [INFO] mark sess error(errno= XPUERR_EVENTWAIT), sess= 8, pid= 1199311, comm= python3 ...
+[Fri Dec 18 19:39:47 2026] KLRM: (PCI:0000:16:00): [INFO] mark sess error(errno= XPUERR_EVENTWAIT), sess= 10, pid= 1199311, comm= python3 ...
+[Fri Dec 18 19:39:47 2026] KLRM: (PCI:0000:16:00): [INFO] mark sess error(errno= XPUERR_EVENTWAIT), sess= 13, pid= 1199311, comm= python3 ...
+[Fri Dec 18 19:39:47 2026] KLRM: (PCI:0000:16:00): [INFO] mark sess error(errno= XPUERR_EVENTWAIT), sess= 16, pid= 1199311, comm= python3 ...
+[Fri Dec 18 19:39:47 2026] KLRM: (PCI:0000:16:00): [INFO] mark sess error(errno= XPUERR_EVENTWAIT), sess= 18, pid= 1199311, comm= python3 ...
+[Fri Dec 18 19:39:47 2026] KLRM: (PCI:0000:16:00): [XPUW] ------------[ cut here  ]------------
+[Fri Dec 18 19:39:47 2026] KLRM: (PCI:0000:16:00): [XPUW] err task, pid=1199311, comm=python3, sess=1, hwq=0, .tk=5 .name=_ZN14xpukernel_xpu328normal_philox4x32_10_pytorchIfEEvPT_fflmml .ncl=12 .nco=64 .addr=4011c00000 .ksz=b98
+[Fri Dec 18 19:39:47 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[0]: cl_excp_st= 20000000
+[Fri Dec 18 19:39:47 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[0]: ..reason[29] task timeout
+[Fri Dec 18 19:39:47 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[1]: cl_excp_st= 20000000
+[Fri Dec 18 19:39:47 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[1]: ..reason[29] task timeout
+[Fri Dec 18 19:39:47 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[2]: cl_excp_st= 20000000
+[Fri Dec 18 19:39:47 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[2]: ..reason[29] task timeout
+[Fri Dec 18 19:39:47 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[3]: cl_excp_st= 20000000
+[Fri Dec 18 19:39:47 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[3]: ..reason[29] task timeout
+[Fri Dec 18 19:39:47 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[4]: cl_excp_st= 20000000
+[Fri Dec 18 19:39:47 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[4]: ..reason[29] task timeout
+[Fri Dec 18 19:39:47 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[5]: cl_excp_st= 20000000
+[Fri Dec 18 19:39:47 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[5]: ..reason[29] task timeout
+[Fri Dec 18 19:39:47 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[6]: cl_excp_st= 20000000
+[Fri Dec 18 19:39:47 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[6]: ..reason[29] task timeout
+[Fri Dec 18 19:39:47 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[7]: cl_excp_st= 20000000
+[Fri Dec 18 19:39:47 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[7]: ..reason[29] task timeout
+[Fri Dec 18 19:39:47 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[8]: cl_excp_st= 20000000
+[Fri Dec 18 19:39:47 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[8]: ..reason[29] task timeout
+[Fri Dec 18 19:39:47 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[9]: cl_excp_st= 20000000
+[Fri Dec 18 19:39:47 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[9]: ..reason[29] task timeout
+[Fri Dec 18 19:39:47 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[10]: cl_excp_st= 20000000
+[Fri Dec 18 19:39:47 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[10]: ..reason[29] task timeout
+[Fri Dec 18 19:39:47 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[11]: cl_excp_st= 20000000
+[Fri Dec 18 19:39:47 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[11]: ..reason[29] task timeout
+[Fri Dec 18 19:39:47 2026] KLRM: (PCI:0000:16:00): [XPUW] ------------[ cut here  ]------------
+[Fri Dec 18 19:39:47 2026] KLRM: Xid (PCI:0000:16:00): 0, pid=1199311, name=python3, KL_XID_KERNEL_EXCEPTION, ch=0
+[Sat Dec 19 17:28:38 2026] KLRM: (PCI:0000:16:00): [XPUW] kl3_wait_for_noc_idle() timeout, val= 00000007 mask= 00000008 reg0228= 007ff000
+[Sat Dec 19 17:28:38 2026] KLRM: (PCI:0000:16:00): [INFO] mark sess error(errno= XPUERR_KEXCEPTION), sess= 1, pid= 1504598, comm= python ...
+[Sat Dec 19 17:28:38 2026] KLRM: (PCI:0000:16:00): [INFO] mark sess error(errno= XPUERR_EVENTWAIT), sess= 2, pid= 1504598, comm= python ...
+[Sat Dec 19 17:28:38 2026] KLRM: (PCI:0000:16:00): [INFO] mark sess error(errno= XPUERR_EVENTWAIT), sess= 3, pid= 1504598, comm= python ...
+[Sat Dec 19 17:28:38 2026] KLRM: (PCI:0000:16:00): [INFO] mark sess error(errno= XPUERR_EVENTWAIT), sess= 4, pid= 1504598, comm= python ...
+[Sat Dec 19 17:28:38 2026] KLRM: (PCI:0000:16:00): [INFO] mark sess error(errno= XPUERR_EVENTWAIT), sess= 5, pid= 1504598, comm= python ...
+[Sat Dec 19 17:28:38 2026] KLRM: (PCI:0000:16:00): [INFO] mark sess error(errno= XPUERR_EVENTWAIT), sess= 6, pid= 1504598, comm= python ...
+[Sat Dec 19 17:28:38 2026] KLRM: (PCI:0000:16:00): [INFO] mark sess error(errno= XPUERR_EVENTWAIT), sess= 7, pid= 1504598, comm= python ...
+[Sat Dec 19 17:28:38 2026] KLRM: (PCI:0000:16:00): [INFO] mark sess error(errno= XPUERR_EVENTWAIT), sess= 8, pid= 1504598, comm= python ...
+[Sat Dec 19 17:28:38 2026] KLRM: (PCI:0000:16:00): [XPUW] ------------[ cut here  ]------------
+[Sat Dec 19 17:28:38 2026] KLRM: (PCI:0000:16:00): [XPUW] err task, pid=1504598, comm=python, sess=1, hwq=0, .tk=5 .name=_ZN14xpukernel_xpu317host2device_asyncILi64EEEvPa12KernelParams .ncl=1 .nco=1 .addr=400a200000 .ksz=3e8
+[Sat Dec 19 17:28:38 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[3]: cl_excp_st= 20000000
+[Sat Dec 19 17:28:38 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[3]: ..reason[29] task timeout
+[Sat Dec 19 17:28:38 2026] KLRM: (PCI:0000:16:00): [XPUW] ------------[ cut here  ]------------
+[Sat Dec 19 17:28:38 2026] KLRM: Xid (PCI:0000:16:00): 0, pid=1504598, name=python, KL_XID_KERNEL_EXCEPTION, ch=0
+[Sat Dec 19 18:26:21 2026] KLRM: (PCI:0000:16:00): [XPUW] kl3_wait_for_noc_idle() timeout, val= 00000007 mask= 00000008 reg0228= 007ff000
+[Sat Dec 19 18:26:21 2026] KLRM: (PCI:0000:16:00): [XPUW] kl3_wait_for_noc_idle() timeout, val= 00000007 mask= 00000010 reg0228= 007ff000
+[Sat Dec 19 18:26:21 2026] KLRM: (PCI:0000:16:00): [XPUW] kl3_wait_for_noc_idle() timeout, val= 00000007 mask= 00000020 reg0228= 007ff000
+[Sat Dec 19 18:26:21 2026] KLRM: (PCI:0000:16:00): [XPUW] kl3_wait_for_noc_idle() timeout, val= 00000007 mask= 00000008 reg0228= 007ff000
+[Sat Dec 19 18:26:22 2026] KLRM: (PCI:0000:16:00): [XPUW] kl3_wait_for_noc_idle() timeout, val= 00000007 mask= 00000010 reg0228= 007ff000
+[Sat Dec 19 18:26:22 2026] KLRM: (PCI:0000:16:00): [XPUW] kl3_wait_for_noc_idle() timeout, val= 00000007 mask= 00000020 reg0228= 007ff000
+[Sat Dec 19 18:26:22 2026] KLRM: (PCI:0000:16:00): [XPUW] kl3_wait_for_noc_idle() timeout, val= 00000007 mask= 00000008 reg0228= 007ff000
+[Sat Dec 19 18:26:22 2026] KLRM: (PCI:0000:16:00): [XPUW] kl3_wait_for_noc_idle() timeout, val= 00000007 mask= 00000010 reg0228= 007ff000
+[Sat Dec 19 18:26:22 2026] KLRM: (PCI:0000:16:00): [XPUW] kl3_wait_for_noc_idle() timeout, val= 00000007 mask= 00000020 reg0228= 007ff000
+[Sat Dec 19 18:26:23 2026] KLRM: (PCI:0000:16:00): [XPUW] kl3_wait_for_noc_idle() timeout, val= 00000007 mask= 00000008 reg0228= 007ff000
+[Sat Dec 19 18:26:23 2026] KLRM: (PCI:0000:16:00): [XPUW] kl3_wait_for_noc_idle() timeout, val= 00000007 mask= 00000010 reg0228= 007ff000
+[Sat Dec 19 18:26:23 2026] KLRM: (PCI:0000:16:00): [XPUW] kl3_wait_for_noc_idle() timeout, val= 00000007 mask= 00000020 reg0228= 007ff000
+[Sat Dec 19 18:26:23 2026] KLRM: (PCI:0000:16:00): [INFO] mark sess error(errno= XPUERR_KEXCEPTION), sess= 1, pid= 1741387, comm= python3 ...
+[Sat Dec 19 18:26:23 2026] KLRM: (PCI:0000:16:00): [INFO] mark sess error(errno= XPUERR_EVENTWAIT), sess= 2, pid= 1741387, comm= python3 ...
+[Sat Dec 19 18:26:23 2026] KLRM: (PCI:0000:16:00): [INFO] mark sess error(errno= XPUERR_EVENTWAIT), sess= 3, pid= 1741387, comm= python3 ...
+[Sat Dec 19 18:26:23 2026] KLRM: (PCI:0000:16:00): [INFO] mark sess error(errno= XPUERR_EVENTWAIT), sess= 4, pid= 1741387, comm= python3 ...
+[Sat Dec 19 18:26:23 2026] KLRM: (PCI:0000:16:00): [INFO] mark sess error(errno= XPUERR_EVENTWAIT), sess= 5, pid= 1741387, comm= python3 ...
+[Sat Dec 19 18:26:23 2026] KLRM: (PCI:0000:16:00): [INFO] mark sess error(errno= XPUERR_EVENTWAIT), sess= 6, pid= 1741387, comm= python3 ...
+[Sat Dec 19 18:26:23 2026] KLRM: (PCI:0000:16:00): [INFO] mark sess error(errno= XPUERR_EVENTWAIT), sess= 7, pid= 1741387, comm= python3 ...
+[Sat Dec 19 18:26:23 2026] KLRM: (PCI:0000:16:00): [INFO] mark sess error(errno= XPUERR_EVENTWAIT), sess= 8, pid= 1741387, comm= python3 ...
+[Sat Dec 19 18:26:23 2026] KLRM: (PCI:0000:16:00): [XPUW] ------------[ cut here  ]------------
+[Sat Dec 19 18:26:23 2026] KLRM: (PCI:0000:16:00): [XPUW] err task, pid=1741387, comm=python3, sess=1, hwq=0, .tk=5 .name=_ZN14xpukernel_xpu328normal_philox4x32_10_pytorchIfEEvPT_fflmml .ncl=12 .nco=64 .addr=400a200000 .ksz=b98
+[Sat Dec 19 18:26:23 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[0]: cl_excp_st= 20000000
+[Sat Dec 19 18:26:23 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[0]: ..reason[29] task timeout
+[Sat Dec 19 18:26:23 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[1]: cl_excp_st= 20000000
+[Sat Dec 19 18:26:23 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[1]: ..reason[29] task timeout
+[Sat Dec 19 18:26:23 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[2]: cl_excp_st= 20000000
+[Sat Dec 19 18:26:23 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[2]: ..reason[29] task timeout
+[Sat Dec 19 18:26:23 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[3]: cl_excp_st= 20000000
+[Sat Dec 19 18:26:23 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[3]: ..reason[29] task timeout
+[Sat Dec 19 18:26:23 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[4]: cl_excp_st= 20000000
+[Sat Dec 19 18:26:23 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[4]: ..reason[29] task timeout
+[Sat Dec 19 18:26:23 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[5]: cl_excp_st= 20000000
+[Sat Dec 19 18:26:23 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[5]: ..reason[29] task timeout
+[Sat Dec 19 18:26:23 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[6]: cl_excp_st= 20000000
+[Sat Dec 19 18:26:23 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[6]: ..reason[29] task timeout
+[Sat Dec 19 18:26:23 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[7]: cl_excp_st= 20000000
+[Sat Dec 19 18:26:23 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[7]: ..reason[29] task timeout
+[Sat Dec 19 18:26:23 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[8]: cl_excp_st= 20000000
+[Sat Dec 19 18:26:23 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[8]: ..reason[29] task timeout
+[Sat Dec 19 18:26:23 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[9]: cl_excp_st= 20000000
+[Sat Dec 19 18:26:23 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[9]: ..reason[29] task timeout
+[Sat Dec 19 18:26:23 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[10]: cl_excp_st= 20000000
+[Sat Dec 19 18:26:23 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[10]: ..reason[29] task timeout
+[Sat Dec 19 18:26:23 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[11]: cl_excp_st= 20000000
+[Sat Dec 19 18:26:23 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[11]: ..reason[29] task timeout
+[Sat Dec 19 18:26:23 2026] KLRM: (PCI:0000:16:00): [XPUW] ------------[ cut here  ]------------
+[Sat Dec 19 18:26:23 2026] KLRM: Xid (PCI:0000:16:00): 0, pid=1741387, name=python3, KL_XID_KERNEL_EXCEPTION, ch=0
+[Sat Dec 19 20:01:47 2026] KLRM: (PCI:0000:16:00): [XPUW] kl3_wait_for_noc_idle() timeout, val= 00000007 mask= 00000010 reg0228= 007ff000
+[Sat Dec 19 20:01:47 2026] KLRM: (PCI:0000:16:00): [INFO] mark sess error(errno= XPUERR_KEXCEPTION), sess= 9, pid= 2274198, comm= python ...
+[Sat Dec 19 20:01:47 2026] KLRM: (PCI:0000:16:00): [INFO] mark sess error(errno= XPUERR_EVENTWAIT), sess= 10, pid= 2274198, comm= python ...
+[Sat Dec 19 20:01:47 2026] KLRM: (PCI:0000:16:00): [INFO] mark sess error(errno= XPUERR_EVENTWAIT), sess= 11, pid= 2274198, comm= python ...
+[Sat Dec 19 20:01:47 2026] KLRM: (PCI:0000:16:00): [INFO] mark sess error(errno= XPUERR_EVENTWAIT), sess= 12, pid= 2274198, comm= python ...
+[Sat Dec 19 20:01:47 2026] KLRM: (PCI:0000:16:00): [INFO] mark sess error(errno= XPUERR_EVENTWAIT), sess= 13, pid= 2274198, comm= python ...
+[Sat Dec 19 20:01:47 2026] KLRM: (PCI:0000:16:00): [INFO] mark sess error(errno= XPUERR_EVENTWAIT), sess= 14, pid= 2274198, comm= python ...
+[Sat Dec 19 20:01:47 2026] KLRM: (PCI:0000:16:00): [INFO] mark sess error(errno= XPUERR_EVENTWAIT), sess= 15, pid= 2274198, comm= python ...
+[Sat Dec 19 20:01:47 2026] KLRM: (PCI:0000:16:00): [INFO] mark sess error(errno= XPUERR_EVENTWAIT), sess= 16, pid= 2274198, comm= python ...
+[Sat Dec 19 20:01:47 2026] KLRM: (PCI:0000:16:00): [XPUW] ------------[ cut here  ]------------
+[Sat Dec 19 20:01:47 2026] KLRM: (PCI:0000:16:00): [XPUW] err task, pid=2274198, comm=python, sess=9, hwq=0, .tk=134217733 .name=_ZN14xpukernel_xpu317host2device_asyncILi3072EEEvPa12KernelPara .ncl=1 .nco=1 .addr=400f600000 .ksz=6258
+[Sat Dec 19 20:01:47 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[4]: cl_excp_st= 20000000
+[Sat Dec 19 20:01:47 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[4]: ..reason[29] task timeout
+[Sat Dec 19 20:01:47 2026] KLRM: (PCI:0000:16:00): [XPUW] ------------[ cut here  ]------------
+[Sat Dec 19 20:01:47 2026] KLRM: Xid (PCI:0000:16:00): 0, pid=2274198, name=python, KL_XID_KERNEL_EXCEPTION, ch=8
+[Sat Dec 19 22:58:16 2026] KLRM: (PCI:0000:16:00): [XPUW] kl3_wait_for_noc_idle() timeout, val= 00000007 mask= 00000008 reg0228= 007ff000
+[Sat Dec 19 22:58:16 2026] KLRM: (PCI:0000:16:00): [XPUW] kl3_wait_for_noc_idle() timeout, val= 00000007 mask= 00000010 reg0228= 007ff000
+[Sat Dec 19 22:58:16 2026] KLRM: (PCI:0000:16:00): [XPUW] kl3_wait_for_noc_idle() timeout, val= 00000007 mask= 00000020 reg0228= 007ff000
+[Sat Dec 19 22:58:16 2026] KLRM: (PCI:0000:16:00): [XPUW] kl3_wait_for_noc_idle() timeout, val= 00000007 mask= 00000008 reg0228= 007ff000
+[Sat Dec 19 22:58:16 2026] KLRM: (PCI:0000:16:00): [XPUW] kl3_wait_for_noc_idle() timeout, val= 00000007 mask= 00000010 reg0228= 007ff000
+[Sat Dec 19 22:58:17 2026] KLRM: (PCI:0000:16:00): [XPUW] kl3_wait_for_noc_idle() timeout, val= 00000007 mask= 00000020 reg0228= 007ff000
+[Sat Dec 19 22:58:17 2026] KLRM: (PCI:0000:16:00): [XPUW] kl3_wait_for_noc_idle() timeout, val= 00000007 mask= 00000008 reg0228= 007ff000
+[Sat Dec 19 22:58:17 2026] KLRM: (PCI:0000:16:00): [XPUW] kl3_wait_for_noc_idle() timeout, val= 00000007 mask= 00000010 reg0228= 007ff000
+[Sat Dec 19 22:58:17 2026] KLRM: (PCI:0000:16:00): [XPUW] kl3_wait_for_noc_idle() timeout, val= 00000007 mask= 00000020 reg0228= 007ff000
+[Sat Dec 19 22:58:17 2026] KLRM: (PCI:0000:16:00): [XPUW] kl3_wait_for_noc_idle() timeout, val= 00000007 mask= 00000008 reg0228= 007ff000
+[Sat Dec 19 22:58:18 2026] KLRM: (PCI:0000:16:00): [XPUW] kl3_wait_for_noc_idle() timeout, val= 00000007 mask= 00000010 reg0228= 007ff000
+[Sat Dec 19 22:58:18 2026] KLRM: (PCI:0000:16:00): [XPUW] kl3_wait_for_noc_idle() timeout, val= 00000007 mask= 00000020 reg0228= 007ff000
+[Sat Dec 19 22:58:18 2026] KLRM: (PCI:0000:16:00): [INFO] mark sess error(errno= XPUERR_KEXCEPTION), sess= 1, pid= 3472482, comm= python3 ...
+[Sat Dec 19 22:58:18 2026] KLRM: (PCI:0000:16:00): [INFO] mark sess error(errno= XPUERR_EVENTWAIT), sess= 2, pid= 3472482, comm= python3 ...
+[Sat Dec 19 22:58:18 2026] KLRM: (PCI:0000:16:00): [INFO] mark sess error(errno= XPUERR_EVENTWAIT), sess= 3, pid= 3472482, comm= python3 ...
+[Sat Dec 19 22:58:18 2026] KLRM: (PCI:0000:16:00): [INFO] mark sess error(errno= XPUERR_EVENTWAIT), sess= 4, pid= 3472482, comm= python3 ...
+[Sat Dec 19 22:58:18 2026] KLRM: (PCI:0000:16:00): [INFO] mark sess error(errno= XPUERR_EVENTWAIT), sess= 5, pid= 3472482, comm= python3 ...
+[Sat Dec 19 22:58:18 2026] KLRM: (PCI:0000:16:00): [INFO] mark sess error(errno= XPUERR_EVENTWAIT), sess= 6, pid= 3472482, comm= python3 ...
+[Sat Dec 19 22:58:18 2026] KLRM: (PCI:0000:16:00): [INFO] mark sess error(errno= XPUERR_EVENTWAIT), sess= 7, pid= 3472482, comm= python3 ...
+[Sat Dec 19 22:58:18 2026] KLRM: (PCI:0000:16:00): [INFO] mark sess error(errno= XPUERR_EVENTWAIT), sess= 8, pid= 3472482, comm= python3 ...
+[Sat Dec 19 22:58:18 2026] KLRM: (PCI:0000:16:00): [XPUW] ------------[ cut here  ]------------
+[Sat Dec 19 22:58:18 2026] KLRM: (PCI:0000:16:00): [XPUW] err task, pid=3472482, comm=python3, sess=1, hwq=0, .tk=5 .name=_ZN14xpukernel_xpu38constantIfEEvPclT_ .ncl=12 .nco=64 .addr=400a200000 .ksz=560
+[Sat Dec 19 22:58:18 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[0]: cl_excp_st= 20000000
+[Sat Dec 19 22:58:18 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[0]: ..reason[29] task timeout
+[Sat Dec 19 22:58:18 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[1]: cl_excp_st= 20000000
+[Sat Dec 19 22:58:18 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[1]: ..reason[29] task timeout
+[Sat Dec 19 22:58:18 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[2]: cl_excp_st= 20000000
+[Sat Dec 19 22:58:18 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[2]: ..reason[29] task timeout
+[Sat Dec 19 22:58:18 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[3]: cl_excp_st= 20000000
+[Sat Dec 19 22:58:18 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[3]: ..reason[29] task timeout
+[Sat Dec 19 22:58:18 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[4]: cl_excp_st= 20000000
+[Sat Dec 19 22:58:18 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[4]: ..reason[29] task timeout
+[Sat Dec 19 22:58:18 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[5]: cl_excp_st= 20000000
+[Sat Dec 19 22:58:18 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[5]: ..reason[29] task timeout
+[Sat Dec 19 22:58:18 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[6]: cl_excp_st= 20000000
+[Sat Dec 19 22:58:18 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[6]: ..reason[29] task timeout
+[Sat Dec 19 22:58:18 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[7]: cl_excp_st= 20000000
+[Sat Dec 19 22:58:18 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[7]: ..reason[29] task timeout
+[Sat Dec 19 22:58:18 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[8]: cl_excp_st= 20000000
+[Sat Dec 19 22:58:18 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[8]: ..reason[29] task timeout
+[Sat Dec 19 22:58:18 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[9]: cl_excp_st= 20000000
+[Sat Dec 19 22:58:18 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[9]: ..reason[29] task timeout
+[Sat Dec 19 22:58:18 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[10]: cl_excp_st= 20000000
+[Sat Dec 19 22:58:18 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[10]: ..reason[29] task timeout
+[Sat Dec 19 22:58:18 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[11]: cl_excp_st= 20000000
+[Sat Dec 19 22:58:18 2026] KLRM: (PCI:0000:16:00): [XPUW] cluster[11]: ..reason[29] task timeout
+[Sat Dec 19 22:58:18 2026] KLRM: (PCI:0000:16:00): [XPUW] ------------[ cut here  ]------------
+[Sat Dec 19 22:58:18 2026] KLRM: Xid (PCI:0000:16:00): 0, pid=3472482, name=python3, KL_XID_KERNEL_EXCEPTION, ch=0

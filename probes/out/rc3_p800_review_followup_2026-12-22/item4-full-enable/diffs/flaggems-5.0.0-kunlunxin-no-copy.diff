@@ -1,0 +1,11 @@
+--- a/src/flag_gems/runtime/backend/_kunlunxin/__init__.py
++++ b/src/flag_gems/runtime/backend/_kunlunxin/__init__.py
+@@ -8,6 +8,8 @@
+ )
+
+ CUSTOMIZED_UNUSED_OPS = (
++    "copy",
++    "copy_",
+     "cummin",
+     "cumsum",
+     "randperm",

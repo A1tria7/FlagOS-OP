@@ -1,0 +1,22 @@
+# 最小样例 = sample.py（本目录副本；4 步：导入自报 → 显存分配 → kernel 启动 + stream sync → 数值校验）
+# 命令: timeout 300 python3 sample.py cuda:0
+# 会话默认映射 CUDA_VISIBLE_DEVICES=1,2 → 逻辑 cuda:0 = 物理 XPU1（PCI 0000:16:00.0）
+# 开始 Sat Dec 19 22:49:46 CST 2026；STEP3 起主线程忙等（R 态），timeout 在 300 s 发出的 SIGTERM 无效，
+# 23:00 由执行人 SIGKILL 清理；下列为该次运行的原始控制台输出。
+Sat Dec 19 22:49:46 CST 2026
+XCCL <conda-env>/lib/python3.10/site-packages/torch_xmlir/libbkcl.so loaded
+--- 环境自报 @ 2026-12-19T22:49:48
+torch=2.9.0+cu129
+kunlun_driver=f46d26c3e458a2dcdd401f647aaf43f7ebc84542-changed
+torch_xmlir=OrderedDict([('XPYTORCH', 'XMLIR--e557c4cf-dev+2026060515'), ('XHPC', '70000605'), ('XTDK', '3.8.0.1'), ('XRE', '5.13.0.0'), ('CUPTI', '1.1.1.0'), ('XCCL', '3.1.0.2'), ('compile_date', '20260605-15:39:54'), ('arch', 'x86_64')])
+flag_gems=5.0.0
+cuda_available=True device_count=2
+target_device=cuda:0
+STEP1 OK: torch 导入 + 环境自报完成
+STEP2 OK: 张量内存分配正常
+（无 STEP3 输出：卡在 kernel 启动 + stream sync）
+
+real	8m22.971s
+user	8m17.418s
+sys	0m9.961s
+exit=124

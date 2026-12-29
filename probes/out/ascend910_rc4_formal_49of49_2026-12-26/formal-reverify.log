@@ -1,0 +1,170 @@
+
+=== 2026-12-26T13:34:48Z | download v0.17.0rc4 ===
+exit[release-download]=0
+{"assets":[{"digest":"sha256:f60fcaaeb88743a995872ed84808e11d89baad85f0ad6f28f71e98fba529f18d","name":"FlagOS-OP-0.17.0rc4-platform-tests.tar.gz","size":25703112},{"digest":"sha256:88ae5ea73b946f20820b1444fca4c823f06ac15f7b6bf7e4ca38faa8a3e7afb9","name":"FlagOS-OP-0.17.0rc4-source.tar.gz","size":25522521},{"digest":"sha256:653db490b52e65722752c6cfc059dbe24b62d3dc1ce803df15f9fbea0542b1e4","name":"flagos_op-0.17.0rc4-py3-none-any.whl","size":162740},{"digest":"sha256:8de8714e4af6b84eac2fd73814ba0a5afdfc453c6e84d22685f14567da56d11b","name":"flagos_op-0.17.0rc4-qualification.zip","size":201300},{"digest":"sha256:e6568ebfe8b0a9a39e2e8a88e1ee063bd3bc3ed9284659cce9e6e488c2987232","name":"SHA256SUMS","size":415}],"draft":false,"prerelease":true,"published_at":"2026-12-26T02:55:48Z","tag_name":"v0.17.0rc4","target_commitish":"release/0.17.0rc3"}
+exit[release-api]=0
+FlagOS-OP-0.17.0rc4-platform-tests.tar.gz: OK
+FlagOS-OP-0.17.0rc4-source.tar.gz: OK
+flagos_op-0.17.0rc4-py3-none-any.whl: OK
+flagos_op-0.17.0rc4-qualification.zip: OK
+exit[release-sha256sum -c]=0
+
+=== 2026-12-26T13:34:59Z | environment ===
+<sys.prefix>/lib/python3.11/site-packages/flag_gems/utils/libentry.py:411: RuntimeWarning: active Triton backend does not provide a replay benchmarker; falling back to event timing
+  resolved_benchmark = resolve_benchmarker(
+<sys.prefix>/lib/python3.11/site-packages/torch_npu/npu/__init__.py:539: UserWarning: You can set the device capability via the environment variable TORCH_NPU_DEVICE_CAPABILITY. The return value of get_device_capability is only for compatibility with PyTorch and does not represent the actual capability of the NPU device.
+  warnings.warn(f"You can set the device capability via the environment variable TORCH_NPU_DEVICE_CAPABILITY. {warning_str}")
+<sys.prefix>/lib/python3.11/site-packages/flag_gems/utils/device_info.py:58: UserWarning: [device_info] torch_device_fn.get_device_capability returned None for device_id=0, fallback to (0, 0).
+  warnings.warn(
+exit[versions]=0
+{
+  "python": "3.11.15",
+  "executable": "<sys.prefix>/bin/python",
+  "torch": "2.10.0+cpu",
+  "torch_npu": "2.10.0",
+  "triton": "3.5.1",
+  "flag_gems": "5.3.5",
+  "device_name": "Ascend910_9382",
+  "visible_device_count": 16,
+  "ascend_rt_visible_devices": null,
+  "logical_device": "npu:0 = NPU 0 chip 0"
+}
+
+=== 2026-12-26T13:35:21Z | extract kit ===
+exit[tar]=0
+kit inner dir resolved
+FlagOS-OP-0.17.0rc4-source.tar.gz: OK
+README.md: OK
+flagos_op-0.17.0rc4-qualification.zip: OK
+installed_checks.py: OK
+release-metadata.json: OK
+run.py: OK
+exit[kit-sha256sum -c]=0
+
+=== 2026-12-26T13:35:22Z | manage / develop / source / upstream ===
+Run directory: <workdir>/results/ascend910-manage-6uq2v9z9
+[kit-integrity] running
+[kit-integrity] exit 0, expected [0]
+[extract-source] running
+[extract-source] exit 0, expected [0]
+[extract-qual] running
+[extract-qual] exit 0, expected [0]
+[qualification-integrity] running
+[qualification-integrity] exit 0, expected [0]
+[build_ops_index] running
+[build_ops_index] exit 0, expected [0]
+[build_env_index] running
+[build_env_index] exit 0, expected [0]
+[build_base_image_index] running
+[build_base_image_index] exit 0, expected [0]
+[evidence_check] running
+[evidence_check] exit 0, expected [0]
+[build_candidate] running
+[build_candidate] exit 0, expected [0]
+[build] running
+[build] exit 0, expected [0]
+[qualification-build] running
+[qualification-build] exit 0, expected [0]
+[source-plan] running
+[source-plan] exit 0, expected [0]
+[upstream-plan] running
+[upstream-plan] exit 0, expected [0]
+Result: passed Evidence: <workdir>/results/ascend910-manage-6uq2v9z9/evidence
+exit[manage ascend910]=0
+Run directory: <workdir>/results/ascend910-develop-y0wu0urd
+[kit-integrity] running
+[kit-integrity] exit 0, expected [0]
+[extract-source] running
+[extract-source] exit 0, expected [0]
+[embedding] running
+[embedding] exit 0, expected [0]
+[embedding-strict] running
+[embedding-strict] exit 0, expected [0]
+[create] running
+[create] exit 0, expected [0]
+[draft] running
+[draft] exit 0, expected [0]
+[draft-strict] running
+[draft-strict] exit 1, expected [1]
+[duplicate] running
+[duplicate] exit 2, expected [2]
+[extend] running
+[extend] exit 0, expected [0]
+[clone-draft] running
+[clone-draft] exit 0, expected [0]
+[index-check] running
+[index-check] exit 0, expected [0]
+[index-first] running
+[index-first] exit 0, expected [0]
+[index-second] running
+[index-second] exit 0, expected [0]
+[draft-final] running
+[draft-final] exit 0, expected [0]
+[template-tests] running
+[template-tests] exit 0, expected [0]
+Result: passed Evidence: <workdir>/results/ascend910-develop-y0wu0urd/evidence
+exit[develop ascend910]=0
+Run directory: <workdir>/results/ascend910-source-e7a7cfcr
+[kit-integrity] running
+[kit-integrity] exit 0, expected [0]
+[extract-source] running
+[extract-source] exit 0, expected [0]
+[check-env] running
+[check-env] exit 1, expected [0, 1]
+Environment differences require separate review. See <workdir>/results/ascend910-source-e7a7cfcr/evidence/check-env.log
+[source] running
+[source] exit 0, expected [0, 1]
+Result: passed Evidence: <workdir>/results/ascend910-source-e7a7cfcr/evidence
+exit[source ascend910]=0
+Run directory: <workdir>/results/ascend910-c2-vllm-source-5txis00c
+[kit-integrity] running
+[kit-integrity] exit 0, expected [0]
+[extract-source] running
+[extract-source] exit 0, expected [0]
+[check-env] running
+[check-env] exit 1, expected [0, 1]
+Environment differences require separate review. See <workdir>/results/ascend910-c2-vllm-source-5txis00c/evidence/check-env.log
+[source] running
+[source] exit 0, expected [0, 1]
+Result: passed Evidence: <workdir>/results/ascend910-c2-vllm-source-5txis00c/evidence
+exit[source ascend910-c2-vllm]=0
+Run directory: <workdir>/results/ascend910-upstream-70muf32x
+[kit-integrity] running
+[kit-integrity] exit 0, expected [0]
+[extract-source] running
+[extract-source] exit 0, expected [0]
+[check-env] running
+[check-env] exit 1, expected [0, 1]
+Environment differences require separate review. See <workdir>/results/ascend910-upstream-70muf32x/evidence/check-env.log
+[probes] running
+[probes] exit 0, expected [0]
+Result: passed Evidence: <workdir>/results/ascend910-upstream-70muf32x/evidence
+exit[upstream ascend910]=0
+
+=== 2026-12-26T13:49:02Z | installed，一次性 venv ===
+exit[venv]=0
+disposable venv prefix: <workdir>/venv-installed
+exit[venv-preflight]=0
+Run directory: <workdir>/results/ascend910-installed-hte06kko
+[kit-integrity] running
+[kit-integrity] exit 0, expected [0]
+[extract-source] running
+[extract-source] exit 0, expected [0]
+[extract-qual] running
+[extract-qual] exit 0, expected [0]
+[qualification-integrity] running
+[qualification-integrity] exit 0, expected [0]
+[check-env] running
+[check-env] exit 1, expected [0, 1]
+Environment differences require separate review. See <workdir>/results/ascend910-installed-hte06kko/evidence/check-env.log
+[installed] running
+[installed] exit 0, expected [0, 1]
+Result: passed Evidence: <workdir>/results/ascend910-installed-hte06kko/evidence
+exit[installed ascend910]=0
+flagos_op in the vendor-stack interpreter: None
+exit[shared-site-check]=0
+
+=== 2026-12-26T13:54:42Z | collect ===
+163
+
+=== 2026-12-26T13:54:43Z | done。原始记录在 <workdir>/evidence，归档前需替换执行机绝对路径 ===

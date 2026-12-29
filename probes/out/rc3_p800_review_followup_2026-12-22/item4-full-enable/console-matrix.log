@@ -1,0 +1,21 @@
+native rc=0 fallback_markers=0 {'transpose_contiguous': 'OK abs=3.7e-09', 'copy_contiguous_src': 'OK abs=3.7e-09', 'copy_noncontiguous_src': 'OK abs=3.7e-09', 'strided_slice_contiguous': 'OK abs=3.7e-09', 'expand_contiguous': 'OK abs=3.7e-09'}
+enable__site__transpose_contiguous rc=0 fallback_markers=0 {'transpose_contiguous': 'AcceleratorError: CUDA error: invalid device function'}
+enable__site__copy_contiguous_src rc=0 fallback_markers=0 {'copy_contiguous_src': 'OK abs=3.7e-09'}
+enable__site__copy_noncontiguous_src rc=0 fallback_markers=0 {'copy_noncontiguous_src': 'AcceleratorError: CUDA error: invalid device function'}
+enable__site__strided_slice_contiguous rc=0 fallback_markers=0 {'strided_slice_contiguous': 'AcceleratorError: CUDA error: invalid device function'}
+enable__site__expand_contiguous rc=0 fallback_markers=0 {'expand_contiguous': 'AcceleratorError: CUDA error: invalid device function'}
+enable__v0-instrumented__transpose_contiguous rc=0 fallback_markers=1 {'transpose_contiguous': 'AcceleratorError: CUDA error: invalid device function'}
+enable__v0-instrumented__copy_contiguous_src rc=0 fallback_markers=1 {'copy_contiguous_src': 'OK abs=3.7e-09'}
+enable__v0-instrumented__copy_noncontiguous_src rc=0 fallback_markers=1 {'copy_noncontiguous_src': 'AcceleratorError: CUDA error: invalid device function'}
+enable__v0-instrumented__strided_slice_contiguous rc=0 fallback_markers=1 {'strided_slice_contiguous': 'AcceleratorError: CUDA error: invalid device function'}
+enable__v0-instrumented__expand_contiguous rc=0 fallback_markers=1 {'expand_contiguous': 'AcceleratorError: CUDA error: invalid device function'}
+enable__v1-no-copy__transpose_contiguous rc=0 fallback_markers=0 {'transpose_contiguous': 'OK abs=3.7e-09'}
+enable__v1-no-copy__copy_contiguous_src rc=0 fallback_markers=0 {'copy_contiguous_src': 'OK abs=3.7e-09'}
+enable__v1-no-copy__copy_noncontiguous_src rc=0 fallback_markers=0 {'copy_noncontiguous_src': 'OK abs=3.7e-09'}
+enable__v1-no-copy__strided_slice_contiguous rc=0 fallback_markers=0 {'strided_slice_contiguous': 'OK abs=3.7e-09'}
+enable__v1-no-copy__expand_contiguous rc=0 fallback_markers=0 {'expand_contiguous': 'OK abs=3.7e-09'}
+enable__v2-fix__transpose_contiguous rc=0 fallback_markers=0 {'transpose_contiguous': 'OK abs=3.7e-09'}
+enable__v2-fix__copy_contiguous_src rc=0 fallback_markers=0 {'copy_contiguous_src': 'OK abs=3.7e-09'}
+enable__v2-fix__copy_noncontiguous_src rc=0 fallback_markers=0 {'copy_noncontiguous_src': 'OK abs=3.7e-09'}
+enable__v2-fix__strided_slice_contiguous rc=0 fallback_markers=0 {'strided_slice_contiguous': 'OK abs=3.7e-09'}
+enable__v2-fix__expand_contiguous rc=0 fallback_markers=0 {'expand_contiguous': 'OK abs=3.7e-09'}

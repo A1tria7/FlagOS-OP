@@ -1,0 +1,18 @@
+# 2026-12-20T00:01:19+08:00 | CUDA_VISIBLE_DEVICES=2 | interpreter: <workdir>/venv-gems5/bin/python (-I) | one process per probe | logical cuda:0 = physical XPU2 in this run
+# candidate source root: <kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-source-0mc9b1uq/src
+torch 2.9.0+cu129 | device cuda:0 | device_count 1
+
+[1] the exact baseline consumer call: requires_grad=True, scale_grad_by_freq=True, padding_idx=0
+cuda:0 F.embedding(scale_grad_by_freq=True, requires_grad) forward             -> RuntimeError: Check scale_grad_by_freq == false failed, left operand=1, scale_grad_by_freq = true for embedding is unimplemented.
+cuda:0 F.embedding(scale_grad_by_freq=True) + autograd.grad                    -> RuntimeError: Check scale_grad_by_freq == false failed, left operand=1, scale_grad_by_freq = true for embedding is unimplemented.
+
+[2] one factor changed at a time
+cuda:0 scale_grad_by_freq=True, no_grad                                        -> RuntimeError: Check scale_grad_by_freq == false failed, left operand=1, scale_grad_by_freq = true for embedding is unimplemented.
+cuda:0 scale_grad_by_freq=True, inference_mode                                 -> RuntimeError: Check scale_grad_by_freq == false failed, left operand=1, scale_grad_by_freq = true for embedding is unimplemented.
+cuda:0 scale_grad_by_freq=False, forward                                       -> OK shapes=[(2, 3, 16)] finite=True
+cuda:0 scale_grad_by_freq=False + autograd.grad                                -> OK shapes=[(2, 3, 16), (32, 16)] finite=True
+cuda:0 scale_grad_by_freq=False, requires_grad=False                           -> OK shapes=[(2, 3, 16)] finite=True
+
+[3] stock ATen reference on CPU
+cpu F.embedding(scale_grad_by_freq=True, requires_grad) forward                -> OK shapes=[(2, 3, 16)] finite=True
+cpu F.embedding(scale_grad_by_freq=True) + autograd.grad                       -> OK shapes=[(2, 3, 16), (32, 16)] finite=True

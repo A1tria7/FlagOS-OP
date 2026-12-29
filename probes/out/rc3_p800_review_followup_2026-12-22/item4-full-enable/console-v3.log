@@ -1,0 +1,9 @@
+clean-environment rc=0
+install rc=0
+flag_gems: v2-fix/flag_gems/__init__.py
+copy.py: v2-fix/flag_gems/runtime/backend/_kunlunxin/ops/copy.py
+full-verify rc=1
+upstream rc=0
+uninstall rc=0
+restore rc=0
+flag_gems after cleanup: site-packages/flag_gems/__init__.py

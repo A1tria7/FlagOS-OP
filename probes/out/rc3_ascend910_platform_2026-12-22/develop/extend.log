@@ -1,0 +1,2 @@
+Created pending workspace: <results>/develop/src/ops/clone/reports/ascend/ascend910
+Check documentation: python3 scripts/check_operator_docs.py --operator clone --profile ascend910

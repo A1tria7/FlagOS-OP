@@ -1,0 +1,92 @@
+{
+  "action": "source",
+  "profile": "p800-kunlunxin-gems5",
+  "status": "failed",
+  "source_commit": "58a5d02da90fc7b428e551655a2e2a8e5e044f8a",
+  "python": "3.10.18",
+  "python_executable": "<workdir>/venv-gems5/bin/python",
+  "hashes": {
+    "FlagOS-OP-0.17.0rc3-source.tar.gz": "7d0d128a08418d5958e5914979993bfafe163f656a3083acc5bbacbf3561a154",
+    "flagos_op-0.17.0rc3-qualification.zip": "cdbdf9e39b00bd9391cfbdbd152d29d58ea766018a67645bbf31dc3a02fd4f1e"
+  },
+  "commands": [
+    {
+      "name": "kit-integrity",
+      "command": [
+        "sha256sum",
+        "-c",
+        "SHA256SUMS"
+      ],
+      "log": "kit-integrity.log",
+      "stderr": "kit-integrity.err",
+      "cwd": "<kit>",
+      "expected": [
+        0
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "extract-source",
+      "command": [
+        "tar",
+        "-xzf",
+        "<kit>/FlagOS-OP-0.17.0rc3-source.tar.gz",
+        "--strip-components=1",
+        "--no-same-owner"
+      ],
+      "log": "extract-source.log",
+      "stderr": "extract-source.err",
+      "cwd": "<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-source-vv6sr3_z/src",
+      "expected": [
+        0
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "check-env",
+      "command": [
+        "<workdir>/venv-gems5/bin/python",
+        "scripts/check_env.py",
+        "--device",
+        "p800-kunlunxin-gems5"
+      ],
+      "log": "check-env.log",
+      "stderr": "check-env.err",
+      "cwd": "<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-source-vv6sr3_z/src",
+      "expected": [
+        0,
+        1
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "source",
+      "command": [
+        "<workdir>/venv-gems5/bin/python",
+        "scripts/check_platform_source.py",
+        "--family",
+        "kunlunxin",
+        "--profile",
+        "p800-kunlunxin-gems5",
+        "--device",
+        "0",
+        "--run",
+        "--output",
+        "<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-source-vv6sr3_z/evidence/p800-kunlunxin-gems5-source.json"
+      ],
+      "log": "source.log",
+      "stderr": "source.err",
+      "cwd": "<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-source-vv6sr3_z/src",
+      "expected": [
+        0,
+        1
+      ],
+      "returncode": 1
+    }
+  ],
+  "source_status": {
+    "passed": 25,
+    "failed": 2
+  },
+  "error": "Traceback (most recent call last):\n  File \"<kit>/run.py\", line 457, in run\n    getattr(self, self.args.action)()\n  File \"<kit>/run.py\", line 394, in source\n    check(\n  File \"<kit>/run.py\", line 51, in check\n    raise RuntimeError(reason)\nRuntimeError: Source results need review: {'passed': 25, 'failed': 2}. See <kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-source-vv6sr3_z/evidence/p800-kunlunxin-gems5-source.json\n"
+}

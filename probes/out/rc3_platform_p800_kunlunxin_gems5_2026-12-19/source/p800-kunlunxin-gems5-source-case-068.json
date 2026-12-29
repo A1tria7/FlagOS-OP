@@ -1,0 +1,16 @@
+{
+  "returncode": 0,
+  "timed_out": false,
+  "stdout": "",
+  "stderr": "XCCL <conda-env>/lib/python3.10/site-packages/torch_xmlir/libbkcl.so loaded\n\u001b[35mSYMBOL_REWRITE \u001b[0m\u001b[32mtorch success\u001b[0m\n",
+  "result": {
+    "ok": true,
+    "consumer": "mini-attention with aten::_softmax (bf16)",
+    "out_diff": 0.0,
+    "continuation_match": true,
+    "grad_max_diff": 1.1920928955078125e-07,
+    "_softmax_calls": 6,
+    "source_profile": "p800-kunlunxin",
+    "selected_environment": "p800-kunlunxin-gems5"
+  }
+}

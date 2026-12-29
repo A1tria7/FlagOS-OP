@@ -1,0 +1,111 @@
+{
+  "profile": "p800-kunlunxin-gems5",
+  "python": "<workdir>/venv-gems5/bin/python",
+  "steps": [
+    {
+      "name": "clean-environment",
+      "returncode": 0
+    },
+    {
+      "name": "install",
+      "returncode": 0
+    },
+    {
+      "name": "full-verify",
+      "returncode": 1
+    },
+    {
+      "name": "qualification-original",
+      "returncode": 1
+    },
+    {
+      "name": "uninstall",
+      "returncode": 0
+    },
+    {
+      "name": "restore",
+      "returncode": 0
+    }
+  ],
+  "verifier_sha256": "62cb2f41afd0bb2df05378918d6a57e2bf4642015950161cd78540f925a41aa5",
+  "original_verifier_sha256": "b4a5e6ee83fb96f2d3f3010edc0deb10fb89178f7ceab1b818fcba65594192de",
+  "wheel_sha256": "d03bd6560518d282230b8bde6a3a4cfeb849ae1cbe834781d5fc0b3fcb87de49",
+  "full": {
+    "status": "failed",
+    "cases": 37,
+    "by_mode": {},
+    "first_error": []
+  },
+  "workers": {
+    "baseline": {
+      "status": "passed",
+      "error": [],
+      "hits": 0,
+      "inference_hits": 0,
+      "reference_kind": "dense-reference",
+      "out_max_abs_err": 3.6651027907064204e-09,
+      "grad_max_abs_err": 0.0,
+      "padding_row_max_abs": 0.0,
+      "duplicated_row_1_value": 1.0,
+      "final_hits": null,
+      "inference_output_present": true
+    },
+    "only": {
+      "status": "passed",
+      "error": [],
+      "hits": 6,
+      "inference_hits": 1,
+      "reference_kind": "native-dispatch",
+      "out_max_abs_err": 3.6651027907064204e-09,
+      "grad_max_abs_err": 0.0,
+      "padding_row_max_abs": 0.0,
+      "duplicated_row_1_value": 1.0,
+      "final_hits": 7,
+      "inference_output_present": true
+    },
+    "context": {
+      "status": "passed",
+      "error": [],
+      "hits": 6,
+      "inference_hits": 1,
+      "reference_kind": "native-dispatch",
+      "out_max_abs_err": 3.6651027907064204e-09,
+      "grad_max_abs_err": 0.0,
+      "padding_row_max_abs": 0.0,
+      "duplicated_row_1_value": 1.0,
+      "final_hits": 7,
+      "inference_output_present": true
+    },
+    "spawn": {
+      "status": "passed",
+      "error": [],
+      "hits": 6,
+      "inference_hits": 1,
+      "reference_kind": "native-dispatch",
+      "out_max_abs_err": 3.6651027907064204e-09,
+      "grad_max_abs_err": 0.0,
+      "padding_row_max_abs": 0.0,
+      "duplicated_row_1_value": 1.0,
+      "final_hits": 7,
+      "inference_output_present": true
+    }
+  },
+  "qualification_original": {
+    "wheel_sha256": "d03bd6560518d282230b8bde6a3a4cfeb849ae1cbe834781d5fc0b3fcb87de49",
+    "manifest_sha256": "5b346ee8fafd95ec96e27d55226c393912966c057bb3ae1b950458f7293e4e83",
+    "validated": [],
+    "missing": [
+      "ascend910",
+      "cambricon",
+      "mlu590",
+      "p800-kunlunxin",
+      "p800-kunlunxin-gems5",
+      "thead-ppu-c2"
+    ],
+    "errors": [
+      "<workdir>/r2/item1/verify/p800-kunlunxin-gems5.json: Failed self-test"
+    ],
+    "all_installation_tests_passed": false
+  },
+  "cleanup": "restored"
+}

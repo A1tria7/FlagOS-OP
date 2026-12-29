@@ -1,0 +1,273 @@
+{
+  "action": "develop",
+  "profile": "ascend910",
+  "status": "passed",
+  "source_commit": "58a5d02da90fc7b428e551655a2e2a8e5e044f8a",
+  "python": "3.11.15",
+  "python_executable": "<venv>/bin/python",
+  "hashes": {
+    "FlagOS-OP-0.17.0rc3-source.tar.gz": "7d0d128a08418d5958e5914979993bfafe163f656a3083acc5bbacbf3561a154",
+    "flagos_op-0.17.0rc3-qualification.zip": "cdbdf9e39b00bd9391cfbdbd152d29d58ea766018a67645bbf31dc3a02fd4f1e"
+  },
+  "commands": [
+    {
+      "name": "kit-integrity",
+      "command": [
+        "sha256sum",
+        "-c",
+        "SHA256SUMS"
+      ],
+      "log": "kit-integrity.log",
+      "stderr": "kit-integrity.err",
+      "cwd": "<kit>",
+      "expected": [
+        0
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "extract-source",
+      "command": [
+        "tar",
+        "-xzf",
+        "<kit>/FlagOS-OP-0.17.0rc3-source.tar.gz",
+        "--strip-components=1",
+        "--no-same-owner"
+      ],
+      "log": "extract-source.log",
+      "stderr": "extract-source.err",
+      "cwd": "<results>/develop/src",
+      "expected": [
+        0
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "embedding",
+      "command": [
+        "<venv>/bin/python",
+        "scripts/check_operator_docs.py",
+        "--operator",
+        "embedding",
+        "--profile",
+        "ascend910"
+      ],
+      "log": "embedding.log",
+      "stderr": "embedding.err",
+      "cwd": "<results>/develop/src",
+      "expected": [
+        0
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "embedding-strict",
+      "command": [
+        "<venv>/bin/python",
+        "scripts/check_operator_docs.py",
+        "--operator",
+        "embedding",
+        "--profile",
+        "ascend910",
+        "--strict"
+      ],
+      "log": "embedding-strict.log",
+      "stderr": "embedding-strict.err",
+      "cwd": "<results>/develop/src",
+      "expected": [
+        0
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "create",
+      "command": [
+        "<venv>/bin/python",
+        "scripts/new_operator.py",
+        "--operator",
+        "rc_probe_ascend",
+        "--profile",
+        "ascend910"
+      ],
+      "log": "create.log",
+      "stderr": "create.err",
+      "cwd": "<results>/develop/src",
+      "expected": [
+        0
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "draft",
+      "command": [
+        "<venv>/bin/python",
+        "scripts/check_operator_docs.py",
+        "--operator",
+        "rc_probe_ascend",
+        "--profile",
+        "ascend910"
+      ],
+      "log": "draft.log",
+      "stderr": "draft.err",
+      "cwd": "<results>/develop/src",
+      "expected": [
+        0
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "draft-strict",
+      "command": [
+        "<venv>/bin/python",
+        "scripts/check_operator_docs.py",
+        "--operator",
+        "rc_probe_ascend",
+        "--profile",
+        "ascend910",
+        "--strict"
+      ],
+      "log": "draft-strict.log",
+      "stderr": "draft-strict.err",
+      "cwd": "<results>/develop/src",
+      "expected": [
+        1
+      ],
+      "returncode": 1
+    },
+    {
+      "name": "duplicate",
+      "command": [
+        "<venv>/bin/python",
+        "scripts/new_operator.py",
+        "--operator",
+        "rc_probe_ascend",
+        "--profile",
+        "ascend910"
+      ],
+      "log": "duplicate.log",
+      "stderr": "duplicate.err",
+      "cwd": "<results>/develop/src",
+      "expected": [
+        2
+      ],
+      "returncode": 2
+    },
+    {
+      "name": "extend",
+      "command": [
+        "<venv>/bin/python",
+        "scripts/new_operator.py",
+        "--operator",
+        "clone",
+        "--profile",
+        "ascend910"
+      ],
+      "log": "extend.log",
+      "stderr": "extend.err",
+      "cwd": "<results>/develop/src",
+      "expected": [
+        0
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "clone-draft",
+      "command": [
+        "<venv>/bin/python",
+        "scripts/check_operator_docs.py",
+        "--operator",
+        "clone",
+        "--profile",
+        "ascend910"
+      ],
+      "log": "clone-draft.log",
+      "stderr": "clone-draft.err",
+      "cwd": "<results>/develop/src",
+      "expected": [
+        0
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "index-check",
+      "command": [
+        "<venv>/bin/python",
+        "scripts/build_ops_index.py",
+        "--check"
+      ],
+      "log": "index-check.log",
+      "stderr": "index-check.err",
+      "cwd": "<results>/develop/src",
+      "expected": [
+        0
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "index-first",
+      "command": [
+        "<venv>/bin/python",
+        "scripts/build_ops_index.py"
+      ],
+      "log": "index-first.log",
+      "stderr": "index-first.err",
+      "cwd": "<results>/develop/src",
+      "expected": [
+        0
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "index-second",
+      "command": [
+        "<venv>/bin/python",
+        "scripts/build_ops_index.py"
+      ],
+      "log": "index-second.log",
+      "stderr": "index-second.err",
+      "cwd": "<results>/develop/src",
+      "expected": [
+        0
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "draft-final",
+      "command": [
+        "<venv>/bin/python",
+        "scripts/check_operator_docs.py",
+        "--operator",
+        "rc_probe_ascend",
+        "--profile",
+        "ascend910"
+      ],
+      "log": "draft-final.log",
+      "stderr": "draft-final.err",
+      "cwd": "<results>/develop/src",
+      "expected": [
+        0
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "template-tests",
+      "command": [
+        "<venv>/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/unit/test_operator_template.py",
+        "tests/unit/test_new_operator.py",
+        "tests/unit/test_check_operator_docs.py"
+      ],
+      "log": "template-tests.log",
+      "stderr": "template-tests.err",
+      "cwd": "<results>/develop/src",
+      "expected": [
+        0
+      ],
+      "returncode": 0
+    }
+  ],
+  "draft": "<results>/develop/src/ops/rc_probe_ascend/reports/ascend/ascend910"
+}

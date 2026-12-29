@@ -1,0 +1,122 @@
+{
+  "action": "installed",
+  "profile": "ascend910",
+  "status": "passed",
+  "source_commit": "3dd5a793bd137882eeb4071727a3a4b6f9c101bd",
+  "python": "3.11.15",
+  "python_executable": "<workdir>/venv-installed/bin/python",
+  "hashes": {
+    "FlagOS-OP-0.17.0rc4-source.tar.gz": "88ae5ea73b946f20820b1444fca4c823f06ac15f7b6bf7e4ca38faa8a3e7afb9",
+    "flagos_op-0.17.0rc4-qualification.zip": "8de8714e4af6b84eac2fd73814ba0a5afdfc453c6e84d22685f14567da56d11b",
+    "flagos_op-0.17.0rc4-py3-none-any.whl": "653db490b52e65722752c6cfc059dbe24b62d3dc1ce803df15f9fbea0542b1e4"
+  },
+  "commands": [
+    {
+      "name": "kit-integrity",
+      "command": [
+        "sha256sum",
+        "-c",
+        "SHA256SUMS"
+      ],
+      "log": "kit-integrity.log",
+      "stderr": "kit-integrity.err",
+      "cwd": "<workdir>/kit/FlagOS-OP-0.17.0rc4-platform-tests",
+      "expected": [
+        0
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "extract-source",
+      "command": [
+        "tar",
+        "-xzf",
+        "<workdir>/kit/FlagOS-OP-0.17.0rc4-platform-tests/FlagOS-OP-0.17.0rc4-source.tar.gz",
+        "--strip-components=1",
+        "--no-same-owner"
+      ],
+      "log": "extract-source.log",
+      "stderr": "extract-source.err",
+      "cwd": "<workdir>/results/ascend910-installed-hte06kko/src",
+      "expected": [
+        0
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "extract-qual",
+      "command": [
+        "<workdir>/venv-installed/bin/python",
+        "-I",
+        "-m",
+        "zipfile",
+        "-e",
+        "<workdir>/kit/FlagOS-OP-0.17.0rc4-platform-tests/flagos_op-0.17.0rc4-qualification.zip",
+        "<workdir>/results/ascend910-installed-hte06kko/qual"
+      ],
+      "log": "extract-qual.log",
+      "stderr": "extract-qual.err",
+      "cwd": "<workdir>/results/ascend910-installed-hte06kko/qual",
+      "expected": [
+        0
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "qualification-integrity",
+      "command": [
+        "sha256sum",
+        "-c",
+        "SHA256SUMS"
+      ],
+      "log": "qualification-integrity.log",
+      "stderr": "qualification-integrity.err",
+      "cwd": "<workdir>/results/ascend910-installed-hte06kko/qual",
+      "expected": [
+        0
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "check-env",
+      "command": [
+        "<workdir>/venv-installed/bin/python",
+        "scripts/check_env.py",
+        "--device",
+        "ascend910"
+      ],
+      "log": "check-env.log",
+      "stderr": "check-env.err",
+      "cwd": "<workdir>/results/ascend910-installed-hte06kko/src",
+      "expected": [
+        0,
+        1
+      ],
+      "returncode": 1
+    },
+    {
+      "name": "installed",
+      "command": [
+        "<workdir>/venv-installed/bin/python",
+        "-I",
+        "<workdir>/kit/FlagOS-OP-0.17.0rc4-platform-tests/installed_checks.py",
+        "--disposable",
+        "--profile",
+        "ascend910",
+        "--qual",
+        "<workdir>/results/ascend910-installed-hte06kko/qual",
+        "--out",
+        "<workdir>/results/ascend910-installed-hte06kko/evidence"
+      ],
+      "log": "installed.log",
+      "stderr": "installed.err",
+      "cwd": "<workdir>/results/ascend910-installed-hte06kko/qual",
+      "expected": [
+        0,
+        1
+      ],
+      "returncode": 0
+    }
+  ],
+  "environment_review": "Review differences in check-env.log and check-env.err"
+}

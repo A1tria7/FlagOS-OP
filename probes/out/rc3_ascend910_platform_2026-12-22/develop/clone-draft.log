@@ -1,0 +1,36 @@
+{
+  "operator": "clone",
+  "profile": "ascend910",
+  "family": "ascend",
+  "status": "draft",
+  "draft": true,
+  "errors": [],
+  "gaps": [
+    "尚未在 ops/clone/manifest.yaml 的 platforms.ascend.profiles 登记 ascend910",
+    "开发草稿尚无 evidence，完成真实验证后登记等级与来源",
+    "补充 summary.dtype.value 的本 profile 实际范围或结论及来源",
+    "补充 summary.shape.value 的本 profile 实际范围或结论及来源",
+    "补充 summary.registration.value 的本 profile 实际范围或结论及来源",
+    "补充 summary.backward.value 的本 profile 实际范围或结论及来源",
+    "补充 summary.kernel.value 的本 profile 实际范围或结论及来源",
+    "补充 summary.op.value 的本 profile 实际范围或结论及来源",
+    "补充 summary.framework.value 的本 profile 实际范围或结论及来源",
+    "补充 summary.golden.value 的本 profile 实际范围或结论及来源",
+    "补充 summary.accuracy.value 的本 profile 实际范围或结论及来源",
+    "补充 summary.performance.value 的本 profile 实际范围或结论及来源",
+    "补充 summary.e2e.value 的本 profile 实际范围或结论及来源"
+  ],
+  "missing_items": [
+    "dtype",
+    "shape",
+    "registration",
+    "backward",
+    "kernel",
+    "op",
+    "framework",
+    "golden",
+    "accuracy",
+    "performance",
+    "e2e"
+  ]
+}

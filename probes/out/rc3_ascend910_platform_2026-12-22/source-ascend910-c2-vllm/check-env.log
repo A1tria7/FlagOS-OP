@@ -1,0 +1,25 @@
+[check-env] Ascend 910 真实 vLLM-Ascend C2 栈（editable vllm + vllm-ascend 源码树）实测版本 (python 3.11.15)
+包          锁定                       当前                       结果
+------------------------------------------------------------------
+torch      2.10.0+cpu               2.10.0+cpu               ✓
+torch_npu  2.10.0                   2.10.0                   ✓
+triton     3.5.1                    (未安装)                    ✗
+flag_gems  5.3.5                    5.3.5                    ✓
+vllm       0.20.2+empty             0.20.2+empty             ✓
+transformers 5.5.3                    5.5.3                    ✓
+python     3.11.15                  3.11.15                  ✓
+
+说明: 与历史 ascend910.lock.yaml（2026-09-16, vllm 空壳、框架级入口不可用）
+的关键差异: 本栈 vllm 为 editable 安装（/vllm-workspace/vllm @ bc150f5
+clean），并有 vllm-ascend 源码树（@367b8e62，M csrc/utils/inc/kernel/
+moe_distribute_base.h + untracked csrc/build_out/——采集时如实记录，
+非本仓库可控）作为真实框架入口；VLLM_PLUGINS=ascend。
+C2 harness 要求 VLLM_WORKER_MULTIPROC_METHOD=spawn（fork 后 torch.npu
+再初始化失败）；enforce_eager=True 禁 graph replay 绕过 Python 路径。
+flag_gems 5.3.5 已安装但 C2 harness 未启用（范围 = torch 组合实现，
+非 Triton/FlagGems kernel 对照）。
+模型权重: HuggingFaceTB/SmolLM2-135M 快照
+93efa2f097d58c2a74874c7e644dbc9b0cee75a2（HF cache 内，不在镜像内）。
+卡况（2026-10-30 快照）: C2 用卡 0；1-5 等他租户占用。
+
+结论: 1 项不符

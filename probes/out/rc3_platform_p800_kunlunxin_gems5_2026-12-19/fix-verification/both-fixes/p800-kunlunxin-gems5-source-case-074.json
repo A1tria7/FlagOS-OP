@@ -1,0 +1,21 @@
+{
+  "returncode": 0,
+  "timed_out": false,
+  "stdout": "",
+  "stderr": "XCCL <conda-env>/lib/python3.10/site-packages/torch_xmlir/libbkcl.so loaded\n\u001b[35mSYMBOL_REWRITE \u001b[0m\u001b[32mtorch success\u001b[0m\n",
+  "result": {
+    "ok": true,
+    "consumer": "2-layer GCN feature propagation (fp32, 4k nodes)",
+    "out_diff": 0.0,
+    "propagation_diff": 0.0,
+    "grad_diff": [
+      0.0,
+      0.0
+    ],
+    "baseline_calls": 0,
+    "injected_calls": 10,
+    "spmm_calls": 10,
+    "source_profile": "p800-kunlunxin",
+    "selected_environment": "p800-kunlunxin-gems5"
+  }
+}

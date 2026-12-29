@@ -1,0 +1,18 @@
+{
+  "name": "uninstall",
+  "command": [
+    "<workdir>/venv-installed/bin/python",
+    "-I",
+    "-m",
+    "pip",
+    "--isolated",
+    "--disable-pip-version-check",
+    "uninstall",
+    "-y",
+    "flagos-op"
+  ],
+  "returncode": 0,
+  "timed_out": false,
+  "stdout": "Found existing installation: flagos-op 0.17.0rc4\nUninstalling flagos-op-0.17.0rc4:\n  Successfully uninstalled flagos-op-0.17.0rc4\n",
+  "stderr": ""
+}

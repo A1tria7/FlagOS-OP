@@ -1,0 +1,20 @@
+{
+  "name": "reject-wrong-profile",
+  "command": [
+    "<venv>/bin/python",
+    "-I",
+    "<qual>/verify_installed.py",
+    "--wheel",
+    "<qual>/flagos_op-0.17.0rc3-py3-none-any.whl",
+    "--profile",
+    "thead-ppu-c2",
+    "--device",
+    "0",
+    "--output",
+    "<results>/installed-checks/ascend910.wrong-profile.json"
+  ],
+  "returncode": 1,
+  "timed_out": false,
+  "stdout": "{\"status\": \"failed\", \"output\": \"<results>/installed-checks/ascend910.wrong-profile.json\", \"error\": \"RuntimeError: Detected stack does not match requested candidate profile\"}\n",
+  "stderr": ""
+}

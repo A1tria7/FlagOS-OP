@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "profile": "ascend910",
+  "status": "passed",
+  "cases": [
+    {
+      "name": "clean-environment",
+      "returncode": 0,
+      "timed_out": false,
+      "log": "<workdir>/results/ascend910-installed-hte06kko/evidence/installed-checks/clean-environment.json"
+    },
+    {
+      "name": "preflight",
+      "returncode": 0,
+      "timed_out": false,
+      "log": "<workdir>/results/ascend910-installed-hte06kko/evidence/installed-checks/preflight.json"
+    },
+    {
+      "name": "pip-check",
+      "returncode": 0,
+      "timed_out": false,
+      "log": "<workdir>/results/ascend910-installed-hte06kko/evidence/installed-checks/pip-check.json"
+    },
+    {
+      "name": "install",
+      "returncode": 0,
+      "timed_out": false,
+      "log": "<workdir>/results/ascend910-installed-hte06kko/evidence/installed-checks/install.json"
+    },
+    {
+      "name": "attached",
+      "returncode": 0,
+      "timed_out": false,
+      "log": "<workdir>/results/ascend910-installed-hte06kko/evidence/installed-checks/attached.json"
+    },
+    {
+      "name": "verify",
+      "returncode": 0,
+      "timed_out": false,
+      "log": "<workdir>/results/ascend910-installed-hte06kko/evidence/installed-checks/verify.json"
+    },
+    {
+      "name": "qualification",
+      "returncode": 1,
+      "timed_out": false,
+      "log": "<workdir>/results/ascend910-installed-hte06kko/evidence/installed-checks/qualification.json"
+    },
+    {
+      "name": "reject-bad-hash",
+      "returncode": 1,
+      "timed_out": false,
+      "log": "<workdir>/results/ascend910-installed-hte06kko/evidence/installed-checks/reject-bad-hash.json"
+    },
+    {
+      "name": "reject-wrong-profile",
+      "returncode": 1,
+      "timed_out": false,
+      "log": "<workdir>/results/ascend910-installed-hte06kko/evidence/installed-checks/reject-wrong-profile.json"
+    },
+    {
+      "name": "disabled",
+      "returncode": 0,
+      "timed_out": false,
+      "log": "<workdir>/results/ascend910-installed-hte06kko/evidence/installed-checks/disabled.json"
+    },
+    {
+      "name": "gelu-tanh",
+      "returncode": 0,
+      "timed_out": false,
+      "log": "<workdir>/results/ascend910-installed-hte06kko/evidence/installed-checks/gelu-tanh.json"
+    },
+    {
+      "name": "uninstall",
+      "returncode": 0,
+      "timed_out": false,
+      "log": "<workdir>/results/ascend910-installed-hte06kko/evidence/installed-checks/uninstall.json"
+    },
+    {
+      "name": "restore",
+      "returncode": 0,
+      "timed_out": false,
+      "log": "<workdir>/results/ascend910-installed-hte06kko/evidence/installed-checks/restore.json"
+    }
+  ],
+  "errors": [],
+  "cleanup": "restored"
+}

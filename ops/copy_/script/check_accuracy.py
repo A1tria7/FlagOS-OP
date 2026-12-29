@@ -34,6 +34,8 @@ def main() -> int:
     ap.add_argument("--device", default="cpu")
     ap.add_argument("--golden", default=str(HERE / "goldendata"))
     args = ap.parse_args()
+    if str(args.device).startswith("npu"):
+        import torch_npu  # noqa: F401
 
     path, entry = args.impl.split(":") if ":" in args.impl else IMPLS[args.impl]
     fn = _load(path, entry)

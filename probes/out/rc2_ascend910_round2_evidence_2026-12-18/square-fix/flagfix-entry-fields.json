@@ -1,0 +1,88 @@
+{
+  "purpose": "Fields a flag-fixes entry would need for this fix (docs/adding-a-fix.md: flag-fixes --root . new <id> --title ...; deployable stays false until reviewed). Not registered in this PR.",
+  "id": "square-autograd-ascend",
+  "title": "Ascend: keep the input gradient of the non-inplace aten::square under registration",
+  "status": "draft",
+  "deployable": false,
+  "owner": null,
+  "source": {
+    "kind": "local",
+    "path": "fixes/square-autograd-ascend",
+    "commit": null,
+    "repository": null
+  },
+  "target": {
+    "package": "flag_gems",
+    "baseline_version": "v5.3.5",
+    "baseline_commit": "a7620cc191a0b42e040194622c5758b22a7a25dc",
+    "note": "public baseline; the installed build on this host is a 5.3.5-based local tree whose __init__.py differs from the tag (ops/square.py is identical), so a check against the installed tree would stop at the __init__.py hash"
+  },
+  "patches": [
+    {
+      "path": "patches/square-autograd-ascend.patch",
+      "sha256": "6b651eda784632a7f10b87115e68a616bfdc4ef2999471ea54627e1614654e09"
+    }
+  ],
+  "targets": [
+    {
+      "path": "src/flag_gems/ops/square.py",
+      "before_sha256": "86a5cbf8cd2d117f624020d74b6902bbd2fdae078500edd6daa0a9b66dcc0120",
+      "after_sha256": "eeae8e603510cb01c119806ff896fc11945f6c666d4c5a99ed538dddcaba25a1"
+    },
+    {
+      "path": "src/flag_gems/__init__.py",
+      "before_sha256": "a9fa898ee2d1dd4d5b50587f283dc0b89755d73f59edf96096d5b9b1a93adb42",
+      "after_sha256": "37253e87353dc83834c2671973c5e4c6a5f92dce88e2b6348cf18e1bab476212"
+    }
+  ],
+  "installed_build_hashes_for_reference": {
+    "__init__.py": {
+      "before": "58ddb23483d0d14cdc87dc2ce80608bbb39d023b6f193d027d378462e28adc9f",
+      "after_fix": "af67c480ca25794b0d217bf463db6f03f692201ecb0ee46a57a9dc3cc22e68d1"
+    },
+    "ops/square.py": {
+      "before": "86a5cbf8cd2d117f624020d74b6902bbd2fdae078500edd6daa0a9b66dcc0120",
+      "after_fix": "eeae8e603510cb01c119806ff896fc11945f6c666d4c5a99ed538dddcaba25a1"
+    }
+  },
+  "backends": [
+    "ascend"
+  ],
+  "upstream_issue": "https://github.com/flagos-ai/FlagGems/issues/12606",
+  "related_upstream": [
+    "https://github.com/flagos-ai/FlagGems/issues/9380",
+    "https://github.com/flagos-ai/FlagGems/issues/7211",
+    "https://github.com/flagos-ai/FlagGems/pull/12604"
+  ],
+  "validation_commands": [
+    {
+      "name": "square-autograd-groups",
+      "level": "repro",
+      "script": "probes/ascend910_flaggems_square_autograd_groups.py",
+      "args": [
+        "--loaded-copy",
+        "<isolated copy with the fix>",
+        "--upstream-src",
+        "<upstream v5.3.5 src>",
+        "--upstream-fix-src",
+        "<upstream v5.3.5 src with the fix>"
+      ],
+      "note": "fresh process per group; native / enable / enable_no_square / fix / fix_include / upstream / upstream_fix"
+    },
+    {
+      "name": "spmm-csr-square-loss",
+      "level": "regression",
+      "script": "probes/out/rc2_ascend910_round2_evidence_2026-12-18/square-fix/spmm_csr_fix_check.py",
+      "args": [
+        "--venv-python",
+        "<disposable venv python>",
+        "--wheel",
+        "<official wheel>",
+        "--loaded-copy",
+        "<isolated copy with the fix>",
+        "--out",
+        "<json>"
+      ]
+    }
+  ]
+}

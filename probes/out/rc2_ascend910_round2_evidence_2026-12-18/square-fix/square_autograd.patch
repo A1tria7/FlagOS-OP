@@ -1,0 +1,46 @@
+--- a/flag_gems/ops/square.py
++++ b/flag_gems/ops/square.py
+@@ -14,6 +14,7 @@
+ 
+ import logging
+ 
++import torch
+ import triton
+ 
+ from flag_gems.utils import pointwise_dynamic
+@@ -27,8 +28,24 @@
+     return x * x
+ 
+ 
++class SquareFunction(torch.autograd.Function):
++    """Non-inplace square with its own node: d(x * x) / dx = 2x."""
++
++    @staticmethod
++    def forward(ctx, A):
++        ctx.save_for_backward(A)
++        return square_func(A)
++
++    @staticmethod
++    def backward(ctx, grad_output):
++        (A,) = ctx.saved_tensors
++        return grad_output * 2.0 * A
++
++
+ def square(A):
+     logger.debug("GEMS SQUARE")
++    if torch.is_grad_enabled() and A.requires_grad:
++        return SquareFunction.apply(A)
+     return square_func(A)
+ 
+ 
+--- a/flag_gems/__init__.py
++++ b/flag_gems/__init__.py
+@@ -1085,7 +1085,7 @@
+     ("split_with_sizes_copy", split_with_sizes_copy),
+     ("sqrt", sqrt),
+     ("sqrt_", sqrt_),
+-    ("square", square),
++    ("square", square, None, ("Autograd" + backend_info.dispatch_key,)),
+     ("square.out", square_out),
+     ("square_", square_),
+     ("squeeze_copy", squeeze_copy),

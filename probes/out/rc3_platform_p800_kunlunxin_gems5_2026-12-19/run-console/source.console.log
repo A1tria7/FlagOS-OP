@@ -1,0 +1,20 @@
+[2026-12-19T23:15:35+08:00] start source: <workdir>/venv-gems5/bin/python -I run.py source p800-kunlunxin-gems5  --results <kit>/results/p800-kunlunxin-gems5
+Run directory: <kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-source-0mc9b1uq
+[kit-integrity] running
+[kit-integrity] exit 0, expected [0]
+[extract-source] running
+[extract-source] exit 0, expected [0]
+[check-env] running
+[check-env] exit 0, expected [0, 1]
+[source] running
+[source] exit 1, expected [0, 1]
+Traceback (most recent call last):
+  File "<kit>/run.py", line 457, in run
+    getattr(self, self.args.action)()
+  File "<kit>/run.py", line 394, in source
+    check(
+  File "<kit>/run.py", line 51, in check
+    raise RuntimeError(reason)
+RuntimeError: Source results need review: {'passed': 24, 'failed': 3}. See <kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-source-0mc9b1uq/evidence/p800-kunlunxin-gems5-source.json
+
+Result: failed Evidence: <kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-source-0mc9b1uq/evidence

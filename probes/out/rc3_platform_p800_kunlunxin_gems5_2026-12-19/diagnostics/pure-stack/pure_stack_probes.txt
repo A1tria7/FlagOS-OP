@@ -1,0 +1,23 @@
+# 2026-12-20T00:01:50+08:00 | CUDA_VISIBLE_DEVICES=2 | interpreter: <workdir>/venv-gems5/bin/python (-I) | one process per probe | logical cuda:0 = physical XPU2 in this run
+# CUDA_LAUNCH_BLOCKING=1
+[[31mERROR[0m][XDNN_PYTORCH][<xmlir-build>/xdnn_pytorch/src/xdnn_pytorch_wrapper/index_add.cpp:44]scalar type of (ret, index) : (kbool, kint64) combined is unsupported in xdnn_pytorch_wrapper !
+[XDNN_UNIMPLEMENTED][<xmlir-build>/xdnn_pytorch/src/xdnn_pytorch_wrapper/index_add.cpp:44]
+[[31mERROR[0m][XDNN_PYTORCH][<xmlir-build>/xdnn_pytorch/src/xdnn_pytorch_wrapper/index_add.cpp:44]scalar type of (ret, index) : (kbool, kint64) combined is unsupported in xdnn_pytorch_wrapper !
+[XDNN_UNIMPLEMENTED][<xmlir-build>/xdnn_pytorch/src/xdnn_pytorch_wrapper/index_add.cpp:44]
+case=sparse_mask device=cuda:0 CUDA_LAUNCH_BLOCKING=1
+grad_fn: SparseCompressedTensorBackward0
+[OK   ] grad_csr.to_dense()
+[FAIL ] dense.sparse_mask(sparse)  [the op the stock formula calls]: RuntimeError: [NOT IMPLEMENTED]: error code= 4(at <xmlir-build>/python/torch_xmlir/csrc/aten_capture/eager_customized/index_add.cpp:214)
+[FAIL ] autograd.grad(sum(sparse.values()**2), values)  [SparseCompressedTensorBackward0]: RuntimeError: [NOT IMPLEMENTED]: error code= 4(at <xmlir-build>/python/torch_xmlir/csrc/aten_capture/eager_customized/index_add.cpp:214)
+
+case=index_select_plain device=cuda:0 CUDA_LAUNCH_BLOCKING=1
+[OK   ] aten::index_select(w[32,16], 0, idx[6])  (no flag_gems)
+
+case=index_select_gems device=cuda:0 CUDA_LAUNCH_BLOCKING=1
+[FAIL ] flag_gems.enable(); aten::index_select(w[32,16], 0, idx[6]): AcceleratorError: CUDA error: invalid device function
+
+case=permute_contiguous device=cuda:0 CUDA_LAUNCH_BLOCKING=1
+[FAIL ] flag_gems.enable(); w.t().contiguous(): AcceleratorError: CUDA error: invalid device function
+
+case=copy_t_gems device=cuda:0 CUDA_LAUNCH_BLOCKING=1
+[FAIL ] flag_gems.enable(); empty(16,32).copy_(w.t()): AcceleratorError: CUDA error: invalid device function

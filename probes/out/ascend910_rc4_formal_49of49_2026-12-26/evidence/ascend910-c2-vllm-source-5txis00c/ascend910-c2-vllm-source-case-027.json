@@ -1,0 +1,16 @@
+{
+  "returncode": 0,
+  "timed_out": false,
+  "stdout": "",
+  "stderr": "<sys.prefix>/lib/python3.11/site-packages/torch/autograd/__init__.py:230: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at ../torch_npu/csrc/aten/common/TensorFactories.cpp:340.)\n  torch.ones_like(out, memory_format=torch.preserve_format)\n",
+  "result": {
+    "ok": true,
+    "max_rel_err": 0.007752,
+    "sentinel": "deterministic+sensitive",
+    "latency_ms": 0.4288,
+    "native_latency_ms": 0.4283,
+    "TFLOPS": 320.54,
+    "source_profile": "ascend910",
+    "selected_environment": "ascend910-c2-vllm"
+  }
+}

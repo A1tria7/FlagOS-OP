@@ -1,0 +1,13 @@
+{
+  "name": "clean-environment",
+  "command": [
+    "<venv>/bin/python",
+    "-I",
+    "-c",
+    "import importlib.util; from importlib import metadata;\nif importlib.util.find_spec('flagos_op') is not None: raise RuntimeError('flagos_op already installed')\ntry: metadata.distribution('flagos-op')\nexcept metadata.PackageNotFoundError: pass\nelse: raise RuntimeError('flagos-op distribution already installed')"
+  ],
+  "returncode": 0,
+  "timed_out": false,
+  "stdout": "",
+  "stderr": ""
+}

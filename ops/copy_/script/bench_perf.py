@@ -35,6 +35,8 @@ def main() -> int:
     ap.add_argument("--impl", default="triton",
                     help="reference | torch | triton")
     args = ap.parse_args()
+    if str(args.device).startswith("npu"):
+        import torch_npu  # noqa: F401
 
     IMPLS = {
         "reference": ("reference.py", "copy_reference"),

@@ -1,0 +1,13 @@
+CUDA_VISIBLE_DEVICES = 2
+device_count = 1
+device_name(0) = GPU
+xpu-smi memory usage before -> after allocating 1 GiB on logical cuda:0:
+  XPU0: 3316 MiB -> 3316 MiB (delta +0 MiB)
+  XPU1: 0 MiB -> 0 MiB (delta +0 MiB)
+  XPU2: 0 MiB -> 1056 MiB (delta +1056 MiB)  <== logical cuda:0
+  XPU3: 4706 MiB -> 4706 MiB (delta +0 MiB)
+  XPU4: 0 MiB -> 0 MiB (delta +0 MiB)
+  XPU5: 0 MiB -> 0 MiB (delta +0 MiB)
+  XPU6: 0 MiB -> 0 MiB (delta +0 MiB)
+  XPU7: 0 MiB -> 0 MiB (delta +0 MiB)
+RESULT: logical cuda:0 is served by physical XPU2 (PCI 00000000:1c:00.0)
